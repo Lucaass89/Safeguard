@@ -44,7 +44,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   reglas del plan, revisar también los textos de esta página.
 - **Contacto** (`/contacto`, `pages/Contacto.jsx`, `Contacto.css`): tarjetas de correo y WhatsApp, tres motivos con el mensaje
   ya escrito y el aviso de que nunca se piden claves. El correo y el número salen de `CONTACTO` en `lib/contacto.js`: se
-  cambian solo ahí.
+  cambian solo ahí. El correo es saafeguardd@gmail.com; mientras `whatsapp` esté vacío, la página no muestra nada de WhatsApp (`hayWhatsapp`).
 - **Términos** (`/terminos`, `pages/Terminos.jsx`, `Legal.css`): franja con la descarga del convenio
   (`public/convenio-piloto-safeguard.pdf`), índice fijo al costado, "En corto" con tildes y las secciones numeradas.
   **Privacidad** (`/privacidad`, `pages/Privacidad.jsx`) usa el mismo diseño, con "En corto" armado solo con lo que dice

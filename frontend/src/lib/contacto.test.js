@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { CONTACTO, enlaceCorreo, enlaceWhatsapp, MOTIVOS_CONTACTO, numeroWhatsapp } from './contacto.js'
+import { CONTACTO, enlaceCorreo, enlaceWhatsapp, hayWhatsapp, MOTIVOS_CONTACTO, numeroWhatsapp } from './contacto.js'
 
 test('numeroWhatsapp deja solo los dígitos', () => {
   assert.equal(numeroWhatsapp('+54 9 11 1234-5678'), '5491112345678')
@@ -19,10 +19,16 @@ test('enlaceCorreo agrega el asunto solo si hay', () => {
 
 test('los datos y los motivos están completos', () => {
   assert.match(CONTACTO.correo, /^[^@\s]+@[^@\s]+\.[a-z]+$/)
-  assert.ok(numeroWhatsapp(CONTACTO.whatsapp).length >= 10)
+  assert.equal(CONTACTO.correo, 'saafeguardd@gmail.com')
   for (const motivo of MOTIVOS_CONTACTO) {
     assert.ok(motivo.titulo && motivo.texto && motivo.mensaje)
     assert.ok(motivo.pagina.ruta.startsWith('/'))
   }
   assert.equal(new Set(MOTIVOS_CONTACTO.map((m) => m.id)).size, MOTIVOS_CONTACTO.length)
+})
+
+test('hayWhatsapp solo con un número completo', () => {
+  assert.equal(hayWhatsapp({ whatsapp: '' }), false)
+  assert.equal(hayWhatsapp({ whatsapp: '+54 9 11 1234' }), false)
+  assert.equal(hayWhatsapp({ whatsapp: '+54 9 11 1234-5678' }), true)
 })

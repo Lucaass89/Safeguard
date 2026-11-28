@@ -1,6 +1,10 @@
 export const CONTACTO = {
-  correo: 'contacto@gmail.com',
-  whatsapp: '+54 9 11 1234-5678',
+  correo: 'saafeguardd@gmail.com',
+  whatsapp: '',
+}
+
+export function hayWhatsapp(contacto = CONTACTO) {
+  return numeroWhatsapp(contacto.whatsapp).length >= 10
 }
 
 export function numeroWhatsapp(numero) {

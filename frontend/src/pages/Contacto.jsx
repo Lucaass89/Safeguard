@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import Marco from '../components/Marco.jsx'
-import { CONTACTO, enlaceCorreo, enlaceWhatsapp, MOTIVOS_CONTACTO } from '../lib/contacto.js'
+import { CONTACTO, enlaceCorreo, enlaceWhatsapp, hayWhatsapp, MOTIVOS_CONTACTO } from '../lib/contacto.js'
 import './Contacto.css'
 
 const TRAZOS = {
@@ -23,6 +23,7 @@ function Icono({ nombre, tam = 24 }) {
 }
 
 function Contacto() {
+  const conWhatsapp = hayWhatsapp()
   return (
     <Marco interior>
       <div className="ct">
@@ -31,10 +32,10 @@ function Contacto() {
             <p className="ct-eti">Contacto</p>
             <h1 id="ct-titulo">Hablemos.</h1>
             <p className="ct-sub">
-              Escribinos por correo o por WhatsApp, sobre PhishGuard, SafeLink o algo que te llegó. Te respondemos
-              nosotros, en español.
+              Escribinos {conWhatsapp ? 'por correo o por WhatsApp' : 'por correo'}, sobre PhishGuard, SafeLink o algo
+              que te llegó. Te respondemos nosotros, en español.
             </p>
-            <div className="ct-canales">
+            <div className={conWhatsapp ? 'ct-canales' : 'ct-canales ct-canales-uno'}>
               <a className="ct-canal ct-canal-correo" href={enlaceCorreo('Consulta desde SafeGuard')}>
                 <span className="ct-canal-icono">
                   <Icono nombre="correo" tam={28} />
@@ -45,21 +46,23 @@ function Contacto() {
                   <span className="ct-canal-accion">Escribir un correo →</span>
                 </span>
               </a>
-              <a
-                className="ct-canal ct-canal-whatsapp"
-                href={enlaceWhatsapp('Hola, les escribo desde la página de SafeGuard.')}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <span className="ct-canal-icono">
-                  <Icono nombre="whatsapp" tam={28} />
-                </span>
-                <span className="ct-canal-texto">
-                  <span className="ct-canal-tipo">WhatsApp</span>
-                  <strong>{CONTACTO.whatsapp}</strong>
-                  <span className="ct-canal-accion">Abrir WhatsApp →</span>
-                </span>
-              </a>
+              {conWhatsapp ? (
+                <a
+                  className="ct-canal ct-canal-whatsapp"
+                  href={enlaceWhatsapp('Hola, les escribo desde la página de SafeGuard.')}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className="ct-canal-icono">
+                    <Icono nombre="whatsapp" tam={28} />
+                  </span>
+                  <span className="ct-canal-texto">
+                    <span className="ct-canal-tipo">WhatsApp</span>
+                    <strong>{CONTACTO.whatsapp}</strong>
+                    <span className="ct-canal-accion">Abrir WhatsApp →</span>
+                  </span>
+                </a>
+              ) : null}
             </div>
           </div>
         </section>
@@ -73,10 +76,12 @@ function Contacto() {
                   <h3>{motivo.titulo}</h3>
                   <p>{motivo.texto}</p>
                   <div className="ct-motivo-acciones">
-                    <a href={enlaceWhatsapp(motivo.mensaje)} target="_blank" rel="noreferrer">
-                      Escribir por WhatsApp
-                    </a>
-                    <a href={enlaceCorreo(motivo.titulo)}>Por correo</a>
+                    {conWhatsapp ? (
+                      <a href={enlaceWhatsapp(motivo.mensaje)} target="_blank" rel="noreferrer">
+                        Escribir por WhatsApp
+                      </a>
+                    ) : null}
+                    <a href={enlaceCorreo(motivo.titulo)}>{conWhatsapp ? 'Por correo' : 'Escribir un correo'}</a>
                     <Link to={motivo.pagina.ruta}>{motivo.pagina.texto}</Link>
                   </div>
                 </article>
