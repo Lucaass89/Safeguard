@@ -1,7 +1,7 @@
 {
-  "version": 5,
-  "nombre": "1.5",
-  "archivo": "/app/safeguard-1.5.apk",
-  "novedades": "Inicio y Perfil más ordenados: tus logros y la lista para cuidar tu cuenta ahora están en Perfil.",
+  "version": 6,
+  "nombre": "1.6",
+  "archivo": "/app/safeguard-1.6.apk",
+  "novedades": "SafeGuard ahora está en safeguard-ar.vercel.app. Esta versión abre la dirección nueva.",
   "firmaDesde": 4
 }
