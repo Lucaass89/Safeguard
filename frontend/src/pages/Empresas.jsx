@@ -29,7 +29,7 @@ const incluye = [
   ['informe', 'Informe', 'Quién tocó el enlace, quién se capacitó y quién mejoró. Se guarda o se imprime.'],
   ['personas', 'Tu equipo', 'Sumás o sacás personas de a una o con una planilla de Excel, separadas por área.'],
   ['plantillas', 'Mensajes listos', 'Bancos, ARCA, colegios, envíos y Mercado Libre, escritos como llegan en Argentina.'],
-  ['soporte', 'Soporte en español', 'Por correo, para que no te trabes en ningún paso.'],
+  ['soporte', 'Soporte en español', 'Por WhatsApp y correo, para que no te trabes en ningún paso.'],
 ]
 
 const RANGOS = ['1 a 100', '101 a 300', '301 a 600', 'Más de 600']

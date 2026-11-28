@@ -137,6 +137,39 @@ html[data-tema='claro'] .ct {
   max-width: 420px;
 }
 
+.sg-landing .ct div.ct-canal:hover {
+  transform: none;
+}
+
+.ct-numeros {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sg-landing .ct .ct-numeros a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  color: var(--sg-text);
+  text-decoration: none;
+}
+
+.sg-landing .ct .ct-numeros a strong {
+  font: 700 18px/1.25 Archivo, var(--sg-sans);
+}
+
+.sg-landing .ct .ct-numeros a .ct-canal-accion {
+  margin-top: 0;
+}
+
+.sg-landing .ct .ct-numeros a:hover strong {
+  color: var(--ct-c);
+}
+
 .ct-cuerpo {
   display: grid;
   gap: 56px;
@@ -257,6 +290,10 @@ html[data-tema='oscuro'] .sg-landing .ct .ct-motivo-acciones a:first-child {
 @media (max-width: 700px) {
   .ct-hero-cuerpo {
     padding-block: 48px 40px;
+  }
+
+  .ct-canal-texto strong {
+    font-size: 17px;
   }
 
   .ct-canales {

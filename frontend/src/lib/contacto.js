@@ -1,17 +1,24 @@
 export const CONTACTO = {
   correo: 'saafeguardd@gmail.com',
-  whatsapp: '',
-}
-
-export function hayWhatsapp(contacto = CONTACTO) {
-  return numeroWhatsapp(contacto.whatsapp).length >= 10
+  whatsapp: ['+54 9 3388 67-7956', '+54 9 11 6248-4230', '+54 9 11 6360-0862'],
 }
 
 export function numeroWhatsapp(numero) {
   return String(numero ?? '').replace(/\D/g, '')
 }
 
-export function enlaceWhatsapp(texto = '', numero = CONTACTO.whatsapp) {
+export function numerosWhatsapp(contacto = CONTACTO) {
+  const lista = Array.isArray(contacto.whatsapp) ? contacto.whatsapp : [contacto.whatsapp]
+  return lista
+    .map((texto) => ({ texto: String(texto ?? '').trim(), numero: numeroWhatsapp(texto) }))
+    .filter((item) => item.numero.length >= 10 && item.numero.length <= 15)
+}
+
+export function hayWhatsapp(contacto = CONTACTO) {
+  return numerosWhatsapp(contacto).length > 0
+}
+
+export function enlaceWhatsapp(texto = '', numero = numerosWhatsapp()[0]?.numero ?? '') {
   const base = `https://wa.me/${numeroWhatsapp(numero)}`
   const limpio = String(texto).trim()
   return limpio ? `${base}?text=${encodeURIComponent(limpio)}` : base
