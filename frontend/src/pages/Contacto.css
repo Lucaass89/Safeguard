@@ -132,6 +132,11 @@ html[data-tema='claro'] .ct {
   font-weight: 700;
 }
 
+.ct-canales-uno {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 420px;
+}
+
 .ct-cuerpo {
   display: grid;
   gap: 56px;

@@ -1,12 +1,12 @@
 {
-  "duracion": 60.8,
+  "duracion": 63.1,
   "inicios": {
     "qr": 0,
-    "enlace": 10,
-    "mensaje": 16.2,
-    "pdf": 24.2,
-    "faro": 29.7,
-    "ingreso": 39.9,
-    "perfil": 51.4
+    "enlace": 10.5,
+    "mensaje": 17,
+    "pdf": 25.3,
+    "faro": 30.9,
+    "ingreso": 41.1,
+    "perfil": 53.1
   }
 }

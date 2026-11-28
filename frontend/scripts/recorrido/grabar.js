@@ -66,7 +66,7 @@ async function contexto(navegador, tema, sesion, idUsuario) {
     ...telefono,
     viewport: { width: ANCHO, height: ALTO },
     deviceScaleFactor: 2,
-    userAgent: `${telefono.userAgent} SafeGuardApp/4`,
+    userAgent: `${telefono.userAgent} SafeGuardApp/6`,
     permissions: ['camera'],
     storageState: sesion,
   })
