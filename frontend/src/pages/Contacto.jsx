@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import Marco from '../components/Marco.jsx'
-import { CONTACTO, enlaceCorreo, enlaceWhatsapp, hayWhatsapp, MOTIVOS_CONTACTO } from '../lib/contacto.js'
+import { CONTACTO, enlaceCorreo, enlaceWhatsapp, hayWhatsapp, MOTIVOS_CONTACTO, numerosWhatsapp } from '../lib/contacto.js'
 import './Contacto.css'
 
 const TRAZOS = {
@@ -47,21 +47,28 @@ function Contacto() {
                 </span>
               </a>
               {conWhatsapp ? (
-                <a
-                  className="ct-canal ct-canal-whatsapp"
-                  href={enlaceWhatsapp('Hola, les escribo desde la página de SafeGuard.')}
-                  target="_blank"
-                  rel="noreferrer"
-                >
+                <div className="ct-canal ct-canal-whatsapp">
                   <span className="ct-canal-icono">
                     <Icono nombre="whatsapp" tam={28} />
                   </span>
                   <span className="ct-canal-texto">
                     <span className="ct-canal-tipo">WhatsApp</span>
-                    <strong>{CONTACTO.whatsapp}</strong>
-                    <span className="ct-canal-accion">Abrir WhatsApp →</span>
+                    <ul className="ct-numeros">
+                      {numerosWhatsapp().map((item) => (
+                        <li key={item.numero}>
+                          <a
+                            href={enlaceWhatsapp('Hola, les escribo desde la página de SafeGuard.', item.numero)}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            <strong>{item.texto}</strong>
+                            <span className="ct-canal-accion">Abrir →</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
                   </span>
-                </a>
+                </div>
               ) : null}
             </div>
           </div>

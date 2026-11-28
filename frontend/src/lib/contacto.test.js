@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { CONTACTO, enlaceCorreo, enlaceWhatsapp, hayWhatsapp, MOTIVOS_CONTACTO, numeroWhatsapp } from './contacto.js'
+import { CONTACTO, enlaceCorreo, enlaceWhatsapp, hayWhatsapp, MOTIVOS_CONTACTO, numerosWhatsapp, numeroWhatsapp } from './contacto.js'
 
 test('numeroWhatsapp deja solo los dígitos', () => {
   assert.equal(numeroWhatsapp('+54 9 11 1234-5678'), '5491112345678')
@@ -29,6 +29,15 @@ test('los datos y los motivos están completos', () => {
 
 test('hayWhatsapp solo con un número completo', () => {
   assert.equal(hayWhatsapp({ whatsapp: '' }), false)
-  assert.equal(hayWhatsapp({ whatsapp: '+54 9 11 1234' }), false)
+  assert.equal(hayWhatsapp({ whatsapp: ['+54 9 11 1234'] }), false)
   assert.equal(hayWhatsapp({ whatsapp: '+54 9 11 1234-5678' }), true)
+})
+
+test('los tres WhatsApp de SafeGuard quedan listos y el primero es el de los botones', () => {
+  const numeros = numerosWhatsapp(CONTACTO)
+  assert.deepEqual(
+    numeros.map((n) => n.numero),
+    ['5493388677956', '5491162484230', '5491163600862'],
+  )
+  assert.equal(enlaceWhatsapp('Hola'), 'https://wa.me/5493388677956?text=Hola')
 })
