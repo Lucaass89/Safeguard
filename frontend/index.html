@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#e9dfcf" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -36,18 +37,18 @@
       rel="stylesheet"
     />
     <meta name="google-site-verification" content="Eee4gTveDwy6LihczxZZ9yv2z7Z5WGNI07REbbQ5ce8" />
-    <link rel="canonical" href="https://safeguardd.vercel.app/" />
+    <link rel="canonical" href="https://safeguard-ar.vercel.app/" />
     <meta name="robots" content="index, follow" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="SafeGuard" />
     <meta property="og:locale" content="es_AR" />
-    <meta property="og:url" content="https://safeguardd.vercel.app/" />
+    <meta property="og:url" content="https://safeguard-ar.vercel.app/" />
     <meta property="og:title" content="SafeGuard — Protegé el clic. Enseñá en el momento." />
     <meta
       property="og:description"
       content="SafeGuard protege a las personas frente a enlaces y códigos QR, y entrena a los equipos con simulaciones de phishing reales de la región."
     />
-    <meta property="og:image" content="https://safeguardd.vercel.app/compartir.png" />
+    <meta property="og:image" content="https://safeguard-ar.vercel.app/compartir.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="SafeGuard: SafeLink revisa enlaces y PhishGuard entrena equipos contra el phishing." />
@@ -57,15 +58,41 @@
       name="twitter:description"
       content="SafeGuard protege a las personas frente a enlaces y códigos QR, y entrena a los equipos con simulaciones de phishing reales de la región."
     />
-    <meta name="twitter:image" content="https://safeguardd.vercel.app/compartir.png" />
+    <meta name="twitter:image" content="https://safeguard-ar.vercel.app/compartir.png" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "SafeGuard",
-        "url": "https://safeguardd.vercel.app/",
-        "inLanguage": "es-AR",
-        "description": "Plataforma contra el phishing: SafeLink revisa enlaces, QR, mensajes y PDF, y PhishGuard entrena a los equipos con simulaciones."
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://safeguard-ar.vercel.app/#sitio",
+            "name": "SafeGuard",
+            "alternateName": ["SafeGuard Argentina", "SafeGuard SafeLink", "SafeGuard PhishGuard"],
+            "url": "https://safeguard-ar.vercel.app/",
+            "inLanguage": "es-AR",
+            "description": "Plataforma contra el phishing: SafeLink revisa enlaces, QR, mensajes y PDF, y PhishGuard entrena a los equipos con simulaciones.",
+            "publisher": { "@id": "https://safeguard-ar.vercel.app/#organizacion" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://safeguard-ar.vercel.app/#organizacion",
+            "name": "SafeGuard",
+            "alternateName": ["SafeGuard Argentina"],
+            "url": "https://safeguard-ar.vercel.app/",
+            "logo": "https://safeguard-ar.vercel.app/icons/icon-512.png",
+            "areaServed": "AR",
+            "description": "SafeGuard ayuda a personas y organizaciones de Argentina a reconocer el phishing antes del clic."
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "SafeLink de SafeGuard",
+            "applicationCategory": "SecurityApplication",
+            "operatingSystem": "Web, Android",
+            "url": "https://safeguard-ar.vercel.app/personas",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ARS" },
+            "publisher": { "@id": "https://safeguard-ar.vercel.app/#organizacion" }
+          }
+        ]
       }
     </script>
     <title>SafeGuard — Protegé el clic. Enseñá en el momento.</title>

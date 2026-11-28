@@ -23,6 +23,7 @@ describe('descargaConfiable', () => {
     assert.equal(descargaConfiable('f-droid.org'), true)
     assert.equal(descargaConfiable('www.f-droid.org'), true)
     assert.equal(descargaConfiable('safeguardd.vercel.app'), true)
+    assert.equal(descargaConfiable('safeguard-ar.vercel.app'), true)
   })
 
   test('no acepta cualquier sitio de vercel', () => {

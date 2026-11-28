@@ -95,7 +95,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   Para publicar una versión: subir `versionCode`/`versionName` en `android/app/build.gradle.kts` y el número de
   `SafeGuardApp/N` en `MainActivity`, compilar, copiar el APK a `public/app/` y actualizar `version.json`.
   `firmaDesde` en `version.json` (hoy 4) hace que solo a quien tiene una versión anterior a la firma propia se le pida
-  desinstalar (`hayQueDesinstalar`). La última es la 1.5 (`versionCode` 6, `SafeGuardApp/5`).
+  desinstalar (`hayQueDesinstalar`). La última es la 1.6 (`versionCode` 7, `SafeGuardApp/6`), que abre safeguard-ar.vercel.app.
   Firma: desde la 1.4 todas las versiones se firman con la clave de publicación propia (alias `safeguard`, huella SHA-256
   `26:BE:D1:08:…:44:B0:63`). La clave no está en el repo: está en los secretos de GitHub `SG_FIRMA_BASE64` (el `.jks` en
   base64) y `SG_FIRMA_CLAVE`, y la guarda el equipo. `.github/workflows/android-apk.yml` compila el APK firmado
@@ -149,7 +149,7 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
 ## Seguridad
 
 - CORS: las funciones usan `conCors` de `supabase/functions/_shared/seguridad.ts`, que solo responde a
-  https://safeguardd.vercel.app, localhost y la extensión (`chrome-extension://`). Al publicar una función con el MCP hay
+  https://safeguard-ar.vercel.app, la dirección vieja https://safeguardd.vercel.app, localhost y la extensión (`chrome-extension://`). Al publicar una función con el MCP hay
   que subir también `../_shared/seguridad.ts`. La API REST de Supabase siempre responde a cualquier origen: la protege RLS.
 - Límites: `limite_pasar(clave, máximo, segundos)` (tabla `limites_uso`, solo `service_role`) cuenta intentos por usuario
   o por IP. Lo usan `safelink-enriquecer` (120 cada 10 min por IP), `phishguard-mercadopago`, `phishguard-avisar-campana`,
@@ -167,15 +167,22 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
 - `lib/metaPaginas.js` tiene el título y la descripción de cada página pública y las rutas privadas. `components/MetaPagina.jsx`
   los aplica al cambiar de página (con `noindex` en las privadas y la dirección canónica). `public/robots.txt` y
   `public/sitemap.xml` salen de esa misma lista: si se agrega una página pública, se suma ahí y se regeneran (la prueba falla
-  si no coinciden). La vista previa al compartir usa `public/compartir.png` (1200×630).
-- Search Console: la propiedad es `https://safeguardd.vercel.app` (prefijo de URL), con la etiqueta `google-site-verification` en
+  si no coinciden). La vista previa al compartir usa `public/compartir.png` (1200×630). Al compilar,
+  `scripts/paginas/armar.mjs` deja un `dist/<página>/index.html` por cada página pública con su título, descripción y
+  canónica ya escritos (`htmlDePagina`), para que Google los lea sin ejecutar JavaScript; `vercel.json` manda cada página a
+  su html (la prueba revisa que estén todas). Los datos estructurados de
+  `index.html` presentan a SafeGuard como sitio, organización (con logo) y SafeLink como aplicación gratuita.
+- Search Console: la propiedad es `https://safeguard-ar.vercel.app` (prefijo de URL), con la etiqueta `google-site-verification` en
   `index.html`.
 
 ## Configuración
 
 - `frontend/.env.local` (copiar de `.env.example`): `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
   En el navegador solo va la clave publishable, nunca la `service_role`.
-- Sitio publicado en Vercel (`vercel.json` reescribe todo a `index.html`): https://safeguardd.vercel.app
+- Sitio publicado en Vercel: https://safeguard-ar.vercel.app (desde el 28/11/2026). La dirección vieja
+  https://safeguardd.vercel.app tiene que seguir conectada al mismo proyecto, sin redirección, porque la app 1.5 o anterior la
+  carga. La dirección está en `SITIO` de `metaPaginas.js`, `extension.js`, `MainActivity`, `phishguard-mercadopago` y en
+  `index.html`; las dos van en `DESCARGAS_CONFIABLES` (`analisis.js`) y en `_shared/seguridad.ts`.
 
 ## Convenciones
 

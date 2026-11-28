@@ -28,7 +28,7 @@ export function nombreDescarga(ultima) {
   return `SafeGuard-${ultima.nombre}.apk`
 }
 
-const NOMBRES = { 1: '1.0', 2: '1.1 o 1.2', 3: '1.3', 4: '1.4', 5: '1.5' }
+const NOMBRES = { 1: '1.0', 2: '1.1 o 1.2', 3: '1.3', 4: '1.4', 5: '1.5', 6: '1.6' }
 
 export function nombreInstalada(numero) {
   if (!Number.isInteger(numero) || numero < 1) return 'desconocida'
