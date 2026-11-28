@@ -19,4 +19,4 @@ Disallow: /ingresar/
 Disallow: /adquirir$
 Disallow: /adquirir/
 
-Sitemap: https://safeguardd.vercel.app/sitemap.xml
+Sitemap: https://safeguard-ar.vercel.app/sitemap.xml

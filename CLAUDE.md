@@ -149,7 +149,7 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
 ## Seguridad
 
 - CORS: las funciones usan `conCors` de `supabase/functions/_shared/seguridad.ts`, que solo responde a
-  https://safeguardd.vercel.app, localhost y la extensión (`chrome-extension://`). Al publicar una función con el MCP hay
+  https://safeguard-ar.vercel.app, la dirección vieja https://safeguardd.vercel.app, localhost y la extensión (`chrome-extension://`). Al publicar una función con el MCP hay
   que subir también `../_shared/seguridad.ts`. La API REST de Supabase siempre responde a cualquier origen: la protege RLS.
 - Límites: `limite_pasar(clave, máximo, segundos)` (tabla `limites_uso`, solo `service_role`) cuenta intentos por usuario
   o por IP. Lo usan `safelink-enriquecer` (120 cada 10 min por IP), `phishguard-mercadopago`, `phishguard-avisar-campana`,
@@ -172,14 +172,17 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   canónica ya escritos (`htmlDePagina`), para que Google los lea sin ejecutar JavaScript; `vercel.json` manda cada página a
   su html (la prueba revisa que estén todas). Los datos estructurados de
   `index.html` presentan a SafeGuard como sitio, organización (con logo) y SafeLink como aplicación gratuita.
-- Search Console: la propiedad es `https://safeguardd.vercel.app` (prefijo de URL), con la etiqueta `google-site-verification` en
+- Search Console: la propiedad es `https://safeguard-ar.vercel.app` (prefijo de URL), con la etiqueta `google-site-verification` en
   `index.html`.
 
 ## Configuración
 
 - `frontend/.env.local` (copiar de `.env.example`): `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
   En el navegador solo va la clave publishable, nunca la `service_role`.
-- Sitio publicado en Vercel (`vercel.json` reescribe todo a `index.html`): https://safeguardd.vercel.app
+- Sitio publicado en Vercel: https://safeguard-ar.vercel.app (desde el 28/11/2026). La dirección vieja
+  https://safeguardd.vercel.app tiene que seguir conectada al mismo proyecto, sin redirección, porque la app 1.5 o anterior la
+  carga. La dirección está en `SITIO` de `metaPaginas.js`, `extension.js`, `MainActivity`, `phishguard-mercadopago` y en
+  `index.html`; las dos van en `DESCARGAS_CONFIABLES` (`analisis.js`) y en `_shared/seguridad.ts`.
 
 ## Convenciones
 
