@@ -20,6 +20,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   La validación del navegador (`datosEmpresa.js`) tiene que coincidir con la de la base. `organizaciones` no se
   escribe desde el navegador.
   Los pagos de ARS 37.500 hechos antes cuentan como 25 personas, y los viejos de prueba de ARS 500 siguen valiendo.
+  Los cobros van a la cuenta de Mercado Pago de SafeGuard (saafeguardd@gmail.com, desde el 29/11/2026): la función lee el
+  Access Token del Vault (`mercado_pago_access_token`) y solo si no está usa el secreto `MERCADO_PAGO_ACCESS_TOKEN`.
   Si la vuelta de Mercado Pago no llega, `PhishGuardAcceso` recupera el acceso consultando el pago. No hay
   suscripción automática ni pago anual.
   Sin verificación en dos pasos: se sacó el 27/11/2026 (componente `DosPasos`, el aviso del perfil y el punto de la lista).
