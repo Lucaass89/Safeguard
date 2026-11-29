@@ -19,6 +19,7 @@ const INDICE = [
   ['guarda', 'SafeLink: qué se guarda con cuenta'],
   ['estafa-o-real', '¿Estafa o real?: qué se guarda'],
   ['phishguard', 'PhishGuard: qué se registra'],
+  ['contrasena', 'Tu contraseña'],
 ]
 
 function Privacidad() {
@@ -179,6 +180,19 @@ function Privacidad() {
               cada persona por nombre, para esa cuenta, y el texto dice que no es una
               sanción.
             </p>
+            </Seccion>
+            <Seccion id="contrasena" numero={6} titulo="Tu contraseña">
+              <p>
+                Al crear la cuenta o cambiar la contraseña, el navegador calcula una huella SHA-1 de la contraseña
+                nueva y manda solo los primeros 5 caracteres de esa huella a <code>api.pwnedpasswords.com</code>, el
+                servicio público de Have I Been Pwned. Ese servicio devuelve una lista de huellas parecidas y la
+                comparación se hace en tu navegador. La contraseña ni la huella completa salen de tu dispositivo.
+              </p>
+              <p>
+                Si la contraseña aparece en filtraciones de otros sitios, te pedimos otra. Si el servicio no responde,
+                la cuenta se crea igual. La contraseña tiene que tener al menos 8 caracteres y la guarda Supabase, no
+                SafeGuard.
+              </p>
             </Seccion>
 
             <p className="lg-pie">

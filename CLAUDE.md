@@ -161,6 +161,10 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   (migración `20261127130000_seguridad_limites.sql`). Las funciones viejas (`provision_it_admin`, `get_sim_by_token`, etc.)
   no se pueden llamar desde la API.
 - Sesión: `vencimientoSesion.js` cierra la sesión si no se usa en 7 días en la web o 30 en la app.
+- Contraseñas: al crear la cuenta o cambiarla se piden al menos 8 caracteres (`LARGO_MINIMO` en `claveSegura.js`, igual
+  que "Minimum password length" en Supabase) y se consulta Have I Been Pwned por rango (solo 5 caracteres de la huella
+  SHA-1); si aparece filtrada se pide otra. La protección de Supabase contra contraseñas filtradas es del plan Pro. Para
+  entrar se siguen aceptando las de 6 o 7 caracteres que ya existían.
 - Secretos: solo en Supabase (funciones), GitHub (firma y FCM) y Vercel. En el repo van únicamente la clave publishable y
   el `google-services.json` de Firebase, que son públicos por diseño.
 

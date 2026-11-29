@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import Marco from '../components/Marco.jsx'
+import { LARGO_MINIMO, problemaDeClave } from '../lib/claveSegura.js'
 import { destinoTrasIngreso } from '../lib/esAppNativa.js'
 import { supabase } from '../lib/supabase.js'
 import { useSesion } from '../lib/useSesion.js'
@@ -19,6 +20,8 @@ const mensajes = {
     'Ese correo ya tiene cuenta. Probá entrar en vez de crearla.',
   'Password should be at least 6 characters.':
     'La contraseña tiene que tener al menos 6 caracteres.',
+  'Password should be at least 8 characters.':
+    'La contraseña tiene que tener al menos 8 caracteres.',
 }
 
 function traducir(error) {
@@ -89,6 +92,14 @@ function Ingresar() {
     const credenciales = {
       email: correo.trim().toLowerCase(),
       password: clave.replace(/[\u2010-\u2015\u2212]/g, '-').trim(),
+    }
+    if (crearCuenta) {
+      const problema = await problemaDeClave(credenciales.password)
+      if (problema) {
+        setEnviando(false)
+        setError(problema)
+        return
+      }
     }
     const { data, error: fallo } = crearCuenta
       ? await supabase.auth.signUp(credenciales)
@@ -243,10 +254,10 @@ function Ingresar() {
             spellCheck={false}
             enterKeyHint="go"
             required
-            minLength={6}
+            minLength={crearCuenta ? LARGO_MINIMO : 6}
             value={clave}
             onChange={(e) => setClave(e.target.value)}
-            placeholder="Al menos 6 caracteres"
+            placeholder={crearCuenta ? `Al menos ${LARGO_MINIMO} caracteres` : 'Tu contraseña'}
           />
 
           {error && (

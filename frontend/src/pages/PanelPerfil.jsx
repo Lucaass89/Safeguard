@@ -17,6 +17,7 @@ import { useSesion } from '../lib/useSesion.js'
 import './Panel.css'
 import { etiquetaRol, fotoDe, metodosDe, ROLES, textoMetodo } from '../lib/cuentaUsuario.js'
 import './PerfilWeb.css'
+import { LARGO_MINIMO, problemaDeClave } from '../lib/claveSegura.js'
 
 const AVISO_UNICO_ADMIN =
   'Sos el único administrador de tu empresa. Asigná a otra persona como administrador antes de eliminar tu cuenta.'
@@ -225,10 +226,6 @@ function PerfilSeguridad({ usuario }) {
     setError(null)
     setAviso(null)
 
-    if (nueva.length < 6) {
-      setError('La contraseña tiene que tener al menos 6 caracteres.')
-      return
-    }
     if (nueva !== confirmar) {
       setError('La confirmación no coincide con la contraseña nueva.')
       return
@@ -239,6 +236,12 @@ function PerfilSeguridad({ usuario }) {
     }
 
     setGuardando(true)
+    const problema = await problemaDeClave(nueva)
+    if (problema) {
+      setGuardando(false)
+      setError(problema)
+      return
+    }
     const { error: falloActual } = await supabase.auth.signInWithPassword({
       email: usuario.email,
       password: actual,
@@ -298,13 +301,13 @@ function PerfilSeguridad({ usuario }) {
               />
             </label>
             <label className="panel-campo">
-              <span>Contraseña nueva</span>
+              <span>Contraseña nueva (al menos {LARGO_MINIMO} caracteres)</span>
               <input
                 type="password"
                 value={nueva}
                 onChange={(evento) => setNueva(evento.target.value)}
                 autoComplete="new-password"
-                minLength={6}
+                minLength={LARGO_MINIMO}
                 required
               />
             </label>
@@ -315,7 +318,7 @@ function PerfilSeguridad({ usuario }) {
                 value={confirmar}
                 onChange={(evento) => setConfirmar(evento.target.value)}
                 autoComplete="new-password"
-                minLength={6}
+                minLength={LARGO_MINIMO}
                 required
               />
             </label>
