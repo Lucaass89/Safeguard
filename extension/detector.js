@@ -23298,7 +23298,28 @@ var plataformas_default = {
 		"t.me",
 		"wa.me",
 		"discord.gg",
-		"paypal.me"
+		"paypal.me",
+		"webflow.io",
+		"gitbook.io",
+		"weeblysite.com",
+		"mybluehost.me",
+		"pantheonsite.io",
+		"fleek.co",
+		"repl.co",
+		"plesk.page",
+		"000webhostapp.com",
+		"framer.app",
+		"framer.website",
+		"square.site",
+		"wordpress.com",
+		"edgeone.app",
+		"surge.sh",
+		"onrender.com",
+		"herokuapp.com",
+		"azurewebsites.net",
+		"r2.dev",
+		"ipfs.io",
+		"dweb.link"
 	],
 	direccionesTemporales: [
 		"ngrok.io",
@@ -23797,6 +23818,8 @@ function pesoConTope(peso, grupo, senales, topes = PUNTAJE.topes) {
 }
 //#endregion
 //#region src/lib/analisis.js
+var CMS_ESCONDIDO = /\/wp-(?:admin|content|includes)\/.+\/./i;
+var ARCHIVO_DE_MEDIOS = /\.(?:jpe?g|png|gif|webp|svg|ico|css|js|woff2?|ttf|mp4|mp3|pdf|zip)$/i;
 var TLD_BARATOS = /* @__PURE__ */ new Set([
 	"xyz",
 	"top",
@@ -24251,6 +24274,7 @@ function analizar(entrada) {
 	if (/https?:\/\//i.test(url.pathname) || /https?:\/\//i.test(url.hash)) sumar("enlace_escondido", 32, "La dirección esconde otro enlace adentro.", "fuerte", "engano");
 	if (/\.(pdf|jpg|jpeg|png|docx?|xlsx?|txt)\.(apk|exe|scr|bat|cmd|msi|hta|lnk|iso|js|html|htm)(?=$|[?#])/i.test(camino)) sumar("doble_extension", 48, "El archivo muestra una extensión inofensiva y otra que puede ejecutarse.", "fuerte", "archivo");
 	else if (!oficial && /\.(html|htm|svg)(?=$|[?#])/i.test(url.pathname)) sumar("pagina_suelta", 16, "Abre una página suelta, no el sitio de siempre.", "debil", "debiles");
+	if (!oficial && CMS_ESCONDIDO.test(url.pathname) && !ARCHIVO_DE_MEDIOS.test(url.pathname)) sumar("pagina_en_cms", 22, "La página está escondida adentro de las carpetas internas de un WordPress. Así se esconden las páginas truchas en sitios hackeados.", "media", "pagina");
 	if ([...url.searchParams.values()].some((valor) => /^[A-Za-z0-9+/_=-]{48,}$/.test(valor))) sumar("dato_codificado", 12, "Un dato de la dirección viene codificado y no se puede leer.", "debil", "debiles");
 	if (/@[\p{L}\p{N}-]+\.[\p{L}]{2,}/u.test(decodificarSeguro(url.pathname))) sumar("arroba_en_camino", 25, "Hay una arroba en el camino de la dirección.", "media", "camino");
 	if (/(javascript|data|vbscript):/i.test(camino)) sumar("codigo_en_camino", 50, "La dirección intenta ejecutar algo o incrustar datos, no abrir un sitio.", "fuerte", "engano");

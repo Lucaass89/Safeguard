@@ -78,6 +78,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     revisado agrupado por día (ícono del tipo, el motivo corto, revisar de nuevo y borrar) y tus reportes (`MisReportes`). La lógica de revisar es la misma que la app (`revisarSafeLink.js`, `revisados.js`). `/panel/enlaces`, `/whatsapp`, `/pdf` y `/correo` llevan a `/panel` y conservan `?url=`
     (`destinoPanel`), que solo completa la caja.
   - `eval/` — set de URLs etiquetadas que mide el detector. El build falla si no pasa los umbrales (`eval/umbrales.json`).
+    Aparte se mide una muestra fija de 1000 sitios de phishing real (`eval/datos/phishing-database-2026-11-29-1000.txt`,
+    de Phishing.Database, uno por dominio) con su propio umbral `deteccionRealMin` (hoy 41,8 % en amarillo o rojo).
+    Si se cambia la muestra, hay que actualizar `PHISHING_REAL` en `casos.js` y las cifras de la Propuesta.
 - `supabase/` — `migrations/` (SQL) y `functions/` (edge functions en TypeScript/Deno).
 - Inicio de la app (`src/pages/Inicio.jsx`) no revisa nada: lo compartido desde WhatsApp (`/?compartido=…`) y el enlace
   copiado se mandan a SafeLink. Muestra solo lo de hoy: la estafa del momento (`estafasSemana.js` o `consejoDelDia.js`),
@@ -203,5 +206,7 @@ Los documentos de `docs/` describen solo lo que el código y la base publicada h
 lleva su estado: "Implementada", "Implementada en el repositorio, falta aplicarla en la base publicada",
 "Prototipo", "Planificada" o "Fuera del trabajo final". Al cambiar algo del producto, revisar que la propuesta,
 el ERS y los casos de prueba sigan coincidiendo, incluidos los conteos de pruebas y commits que cita el anexo
-(tag `entrega-tfc`). Al 16/11/2026 todas las migraciones del repo están aplicadas en la base publicada; las nuevas se
+(tag `entrega-tfc`). La revisión de un abogado sobre los términos y el convenio está pendiente
+(`docs/Revision_legal_pendiente.md`), y el dominio propio de envío con SPF, DKIM y DMARC es requisito antes del primer
+cliente pago. Al 16/11/2026 todas las migraciones del repo están aplicadas en la base publicada; las nuevas se
 aplican a mano o con el MCP de Supabase (la integración de Supabase apunta a otro repositorio).

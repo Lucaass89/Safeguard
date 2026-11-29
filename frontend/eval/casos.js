@@ -9,6 +9,21 @@ export const TRANCO = {
   cantidad: 1000,
 }
 
+export const PHISHING_REAL = {
+  fuente: 'Phishing.Database',
+  fecha: '2026-11-29',
+  url: 'https://github.com/Phishing-Database/Phishing.Database (phishing-links-ACTIVE.txt)',
+  archivo: 'phishing-database-2026-11-29-1000.txt',
+  cantidad: 1000,
+}
+
+export function leerPhishingReal() {
+  return readFileSync(new URL(`./datos/${PHISHING_REAL.archivo}`, import.meta.url), 'utf8')
+    .split('\n')
+    .map((fila) => fila.trim())
+    .filter(Boolean)
+}
+
 export function leerTranco() {
   const texto = readFileSync(new URL(`./datos/tranco-${TRANCO.id}-${TRANCO.cantidad}.csv`, import.meta.url), 'utf8')
   return texto

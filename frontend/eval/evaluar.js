@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { analizar } from '../src/lib/analisis.js'
-import { construirCasos, TRANCO } from './casos.js'
+import { construirCasos, leerPhishingReal, PHISHING_REAL, TRANCO } from './casos.js'
 
 const NIVELES = ['verde', 'gris', 'amarillo', 'rojo']
 const NOMBRE = { verde: 'Sin señales', gris: 'No pudimos verificarlo', amarillo: 'Precaución', rojo: 'Peligroso' }
@@ -16,7 +16,23 @@ function senalesDe(resultado) {
   return (resultado?.senales ?? []).filter((senal) => senal.puntos > 0).sort((a, b) => b.puntos - a.puntos)
 }
 
-export function evaluar(casos = construirCasos()) {
+export function evaluarReal(urls = leerPhishingReal()) {
+  const filas = urls.map((url) => {
+    const resultado = analizar(url)
+    return { url, nivel: resultado?.nivel ?? SIN_VEREDICTO, senales: senalesDe(resultado).map((senal) => senal.id) }
+  })
+  const porNivelReal = Object.fromEntries([...NIVELES, SIN_VEREDICTO].map((nivel) => [nivel, filas.filter((fila) => fila.nivel === nivel).length]))
+  return {
+    casos: filas.length,
+    porNivel: porNivelReal,
+    deteccion: tasa(filas.filter((fila) => DETECTA.has(fila.nivel)).length, filas.length),
+    sinVerificar: tasa(porNivelReal.gris, filas.length),
+    sinSenales: tasa(porNivelReal.verde + porNivelReal[SIN_VEREDICTO], filas.length),
+    filas,
+  }
+}
+
+export function evaluar(casos = construirCasos(), real = evaluarReal()) {
   const filas = casos.map((caso) => {
     const resultado = analizar(caso.url)
     return {
@@ -61,6 +77,7 @@ export function evaluar(casos = construirCasos()) {
     violaciones,
     fueraDeLoEsperado,
     marcaEquivocada,
+    real,
   }
 }
 
@@ -76,6 +93,11 @@ export function verificarUmbrales(resultado, umbrales) {
   if (tasas.maliciososSinVerificar > umbrales.maliciososSinVerificarMax) {
     fallas.push(
       `Maliciosos sin verificar ${porciento(tasas.maliciososSinVerificar)}: el máximo es ${porciento(umbrales.maliciososSinVerificarMax)}.`,
+    )
+  }
+  if (umbrales.deteccionRealMin !== undefined && resultado.real && resultado.real.deteccion < umbrales.deteccionRealMin) {
+    fallas.push(
+      `Detección con phishing real ${porciento(resultado.real.deteccion)}: el mínimo es ${porciento(umbrales.deteccionRealMin)}.`,
     )
   }
   for (const fila of resultado.violaciones) {
@@ -155,6 +177,24 @@ export function armarReporte(resultado, umbrales, fallas) {
     ),
     '',
     fallas.length ? `**Falla: ${fallas.length} problema(s).**\n\n${fallas.map((falla) => `- ${falla}`).join('\n')}` : '**Pasa todos los umbrales.**',
+    '',
+    '## Phishing real',
+    '',
+    `Muestra fija de ${PHISHING_REAL.cantidad} enlaces de ${PHISHING_REAL.fuente} (${PHISHING_REAL.fecha}), uno por dominio, tomados de ${PHISHING_REAL.url}.`,
+    'Son sitios reportados por terceros, no imitaciones armadas para este trabajo. Se miden aparte: no entran en las tasas de arriba.',
+    'La lista puede traer algún sitio legítimo mal reportado; no se limpió a mano.',
+    '',
+    tabla(
+      ['Medida', 'Valor', 'Umbral'],
+      [
+        ['Casos', resultado.real.casos, ''],
+        ['Detección (Precaución o Peligroso)', porciento(resultado.real.deteccion), umbrales.deteccionRealMin === undefined ? '' : `≥ ${porciento(umbrales.deteccionRealMin)}`],
+        ['No pudimos verificarlo', porciento(resultado.real.sinVerificar), ''],
+        ['Sin señales', porciento(resultado.real.sinSenales), ''],
+      ],
+    ),
+    '',
+    tabla(columnas, [porNivel(resultado.real.filas)]),
     '',
     '## Matriz de confusión',
     '',
@@ -248,6 +288,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(`Casos: ${resultado.totales.casos} (${resultado.totales.legitimos} legítimos, ${resultado.totales.maliciosos} maliciosos)`)
   console.log(`Falsos positivos: ${porciento(tasas.falsosPositivos)} (máximo ${porciento(umbrales.falsosPositivosMax)})`)
   console.log(`Detección: ${porciento(tasas.deteccion)} (mínimo ${porciento(umbrales.deteccionMin)})`)
+  console.log(`Phishing real: ${porciento(resultado.real.deteccion)} detectado (mínimo ${porciento(umbrales.deteccionRealMin)})`)
   console.log(`Maliciosos sin verificar: ${porciento(tasas.maliciososSinVerificar)} (máximo ${porciento(umbrales.maliciososSinVerificarMax)})`)
   console.log('Reporte: eval/reporte.md')
   if (fallas.length) {

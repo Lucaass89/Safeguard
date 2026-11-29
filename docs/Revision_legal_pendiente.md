@@ -1,0 +1,53 @@
+# Revisión legal pendiente
+
+Estado al 29/11/2026: **pendiente**. Ningún abogado revisó todavía los Términos (`/terminos`), la Privacidad
+(`/privacidad`) ni el convenio de piloto (`frontend/public/convenio-piloto-safeguard.pdf`). La revisión es
+requisito antes de cobrar a una organización. Esta lista no es asesoramiento legal: junta lo que hace el producto
+para que quien revise sepa qué mirar.
+
+## Qué hace el producto con los datos
+
+- PhishGuard guarda de cada persona del equipo el nombre, el correo, el área y el resultado de la simulación:
+  si abrió la página, si tocó el botón, si envió el formulario (sin el texto escrito), si terminó la lección.
+- Quien administra ve esos resultados con nombre, en el tablero y en el informe.
+- SafeLink guarda lo que revisa una persona con cuenta (enlace, color y motivo) y sus reportes.
+- "Cuidar a un familiar" avisa al celular de quien cuida cuando la persona cuidada guarda un análisis rojo.
+- Las notificaciones usan Firebase Cloud Messaging (Google).
+- Al crear la cuenta o cambiar la contraseña, se consultan en Have I Been Pwned los primeros 5 caracteres de la
+  huella SHA-1 de la contraseña.
+- Los datos se guardan en Supabase y el sitio está en Vercel, con servidores fuera de la Argentina.
+- Los datos no se borran solos: hoy quien administra borra a la persona y la campaña a mano. El plazo previsto es
+  de 12 meses desde el cierre de la campaña.
+- El cobro es con Mercado Pago, en pesos, en un pago único del primer mes. No se renueva solo.
+
+## Preguntas para el abogado
+
+1. **Ley 25.326.**
+   - ¿Está bien planteado que la organización es la responsable de los datos y SafeGuard la encargada del
+     tratamiento?
+   - ¿Hace falta inscribir alguna base de datos ante la AAIP?
+   - ¿Cómo se informa la transferencia internacional a Supabase, Vercel y Google?
+2. **Relación laboral.**
+   - ¿Alcanza con que la organización avise "por un medio interno" que hace simulaciones?
+   - ¿Hace falta un consentimiento de cada persona, o una cláusula en el reglamento interno?
+   - ¿Qué límites marca la Ley de Contrato de Trabajo para estos controles?
+3. **Uso de marcas en las plantillas.** Las plantillas muestran ARCA, bancos, Mercado Libre, OCA y Correo Argentino.
+   - ¿El aviso de ejercicio y no usar sus dominios alcanzan?
+   - ¿Conviene cambiar a marcas genéricas?
+4. **Ley 26.388.** ¿El convenio firmado con la organización cubre bien la autorización para mandar mensajes que imitan
+   un engaño?
+5. **Defensa del Consumidor.** SafeLink es gratis para personas y PhishGuard se vende a organizaciones.
+   - ¿Aplica la Ley 24.240?
+   - ¿Hace falta el botón de arrepentimiento en la compra?
+6. **Responsabilidad.** ¿Son válidas las cláusulas de "se entrega tal como está" y la falta de garantía de que no
+   haya un incidente real?
+7. **Cobro.**
+   - ¿Qué condición fiscal hace falta para cobrar y facturar?
+   - ¿Qué tienen que decir los términos sobre precio, renovación y baja?
+8. **Plazo de conservación.** ¿Son razonables los 12 meses? ¿Debe borrarse de forma automática antes de cobrar?
+9. **Menores.** Los términos excluyen estudiantes y menores de las campañas. ¿Alcanza para una institución educativa?
+
+## Cuando esté hecha
+
+Anotar acá la fecha, quién revisó y qué cambió. Actualizar los textos de `Terminos.jsx`, `Privacidad.jsx` y el
+convenio. En la Propuesta, sacar la frase que dice que la revisión está pendiente.
