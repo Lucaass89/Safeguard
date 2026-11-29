@@ -13,6 +13,7 @@ const DIFICULTAD = {
 const CATEGORIA = {
   BANCO: 'Banco',
   ORGANISMO: 'Organismo público',
+  TIENDA: 'Compras',
   MERCADOLIBRE: 'Compras',
   RRHH: 'Recursos humanos',
   COLEGIO: 'Colegio',

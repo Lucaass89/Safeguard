@@ -13,7 +13,7 @@ export const funciones = {
     muestra: {
       etiqueta: 'Correo de prueba',
       entrada: [
-        ['De', 'Banco Nación <avisos@...>'],
+        ['De', 'Banco Aurora <avisos@...>'],
         ['Asunto', 'Validá tu cuenta antes de las 18 h'],
       ],
       color: 'amarillo',
@@ -21,7 +21,7 @@ export const funciones = {
       motivos: ['12 personas lo recibieron.', '3 tocaron el enlace y ya vieron la explicación.'],
     },
     pasos: [
-      ['Elegís la plantilla', 'Hay modelos en español: banco, ARCA, envío, colegio, Mercado Libre y más. Cada uno trae el texto y la página de prueba.'],
+      ['Elegís la plantilla', 'Hay modelos en español: banco, organismo fiscal, envío, colegio, tienda y más, con marcas ficticias. Cada uno trae el texto y la página de prueba.'],
       ['Elegís el canal', 'Correo, WhatsApp o SMS. El correo llega a la bandeja de cada persona como un mensaje común.'],
       ['Elegís a quién', 'Marcás personas de tu lista o pedís una cantidad al azar, para que nadie sepa de antemano a quién le toca.'],
       ['Seguís los resultados', 'En el tablero ves quién lo abrió, quién tocó el enlace y quién cargó datos. Cada caída queda en el historial.'],
