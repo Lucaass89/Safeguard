@@ -20,6 +20,19 @@ para que quien revise sepa qué mirar.
   de 12 meses desde el cierre de la campaña.
 - El cobro es con Mercado Pago, en pesos, en un pago único del primer mes. No se renueva solo.
 
+## Lo que ya se corrigió sin abogado
+
+El 29/11/2026 se completó la Privacidad (`/privacidad`, sección 7) con datos que el sistema ya cumplía pero el texto
+no decía:
+
+- La base y las funciones están en Supabase, en Estados Unidos (us-west-2). El sitio está en Vercel. También se
+  nombran Firebase y Mercado Pago.
+- Cómo pedir ver, corregir o borrar los datos, y el borrado de la cuenta desde Perfil.
+- El derecho de acceso gratuito cada seis meses (artículo 14, inciso 3 de la Ley 25.326).
+- La leyenda de la Agencia de Acceso a la Información Pública como órgano de control.
+
+Eso no reemplaza la revisión: el abogado tiene que confirmar si está bien redactado y si falta algo.
+
 ## Preguntas para el abogado
 
 1. **Ley 25.326.**

@@ -1,36 +1,10 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts'
 import { cuentaDeServicio, enviarAvisos } from './fcm.ts'
+import { configCorreo, mandarCorreo } from '../_shared/correo.ts'
 import { conCors, demasiados, ipDe, pasaLimite } from '../_shared/seguridad.ts'
 
 const cors = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
-
-function credencialesGmail() {
-  const user = Deno.env.get('GMAIL_USER') ?? ''
-  const pass = (Deno.env.get('GMAIL_APP_PASSWORD') ?? '').replace(/\s/g, '')
-  if (!user || !pass) return null
-  return { user, pass }
-}
-
-async function mandarGmail(
-  cred: { user: string; pass: string },
-  para: string,
-  subject: string,
-  content: string,
-  html: string,
-) {
-  const client = new SMTPClient({
-    connection: {
-      hostname: 'smtp.gmail.com',
-      port: 465,
-      tls: true,
-      auth: { username: cred.user, password: cred.pass },
-    },
-  })
-  await client.send({ from: cred.user, to: para, subject, content, html })
-  await client.close()
 }
 
 function json(body: unknown, status = 200) {
@@ -175,8 +149,8 @@ Deno.serve(conCors(async (req) => {
 
   const enArea = (gente ?? []).filter((fila) => areaDe(fila.departamento) === area).length
 
-  const cred = credencialesGmail()
-  if (!cred) {
+  const correo = configCorreo()
+  if (!correo) {
     if (alCelular > 0) return json({ ok: true, aviso: 'enviado' })
     await soltar()
     return json({ ok: false, error: 'Falta el correo para avisar' }, 500)
@@ -201,13 +175,13 @@ Deno.serve(conCors(async (req) => {
   let enviados = 0
   try {
     for (const para of destinatarios) {
-      await mandarGmail(
-        cred,
+      await mandarCorreo(correo, {
+        nombre: 'PhishGuard',
         para,
-        `PhishGuard: ${persona.nombre} tocó el enlace`,
+        asunto: `PhishGuard: ${persona.nombre} tocó el enlace`,
         texto,
         html,
-      )
+      })
       enviados += 1
     }
   } catch (e) {

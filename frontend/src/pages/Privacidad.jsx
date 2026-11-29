@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { EnCorto, Indice, Seccion } from '../components/Legal.jsx'
 import Marco from '../components/Marco.jsx'
+import { CONTACTO } from '../lib/contacto.js'
 import './Legal.css'
 
 const EN_CORTO = [
@@ -10,6 +11,7 @@ const EN_CORTO = [
   'Reportar un error manda datos solo si lo tocás y elegís qué está mal.',
   'Con cuenta se guarda el resultado de cada revisión; el texto de un WhatsApp queda solo en tu dispositivo.',
   'En PhishGuard se registra qué pasó en la simulación, nunca lo que la persona escribió.',
+  'Los datos se guardan en servidores de Estados Unidos. Podés pedir verlos, corregirlos o borrarlos.',
 ]
 
 const INDICE = [
@@ -20,6 +22,7 @@ const INDICE = [
   ['estafa-o-real', '¿Estafa o real?: qué se guarda'],
   ['phishguard', 'PhishGuard: qué se registra'],
   ['contrasena', 'Tu contraseña'],
+  ['derechos', 'Dónde están los datos y tus derechos'],
 ]
 
 function Privacidad() {
@@ -192,6 +195,25 @@ function Privacidad() {
                 Si la contraseña aparece en filtraciones de otros sitios, te pedimos otra. Si el servicio no responde,
                 la cuenta se crea igual. La contraseña tiene que tener al menos 8 caracteres y la guarda Supabase, no
                 SafeGuard.
+              </p>
+            </Seccion>
+
+            <Seccion id="derechos" numero={7} titulo="Dónde están los datos y tus derechos">
+              <p>
+                La base de datos y las funciones están en Supabase, en servidores de Estados Unidos (región us-west-2).
+                El sitio se sirve desde Vercel. Los avisos al celular pasan por Firebase Cloud Messaging (Google) y los
+                pagos, por Mercado Pago.
+              </p>
+              <p>
+                Podés pedir ver, corregir o borrar tus datos escribiendo a <a href={`mailto:${CONTACTO.correo}`}>{CONTACTO.correo}</a>.
+                Con cuenta, también podés borrarla desde Perfil. En PhishGuard la
+                responsable de los datos del equipo es la organización: SafeGuard responde el pedido junto con ella.
+              </p>
+              <p>
+                Tenés derecho a acceder a tus datos en forma gratuita cada seis meses, salvo que acredites un interés
+                legítimo para hacerlo antes (artículo 14, inciso 3 de la Ley 25.326). La Agencia de Acceso a la
+                Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y los reclamos de quienes
+                vean afectados sus derechos por no cumplirse las normas sobre protección de datos personales.
               </p>
             </Seccion>
 
