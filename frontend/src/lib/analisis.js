@@ -11,6 +11,9 @@ import { nivelPorPuntaje, nuevaSenal, pesoConTope, PUNTAJE, puntajeFinal } from 
 
 export { marcaEnTexto }
 
+const CMS_ESCONDIDO = /\/wp-(?:admin|content|includes)\/.+\/./i
+const ARCHIVO_DE_MEDIOS = /\.(?:jpe?g|png|gif|webp|svg|ico|css|js|woff2?|ttf|mp4|mp3|pdf|zip)$/i
+
 const TLD_BARATOS = new Set([
   'xyz',
   'top',
@@ -664,6 +667,16 @@ export function analizar(entrada) {
     )
   } else if (!oficial && /\.(html|htm|svg)(?=$|[?#])/i.test(url.pathname)) {
     sumar('pagina_suelta', 16, 'Abre una página suelta, no el sitio de siempre.', 'debil', 'debiles')
+  }
+
+  if (!oficial && CMS_ESCONDIDO.test(url.pathname) && !ARCHIVO_DE_MEDIOS.test(url.pathname)) {
+    sumar(
+      'pagina_en_cms',
+      22,
+      'La página está escondida adentro de las carpetas internas de un WordPress. Así se esconden las páginas truchas en sitios hackeados.',
+      'media',
+      'pagina',
+    )
   }
 
   if ([...url.searchParams.values()].some((valor) => /^[A-Za-z0-9+/_=-]{48,}$/.test(valor))) {

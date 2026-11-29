@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { REGRESIONES, typosquats } from '../../eval/casos.js'
-import { evaluar, leerUmbrales, verificarUmbrales } from '../../eval/evaluar.js'
+import { evaluar, evaluarReal, leerUmbrales, verificarUmbrales } from '../../eval/evaluar.js'
 import { analizar } from './analisis.js'
 
 describe('regresiones', () => {
@@ -39,12 +39,44 @@ describe('set de evaluación', () => {
     assert.equal(verificarUmbrales(resultado, estricto).length, 3)
   })
 
+  test('la muestra de phishing real se mide aparte y tiene su umbral', () => {
+    assert.equal(resultado.real.casos, 1000)
+    assert.equal(resultado.totales.casos, resultado.filas.length)
+    const fallas = verificarUmbrales(resultado, { ...leerUmbrales(), deteccionRealMin: 1 })
+    assert.equal(fallas.length, 1)
+    assert.match(fallas[0], /phishing real/)
+  })
+
+  test('evaluarReal cuenta cada nivel', () => {
+    const real = evaluarReal(['https://www.google.com/', 'http://mercadolibre.pagos-seguridad.click/premio'])
+    assert.equal(real.casos, 2)
+    assert.equal(real.deteccion, 0.5)
+    assert.equal(real.porNivel.verde, 1)
+  })
+
   test('cada veredicto con puntos dice qué señal los sumó', () => {
     const sinSenal = resultado.filas.filter((fila) => fila.puntuacion > 0 && fila.senales.length === 0)
     assert.deepEqual(
       sinSenal.map((fila) => fila.url),
       [],
     )
+  })
+})
+
+describe('señales del phishing real', () => {
+  test('una página escondida en las carpetas de WordPress suma', () => {
+    const resultado = analizar('https://usgolfteacherscup.com/wp-admin/ionx/v1/index.html')
+    assert.ok(resultado.senales.some((senal) => senal.id === 'pagina_en_cms'))
+    assert.notEqual(resultado.nivel, 'verde')
+  })
+
+  test('una foto subida a WordPress no suma', () => {
+    const resultado = analizar('https://www.ejemplo.com.ar/wp-content/uploads/2026/05/foto.jpg')
+    assert.ok(!resultado.senales.some((senal) => senal.id === 'pagina_en_cms'))
+  })
+
+  test('un sitio armado en un servicio de páginas gratis no sale como Sin señales', () => {
+    assert.equal(analizar('https://alguien.webflow.io/').nivel, 'gris')
   })
 })
 

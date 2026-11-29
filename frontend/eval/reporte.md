@@ -16,23 +16,40 @@ Legítimos de Tranco: top 1000 de la lista V354N (2026-11-01), https://tranco-li
 | Falsos positivos (legítimo en Precaución o Peligroso) | 3.23 % | ≤ 3.24 % |
 | Detección (malicioso en Precaución o Peligroso) | 99.54 % | ≥ 99.54 % |
 | Maliciosos en No pudimos verificarlo | 0.46 % | ≤ 0.46 % |
-| Legítimos en No pudimos verificarlo | 6.01 % |  |
+| Legítimos en No pudimos verificarlo | 6.19 % |  |
 | Imitaciones de marca en Sin señales (regla dura) | 0 | = 0 |
 
 **Pasa todos los umbrales.**
+
+## Phishing real
+
+Muestra fija de 1000 enlaces de Phishing.Database (2026-11-29), uno por dominio, tomados de https://github.com/Phishing-Database/Phishing.Database (phishing-links-ACTIVE.txt).
+Son sitios reportados por terceros, no imitaciones armadas para este trabajo. Se miden aparte: no entran en las tasas de arriba.
+La lista puede traer algún sitio legítimo mal reportado; no se limpió a mano.
+
+| Medida | Valor | Umbral |
+| --- | --- | --- |
+| Casos | 1000 |  |
+| Detección (Precaución o Peligroso) | 41.80 % | ≥ 41.80 % |
+| No pudimos verificarlo | 17.20 % |  |
+| Sin señales | 41.00 % |  |
+
+| verde (Sin señales) | gris (No pudimos verificarlo) | amarillo (Precaución) | rojo (Peligroso) |
+| --- | --- | --- | --- |
+| 410 | 172 | 366 | 52 |
 
 ## Matriz de confusión
 
 | Esperado | verde (Sin señales) | gris (No pudimos verificarlo) | amarillo (Precaución) | rojo (Peligroso) |
 | --- | --- | --- | --- | --- |
-| legitimo | 1011 | 67 | 36 | 0 |
+| legitimo | 1009 | 69 | 36 | 0 |
 | malicioso | 0 | 10 | 727 | 1444 |
 
 ## Por categoría
 
 | Esperado | Categoría | Casos | verde | gris | amarillo | rojo |
 | --- | --- | --- | --- | --- | --- | --- |
-| legitimo | tranco | 1000 | 909 | 55 | 36 | 0 |
+| legitimo | tranco | 1000 | 907 | 57 | 36 | 0 |
 | legitimo | argentino | 58 | 58 | 0 | 0 | 0 |
 | legitimo | url-larga | 12 | 12 | 0 | 0 | 0 |
 | legitimo | mapas | 6 | 4 | 2 | 0 | 0 |
