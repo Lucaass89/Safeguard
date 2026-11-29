@@ -1,6 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
-import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { configCorreo, errorCorreo, FALTA_CORREO, mandarCorreo } from '../_shared/correo.ts'
 import { conCors, pasaLimite } from '../_shared/seguridad.ts'
 
 const corsHeaders = {
@@ -88,54 +88,6 @@ function correoTexto(plantilla: Plantilla | null, link: string) {
   return `${crudo}\n\n${link}`
 }
 
-function credencialesGmail() {
-  const usuario = (Deno.env.get('GMAIL_USER') ?? '').trim()
-  const clave = (Deno.env.get('GMAIL_APP_PASSWORD') ?? '').replaceAll(/\s/g, '')
-  return { usuario, clave }
-}
-
-function errorGmail(error: unknown) {
-  const crudo = error instanceof Error ? error.message : 'Gmail rechazó el correo'
-  if (/535|BadCredentials|Username and Password not accepted|Invalid login/i.test(crudo)) {
-    return 'Gmail rechazó la contraseña de aplicación. Revisá GMAIL_USER y GMAIL_APP_PASSWORD en Supabase → Edge Functions → Secrets.'
-  }
-  return crudo
-}
-
-async function mandarGmail(
-  from: string,
-  to: string,
-  subject: string,
-  html: string,
-  text: string,
-  replyTo: string,
-) {
-  const { usuario, clave } = credencialesGmail()
-  const client = new SMTPClient({
-    connection: {
-      hostname: 'smtp.gmail.com',
-      port: 465,
-      tls: true,
-      auth: {
-        username: usuario,
-        password: clave,
-      },
-    },
-  })
-  try {
-    await client.send({
-      from,
-      to,
-      replyTo,
-      subject,
-      content: text,
-      html,
-    })
-  } finally {
-    await client.close()
-  }
-}
-
 Deno.serve(conCors(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -197,14 +149,8 @@ Deno.serve(conCors(async (req) => {
         .eq('campana_id', campanaId),
     ])
 
-    const { usuario, clave } = credencialesGmail()
-    if (!usuario || !clave) {
-      return json({
-        ok: false,
-        error:
-          'Faltan los secretos GMAIL_USER y GMAIL_APP_PASSWORD en Supabase → Edge Functions → Secrets.',
-      })
-    }
+    const correo = configCorreo()
+    if (!correo) return json({ ok: false, error: FALTA_CORREO })
 
     const personas = (eventos ?? []).map(
       (ev: {
@@ -230,25 +176,24 @@ Deno.serve(conCors(async (req) => {
       }
 
       const asunto = asuntoCreible(plantilla)
-      const from = `${remitenteVisible(plantilla)} <${usuario}>`
+      const nombre = remitenteVisible(plantilla)
       let enviados = 0
       let ultimoError = ''
       const enviadosIds: string[] = []
 
       for (const persona of conMail) {
         try {
-          await mandarGmail(
-            from,
-            persona.email,
+          await mandarCorreo(correo, {
+            nombre,
+            para: persona.email,
             asunto,
-            correoHtml(plantilla, persona.sim),
-            correoTexto(plantilla, persona.sim),
-            usuario,
-          )
+            html: correoHtml(plantilla, persona.sim),
+            texto: correoTexto(plantilla, persona.sim),
+          })
           enviados += 1
           enviadosIds.push(persona.eventoId)
         } catch (error) {
-          ultimoError = errorGmail(error)
+          ultimoError = errorCorreo(error, correo)
           console.log(JSON.stringify({ destino: persona.email, campana: campanaId, ok: false }))
         }
       }
@@ -302,7 +247,6 @@ Deno.serve(conCors(async (req) => {
       ${bloques || '<p style="font-family:sans-serif">Sin destinatarios.</p>'}
     `
 
-    const from = `PhishGuard <${usuario}>`
     const asunto = `Kit de campaña: ${campana.nombre_campana}`
     const plano = [
       `Campaña ${campana.nombre_campana} por ${campana.canal}.`,
@@ -312,10 +256,10 @@ Deno.serve(conCors(async (req) => {
     ].join('\n')
 
     try {
-      await mandarGmail(from, user.email, asunto, html, plano, usuario)
+      await mandarCorreo(correo, { nombre: 'PhishGuard', para: user.email, asunto, html, texto: plano })
     } catch (error) {
       console.log(JSON.stringify({ destino: user.email, campana: campanaId, ok: false }))
-      return json({ ok: false, error: errorGmail(error) })
+      return json({ ok: false, error: errorCorreo(error, correo) })
     }
 
     console.log(JSON.stringify({ destino: user.email, campana: campanaId, ok: true }))

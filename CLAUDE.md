@@ -51,7 +51,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   (`public/convenio-piloto-safeguard.pdf`), índice fijo al costado, "En corto" con tildes y las secciones numeradas.
   **Privacidad** (`/privacidad`, `pages/Privacidad.jsx`) usa el mismo diseño, con "En corto" armado solo con lo que dice
   el texto. Las dos comparten `Legal.css` (prefijo `lg-`) y `components/Legal.jsx` (`Seccion`, `Indice`, `EnCorto`, `Marca`).
-  Cambiar el diseño no cambia el texto legal; si cambia lo que hace el código con los datos, hay que actualizar Privacidad.
+  La sección 7 de Privacidad dice dónde están los datos (Supabase en us-west-2, Vercel, Firebase, Mercado Pago), cómo
+  ejercer los derechos y la leyenda de la AAIP. Cambiar el diseño no cambia el texto legal; si cambia lo que hace el código con los datos, hay que actualizar Privacidad.
 
 ## Estructura del repo
 
@@ -168,6 +169,9 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   que "Minimum password length" en Supabase) y se consulta Have I Been Pwned por rango (solo 5 caracteres de la huella
   SHA-1); si aparece filtrada se pide otra. La protección de Supabase contra contraseñas filtradas es del plan Pro. Para
   entrar se siguen aceptando las de 6 o 7 caracteres que ya existían.
+- Correo: `phishguard-avisar-campana` y `phishguard-avisar-caida` mandan con `_shared/correo.ts`. Si están los
+  secretos `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` y `SMTP_FROM` (y `SMTP_PORT` opcional) usa ese servidor; si no,
+  Gmail (`GMAIL_USER`, `GMAIL_APP_PASSWORD`). Al publicarlas con el MCP hay que subir también `../_shared/correo.ts`.
 - Secretos: solo en Supabase (funciones), GitHub (firma y FCM) y Vercel. En el repo van únicamente la clave publishable y
   el `google-services.json` de Firebase, que son públicos por diseño.
 
@@ -208,5 +212,5 @@ lleva su estado: "Implementada", "Implementada en el repositorio, falta aplicarl
 el ERS y los casos de prueba sigan coincidiendo, incluidos los conteos de pruebas y commits que cita el anexo
 (tag `entrega-tfc`). La revisión de un abogado sobre los términos y el convenio está pendiente
 (`docs/Revision_legal_pendiente.md`), y el dominio propio de envío con SPF, DKIM y DMARC es requisito antes del primer
-cliente pago. Al 16/11/2026 todas las migraciones del repo están aplicadas en la base publicada; las nuevas se
+cliente pago (`docs/Dominio_de_envio.md`). Al 16/11/2026 todas las migraciones del repo están aplicadas en la base publicada; las nuevas se
 aplican a mano o con el MCP de Supabase (la integración de Supabase apunta a otro repositorio).
