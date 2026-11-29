@@ -25,14 +25,7 @@ function json(cuerpo: unknown, status = 200) {
   })
 }
 
-async function tokenMercadoPago() {
-  const desdeEntorno = (
-    Deno.env.get('MERCADO_PAGO_ACCESS_TOKEN') ??
-    Deno.env.get('MP_ACCESS_TOKEN') ??
-    ''
-  ).trim()
-  if (desdeEntorno) return desdeEntorno
-
+async function tokenDelVault() {
   const dbUrl = Deno.env.get('SUPABASE_DB_URL')
   if (!dbUrl) return ''
 
@@ -50,6 +43,12 @@ async function tokenMercadoPago() {
   } finally {
     await sql.end({ timeout: 2 })
   }
+}
+
+async function tokenMercadoPago() {
+  const delVault = await tokenDelVault()
+  if (delVault) return delVault
+  return (Deno.env.get('MERCADO_PAGO_ACCESS_TOKEN') ?? Deno.env.get('MP_ACCESS_TOKEN') ?? '').trim()
 }
 
 function esCheckoutReal(valor: string) {
