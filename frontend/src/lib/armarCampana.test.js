@@ -17,6 +17,7 @@ describe('textos de plantilla', () => {
     assert.equal(etiquetaDificultad('raro'), 'Intermedia')
     assert.equal(etiquetaCategoria('BANCO'), 'Banco')
     assert.equal(etiquetaCategoria('BANCO', 'algo.com'), 'Engaño real visto en SafeLink')
+    assert.equal(etiquetaCategoria('TIENDA'), 'Compras')
   })
 
   test('la vista previa saca el HTML, cambia el enlace y recorta', () => {

@@ -28,7 +28,7 @@ const incluye = [
   ['aviso', 'Aviso en el momento', 'Te llega un correo corto cuando alguien toca el enlace.'],
   ['informe', 'Informe', 'Quién tocó el enlace, quién se capacitó y quién mejoró. Se guarda o se imprime.'],
   ['personas', 'Tu equipo', 'Sumás o sacás personas de a una o con una planilla de Excel, separadas por área.'],
-  ['plantillas', 'Mensajes listos', 'Bancos, ARCA, colegios, envíos y Mercado Libre, escritos como llegan en Argentina.'],
+  ['plantillas', 'Mensajes listos', 'Bancos, organismos, colegios, envíos y tiendas, escritos como llegan en Argentina y con marcas ficticias.'],
   ['soporte', 'Soporte en español', 'Por WhatsApp y correo, para que no te trabes en ningún paso.'],
 ]
 
