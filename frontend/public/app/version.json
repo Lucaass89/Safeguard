@@ -1,7 +1,7 @@
 {
-  "version": 6,
-  "nombre": "1.6",
-  "archivo": "/app/safeguard-1.6.apk",
-  "novedades": "SafeGuard ahora está en safeguard-ar.vercel.app. Esta versión abre la dirección nueva.",
+  "version": 7,
+  "nombre": "1.7",
+  "archivo": "/app/safeguard-1.7.apk",
+  "novedades": "Tu sesión y tus datos ya no se copian en la copia de seguridad de Android.",
   "firmaDesde": 4
 }
