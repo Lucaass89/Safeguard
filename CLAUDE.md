@@ -101,7 +101,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   Para publicar una versión: subir `versionCode`/`versionName` en `android/app/build.gradle.kts` y el número de
   `SafeGuardApp/N` en `MainActivity`, compilar, copiar el APK a `public/app/` y actualizar `version.json`.
   `firmaDesde` en `version.json` (hoy 4) hace que solo a quien tiene una versión anterior a la firma propia se le pida
-  desinstalar (`hayQueDesinstalar`). En el código la última es la 1.7 (`versionCode` 8, `SafeGuardApp/7`), que deja la sesión y los datos fuera de la copia de seguridad de Android; `version.json` sigue en la 1.6 hasta que se suba el APK firmado de la 1.7.
+  desinstalar (`hayQueDesinstalar`). En el código la última es la 1.7 (`versionCode` 8, `SafeGuardApp/7`), que deja la sesión y los datos fuera de la copia de seguridad de Android, y `version.json` ya apunta a `safeguard-1.7.apk`.
   Firma: desde la 1.4 todas las versiones se firman con la clave de publicación propia (alias `safeguard`, huella SHA-256
   `26:BE:D1:08:…:44:B0:63`). La clave no está en el repo: está en los secretos de GitHub `SG_FIRMA_BASE64` (el `.jks` en
   base64) y `SG_FIRMA_CLAVE`, y la guarda el equipo. `.github/workflows/android-apk.yml` compila el APK firmado

@@ -45,7 +45,8 @@ describe('qué versión tenés', () => {
   test('nombra la versión instalada', () => {
     assert.equal(nombreInstalada(2), '1.1 o 1.2')
     assert.equal(nombreInstalada(4), '1.4')
-    assert.equal(nombreInstalada(7), '7')
+    assert.equal(nombreInstalada(7), '1.7')
+    assert.equal(nombreInstalada(8), '8')
     assert.equal(nombreInstalada(0), 'desconocida')
   })
 
