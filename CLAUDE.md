@@ -212,5 +212,5 @@ lleva su estado: "Implementada", "Implementada en el repositorio, falta aplicarl
 el ERS y los casos de prueba sigan coincidiendo, incluidos los conteos de pruebas y commits que cita el anexo
 (tag `entrega-tfc`). La revisión de un abogado sobre los términos y el convenio está pendiente
 (`docs/Revision_legal_pendiente.md`), y el dominio propio de envío con SPF, DKIM y DMARC es requisito antes del primer
-cliente pago (`docs/Dominio_de_envio.md`). Al 16/11/2026 todas las migraciones del repo están aplicadas en la base publicada; las nuevas se
+cliente pago (`docs/Dominio_de_envio.md`). Al 2/12/2026 todas las migraciones del repo están aplicadas en la base publicada; las nuevas se
 aplican a mano o con el MCP de Supabase (la integración de Supabase apunta a otro repositorio).
