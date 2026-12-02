@@ -1,0 +1,22 @@
+SafeGuard, RNF-W-03 y RNF-W-07 (caso de prueba CP-13): extensión de Chrome en Chromium
+Fecha: 2 de diciembre de 2026
+Navegador: Chromium 158.0.8127.36, sin interfaz, con Playwright.
+Extensión: versión 0.4.4 del repositorio, cargada sin empaquetar (la misma que arma npm run extension:zip).
+Método: Playwright abre Chromium con la extensión y visita https://safeguard-ar.vercel.app. Después se repite con las
+llamadas a Supabase cortadas.
+
+Con conexión:
+  El service worker (background.js) se registró y la ventana (popup.html) abrió sin errores.
+  Página cargada en 0,8 s, la navegación no se cortó.
+  Título del ícono: SafeLink · Gris · safeguard-ar.vercel.app
+  Ventana: "Gris: no lo podemos revisar. vercel.app es un sitio conocido, pero el contenido lo creó otra persona."
+
+Sin conexión con Supabase:
+  Página cargada en 0,7 s, la navegación no se cortó.
+  Título del ícono: SafeLink · Gris · safeguard-ar.vercel.app
+  Aviso: "No se pudo bajar la lista de dominios denunciados. El color sale de la dirección."
+
+Captura: docs/evidencia/CP-13-extension.png
+Script: docs/evidencia/prueba-extension-chromium.cjs
+
+Corrida anterior: 21 de noviembre de 2026, versión 0.4.1, en https://safeguardd.vercel.app, con el mismo resultado.

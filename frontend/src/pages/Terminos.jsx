@@ -17,7 +17,8 @@ const NO_HACE = [
   'No guarda lo que alguien escribe en una pantalla de clave o de pago.',
   'No entra a correos, cuentas ni sistemas reales de la organización.',
   'No suplanta a una persona real del equipo sin autorización escrita.',
-  'No usa como anzuelo despidos, sanciones, plata, salud, fallecimientos ni datos sensibles. Las plantillas del ejercicio usan el nombre de ARCA, Mercado Libre, OCA y Correo Argentino. El mensaje no sale de esas organizaciones.',
+  'No usa marcas reales de bancos, organismos públicos ni empresas: las plantillas usan marcas ficticias o genéricas.',
+  'No usa como anzuelo despidos, sanciones, aumentos, premios ni beneficios económicos, salud, fallecimientos ni datos sensibles. Algunas plantillas hablan de una compra, una cuota o una tasa, como los engaños reales, pero nunca cobran ni piden plata de verdad.',
 ]
 
 const INDICE = [

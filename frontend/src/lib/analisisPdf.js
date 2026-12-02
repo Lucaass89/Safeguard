@@ -16,7 +16,7 @@ export function inspeccionarBytes(datos) {
     launch: /\/Launch\b/.test(texto),
     embebido: /\/EmbeddedFile\b/.test(texto),
     envio: /\/SubmitForm\b|\/XFA\b/.test(texto),
-    automatico: /\/AA\b|\/OpenAction\b/.test(texto),
+    automatico: /\/AA\b|\/OpenAction\s*(?:<<|\d+\s+\d+\s+R)/.test(texto),
     otroArchivo: /\/GoToR\b/.test(texto),
     richMedia: /\/RichMedia\b/.test(texto),
     cifrado: /\/Encrypt\b/.test(texto),

@@ -1,0 +1,15 @@
+SafeGuard, casos de prueba CP-33, CP-34 y CP-39 repetidos con el arreglo
+Fecha: 2 de diciembre de 2026
+Código: rama claude/loving-faraday-m7kby9 (main con la rama de marcas ficticias y arreglos fusionada), servida en local
+con npm run dev y conectada a la base y a las funciones publicadas.
+Cómo: Playwright, Pixel 7 emulado con la identificación SafeGuardApp/7, pantalla SafeLink, sin cuenta.
+Script: docs/evidencia/prueba-cp-33-34-39.cjs (necesita npm run dev en el puerto 5179).
+
+CP-33, WhatsApp que pide el código (bit.ly/3xYzAbc): Peligroso. El servidor no puede seguir el enlace y el nivel ya no baja.
+CP-34, correo con SPF, DKIM y DMARC en fail y remitente de otro dominio: Peligroso, con "DMARC falló", "SPF falló",
+  "La firma DKIM no coincide" y 9 motivos más.
+CP-39, factura_prueba.pdf (JavaScript al abrir y enlace a mercadolibre-pagos.xyz): Peligroso.
+CP-39, convenio-piloto-safeguard.pdf: Sin señales de riesgo (abrir en la página 1 ya no cuenta como acción automática).
+
+Capturas: CP-33.png, CP-34.png, CP-39-factura.png y CP-39-convenio.png.
+El 28/11/2026, en el sitio publicado sin el arreglo, los tres casos bajaban a Precaución.
