@@ -10,6 +10,7 @@
     "dev": "vite",
     "build": "npm run eval && vite build && node scripts/paginas/armar.mjs",
     "eval": "node eval/evaluar.js",
+    "eval:legibilidad": "node eval/legibilidad.js",
     "eval:urls": "node eval/evaluar_urls.js",
     "eval:faro": "node eval/evaluar_faro.js",
     "extension": "vite build --config vite.extension.config.js",

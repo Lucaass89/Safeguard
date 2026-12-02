@@ -1,6 +1,18 @@
 SafeGuard, pruebas automáticas del frontend
-Fecha: 7 de noviembre de 2026
-Comando: npm test
-Resultado: 294 pruebas, 0 fallas
-Commit de referencia: 8035859
-La prueba de la nómina (correo sin arroba) está en el árbol de trabajo y todavía no forma parte de ese commit.
+Fecha: 2 de diciembre de 2026
+Comando: npm test (node --test src/lib/*.test.js), Node 22.23
+Resultado: 570 pruebas en 104 grupos, 0 fallas
+Rama: claude/loving-faraday-m7kby9, con main y la rama de marcas ficticias y arreglos (claude/festive-cori-6ldzn5) fusionadas.
+
+Resumen de la salida:
+1..262
+# tests 570
+# suites 104
+# pass 570
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3423.409695
+
+Corrida anterior: 7 de noviembre de 2026, 294 pruebas, 0 fallas (commit 8035859).
