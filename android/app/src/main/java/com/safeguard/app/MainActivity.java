@@ -145,7 +145,7 @@ public class MainActivity extends AppCompatActivity {
         String agente = ajustes.getUserAgentString();
         if (agente != null) {
             agente = agente.replace("; wv", "");
-            if (!agente.contains("SafeGuardApp")) agente = agente + " SafeGuardApp/6";
+            if (!agente.contains("SafeGuardApp")) agente = agente + " SafeGuardApp/7";
             ajustes.setUserAgentString(agente);
         }
 
