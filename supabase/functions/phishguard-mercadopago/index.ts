@@ -160,28 +160,45 @@ function personasPagadas(pago: Record<string, unknown>, usuarioId: string): numb
 async function buscarPagoAprobado(usuarioId: string, token: string, personas: number | null) {
   const referencias = personas ? [referencia(usuarioId, personas), usuarioId] : [usuarioId]
   for (const ref of referencias) {
-    const pago = await buscarConReferencia(ref, usuarioId, token)
+    const pago = await buscarPagos(token, usuarioId, { external_reference: ref })
     if (pago) return pago
   }
-  return null
+  return await buscarPagos(token, usuarioId, {
+    range: 'date_created',
+    begin_date: 'NOW-60DAYS',
+    end_date: 'NOW',
+  })
 }
 
-async function buscarConReferencia(ref: string, usuarioId: string, token: string) {
+async function buscarPagos(token: string, usuarioId: string, filtros: Record<string, string>) {
   const busqueda = new URL('https://api.mercadopago.com/v1/payments/search')
-  busqueda.searchParams.set('external_reference', ref)
+  for (const [clave, valor] of Object.entries(filtros)) busqueda.searchParams.set(clave, valor)
   busqueda.searchParams.set('status', 'approved')
   busqueda.searchParams.set('sort', 'date_created')
   busqueda.searchParams.set('criteria', 'desc')
-  busqueda.searchParams.set('limit', '20')
+  busqueda.searchParams.set('limit', '50')
 
   const respuesta = await fetch(busqueda, {
     headers: { Authorization: `Bearer ${token}` },
   })
-  if (!respuesta.ok) return null
+  if (!respuesta.ok) {
+    console.log(JSON.stringify({ busqueda: Object.keys(filtros).join(','), estado: respuesta.status }))
+    return null
+  }
 
   const cuerpo = await respuesta.json()
   const pagos: Record<string, unknown>[] = Array.isArray(cuerpo?.results) ? cuerpo.results : []
-  return pagos.find((pago) => personasPagadas(pago, usuarioId) !== null) ?? null
+  const pago = pagos.find((p) => personasPagadas(p, usuarioId) !== null) ?? null
+  const propio = pagos.find((p) => String(p.external_reference ?? '').startsWith(usuarioId))
+  console.log(JSON.stringify({
+    busqueda: Object.keys(filtros).join(','),
+    resultados: pagos.length,
+    encontrado: Boolean(pago),
+    propio: propio
+      ? { monto: propio.transaction_amount, moneda: propio.currency_id, estado: propio.status, referencia: String(propio.external_reference).slice(usuarioId.length) }
+      : null,
+  }))
+  return pago
 }
 
 async function desbloquear(usuarioId: string, pagoMp: string, personas: number, monto: number) {
