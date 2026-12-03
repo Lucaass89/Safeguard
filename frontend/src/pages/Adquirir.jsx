@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import ElegirPersonas from '../components/ElegirPersonas.jsx'
 import FormEmpresa from '../components/FormEmpresa.jsx'
 import Marco from '../components/Marco.jsx'
 import { EMPRESA_VACIA, empresaDesdeOrganizacion, guardarBorrador, leerBorrador, validarEmpresa } from '../lib/datosEmpresa.js'
 import { cargarEmpresaGuardada } from '../lib/empresaGuardada.js'
-import { recordarPersonas } from '../lib/planRecordado.js'
+import { personasRecordadas, recordarPersonas } from '../lib/planRecordado.js'
 import { formatoPesos, leerPersonas, PERSONAS_POR_DEFECTO, precioPhishguard } from '../lib/precioPhishguard.js'
 import { supabase } from '../lib/supabase.js'
 import { useSesion } from '../lib/useSesion.js'
+import { olvidarAcceso, verificarPagoPhishguard } from '../lib/verificarPago.js'
 import './Modulo.css'
 
 function esCheckoutReal(valor) {
@@ -51,9 +52,24 @@ function Adquirir() {
   const usuarioId = sesion?.user?.id ?? null
   const correo = sesion?.user?.email ?? ''
 
+  const navegar = useNavigate()
+
   useEffect(() => {
     guardarBorrador(empresa)
   }, [empresa])
+
+  useEffect(() => {
+    if (!usuarioId) return undefined
+    let activo = true
+    verificarPagoPhishguard(supabase, usuarioId, personasRecordadas(usuarioId)).then((aprobado) => {
+      if (!activo || !aprobado) return
+      olvidarAcceso(usuarioId)
+      navegar('/panel?app=phishguard', { replace: true })
+    })
+    return () => {
+      activo = false
+    }
+  }, [usuarioId, navegar])
 
   useEffect(() => {
     if (!usuarioId) return undefined

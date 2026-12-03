@@ -4,7 +4,9 @@ import ElegirApp from '../components/ElegirApp.jsx'
 import PhishGuardWeb from '../components/PhishGuardWeb.jsx'
 import { HistorialWeb, InicioSafeLinkWeb } from '../components/SafeLinkWeb.jsx'
 import { supabase } from '../lib/supabase.js'
+import { personasRecordadas } from '../lib/planRecordado.js'
 import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
+import { olvidarAcceso, verificarPagoPhishguard } from '../lib/verificarPago.js'
 import { useSesion } from '../lib/useSesion.js'
 import './Panel.css'
 
@@ -45,6 +47,23 @@ function Panel() {
     url.searchParams.delete('url')
     window.history.replaceState(null, '', `${url.pathname}${url.search}`)
   }
+
+  useEffect(() => {
+    if (acceso !== false) return undefined
+    let activo = true
+    const id = sesion.user.id
+    verificarPagoPhishguard(supabase, id, personasRecordadas(id)).then((aprobado) => {
+      if (!activo || !aprobado) return
+      const recargado = `sg-pago-recargado:${id}`
+      if (sessionStorage.getItem(recargado) === '1') return
+      sessionStorage.setItem(recargado, '1')
+      olvidarAcceso(id)
+      window.location.reload()
+    })
+    return () => {
+      activo = false
+    }
+  }, [acceso, sesion.user.id])
 
   useEffect(() => {
     let activo = true
