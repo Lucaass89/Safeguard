@@ -207,6 +207,25 @@
   color: var(--sg-text);
 }
 
+.acceso-reenviar {
+  align-self: flex-start;
+  margin: -4px 0 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.acceso-reenviar:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .sg-landing .acceso-caja {
   background: #ffffff;
   border: 1px solid #dce3ee;
