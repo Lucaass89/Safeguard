@@ -24672,6 +24672,19 @@ function enlaceDeContexto({ linkUrl = "", selectionText = "" } = {}) {
 	const [primero] = enlacesEn(String(selectionText ?? ""));
 	return primero ?? null;
 }
+var NIVELES_MARCA = ["rojo", "amarillo"];
+function marcaDeEnlace(url, indice = null) {
+	if (!esPagina(url)) return null;
+	const local = analizar(url);
+	if (!local) return null;
+	const estado = estadoDe(local, { indice });
+	if (!NIVELES_MARCA.includes(estado.nivel)) return null;
+	return {
+		nivel: estado.nivel,
+		dominio: estado.dominio,
+		motivo: estado.motivos[0] ?? ""
+	};
+}
 function enlaceAlPanel(url, sitio = SITIO) {
 	const destino = new URL("/panel/enlaces", sitio);
 	if (esPagina(url)) destino.searchParams.set("url", sinFragmento(url));
@@ -24758,4 +24771,4 @@ function barrasLogo(lado, margen = .06) {
 	}));
 }
 //#endregion
-export { HORAS_LISTA, ICONOS, LOGO, MAX_LARGO_AVISO, MAX_MOTIVOS, MAX_RECORDADAS, SITIO, TITULOS_REVISION, analizar, barrasLogo, debeAbrir, debeAvisar, dominiosARevisar, enlaceAlPanel, enlaceDeContexto, esPagina, estadoDe, iconoDe, indiceDeAmenazas, listaVigente, peorAmenaza, recordar, textoAviso, textoRevision, tituloIcono, trazosSimbolo, urlParaAbrir };
+export { HORAS_LISTA, ICONOS, LOGO, MAX_LARGO_AVISO, MAX_MOTIVOS, MAX_RECORDADAS, NIVELES_MARCA, SITIO, TITULOS_REVISION, analizar, barrasLogo, debeAbrir, debeAvisar, dominiosARevisar, enlaceAlPanel, enlaceDeContexto, esPagina, estadoDe, iconoDe, indiceDeAmenazas, listaVigente, marcaDeEnlace, peorAmenaza, recordar, textoAviso, textoRevision, tituloIcono, trazosSimbolo, urlParaAbrir };

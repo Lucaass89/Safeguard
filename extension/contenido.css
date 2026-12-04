@@ -1,0 +1,41 @@
+a.sl-link-rojo {
+  outline: 2px solid #dc2626 !important;
+  outline-offset: 1px !important;
+  border-radius: 2px !important;
+}
+
+a.sl-link-amarillo {
+  outline: 2px dashed #d97706 !important;
+  outline-offset: 1px !important;
+  border-radius: 2px !important;
+}
+
+a.sl-link-rojo::after {
+  content: ' ⛔';
+  font-size: 0.85em;
+  text-decoration: none;
+}
+
+a.sl-link-amarillo::after {
+  content: ' ⚠️';
+  font-size: 0.85em;
+  text-decoration: none;
+}
+
+.sl-tip {
+  position: fixed;
+  z-index: 2147483647;
+  max-width: 280px;
+  background: #1f2937;
+  color: #ffffff;
+  font: 13px/1.45 Arial, Helvetica, sans-serif;
+  padding: 8px 10px;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  white-space: normal;
+}
+
+.sl-tip[hidden] {
+  display: none;
+}

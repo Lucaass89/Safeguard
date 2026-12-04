@@ -24,6 +24,8 @@ import {
   enlaceDeContexto,
   textoRevision,
   TITULOS_REVISION,
+  marcaDeEnlace,
+  NIVELES_MARCA,
 } from './extension.js'
 import { SIN_ABRIR, SIN_BASE } from './veredicto.js'
 
@@ -227,4 +229,29 @@ test('el mensaje del aviso del clic derecho no se pasa de largo', () => {
   const largo = 'a'.repeat(MAX_LARGO_AVISO + 60)
   const { mensaje } = textoRevision({ nivel: 'amarillo', dominio: 'x.com', motivos: [largo] })
   assert.ok(mensaje.length <= MAX_LARGO_AVISO)
+})
+
+test('un enlace a un dominio denunciado se marca en la página', () => {
+  const indice = indiceDeAmenazas([{ dominio: 'bna-acceso.com', nivel: 'rojo', motivo: 'Denunciado por varias personas.' }])
+  const marca = marcaDeEnlace('https://bna-acceso.com/ingresar', indice)
+  assert.equal(marca.nivel, 'rojo')
+  assert.equal(marca.dominio, 'bna-acceso.com')
+  assert.ok(marca.motivo.length > 0)
+})
+
+test('un enlace limpio no se marca', () => {
+  const indice = indiceDeAmenazas([])
+  assert.equal(marcaDeEnlace('https://www.google.com/buscar?q=algo', indice), null)
+  assert.equal(marcaDeEnlace('https://mail.google.com/mail/u/0/', indice), null)
+})
+
+test('un enlace sospechoso se marca aunque no esté la lista', () => {
+  const marca = marcaDeEnlace('http://microsoft.com.seguro-login.ru/', null)
+  assert.ok(marca && NIVELES_MARCA.includes(marca.nivel))
+})
+
+test('lo que no es una página web no se marca', () => {
+  assert.equal(marcaDeEnlace('mailto:hola@banco.com'), null)
+  assert.equal(marcaDeEnlace('javascript:void(0)'), null)
+  assert.equal(marcaDeEnlace('no es una url'), null)
 })

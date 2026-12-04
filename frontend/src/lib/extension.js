@@ -133,6 +133,17 @@ export function enlaceDeContexto({ linkUrl = '', selectionText = '' } = {}) {
   return primero ?? null
 }
 
+export const NIVELES_MARCA = ['rojo', 'amarillo']
+
+export function marcaDeEnlace(url, indice = null) {
+  if (!esPagina(url)) return null
+  const local = analizar(url)
+  if (!local) return null
+  const estado = estadoDe(local, { indice })
+  if (!NIVELES_MARCA.includes(estado.nivel)) return null
+  return { nivel: estado.nivel, dominio: estado.dominio, motivo: estado.motivos[0] ?? '' }
+}
+
 export function enlaceAlPanel(url, sitio = SITIO) {
   const destino = new URL('/panel/enlaces', sitio)
   if (esPagina(url)) destino.searchParams.set('url', sinFragmento(url))

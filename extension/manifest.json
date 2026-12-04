@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SafeLink",
-  "description": "Avisa con un color si la pestaña activa parece riesgosa. No bloquea la navegación. Las páginas en verde no salen de tu compu.",
-  "version": "0.5.0",
+  "description": "Avisa con un color si la pestaña activa parece riesgosa y marca los enlaces peligrosos dentro de la página antes del clic. No bloquea la navegación. La revisión se hace en tu compu.",
+  "version": "0.6.0",
   "action": {
     "default_title": "SafeLink",
     "default_popup": "popup.html",
@@ -22,5 +22,13 @@
     "type": "module"
   },
   "permissions": ["tabs", "storage", "notifications", "contextMenus"],
-  "host_permissions": ["https://axbwxsghgxcqhjxckqcp.supabase.co/*"]
+  "host_permissions": ["https://axbwxsghgxcqhjxckqcp.supabase.co/*"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["contenido.js"],
+      "css": ["contenido.css"],
+      "run_at": "document_idle"
+    }
+  ]
 }

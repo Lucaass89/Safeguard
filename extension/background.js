@@ -12,6 +12,7 @@ import {
   estadoDe,
   indiceDeAmenazas,
   listaVigente,
+  marcaDeEnlace,
   recordar,
   textoAviso,
   textoRevision,
@@ -280,6 +281,21 @@ chrome.tabs.onActivated.addListener(({ tabId }) => {
 chrome.notifications.onClicked.addListener(abrirAnalisis)
 
 chrome.notifications.onButtonClicked.addListener((idAviso) => abrirAnalisis(idAviso))
+
+chrome.runtime.onMessage.addListener((mensaje, _emisor, responder) => {
+  if (mensaje?.tipo !== 'marcar-enlaces') return
+  listaDeAmenazas()
+    .then((indice) => {
+      const marcas = {}
+      for (const url of Array.isArray(mensaje.urls) ? mensaje.urls : []) {
+        const marca = marcaDeEnlace(url, indice)
+        if (marca) marcas[url] = marca
+      }
+      responder({ marcas })
+    })
+    .catch(() => responder({ marcas: {} }))
+  return true
+})
 
 chrome.runtime.onMessage.addListener((mensaje, _emisor, responder) => {
   if (mensaje?.tipo !== 'actual') return
