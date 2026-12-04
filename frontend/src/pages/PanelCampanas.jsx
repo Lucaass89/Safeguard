@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { rutaEnApp } from '../lib/esAppNativa.js'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
+import GenerarPlantillaIA from '../components/GenerarPlantillaIA.jsx'
 import { copiarTexto } from '../lib/copiar.js'
 import { etiquetaEstado } from '../lib/estados.js'
 import { supabase } from '../lib/supabase.js'
@@ -279,6 +280,12 @@ function PanelCampanas() {
     )
   }
 
+  function usarPlantillaGenerada(fila) {
+    setPlantillas((previo) => [fila, ...previo])
+    setPlantillaId(fila.id)
+    setAviso('Plantilla creada y elegida. Revisala o seguí con a quiénes.')
+  }
+
   function elegirAlAzar() {
     if (empleados.length === 0) return
     const cuantos = Math.max(1, Math.min(Number(cantidadAzar) || 1, empleados.length))
@@ -481,6 +488,7 @@ function PanelCampanas() {
                 <span className="nc-numero">2</span>¿Qué mensaje le llega?
               </h2>
               <p className="nc-ayuda">Son mensajes de prueba que imitan engaños reales. Nadie pierde nada si cae.</p>
+              <GenerarPlantillaIA canal={canal} onCreada={usarPlantillaGenerada} />
               {visibles.length === 0 ? (
                 <p className="panel-vacio">Todavía no hay mensajes para este canal. Probá con otro.</p>
               ) : (

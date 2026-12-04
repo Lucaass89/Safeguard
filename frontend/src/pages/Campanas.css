@@ -356,3 +356,158 @@ html[data-tema='claro'] .nc-lista .nc-fila-barra i {
     display: none;
   }
 }
+
+.nc-ia-abrir {
+  align-self: flex-start;
+  margin: 2px 0 10px;
+  padding: 9px 16px;
+  border: 1px solid color-mix(in srgb, var(--nc-coral) 55%, var(--sg-line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nc-coral) 10%, transparent);
+  color: var(--sg-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nc-ia-abrir:hover {
+  border-color: var(--nc-coral);
+}
+
+.nc-ia {
+  margin: 2px 0 14px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--nc-coral) 40%, var(--sg-line));
+  border-radius: var(--sg-radius-sm);
+  background: color-mix(in srgb, var(--nc-coral) 6%, var(--sg-surface));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nc-ia-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nc-ia-cerrar {
+  border: 0;
+  background: none;
+  color: var(--sg-muted);
+  font-size: 16px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.nc-ia-campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.nc-ia-campos label,
+.nc-ia-borrador label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 180px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sg-muted);
+}
+
+.nc-ia-campos select,
+.nc-ia-borrador input,
+.nc-ia-borrador textarea {
+  padding: 9px 10px;
+  border: 1px solid var(--sg-line);
+  border-radius: 8px;
+  background: var(--sg-surface);
+  color: var(--sg-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.nc-ia-borrador textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.nc-ia-leccion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--sg-text);
+}
+
+.nc-ia-leccion input {
+  width: 18px;
+  height: 18px;
+}
+
+.nc-ia-generar,
+.nc-ia-usar {
+  align-self: flex-start;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--nc-coral);
+  color: var(--nc-tinta);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nc-ia-generar:disabled,
+.nc-ia-usar:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.nc-ia-borrador {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--sg-line);
+}
+
+.nc-ia-nota {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sg-muted);
+}
+
+.nc-ia-nota code {
+  font-size: 12px;
+}
+
+.nc-ia-vista {
+  padding: 10px 12px;
+  border: 1px solid var(--sg-line);
+  border-radius: 8px;
+  background: var(--sg-surface);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--sg-text);
+  white-space: pre-wrap;
+}
+
+.nc-ia-vista span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sg-muted);
+}
+
+.nc-ia-error {
+  margin: 0;
+  color: var(--sg-peligro, #c0392b);
+  font-size: 14px;
+}
