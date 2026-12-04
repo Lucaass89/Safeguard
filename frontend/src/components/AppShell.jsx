@@ -4,6 +4,7 @@ import Logo from './Logo.jsx'
 import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
 import '../lib/portapapeles.js'
 import { useRegistrarAvisos } from '../lib/useAvisos.js'
+import { useAvisoIngreso } from '../lib/useAvisoIngreso.js'
 import { useSesion } from '../lib/useSesion.js'
 import './AppShell.css'
 
@@ -123,6 +124,7 @@ function AppShell({ children }) {
   const membresia = useMembresia()
   const admin = Boolean(sesion) && !cargando && !membresia.cargando && esAdministrador(membresia.rol)
   useRegistrarAvisos(sesion)
+  useAvisoIngreso(sesion, membresia.rol)
 
   return (
     <div className="app-shell">
