@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict'
+import { describe, test } from 'node:test'
+import { MAX_PENDIENTES, fasePanel, pendientesPhishguard } from './inicioPanel.js'
+
+const AHORA = new Date('2026-12-04T12:00:00Z').getTime()
+
+const tablero = {
+  empleados: [
+    { id: 'a', departamento: 'Ventas' },
+    { id: 'b', departamento: 'Ventas' },
+    { id: 'c', departamento: 'Depósito' },
+  ],
+  campanas: [{ id: 'c1', nombre_campana: 'Banco Ceibo', canal: 'correo', creado_en: '2026-11-28T10:00:00Z' }],
+  eventos: [
+    { campana_id: 'c1', empleado_id: 'a', hizo_clic: true, completo_capacitacion: true },
+    { campana_id: 'c1', empleado_id: 'b', hizo_clic: true, completo_capacitacion: false },
+    { campana_id: 'c1', empleado_id: 'c', hizo_clic: false },
+  ],
+}
+
+const ids = (lista) => lista.map((item) => item.id)
+
+describe('fasePanel', () => {
+  test('quien administra entra directo a PhishGuard', () => {
+    assert.equal(fasePanel(null, true), 'phishguard')
+  })
+
+  test('quien no administra ve SafeLink aunque pida PhishGuard', () => {
+    assert.equal(fasePanel(null, false), 'safelink')
+    assert.equal(fasePanel('phishguard', false), 'safelink')
+    assert.equal(fasePanel('elegir', false), 'safelink')
+  })
+
+  test('respeta lo que eligió quien administra', () => {
+    assert.equal(fasePanel('safelink', true), 'safelink')
+    assert.equal(fasePanel('elegir', true), 'elegir')
+  })
+
+  test('mientras se revisa el rol, espera salvo que haya pedido algo', () => {
+    assert.equal(fasePanel(null, null), null)
+    assert.equal(fasePanel('safelink', null), 'safelink')
+  })
+})
+
+describe('pendientesPhishguard', () => {
+  test('sin tablero no hay nada', () => {
+    assert.deepEqual(pendientesPhishguard(null, null, AHORA), [])
+  })
+
+  test('sin equipo solo pide cargarlo', () => {
+    const lista = pendientesPhishguard({ empleados: [], campanas: [], eventos: [] }, null, AHORA)
+    assert.deepEqual(ids(lista), ['equipo'])
+    assert.equal(lista[0].to, '/panel/empresa')
+  })
+
+  test('con equipo y sin campañas pide la primera', () => {
+    const lista = pendientesPhishguard({ ...tablero, campanas: [], eventos: [] }, null, AHORA)
+    assert.deepEqual(ids(lista), ['primera'])
+  })
+
+  test('cuenta a quienes tocaron el enlace y no terminaron la explicación', () => {
+    const [item] = pendientesPhishguard(tablero, null, AHORA)
+    assert.equal(item.id, 'explicacion')
+    assert.equal(item.texto, 'En «Banco Ceibo», 1 persona tocó el enlace y no terminó la explicación.')
+  })
+
+  test('avisa si hace un mes que no sale una simulación', () => {
+    const viejo = { ...tablero, campanas: [{ ...tablero.campanas[0], creado_en: '2026-10-20T10:00:00Z' }] }
+    const lista = pendientesPhishguard(viejo, null, AHORA)
+    assert.ok(ids(lista).includes('otra'))
+    assert.match(lista.find((item) => item.id === 'otra').texto, /^Hace 45 días/)
+  })
+
+  test('avisa cuando quedan pocos lugares o se pasó del plan', () => {
+    const pocos = pendientesPhishguard(tablero, { porDefecto: false, contratados: 5, activos: 3, excede: false }, AHORA)
+    assert.equal(pocos.at(-1).texto, 'Te quedan 2 lugares en el plan.')
+    const lleno = pendientesPhishguard(tablero, { porDefecto: false, contratados: 3, activos: 3, excede: false }, AHORA)
+    assert.equal(lleno.at(-1).texto, 'Usaste todos los lugares del plan.')
+    const pasado = pendientesPhishguard(tablero, { porDefecto: false, contratados: 25, activos: 27, excede: true }, AHORA)
+    assert.equal(pasado.at(-1).texto, 'Tenés 27 personas activas y el plan cubre 25.')
+    const holgado = pendientesPhishguard(tablero, { porDefecto: false, contratados: 25, activos: 3, excede: false }, AHORA)
+    assert.ok(!ids(holgado).includes('plan'))
+  })
+
+  test('sin cantidad guardada no habla del plan', () => {
+    const lista = pendientesPhishguard(tablero, { porDefecto: true, contratados: 25, activos: 24, excede: false }, AHORA)
+    assert.ok(!ids(lista).includes('plan'))
+  })
+
+  test('nunca muestra más de tres', () => {
+    const viejo = { ...tablero, campanas: [{ ...tablero.campanas[0], creado_en: '2026-10-01T10:00:00Z' }] }
+    const lista = pendientesPhishguard(viejo, { porDefecto: false, contratados: 3, activos: 3, excede: false }, AHORA)
+    assert.ok(lista.length <= MAX_PENDIENTES)
+  })
+
+  test('con todo al día no hay pendientes', () => {
+    const alDia = { ...tablero, eventos: tablero.eventos.map((evento) => ({ ...evento, completo_capacitacion: true })) }
+    assert.deepEqual(pendientesPhishguard(alDia, null, AHORA), [])
+  })
+})
