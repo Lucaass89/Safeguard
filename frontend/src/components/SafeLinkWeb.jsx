@@ -263,7 +263,7 @@ function Ultimos({ items, cargando, onAbrir }) {
   )
 }
 
-export function InicioSafeLinkWeb({ onVolver, pie = null }) {
+export function InicioSafeLinkWeb({ onVolver }) {
   const revisados = useAnalisisPropios({ limite: 20 })
   const totales = useTotalesPropios()
   const revision = useRevisionWeb(() => {
@@ -297,7 +297,6 @@ export function InicioSafeLinkWeb({ onVolver, pie = null }) {
           <Actividad totales={totales} />
         </div>
       )}
-      {pie}
     </div>
   )
 }
