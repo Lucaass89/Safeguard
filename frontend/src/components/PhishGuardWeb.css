@@ -272,54 +272,6 @@ html[data-tema='claro'] .pgw .pgw-boton {
   gap: 20px;
 }
 
-.pgw-pendientes .pgw-cabeza {
-  margin-bottom: 12px;
-}
-
-.pgw-pendientes .pgw-cabeza:last-child {
-  margin-bottom: 0;
-}
-
-.pgw-pendientes-lista {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pgw-pendiente {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding: 12px 16px;
-  border-left: 3px solid var(--sg-line);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--sg-text) 4%, transparent);
-  font-size: 15px;
-  line-height: 1.45;
-}
-
-.pgw-pendiente-urgente {
-  border-left-color: var(--pgw-coral);
-}
-
-.pgw-pendiente a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--pgw-coral);
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.pgw-pendiente a:hover {
-  text-decoration: underline;
-}
-
 .pgw-tarjeta {
   padding: 24px;
   border: 1px solid var(--sg-line);
