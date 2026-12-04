@@ -58,8 +58,12 @@ type Plantilla = {
 
 function remitenteVisible(plantilla: Plantilla | null) {
   const crudo = (plantilla?.remitente_falso ?? '').trim()
-  const nombre = crudo.replaceAll('"', '').trim() || 'Notificaciones'
-  return nombre
+  const nombre = crudo
+    .replace(/<[^>]*>/g, '')
+    .replaceAll('"', '')
+    .replace(/[\r\n]+/g, ' ')
+    .trim()
+  return nombre || 'Notificaciones'
 }
 
 function asuntoCreible(plantilla: Plantilla | null) {
