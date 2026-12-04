@@ -32,7 +32,7 @@ function administra(rol: string | null) {
 }
 
 function claveGemini() {
-  return ['GEMINI_API_KEY', 'GEMINI_KEY', 'GOOGLE_API_KEY']
+  return ['GEMINI_API_KEY', 'Gemini API Key', 'GEMINI_KEY', 'GOOGLE_API_KEY']
     .map((nombre) => Deno.env.get(nombre)?.trim() ?? '')
     .find((valor) => valor) ?? ''
 }
@@ -111,7 +111,10 @@ function esquema(incluirLeccion: boolean) {
 
 async function pedirGemini(cuerpo: unknown) {
   const clave = claveGemini()
-  if (!clave) return null
+  if (!clave) {
+    console.log('generar-sin-clave')
+    return null
+  }
   const preferido = Deno.env.get('GEMINI_MODEL') || 'gemini-3.8-flash'
   const modelos = [...new Set([preferido, 'gemini-2.5-flash'])]
   for (const modelo of modelos) {
@@ -126,17 +129,22 @@ async function pedirGemini(cuerpo: unknown) {
           body: JSON.stringify(cuerpo),
         },
       )
-    } catch {
+    } catch (error) {
+      console.log('generar-fetch', modelo, error instanceof Error ? error.name : 'error')
       continue
     }
-    if (res.status === 404 || res.status === 400) continue
-    if (!res.ok) continue
+    if (!res.ok) {
+      const detalle = await res.text().catch(() => '')
+      console.log('generar-modelo', modelo, res.status, detalle.replace(/AIza[0-9A-Za-z_-]+/g, '').slice(0, 200))
+      continue
+    }
     const data = await res.json()
     const partes = data?.candidates?.[0]?.content?.parts
     const texto = Array.isArray(partes)
       ? partes.map((p: { text?: string }) => p?.text ?? '').join('')
       : ''
     if (texto) return texto
+    console.log('generar-vacio', modelo, data?.candidates?.[0]?.finishReason ?? 'sin-texto')
   }
   return null
 }
