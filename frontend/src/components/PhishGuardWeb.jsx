@@ -72,7 +72,7 @@ function Barra({ etiqueta, valor, total, tono = 'coral' }) {
   )
 }
 
-function PhishGuardWeb({ tablero, pendientes = [], onVolver }) {
+function PhishGuardWeb({ tablero, onVolver }) {
   const sinDatos = !tablero
   const ultima = ultimaCampana(tablero)
   const areas = areasParaReforzar(tablero).slice(0, 5)
@@ -125,28 +125,6 @@ function PhishGuardWeb({ tablero, pendientes = [], onVolver }) {
       </section>
 
       <div className="pgw-cuerpo">
-        {!sinDatos ? (
-          <section className="pgw-tarjeta pgw-pendientes" aria-labelledby="pgw-pendientes">
-            <div className="pgw-cabeza">
-              <h2 id="pgw-pendientes">Para hacer hoy</h2>
-              {pendientes.length === 0 ? <small>Nada pendiente: tu equipo está al día.</small> : null}
-            </div>
-            {pendientes.length > 0 ? (
-              <ul className="pgw-pendientes-lista">
-                {pendientes.map((item) => (
-                  <li key={item.id} className={item.tono === 'urgente' ? 'pgw-pendiente pgw-pendiente-urgente' : 'pgw-pendiente'}>
-                    <span>{item.texto}</span>
-                    <Link to={item.to}>
-                      {item.accion}
-                      <Icono nombre="ir" tam={16} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </section>
-        ) : null}
-
         {!sinDatos ? (
           <ol className="pgw-pasos" aria-label="Tu plan de entrenamiento">
             {pasos.map((paso, indice) => (

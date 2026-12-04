@@ -61,13 +61,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   - Rutas en `src/App.jsx`: `/panel/*` en la web; `/safelink`, `/phishguard/*` y `/perfil` solo dentro de la app Android (`esAppNativa`).
     En la app, `/safelink/enlaces`, `/whatsapp`, `/correo` y `/pdf` llevan a `/safelink` (con `?url=` pasa a revisarse solo, `destinoSafeLink`);
     `/safelink/qr` sigue siendo el lector.
-    En la web, `/panel` abre según el rol (`fasePanel` en `lib/inicioPanel.js`): quien administra entra directo a PhishGuard
-    y quien no, directo a SafeLink a pantalla completa, con un enlace chico abajo a `/empresas` ("¿Sos de sistemas en tu
-    empresa?"). Quien administra puede pasar a la pantalla partida de `components/ElegirApp.jsx` con "Elegir otra aplicación": oscura con
+    En la web, `/panel` pregunta qué aplicación usar con la pantalla partida de `components/ElegirApp.jsx`: oscura con
     un brillo azul (SafeLink) y coral (PhishGuard), y en el tema claro beige con los mismos brillos, a todo el ancho, con un dato real de cada una (`lib/elegirApp.js`). PhishGuard abre `components/PhishGuardWeb.jsx`: franja con el nombre de la organización, la frase de la última
-    campaña, el anillo con el % que tocó el enlace contra la anterior, "Para hacer hoy" (hasta tres pendientes de
-    `pendientesPhishguard`: cargar el equipo, la primera campaña, quienes cayeron y no terminaron la explicación, un mes sin
-    simulaciones y los lugares del plan), los cuatro pasos del plan, la última campaña en barras,
+    campaña, el anillo con el % que tocó el enlace contra la anterior, los cuatro pasos del plan, la última campaña en barras,
     las áreas para reforzar y los accesos (`lib/resumenPhishguard.js`, con los datos de `phishguard_tablero`). Tu empresa, Campañas, Tablero e Informe
     usan `components/CabeceraPhishGuard.jsx` (franja coral con "← Volver a PhishGuard"; dentro de la app, la cabecera de siempre) y sus
     estilos de tarjetas, tablas, campos y botones; al imprimir el informe se ve sobre blanco, sin la franja de color ni los botones.
@@ -163,21 +159,17 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   que subir también `../_shared/seguridad.ts`. La API REST de Supabase siempre responde a cualquier origen: la protege RLS.
 - Límites: `limite_pasar(clave, máximo, segundos)` (tabla `limites_uso`, solo `service_role`) cuenta intentos por usuario
   o por IP. Lo usan `safelink-enriquecer` (120 cada 10 min por IP), `phishguard-mercadopago`, `phishguard-avisar-campana`,
-  `phishguard-avisar-caida`, `phishguard-avisar-ingreso` (20 por hora por usuario), `eliminar-cuenta`, `familia_aceptar` (10 códigos por hora), `safelink_reportar`,
+  `phishguard-avisar-caida`, `eliminar-cuenta`, `familia_aceptar` (10 códigos por hora), `safelink_reportar`,
   `safelink_compartir` y `push_registrar`. Faro tiene su propio tope diario por usuario e IP.
 - Permisos: cada tabla tiene RLS y `anon`/`authenticated` solo tienen los permisos que alguna política usa
   (migración `20261127130000_seguridad_limites.sql`). Las funciones viejas (`provision_it_admin`, `get_sim_by_token`, etc.)
   no se pueden llamar desde la API.
 - Sesión: `vencimientoSesion.js` cierra la sesión si no se usa en 7 días en la web o 30 en la app.
-- Ingreso de quien administra: al entrar (web o app), `useAvisoIngreso` manda una vez por sesión un identificador al azar
-  del aparato (`sg-dispositivo` en `localStorage`, `lib/avisoIngreso.js`) a `phishguard-avisar-ingreso`, que guarda su huella
-  SHA-256 en `admin_dispositivos` (migración `20261204120000_avisos_de_ingreso.sql`). Si el aparato es nuevo y no es el
-  primero de esa cuenta, avisa por correo y al celular. Lo dispara el cliente: quien use la API directo no genera el aviso.
 - Contraseñas: al crear la cuenta o cambiarla se piden al menos 8 caracteres (`LARGO_MINIMO` en `claveSegura.js`, igual
   que "Minimum password length" en Supabase) y se consulta Have I Been Pwned por rango (solo 5 caracteres de la huella
   SHA-1); si aparece filtrada se pide otra. La protección de Supabase contra contraseñas filtradas es del plan Pro. Para
   entrar se siguen aceptando las de 6 o 7 caracteres que ya existían.
-- Correo: `phishguard-avisar-campana`, `phishguard-avisar-caida` y `phishguard-avisar-ingreso` mandan con `_shared/correo.ts`. Si están los
+- Correo: `phishguard-avisar-campana` y `phishguard-avisar-caida` mandan con `_shared/correo.ts`. Si están los
   secretos `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` y `SMTP_FROM` (y `SMTP_PORT` opcional) usa ese servidor; si no,
   Gmail (`GMAIL_USER`, `GMAIL_APP_PASSWORD`). Al publicarlas con el MCP hay que subir también `../_shared/correo.ts`.
 - Secretos: solo en Supabase (funciones), GitHub (firma y FCM) y Vercel. En el repo van únicamente la clave publishable y

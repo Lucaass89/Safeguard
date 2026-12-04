@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router'
 import { nombreEmpresa } from '../lib/formato.js'
 import { supabase } from '../lib/supabase.js'
 import { useMembresia } from '../lib/useMembresia.js'
-import { useAvisoIngreso } from '../lib/useAvisoIngreso.js'
 import { useSesion } from '../lib/useSesion.js'
 import Avatar from './Avatar.jsx'
 import Logo from './Logo.jsx'
@@ -43,7 +42,6 @@ function MenuCuenta({ sesion }) {
   const usuario = sesion.user
   const { pathname } = useLocation()
   const { pertenece, rol, organizacionId, cargando: cargandoMembresia } = useMembresia()
-  useAvisoIngreso(sesion, rol)
   const nombre = nombreVisible(usuario)
   const correo = usuario.email ?? ''
   const empresaLista = !organizacionId || empresa !== null
