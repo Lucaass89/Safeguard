@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import Marco from '../components/Marco.jsx'
+import { puedeReenviar, resultadoAlta, traducirError } from '../lib/altaCuenta.js'
 import { LARGO_MINIMO, problemaDeClave } from '../lib/claveSegura.js'
 import { destinoTrasIngreso } from '../lib/esAppNativa.js'
 import { supabase } from '../lib/supabase.js'
@@ -10,22 +11,6 @@ import './Ingresar.css'
 
 const avisosConocidos = {
   sesion: 'Cerramos tu sesión en todos los dispositivos. Volvé a entrar.',
-}
-
-const mensajes = {
-  'Invalid login credentials': 'El correo o la contraseña no coinciden.',
-  'Email not confirmed':
-    'Todavía no confirmaste el correo. Revisá tu casilla y hacé clic en el enlace.',
-  'User already registered':
-    'Ese correo ya tiene cuenta. Probá entrar en vez de crearla.',
-  'Password should be at least 6 characters.':
-    'La contraseña tiene que tener al menos 6 caracteres.',
-  'Password should be at least 8 characters.':
-    'La contraseña tiene que tener al menos 8 caracteres.',
-}
-
-function traducir(error) {
-  return mensajes[error.message] ?? error.message
 }
 
 function errorDeRedirect() {
@@ -72,6 +57,8 @@ function Ingresar() {
   const [aviso, setAviso] = useState(() => avisosConocidos[params.get('aviso')] ?? null)
   const [acepta, setAcepta] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  const [reenviar, setReenviar] = useState(null)
+  const [reenviando, setReenviando] = useState(false)
   const { sesion, cargando } = useSesion()
   const navegar = useNavigate()
 
@@ -82,6 +69,7 @@ function Ingresar() {
     evento.preventDefault()
     setError(null)
     setAviso(null)
+    setReenviar(null)
     if (crearCuenta && !acepta) {
       setError('Para crear la cuenta tenés que aceptar los términos y condiciones.')
       return
@@ -108,19 +96,37 @@ function Ingresar() {
     setEnviando(false)
 
     if (fallo) {
-      setError(traducir(fallo))
+      setError(traducirError(fallo))
+      if (puedeReenviar(fallo)) setReenviar(credenciales.email)
       return
     }
 
-    if (data.session) {
+    const resultado = crearCuenta ? resultadoAlta(data, credenciales.email) : { tipo: 'entrar' }
+    if (resultado.tipo === 'entrar') {
       olvidarVolver()
       navegar(destino)
       return
     }
+    if (resultado.tipo === 'error') {
+      setError(resultado.texto)
+      return
+    }
 
-    setAviso(
-      `Te enviamos un correo a ${correo} para confirmar la cuenta. Abrilo y volvé a entrar.`,
-    )
+    setAviso(resultado.texto)
+    setReenviar(credenciales.email)
+  }
+
+  async function reenviarCorreo() {
+    if (!reenviar) return
+    setReenviando(true)
+    setError(null)
+    const { error: fallo } = await supabase.auth.resend({ type: 'signup', email: reenviar })
+    setReenviando(false)
+    if (fallo) {
+      setError(traducirError(fallo))
+      return
+    }
+    setAviso(`Te mandamos el correo de nuevo a ${reenviar}. Puede tardar unos minutos.`)
   }
 
   async function entrarConGoogle() {
@@ -137,13 +143,14 @@ function Ingresar() {
       options: { redirectTo: `${window.location.origin}/ingresar` },
     })
 
-    if (fallo) setError(traducir(fallo))
+    if (fallo) setError(traducirError(fallo))
   }
 
   function cambiarModo(nuevoModo) {
     setModo(nuevoModo)
     setError(null)
     setAviso(null)
+    setReenviar(null)
     setAcepta(false)
   }
 
@@ -269,6 +276,11 @@ function Ingresar() {
             <p className="acceso-aviso" role="status">
               {aviso}
             </p>
+          )}
+          {reenviar && (
+            <button type="button" className="acceso-reenviar" onClick={reenviarCorreo} disabled={reenviando}>
+              {reenviando ? 'Mandando…' : 'Mandarme el correo de nuevo'}
+            </button>
           )}
 
           <button
