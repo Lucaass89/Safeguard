@@ -75,11 +75,15 @@ function correoHtml(plantilla: Plantilla | null, link: string) {
     .map((parte) => esc(parte).replaceAll('\n', '<br/>'))
     .join(boton)
   const incluyeBoton = crudo.includes('{link}')
-  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f2937;max-width:560px;margin:0 auto;padding:28px;border:1px solid #e5e7eb;border-radius:10px;background:#ffffff">
+  return `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>${esc(asuntoCreible(plantilla))}</title></head>
+<body style="margin:0;padding:24px 12px;background:#f3f4f6">
+  <div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f2937;max-width:560px;margin:0 auto;padding:28px;border:1px solid #e5e7eb;border-radius:10px;background:#ffffff">
     <p style="margin:0 0 4px">${cuerpo}</p>
     ${incluyeBoton ? '' : boton}
     <p style="margin:24px 0 0;font-size:12px;color:#9aa4b2">Si no esperabas este mensaje, ignoralo.</p>
-  </div>`
+  </div>
+</body></html>`
 }
 
 function correoTexto(plantilla: Plantilla | null, link: string) {
