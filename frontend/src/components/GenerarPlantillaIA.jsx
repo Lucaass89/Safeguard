@@ -73,7 +73,7 @@ function GenerarPlantillaIA({ canal, onCreada }) {
   if (!abierto) {
     return (
       <button type="button" className="nc-ia-abrir" onClick={() => setAbierto(true)}>
-        <span aria-hidden="true">✨</span> Crear con ayuda de IA
+        <span aria-hidden="true">✨</span> Crear con Cebo (IA)
       </button>
     )
   }
@@ -81,13 +81,13 @@ function GenerarPlantillaIA({ canal, onCreada }) {
   return (
     <div className="nc-ia">
       <div className="nc-ia-cabecera">
-        <strong>Crear con ayuda de IA</strong>
+        <strong>✨ Cebo · asistente de IA</strong>
         <button type="button" className="nc-ia-cerrar" onClick={cerrar} aria-label="Cerrar">
           ✕
         </button>
       </div>
       <p className="nc-ayuda">
-        Elegí un tema y una dificultad, y armamos un mensaje de prueba nuevo. Son marcas inventadas; después lo podés editar.
+        Elegí un tema y una dificultad, y Cebo te arma un mensaje de prueba nuevo. Son marcas inventadas; después lo podés editar.
       </p>
 
       <div className="nc-ia-campos">
