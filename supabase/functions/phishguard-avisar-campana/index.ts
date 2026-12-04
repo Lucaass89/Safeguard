@@ -198,7 +198,15 @@ Deno.serve(conCors(async (req) => {
           enviadosIds.push(persona.eventoId)
         } catch (error) {
           ultimoError = errorCorreo(error, correo)
-          console.log(JSON.stringify({ destino: persona.email, campana: campanaId, ok: false }))
+          console.log(
+            JSON.stringify({
+              destino: persona.email,
+              campana: campanaId,
+              ok: false,
+              motivo: ultimoError,
+              crudo: error instanceof Error ? error.message : String(error),
+            }),
+          )
         }
       }
 
