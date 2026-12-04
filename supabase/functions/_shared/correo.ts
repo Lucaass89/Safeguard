@@ -64,6 +64,10 @@ export async function mandarCorreo(
       html: mensaje.html,
     })
   } finally {
-    await client.close()
+    try {
+      await client.close()
+    } catch {
+      void 0
+    }
   }
 }
