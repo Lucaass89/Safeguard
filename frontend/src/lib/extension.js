@@ -6,6 +6,7 @@ import {
   motivosLimpios,
   queHacer,
 } from './analisis.js'
+import { enlacesEn } from './analisisWhatsapp.js'
 import { dominiosDelRecorrido, sinFragmento } from './enlace.js'
 import { SIN_ABRIR, SIN_BASE } from './veredicto.js'
 
@@ -103,6 +104,33 @@ export function textoAviso(estado) {
     titulo: `Rojo: ${estado?.dominio ?? 'esta página'}`,
     mensaje: `${corto} No escribas claves ni datos de una tarjeta.`,
   }
+}
+
+export const TITULOS_REVISION = {
+  verde: 'Verde: no vimos señales de riesgo',
+  amarillo: 'Amarillo: hay algo raro',
+  rojo: 'Rojo: no lo abras',
+  gris: 'Gris: no lo pudimos revisar',
+}
+
+export function textoRevision(estado) {
+  const nivel = TITULOS_REVISION[estado?.nivel] ? estado.nivel : 'gris'
+  const base = estado?.motivos?.[0] ?? estado?.hacer ?? ''
+  const extra = nivel === 'rojo' ? ' No escribas claves ni datos de una tarjeta.' : ''
+  const cuerpo = `${base}${extra}`.trim()
+  const corto = cuerpo.length > MAX_LARGO_AVISO ? `${cuerpo.slice(0, MAX_LARGO_AVISO - 1).trimEnd()}…` : cuerpo
+  const dominio = estado?.dominio ? ` · ${estado.dominio}` : ''
+  return {
+    titulo: `${TITULOS_REVISION[nivel]}${dominio}`,
+    mensaje: corto || 'SafeLink revisó esta dirección.',
+  }
+}
+
+export function enlaceDeContexto({ linkUrl = '', selectionText = '' } = {}) {
+  const enlace = String(linkUrl ?? '').trim()
+  if (enlace && esPagina(enlace)) return enlace
+  const [primero] = enlacesEn(String(selectionText ?? ''))
+  return primero ?? null
 }
 
 export function enlaceAlPanel(url, sitio = SITIO) {

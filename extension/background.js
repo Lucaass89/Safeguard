@@ -7,12 +7,14 @@ import {
   trazosSimbolo,
   debeAvisar,
   enlaceAlPanel,
+  enlaceDeContexto,
   esPagina,
   estadoDe,
   indiceDeAmenazas,
   listaVigente,
   recordar,
   textoAviso,
+  textoRevision,
   urlParaAbrir,
 } from './detector.js'
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config.js'
@@ -22,6 +24,7 @@ const CLAVE_LISTA = 'amenazas'
 const CLAVE_AVISAR = 'avisar'
 const CLAVE_AVISADOS = 'avisados'
 const PREFIJO_AVISO = 'safelink:'
+const MENU_REVISAR = 'revisar-safelink'
 const abiertas = new Map()
 const generacion = new Map()
 let indice = null
@@ -119,6 +122,51 @@ async function avisarSiHaceFalta(estado) {
   })
 }
 
+async function estadoDeUrl(url) {
+  const local = analizar(url)
+  if (!local) return estadoNeutro('No se pudo leer esa dirección.')
+  const lista = await listaDeAmenazas()
+  const aviso = lista ? '' : 'No se pudo bajar la lista de dominios denunciados. El color sale de la dirección.'
+  const paraAbrir = urlParaAbrir(local)
+  if (!paraAbrir) return estadoDe(local, { indice: lista, aviso })
+  const extra = await abrirUnaVez(paraAbrir)
+  return estadoDe(local, { indice: lista, extra, intentoAbrir: true, aviso })
+}
+
+async function avisarRevision(estado) {
+  const { titulo, mensaje } = textoRevision(estado)
+  const idAviso = `${PREFIJO_AVISO}${Date.now()}`
+  if (estado.url) await chrome.storage.session.set({ [`url:${idAviso}`]: estado.url })
+  chrome.notifications.create(idAviso, {
+    type: 'basic',
+    iconUrl: 'icons/icon128.png',
+    title: titulo,
+    message: mensaje || 'SafeLink revisó esta dirección.',
+    contextMessage: 'SafeLink · lo revisaste con el clic derecho',
+    buttons: estado.url ? [{ title: 'Ver el análisis completo' }] : [],
+    priority: estado.nivel === 'rojo' ? 2 : 1,
+  })
+}
+
+async function revisarContexto(info) {
+  const url = enlaceDeContexto({ linkUrl: info?.linkUrl, selectionText: info?.selectionText })
+  if (!url) {
+    await avisarRevision(estadoNeutro('No encontramos un enlace para revisar en lo que elegiste.'))
+    return
+  }
+  await avisarRevision(await estadoDeUrl(url))
+}
+
+function crearMenu() {
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({
+      id: MENU_REVISAR,
+      title: 'Revisar con SafeLink',
+      contexts: ['link', 'selection'],
+    })
+  })
+}
+
 function abrirAnalisis(idAviso) {
   if (!idAviso.startsWith(PREFIJO_AVISO)) return
   const clave = `url:${idAviso}`
@@ -206,10 +254,16 @@ async function revisar(tabId, url) {
 
 chrome.runtime.onInstalled.addListener(() => {
   listaDeAmenazas()
+  crearMenu()
 })
 
 chrome.runtime.onStartup.addListener(() => {
   listaDeAmenazas()
+  crearMenu()
+})
+
+chrome.contextMenus.onClicked.addListener((info) => {
+  if (info.menuItemId === MENU_REVISAR) revisarContexto(info).catch(() => {})
 })
 
 chrome.tabs.onUpdated.addListener((tabId, info, tab) => {

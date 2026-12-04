@@ -24534,6 +24534,27 @@ function combinarConEnriquecimiento(local, extra) {
 	};
 }
 //#endregion
+//#region src/lib/analisisWhatsapp.js
+var RE_URL = /(?:https?:\/\/|\bw{2,}\.)[^\s<>"']+/gi;
+var RE_HOST = /\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s]*)?/gi;
+function destapar(texto) {
+	return texto.replace(/hxxps/gi, "https").replace(/hxxp/gi, "http").replace(/\[\.\]|\(\.\)/g, ".").replace(/\bh\s*t\s*t\s*p\s*s\s*:\s*\/\s*\//gi, "https://").replace(/\bh\s*t\s*t\s*p\s*:\s*\/\s*\//gi, "http://");
+}
+function extraerEnlaces(texto) {
+	const hallados = [];
+	for (const m of texto.match(RE_URL) ?? []) hallados.push(m.replace(/[),.;]+$/, ""));
+	for (const m of texto.match(RE_HOST) ?? []) {
+		if (m.includes("@")) continue;
+		const limpio = m.replace(/[),.;]+$/, "");
+		if (!hallados.some((h) => h.includes(limpio) || limpio.includes(h.replace(/^https?:\/\//, "")))) hallados.push(limpio);
+	}
+	return hallados;
+}
+function enlacesEn(texto) {
+	const crudo = (texto ?? "").trim();
+	return [.../* @__PURE__ */ new Set([...extraerEnlaces(crudo), ...extraerEnlaces(destapar(crudo))])].filter((enlace) => analizar(enlace));
+}
+//#endregion
 //#region src/lib/veredicto.js
 var SIN_ABRIR = "No pudimos abrir el sitio para confirmarlo: puede que no exista o que no haya respondido.";
 var SIN_BASE = "No pudimos consultar la base de amenazas.";
@@ -24629,6 +24650,28 @@ function textoAviso(estado) {
 		mensaje: `${corto} No escribas claves ni datos de una tarjeta.`
 	};
 }
+var TITULOS_REVISION = {
+	verde: "Verde: no vimos señales de riesgo",
+	amarillo: "Amarillo: hay algo raro",
+	rojo: "Rojo: no lo abras",
+	gris: "Gris: no lo pudimos revisar"
+};
+function textoRevision(estado) {
+	const nivel = TITULOS_REVISION[estado?.nivel] ? estado.nivel : "gris";
+	const cuerpo = `${estado?.motivos?.[0] ?? estado?.hacer ?? ""}${nivel === "rojo" ? " No escribas claves ni datos de una tarjeta." : ""}`.trim();
+	const corto = cuerpo.length > 140 ? `${cuerpo.slice(0, 139).trimEnd()}…` : cuerpo;
+	const dominio = estado?.dominio ? ` · ${estado.dominio}` : "";
+	return {
+		titulo: `${TITULOS_REVISION[nivel]}${dominio}`,
+		mensaje: corto || "SafeLink revisó esta dirección."
+	};
+}
+function enlaceDeContexto({ linkUrl = "", selectionText = "" } = {}) {
+	const enlace = String(linkUrl ?? "").trim();
+	if (enlace && esPagina(enlace)) return enlace;
+	const [primero] = enlacesEn(String(selectionText ?? ""));
+	return primero ?? null;
+}
 function enlaceAlPanel(url, sitio = SITIO) {
 	const destino = new URL("/panel/enlaces", sitio);
 	if (esPagina(url)) destino.searchParams.set("url", sinFragmento(url));
@@ -24715,4 +24758,4 @@ function barrasLogo(lado, margen = .06) {
 	}));
 }
 //#endregion
-export { HORAS_LISTA, ICONOS, LOGO, MAX_LARGO_AVISO, MAX_MOTIVOS, MAX_RECORDADAS, SITIO, analizar, barrasLogo, debeAbrir, debeAvisar, dominiosARevisar, enlaceAlPanel, esPagina, estadoDe, iconoDe, indiceDeAmenazas, listaVigente, peorAmenaza, recordar, textoAviso, tituloIcono, trazosSimbolo, urlParaAbrir };
+export { HORAS_LISTA, ICONOS, LOGO, MAX_LARGO_AVISO, MAX_MOTIVOS, MAX_RECORDADAS, SITIO, TITULOS_REVISION, analizar, barrasLogo, debeAbrir, debeAvisar, dominiosARevisar, enlaceAlPanel, enlaceDeContexto, esPagina, estadoDe, iconoDe, indiceDeAmenazas, listaVigente, peorAmenaza, recordar, textoAviso, textoRevision, tituloIcono, trazosSimbolo, urlParaAbrir };
