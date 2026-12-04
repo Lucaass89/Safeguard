@@ -178,6 +178,15 @@ function Privacidad() {
               van a todos los celulares anotados en ese tema y no usan la cuenta.
             </p>
             <p>
+              Para cuidar la cuenta de quien administra, cuando entra a SafeGuard el navegador o la app
+              manda a <code>phishguard-avisar-ingreso</code> un identificador al azar que se crea en ese
+              aparato (queda en <code>localStorage</code>). En <code>admin_dispositivos</code> guardamos
+              solo la huella SHA-256 de ese identificador, una descripción corta como «Chrome en Windows»
+              y la fecha del primer y del último ingreso; no guardamos la dirección IP. Si entra desde un
+              aparato que no estaba en la lista, le avisamos por correo y al celular para que pueda
+              cambiar la contraseña si no fue quien entró. Esos datos se borran al borrar la cuenta.
+            </p>
+            <p>
               El informe en <code>/panel/informe</code> usa los mismos datos del tablero.
               Quien administra puede guardarlo o imprimirlo desde el navegador. Lista a
               cada persona por nombre, para esa cuenta, y el texto dice que no es una
