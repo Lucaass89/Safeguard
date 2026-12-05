@@ -477,7 +477,7 @@ async function pedirGemini(c: Consulta): Promise<{ texto: string | null; gasto: 
   }
 
   const preferido = Deno.env.get('GEMINI_MODEL') || 'gemini-3.8-flash'
-  const modelos = [...new Set([preferido, 'gemini-2.5-flash'])]
+  const modelos = [...new Set([preferido, 'gemini-3.5-flash-lite', 'gemini-2.0-flash'])]
   const contents = [
     ...turnos.map((turno) => ({
       role: turno.rol === 'vos' ? 'user' : 'model',
