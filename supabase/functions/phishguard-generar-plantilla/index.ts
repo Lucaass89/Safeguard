@@ -115,7 +115,7 @@ async function pedirGemini(cuerpo: unknown) {
     console.log('generar-sin-clave')
     return null
   }
-  const preferido = Deno.env.get('GEMINI_MODEL') || 'gemini-3.8-flash'
+  const preferido = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite'
   const modelos = [...new Set([preferido, 'gemini-3.5-flash-lite', 'gemini-2.0-flash'])]
   for (const modelo of modelos) {
     let res: Response
