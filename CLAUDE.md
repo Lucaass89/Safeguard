@@ -76,8 +76,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     estilos de tarjetas, tablas, campos y botones; al imprimir el informe se ve sobre blanco, sin la franja de color ni los botones.
     Tablero e Informe usan `components/AnalisisEquipo.jsx` y `lib/analisisEquipo.js`: cifras con %, "Qué hacer ahora" (recomendaciones
     armadas con los datos), evolución por campaña, barras por área y la tabla por persona con filtros y búsqueda (el informe, sin filtros).
-    Campañas (`lib/armarCampana.js`, `pages/Campanas.css`) se arma en tres pasos: canal, mensaje (tarjetas con vista previa) y a quiénes
-    (por área, al azar o de a una), con un resumen al costado; el nombre es opcional. Tu empresa (`pages/Empresa.css`) muestra el plan y los
+    Campañas (`lib/armarCampana.js`, `pages/Campanas.css`) tiene dos pestañas: "Nueva campaña" y "Tus campañas". La nueva se arma de a
+    un paso por pantalla (`PASOS_CAMPANA`): canal, mensaje (tarjetas con vista previa y Cebo abajo), a quiénes (por área, al azar o de a
+    una) y revisar y crear (resumen con "Cambiar", cómo le llega y el nombre opcional). Arriba, la guía de pasos solo deja saltar hasta el
+    primero que falta (`puedeIrAlPaso`). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Tu empresa (`pages/Empresa.css`) muestra el plan y los
     datos de la empresa como resumen con "Editar", "Sumar personas" con pestañas y la lista con búsqueda y áreas. SafeLink abre
     directo el diseño propio de compu (`components/SafeLinkWeb.jsx`, también con `?app=safelink` o `?url=`): una franja a todo
     el ancho con brillo azul, "¿Qué te llegó?" y una barra tipo buscador (Enter revisa, Shift+Enter agrega una línea, se puede
