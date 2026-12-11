@@ -37,7 +37,7 @@
 
 html[data-tema='claro'] .ea .ea-lado .ea-entrar {
   background: var(--ea-acento);
-  color: #ffffff;
+  color: var(--ea-tinta-boton, #ffffff);
 }
 
 html[data-tema='claro'] .ea .ea-lado:hover .ea-entrar {
@@ -85,8 +85,8 @@ html[data-tema='claro'] .ea-lado:focus-visible {
 }
 
 .ea-phish {
-  --ea-acento: #f8846e;
-  background: radial-gradient(90% 70% at 80% 100%, rgb(244 114 94 / 30%), transparent 60%), #121527;
+  --ea-acento: #8cbcb6;
+  background: radial-gradient(90% 70% at 80% 100%, rgb(140 188 182 / 24%), transparent 60%), #003142;
   box-shadow: inset 1px 0 0 rgb(255 255 255 / 6%);
 }
 
@@ -102,10 +102,12 @@ html[data-tema='claro'] .ea-safelink {
 }
 
 html[data-tema='claro'] .ea-phish {
-  --ea-acento: #c4472f;
+  --ea-acento: #8cbcb6;
+  --ea-tinta: #ffffff;
+  --ea-tinta-boton: #00222e;
   background:
-    radial-gradient(110% 85% at 85% 100%, rgb(232 112 86 / 40%), transparent 62%),
-    linear-gradient(180deg, #f6e9df 0%, #f2ddd0 100%);
+    radial-gradient(110% 85% at 85% 100%, rgb(140 188 182 / 30%), transparent 62%),
+    linear-gradient(180deg, #0a3a4b 0%, #003142 100%);
   box-shadow: inset 1px 0 0 rgb(58 42 28 / 12%);
 }
 

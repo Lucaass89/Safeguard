@@ -6,7 +6,7 @@
 .ct {
   --ct-azul: #60a5fa;
   --ct-verde: #34d399;
-  --ct-coral: #f8846e;
+  --ct-acento: #8cbcb6;
   --ct-hero: #0f1424;
   color: var(--sg-text);
 }
@@ -14,7 +14,7 @@
 html[data-tema='claro'] .ct {
   --ct-azul: #2f5fc4;
   --ct-verde: #13795b;
-  --ct-coral: #c4472f;
+  --ct-acento: #406b68;
   --ct-hero: #ece9e4;
 }
 
@@ -198,7 +198,7 @@ html[data-tema='claro'] .ct {
 }
 
 .ct-motivo-phishguard {
-  --ct-c: var(--ct-coral);
+  --ct-c: var(--ct-acento);
 }
 
 .sg-landing .ct .ct-motivo h3 {

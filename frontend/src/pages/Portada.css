@@ -651,15 +651,15 @@ html[data-tema='oscuro'] .portada .portada-boton {
 
 .portada {
   --h-hero: #e9ecf1;
-  --h-pg-fondo: #f2ddd0;
-  --h-pg-acento: #c4472f;
+  --h-pg-fondo: #003142;
+  --h-pg-acento: #406b68;
   --h-sl-acento: #2f5fc4;
 }
 
 html[data-tema='oscuro'] .portada {
   --h-hero: #0d1830;
-  --h-pg-fondo: #121527;
-  --h-pg-acento: #f8846e;
+  --h-pg-fondo: #003142;
+  --h-pg-acento: #8cbcb6;
   --h-sl-acento: #60a5fa;
 }
 
@@ -859,4 +859,14 @@ html[data-tema='oscuro'] .portada-camino-boton {
   .portada-camino:active .portada-camino-boton {
     transform: none;
   }
+}
+
+html[data-tema='claro'] .portada .portada-camino-phishguard {
+  --c-acento: #8cbcb6;
+  --h-tinta: #ffffff;
+  --h-suave: #b3cac7;
+}
+
+html[data-tema='claro'] .portada-camino-phishguard .portada-camino-boton {
+  color: #00222e;
 }

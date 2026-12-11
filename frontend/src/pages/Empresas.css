@@ -4,18 +4,34 @@
 }
 
 .em {
-  --em-acento: #f8846e;
-  --em-boton: #e5664d;
-  --em-hero: #1c1210;
+  --em-acento: #8cbcb6;
+  --em-boton: #8cbcb6;
+  --em-hero: #003142;
   --em-pista: rgb(255 255 255 / 10%);
+  --em-boton-tinta: #00222e;
   color: var(--sg-text);
 }
 
 html[data-tema='claro'] .em {
-  --em-acento: #c4472f;
-  --em-boton: #c4472f;
-  --em-hero: #f2ddd0;
-  --em-pista: rgb(120 60 40 / 12%);
+  --em-acento: #406b68;
+  --em-boton: #406b68;
+  --em-hero: #003142;
+  --em-pista: rgb(0 34 46 / 12%);
+  --em-boton-tinta: #ffffff;
+}
+
+html[data-tema='claro'] .em-hero {
+  --em-acento: #8cbcb6;
+  --em-boton: #8cbcb6;
+  --em-boton-tinta: #00222e;
+  --em-pista: rgb(255 255 255 / 12%);
+  --sg-surface: #0b3e51;
+  --sg-text: #eef4f3;
+  --sg-muted: #b3cac7;
+  --sg-line: rgb(255 255 255 / 16%);
+  --sg-titulo: #ffffff;
+  --sg-cuerpo: #eef4f3;
+  color: var(--sg-text);
 }
 
 .em-ancho {
@@ -84,7 +100,7 @@ html[data-tema='claro'] .em {
 
 .sg-landing .em .em-boton {
   background: var(--em-boton);
-  color: #ffffff;
+  color: var(--em-boton-tinta);
 }
 
 .sg-landing .em .em-boton:hover {
@@ -188,6 +204,10 @@ html[data-tema='claro'] .em .em-ejemplo-anillo .em-ejemplo-mejora {
   color: #13795b;
 }
 
+html[data-tema='claro'] .em-hero .em-ejemplo-anillo .em-ejemplo-mejora {
+  color: #6ee7b7;
+}
+
 .em-ejemplo-areas {
   display: grid;
   gap: 12px;
@@ -265,7 +285,7 @@ html[data-tema='claro'] .em .em-ejemplo-anillo .em-ejemplo-mejora {
   height: 36px;
   border-radius: 50%;
   background: var(--em-boton);
-  color: #ffffff;
+  color: var(--em-boton-tinta);
   font-weight: 800;
 }
 

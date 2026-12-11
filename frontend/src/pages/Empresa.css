@@ -43,7 +43,7 @@ html[data-tema] body .sg-landing .panel-lienzo .panel-empresas .te-fila > * {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--pgc-coral, #f8846e);
+  color: var(--pgc-acento, #8cbcb6);
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -91,7 +91,7 @@ html[data-tema] body .sg-landing .panel-lienzo .panel-empresas .te-fila > * {
 }
 
 .te-pestana-activa {
-  background: color-mix(in srgb, var(--pgc-coral, #f8846e) 16%, transparent);
+  background: color-mix(in srgb, var(--pgc-acento, #8cbcb6) 16%, transparent);
   color: var(--sg-text);
 }
 
@@ -146,8 +146,8 @@ html[data-tema] body .panel-lienzo .te-buscar input:not([type='checkbox']):not([
 }
 
 .te-area-activa {
-  border-color: var(--pgc-coral, #f8846e);
-  background: color-mix(in srgb, var(--pgc-coral, #f8846e) 14%, transparent);
+  border-color: var(--pgc-acento, #8cbcb6);
+  background: color-mix(in srgb, var(--pgc-acento, #8cbcb6) 14%, transparent);
 }
 
 .te-persona {
@@ -169,8 +169,8 @@ html[data-tema] body .panel-lienzo .te-buscar input:not([type='checkbox']):not([
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--pgc-coral, #f8846e) 16%, transparent);
-  color: var(--pgc-coral, #f8846e);
+  background: color-mix(in srgb, var(--pgc-acento, #8cbcb6) 16%, transparent);
+  color: var(--pgc-acento, #8cbcb6);
   font-size: 12px;
   font-weight: 800;
 }
