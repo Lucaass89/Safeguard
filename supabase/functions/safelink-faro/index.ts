@@ -390,7 +390,10 @@ function topeTokens(modo: Modo) {
   return 3000
 }
 
-const MODELO = Deno.env.get('CLAUDE_MODEL')?.trim() || 'claude-opus-5-5'
+const MODELO = Deno.env.get('CLAUDE_MODEL')?.trim() || 'claude-haiku-5-5'
+const RESPALDO = /^claude-(opus-5|sonnet-5-5|fable-5|mythos-5)/.test(MODELO)
+  ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }
+  : {}
 const INTENTOS = 2
 const TOPE_USUARIO_DIA = 30
 const TIEMPO_MODELO_MS = 25000
@@ -498,8 +501,7 @@ async function pedirClaude(c: Consulta): Promise<{ texto: string | null; gasto: 
       res = await cliente.beta.messages.create({
         model: MODELO,
         max_tokens: topeTokens(modo),
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
+        ...RESPALDO,
         output_config: { effort: 'low' },
         system: instrucciones(c),
         messages: mensajes(turnos, pregunta),

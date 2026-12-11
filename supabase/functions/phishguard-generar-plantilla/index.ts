@@ -18,7 +18,10 @@ const TEMAS: Record<string, string> = {
   TIENDA: 'una tienda o compra en línea',
   CEO: 'un pedido urgente de un jefe o director',
 }
-const MODELO = Deno.env.get('CLAUDE_MODEL')?.trim() || 'claude-opus-5-5'
+const MODELO = Deno.env.get('CLAUDE_MODEL')?.trim() || 'claude-haiku-5-5'
+const RESPALDO = /^claude-(opus-5|sonnet-5-5|fable-5|mythos-5)/.test(MODELO)
+  ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }
+  : {}
 const TIEMPO_MODELO_MS = 60000
 
 function json(cuerpo: unknown, status = 200) {
@@ -123,8 +126,7 @@ async function pedirClaude(sistema: string, pedido: string, schema: Record<strin
     res = await cliente.beta.messages.create({
       model: MODELO,
       max_tokens: 16000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
+      ...RESPALDO,
       output_config: { effort: 'medium', format: { type: 'json_schema', schema } },
       system: sistema,
       messages: [{ role: 'user', content: pedido }],
