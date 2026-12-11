@@ -22,8 +22,8 @@ html[data-tema='oscuro'] .pa {
 
 html[data-tema='claro'] .pa {
   --pa-hero: linear-gradient(140deg, #5e4330 0%, #8f6a4a 55%, #b8895f 100%);
-  --pa-hero-texto: #fbf5ec;
-  --pa-hero-suave: #ead9c3;
+  --pa-hero-texto: #fdf4eb;
+  --pa-hero-suave: #f1d7bf;
 }
 
 .pa h1,

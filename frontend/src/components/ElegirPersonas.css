@@ -100,6 +100,6 @@ html[data-tema='oscuro'] .elegir-personas {
 html[data-tema='claro'] .elegir-personas {
   --ep-tinta: #3a2a1c;
   --ep-suave: #6e5843;
-  --ep-linea: #d8c9b3;
+  --ep-linea: #dec5af;
   --ep-acento: #b8895f;
 }

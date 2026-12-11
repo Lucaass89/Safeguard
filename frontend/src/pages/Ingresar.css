@@ -325,8 +325,8 @@ html[data-tema='claro'] .acceso-boton:hover:not(:disabled) {
 }
 
 html[data-tema='claro'] .sg-landing .acceso-caja {
-  background: #fbf7f0;
-  border: 1px solid #d8c9b3;
+  background: #fdf6ef;
+  border: 1px solid #dec5af;
   color: #3a2a1c;
 }
 
@@ -335,12 +335,12 @@ html[data-tema='claro'] .sg-landing .acceso-caja h1 {
 }
 
 html[data-tema='claro'] .sg-landing .boton-google:hover {
-  background: #f6efe4;
-  border-color: #d8c9b3;
+  background: #faeee2;
+  border-color: #dec5af;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-pestanas {
-  background: #f6efe4;
+  background: #faeee2;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-pestanas button {
@@ -348,7 +348,7 @@ html[data-tema='claro'] .sg-landing .acceso-pestanas button {
 }
 
 html[data-tema='claro'] .sg-landing .acceso-pestanas button.activa {
-  background: #fbf7f0;
+  background: #fdf6ef;
   color: #3a2a1c;
 }
 
@@ -361,23 +361,23 @@ html[data-tema='claro'] .sg-landing .acceso-boton {
 }
 
 html[data-tema='claro'] .sg-landing .acceso-boton:hover:not(:disabled) {
-  background: #d8c9b3;
+  background: #dec5af;
 }
 
 html[data-tema='claro'] .sg-landing .boton-google {
-  background: #efe6d8;
+  background: #f4e4d5;
   color: #3a2a1c;
-  border-color: #d8c9b3;
+  border-color: #dec5af;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-form input {
-  background: #efe6d8;
+  background: #f4e4d5;
   color: #3a2a1c;
-  border-color: #d8c9b3;
+  border-color: #dec5af;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-aviso {
-  background: #efe6d8;
+  background: #f4e4d5;
   color: #3a2a1c;
-  border-color: #d8c9b3;
+  border-color: #dec5af;
 }

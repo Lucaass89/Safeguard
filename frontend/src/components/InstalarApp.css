@@ -67,8 +67,8 @@ html[data-tema='claro'] .instalar-app-si {
 }
 
 html[data-tema='claro'] body:has(.landing-puertas) .instalar-app {
-  border-top-color: #d8c9b3;
-  background: #fbf7f0;
+  border-top-color: #dec5af;
+  background: #fdf6ef;
   color: #3a2a1c;
 }
 

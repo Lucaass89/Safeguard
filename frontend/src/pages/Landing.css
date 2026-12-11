@@ -276,7 +276,7 @@
   border: 1px solid var(--line);
   border-radius: 6px;
   color: var(--ink);
-  background: #faf7f2;
+  background: #fcf6f1;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -1302,7 +1302,7 @@ html[data-tema='claro'] .sg-landing .brand > span:last-child > span {
 
 @media (min-width: 901px) {
   html[data-tema='claro'] .sg-landing .nav-app {
-    border-left: 1px solid #d8c9b3;
+    border-left: 1px solid #dec5af;
   }
 
   html[data-tema='claro'] .sg-landing .main-nav .nav-cta {
@@ -1331,11 +1331,11 @@ html[data-tema='claro'] .sg-landing .button-primary {
 }
 
 html[data-tema='claro'] .sg-landing .button-primary:hover {
-  background: #d8c9b3;
+  background: #dec5af;
 }
 
 html[data-tema='claro'] .sg-landing .site-footer {
-  background: #f6efe4;
+  background: #faeee2;
 }
 
 html[data-tema='claro'] .sg-landing {
@@ -1343,11 +1343,11 @@ html[data-tema='claro'] .sg-landing {
   --navy: #3a2a1c;
   --blue: #b8895f;
   --muted: #6e5843;
-  --line: #d8c9b3;
-  --nav-activo: #ead9c2;
-  --tinta: #efe6d8;
+  --line: #dec5af;
+  --nav-activo: #f1d7be;
+  --tinta: #f4e4d5;
   --tinta-fuerte: #3a2a1c;
-  background: #f6efe4;
+  background: #faeee2;
 }
 
 html[data-tema='claro'] .sg-landing .main-nav > a:not(.nav-cta),
@@ -1357,7 +1357,7 @@ html[data-tema='claro'] .sg-landing .nav-app > a:not(.nav-cta) {
 
 @media (min-width: 901px) {
   html[data-tema='claro'] .sg-landing .nav-app {
-    border-left: 1px solid #d8c9b3;
+    border-left: 1px solid #dec5af;
   }
 
   html[data-tema='claro'] .sg-landing .main-nav .nav-cta {
@@ -1376,24 +1376,24 @@ html[data-tema='claro'] .sg-landing .nav-app > a:not(.nav-cta) {
 }
 
 html[data-tema='claro'] .sg-landing .producto-phish {
-  color: #f6efe4;
+  color: #faeee2;
 }
 
 html[data-tema='claro'] .sg-landing .producto-phish .producto-texto p,
 html[data-tema='claro'] .sg-landing .producto-phish .producto-texto ul {
-  color: #d8c9b3;
+  color: #dec5af;
 }
 
 html[data-tema='claro'] .sg-landing .producto-phish .text-link {
-  color: #ead0b0;
+  color: #f1ceac;
 }
 
 html[data-tema='claro'] .sg-landing .ejemplo-enlace {
-  color: #ead0b0;
+  color: #f1ceac;
 }
 
 html[data-tema='claro'] .sg-landing .ejemplo-estado {
-  color: #d8c9b3;
+  color: #dec5af;
 }
 
 html[data-tema='claro'] .sg-landing .footer-wrap p {
