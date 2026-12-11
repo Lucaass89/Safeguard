@@ -1,12 +1,12 @@
 .nc,
 .nc-vistas,
 .nc-lista {
-  --nc-coral: #f8846e;
-  --nc-tinta: #2a0f08;
+  --nc-acento: #8cbcb6;
+  --nc-tinta: #00222e;
 }
 
 html[data-tema='claro'] :is(.nc, .nc-vistas, .nc-lista) {
-  --nc-coral: #c4472f;
+  --nc-acento: #406b68;
   --nc-tinta: #ffffff;
 }
 
@@ -40,12 +40,12 @@ html[data-tema='claro'] :is(.nc, .nc-vistas, .nc-lista) {
 }
 
 .nc-vista-tab.nc-vista-actual {
-  border-bottom-color: var(--nc-coral);
+  border-bottom-color: var(--nc-acento);
   color: var(--sg-text);
 }
 
 .nc-vista-tab:focus-visible {
-  outline: 2px solid var(--nc-coral);
+  outline: 2px solid var(--nc-acento);
   outline-offset: -2px;
 }
 
@@ -93,7 +93,7 @@ html[data-tema='claro'] :is(.nc, .nc-vistas, .nc-lista) {
 }
 
 .nc-guia-paso:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--nc-coral) 50%, var(--sg-line));
+  border-color: color-mix(in srgb, var(--nc-acento) 50%, var(--sg-line));
 }
 
 .nc-guia-paso:disabled {
@@ -102,17 +102,17 @@ html[data-tema='claro'] :is(.nc, .nc-vistas, .nc-lista) {
 }
 
 .nc-guia-paso:focus-visible {
-  outline: 2px solid var(--nc-coral);
+  outline: 2px solid var(--nc-acento);
   outline-offset: 2px;
 }
 
 .nc-guia-actual {
-  border-color: var(--nc-coral);
-  background: color-mix(in srgb, var(--nc-coral) 8%, transparent);
+  border-color: var(--nc-acento);
+  background: color-mix(in srgb, var(--nc-acento) 8%, transparent);
 }
 
 .nc-guia-hecho .nc-numero {
-  background: var(--nc-coral);
+  background: var(--nc-acento);
   color: var(--nc-tinta);
 }
 
@@ -154,8 +154,8 @@ html[data-tema='claro'] :is(.nc, .nc-vistas, .nc-lista) {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--nc-coral) 18%, transparent);
-  color: var(--nc-coral);
+  background: color-mix(in srgb, var(--nc-acento) 18%, transparent);
+  color: var(--nc-acento);
   font-size: 13px;
   font-weight: 800;
 }
@@ -197,17 +197,17 @@ html[data-tema='claro'] :is(.nc, .nc-vistas, .nc-lista) {
 
 .nc-canal:hover,
 .nc-plantilla:hover {
-  border-color: color-mix(in srgb, var(--nc-coral) 50%, var(--sg-line));
+  border-color: color-mix(in srgb, var(--nc-acento) 50%, var(--sg-line));
 }
 
 .nc .nc-elegido {
-  border-color: var(--nc-coral);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nc-coral) 20%, transparent);
+  border-color: var(--nc-acento);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nc-acento) 20%, transparent);
 }
 
 .nc-canal:has(input:focus-visible),
 .nc-plantilla:has(input:focus-visible) {
-  outline: 2px solid var(--nc-coral);
+  outline: 2px solid var(--nc-acento);
   outline-offset: 2px;
 }
 
@@ -269,17 +269,17 @@ html[data-tema='claro'] :is(.nc, .nc-vistas, .nc-lista) {
 }
 
 .nc-area:hover {
-  border-color: var(--nc-coral);
+  border-color: var(--nc-acento);
 }
 
 .nc .nc-area-todo {
-  border-color: var(--nc-coral);
-  background: color-mix(in srgb, var(--nc-coral) 16%, transparent);
+  border-color: var(--nc-acento);
+  background: color-mix(in srgb, var(--nc-acento) 16%, transparent);
 }
 
 .nc .nc-area-parte {
   border-style: dashed;
-  border-color: var(--nc-coral);
+  border-color: var(--nc-acento);
 }
 
 .nc-azar {
@@ -303,7 +303,7 @@ html[data-tema] body .panel-lienzo .nc-azar input:not([type='checkbox']):not([ty
   padding: 0;
   border: 0;
   background: none;
-  color: var(--nc-coral);
+  color: var(--nc-acento);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -505,7 +505,7 @@ html[data-tema] body .panel-lienzo .nc-nombre input:not([type='checkbox']):not([
   padding: 0 22px;
   border: 0;
   border-radius: var(--sg-radio-boton, 8px);
-  background: var(--nc-coral);
+  background: var(--nc-acento);
   color: var(--nc-tinta);
   font: inherit;
   font-size: 15px;
@@ -550,11 +550,11 @@ html[data-tema] body .panel-lienzo .nc-nombre input:not([type='checkbox']):not([
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--nc-coral);
+  background: var(--nc-acento);
 }
 
 html[data-tema='claro'] .nc-lista .nc-fila-barra i {
-  background: #c4472f;
+  background: #406b68;
 }
 
 .nc-fila-ir {
@@ -627,9 +627,9 @@ html[data-tema='claro'] .nc-lista .nc-fila-barra i {
   align-self: flex-start;
   margin: 2px 0 10px;
   padding: 9px 16px;
-  border: 1px solid color-mix(in srgb, var(--nc-coral) 55%, var(--sg-line));
+  border: 1px solid color-mix(in srgb, var(--nc-acento) 55%, var(--sg-line));
   border-radius: 999px;
-  background: color-mix(in srgb, var(--nc-coral) 10%, transparent);
+  background: color-mix(in srgb, var(--nc-acento) 10%, transparent);
   color: var(--sg-text);
   font: inherit;
   font-size: 14px;
@@ -638,15 +638,15 @@ html[data-tema='claro'] .nc-lista .nc-fila-barra i {
 }
 
 .nc-ia-abrir:hover {
-  border-color: var(--nc-coral);
+  border-color: var(--nc-acento);
 }
 
 .nc-ia {
   margin: 2px 0 14px;
   padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--nc-coral) 40%, var(--sg-line));
+  border: 1px solid color-mix(in srgb, var(--nc-acento) 40%, var(--sg-line));
   border-radius: var(--sg-radius-sm);
-  background: color-mix(in srgb, var(--nc-coral) 6%, var(--sg-surface));
+  background: color-mix(in srgb, var(--nc-acento) 6%, var(--sg-surface));
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -721,7 +721,7 @@ html[data-tema='claro'] .nc-lista .nc-fila-barra i {
   padding: 0 20px;
   border: 0;
   border-radius: 999px;
-  background: var(--nc-coral);
+  background: var(--nc-acento);
   color: var(--nc-tinta);
   font: inherit;
   font-size: 14px;

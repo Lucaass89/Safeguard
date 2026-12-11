@@ -3,18 +3,18 @@
 }
 
 .pgw {
-  --pgw-coral: #f8846e;
-  --pgw-coral-2: #c4472f;
+  --pgw-acento: #8cbcb6;
+  --pgw-acento-2: #6a9e98;
   --pgw-verde: #34d399;
-  --pgw-hero: #121527;
+  --pgw-hero: #003142;
   display: grid;
 }
 
 html[data-tema='claro'] .pgw {
-  --pgw-coral: #c4472f;
-  --pgw-coral-2: #a5361f;
+  --pgw-acento: #406b68;
+  --pgw-acento-2: #2f5552;
   --pgw-verde: #13795b;
-  --pgw-hero: #f2ddd0;
+  --pgw-hero: #003142;
 }
 
 .pgw-hero {
@@ -23,7 +23,7 @@ html[data-tema='claro'] .pgw {
   padding: 30px 20px 42px;
   border-bottom: 1px solid var(--sg-line);
   background:
-    radial-gradient(55% 120% at 85% 100%, color-mix(in srgb, var(--pgw-coral) 26%, transparent), transparent 70%),
+    radial-gradient(55% 120% at 85% 100%, color-mix(in srgb, var(--pgw-acento) 26%, transparent), transparent 70%),
     var(--pgw-hero);
 }
 
@@ -57,7 +57,7 @@ html[data-tema='claro'] .pgw {
 
 .pgw-eti {
   margin: 0;
-  color: var(--pgw-coral);
+  color: var(--pgw-acento);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -100,8 +100,8 @@ html[data-tema='claro'] .pgw {
 }
 
 .pgw .pgw-boton {
-  background: var(--pgw-coral);
-  color: #2a0f08;
+  background: var(--pgw-acento);
+  color: #00222e;
 }
 
 html[data-tema='claro'] .pgw .pgw-boton {
@@ -120,7 +120,7 @@ html[data-tema='claro'] .pgw .pgw-boton {
 }
 
 .pgw .pgw-boton-sec:hover {
-  border-color: var(--pgw-coral);
+  border-color: var(--pgw-acento);
 }
 
 .pgw-anillo {
@@ -149,7 +149,7 @@ html[data-tema='claro'] .pgw .pgw-boton {
 
 .pgw-anillo-valor {
   fill: none;
-  stroke: var(--pgw-coral);
+  stroke: var(--pgw-acento);
   stroke-width: 3.2;
   stroke-linecap: round;
 }
@@ -185,7 +185,7 @@ html[data-tema='claro'] .pgw .pgw-boton {
 }
 
 .pgw-cambio-peor {
-  color: var(--pgw-coral);
+  color: var(--pgw-acento);
 }
 
 .pgw-cambio-igual {
@@ -229,7 +229,7 @@ html[data-tema='claro'] .pgw .pgw-boton {
 }
 
 .pgw-paso-actual a {
-  background: color-mix(in srgb, var(--pgw-coral) 10%, transparent);
+  background: color-mix(in srgb, var(--pgw-acento) 10%, transparent);
 }
 
 .pgw-paso-marca {
@@ -252,8 +252,8 @@ html[data-tema='claro'] .pgw .pgw-boton {
 }
 
 .pgw-paso-actual .pgw-paso-marca {
-  border-color: var(--pgw-coral);
-  color: var(--pgw-coral);
+  border-color: var(--pgw-acento);
+  color: var(--pgw-acento);
 }
 
 .pgw-paso strong {
@@ -303,14 +303,14 @@ html[data-tema='claro'] .pgw .pgw-boton {
 }
 
 .pgw-pendiente-urgente {
-  border-left-color: var(--pgw-coral);
+  border-left-color: var(--pgw-acento);
 }
 
 .pgw-pendiente a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--pgw-coral);
+  color: var(--pgw-acento);
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -387,9 +387,9 @@ html[data-tema='claro'] .pgw .pgw-boton {
   border-radius: inherit;
 }
 
-.pgw-barra-coral,
+.pgw-barra-acento,
 .pgw-mini i {
-  background: linear-gradient(90deg, var(--pgw-coral), var(--pgw-coral-2));
+  background: linear-gradient(90deg, var(--pgw-acento), var(--pgw-acento-2));
 }
 
 .pgw-barra-verde {
@@ -420,8 +420,8 @@ html[data-tema='claro'] .pgw .pgw-boton {
   margin-left: 8px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--pgw-coral) 16%, transparent);
-  color: var(--pgw-coral);
+  background: color-mix(in srgb, var(--pgw-acento) 16%, transparent);
+  color: var(--pgw-acento);
   font-size: 11px;
   font-style: normal;
   font-weight: 700;
@@ -456,7 +456,7 @@ html[data-tema='claro'] .pgw .pgw-boton {
 }
 
 .pgw-acceso:hover {
-  border-color: var(--pgw-coral);
+  border-color: var(--pgw-acento);
 }
 
 .pgw-acceso-icono {
@@ -466,8 +466,8 @@ html[data-tema='claro'] .pgw .pgw-boton {
   width: 40px;
   height: 40px;
   border-radius: 11px;
-  background: color-mix(in srgb, var(--pgw-coral) 14%, transparent);
-  color: var(--pgw-coral);
+  background: color-mix(in srgb, var(--pgw-acento) 14%, transparent);
+  color: var(--pgw-acento);
 }
 
 .pgw-acceso-texto {
@@ -552,4 +552,20 @@ html[data-tema='claro'] .pgw .pgw-boton {
     grid-column: 1 / -1;
     grid-row: 2;
   }
+}
+
+html[data-tema='claro'] .pgw-hero {
+  --pgw-acento: #8cbcb6;
+  --pgw-acento-2: #6a9e98;
+  --sg-surface: #0b3e51;
+  --sg-text: #eef4f3;
+  --sg-muted: #b3cac7;
+  --sg-line: rgb(255 255 255 / 16%);
+  --sg-titulo: #ffffff;
+  --sg-cuerpo: #eef4f3;
+  color: var(--sg-text);
+}
+
+html[data-tema='claro'] .pgw-hero .pgw-boton {
+  color: #00222e;
 }
