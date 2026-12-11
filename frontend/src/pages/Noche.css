@@ -316,14 +316,14 @@ html[data-tema] .sg-landing.sg-noche .panel-lienzo a.panel-boton:not(.panel-boto
   border-radius: var(--sg-radio-boton, 10px);
   background: var(--sg-degradado);
   color: #ffffff;
-  box-shadow: 0 1px 0 rgb(255 255 255 / 18%) inset, 0 6px 18px -10px rgb(26 82 190 / 70%);
+  box-shadow: none;
 }
 
 html[data-tema] .sg-landing.sg-noche .panel-lienzo .panel-boton:not(.panel-boton-borde):hover:not(:disabled),
 html[data-tema] .sg-landing.sg-noche .elegir-cerrado a:hover {
   background: var(--sg-degradado-hover);
   color: #ffffff;
-  box-shadow: 0 1px 0 rgb(255 255 255 / 22%) inset, var(--sg-brillo);
+  box-shadow: none;
 }
 
 html[data-tema] .sg-landing.sg-noche .panel-lienzo .panel-boton-borde {

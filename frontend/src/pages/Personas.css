@@ -7,7 +7,6 @@
   --pe-acento: #60a5fa;
   --pe-boton: #3b82f6;
   --pe-hero: #0d1830;
-  --pe-brillo: rgb(59 130 246 / 30%);
   --pe-verde: #34d399;
   --pe-amarillo: #fbbf24;
   --pe-rojo: #f87171;
@@ -18,7 +17,6 @@ html[data-tema='claro'] .pe {
   --pe-acento: #2f5fc4;
   --pe-boton: #2f5fc4;
   --pe-hero: #e9ecf1;
-  --pe-brillo: rgb(70 120 220 / 30%);
   --pe-verde: #13795b;
   --pe-amarillo: #9a6400;
   --pe-rojo: #b42318;
@@ -31,7 +29,7 @@ html[data-tema='claro'] .pe {
 
 .pe-hero {
   border-bottom: 1px solid var(--sg-line);
-  background: radial-gradient(55% 85% at 50% 100%, var(--pe-brillo), transparent 70%), var(--pe-hero);
+  background: var(--pe-hero);
 }
 
 .pe-hero-centro {
@@ -42,10 +40,8 @@ html[data-tema='claro'] .pe {
 .pe .pe-eti {
   margin: 0;
   color: var(--pe-acento);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .sg-landing .pe .pe-hero h1 {
@@ -53,7 +49,8 @@ html[data-tema='claro'] .pe {
   margin: 14px auto 16px;
   color: var(--sg-text);
   font: 700 clamp(38px, 5vw, 64px) / 1.03 Archivo, var(--sg-sans);
-  letter-spacing: -0.045em;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
 }
 
 .pe .pe-sub {
@@ -190,7 +187,7 @@ html[data-tema='oscuro'] .pe-color-simbolo {
   align-items: center;
   width: fit-content;
   padding: 13px 24px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
@@ -224,7 +221,7 @@ html[data-tema='oscuro'] .pe-color-simbolo {
   padding: 32px;
   border: 1px solid var(--sg-line);
   border-radius: 22px;
-  background: radial-gradient(70% 90% at 0% 100%, var(--pe-brillo), transparent 65%), var(--sg-surface);
+  background: var(--sg-surface);
   scroll-margin-top: 96px;
 }
 

@@ -8,8 +8,6 @@
   --ct-verde: #34d399;
   --ct-coral: #f8846e;
   --ct-hero: #0f1424;
-  --ct-brillo-a: rgb(59 130 246 / 24%);
-  --ct-brillo-b: rgb(248 132 110 / 20%);
   color: var(--sg-text);
 }
 
@@ -18,8 +16,6 @@ html[data-tema='claro'] .ct {
   --ct-verde: #13795b;
   --ct-coral: #c4472f;
   --ct-hero: #ece9e4;
-  --ct-brillo-a: rgb(70 120 220 / 22%);
-  --ct-brillo-b: rgb(228 120 90 / 24%);
 }
 
 .ct-ancho {
@@ -29,10 +25,7 @@ html[data-tema='claro'] .ct {
 
 .ct-hero {
   border-bottom: 1px solid var(--sg-line);
-  background:
-    radial-gradient(45% 80% at 15% 100%, var(--ct-brillo-a), transparent 70%),
-    radial-gradient(45% 80% at 85% 100%, var(--ct-brillo-b), transparent 70%),
-    var(--ct-hero);
+  background: var(--ct-hero);
 }
 
 .ct-hero-cuerpo {
@@ -43,17 +36,16 @@ html[data-tema='claro'] .ct {
 .ct .ct-eti {
   margin: 0;
   color: var(--sg-muted);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .sg-landing .ct .ct-hero h1 {
   margin: 12px 0 14px;
   color: var(--sg-text);
   font: 700 clamp(44px, 6vw, 72px) / 1 Archivo, var(--sg-sans);
-  letter-spacing: -0.045em;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
 }
 
 .ct .ct-sub {
@@ -227,7 +219,7 @@ html[data-tema='claro'] .ct {
 .sg-landing .ct .ct-motivo-acciones a {
   padding: 8px 14px;
   border: 1px solid var(--sg-line);
-  border-radius: 999px;
+  border-radius: 8px;
   color: var(--sg-text);
   font-size: 14px;
   font-weight: 600;

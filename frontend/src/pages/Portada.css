@@ -651,25 +651,21 @@ html[data-tema='oscuro'] .portada .portada-boton {
 
 .portada {
   --h-hero: #e9ecf1;
-  --h-hero-brillo: rgb(70 120 220 / 32%);
   --h-pg-fondo: #f2ddd0;
-  --h-pg-brillo: rgb(232 112 86 / 34%);
   --h-pg-acento: #c4472f;
   --h-sl-acento: #2f5fc4;
 }
 
 html[data-tema='oscuro'] .portada {
   --h-hero: #0d1830;
-  --h-hero-brillo: rgb(59 130 246 / 30%);
   --h-pg-fondo: #121527;
-  --h-pg-brillo: rgb(244 114 94 / 26%);
   --h-pg-acento: #f8846e;
   --h-sl-acento: #60a5fa;
 }
 
 html[data-tema] body .portada .portada-hero-buscador {
   border-bottom: 1px solid var(--h-linea);
-  background: radial-gradient(55% 85% at 50% 100%, var(--h-hero-brillo), transparent 70%), var(--h-hero);
+  background: var(--h-hero);
   color: var(--h-tinta);
 }
 
@@ -681,17 +677,16 @@ html[data-tema] body .portada .portada-hero-buscador {
 .portada .portada-hero-eti {
   margin: 0;
   color: var(--h-sl-acento);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .portada .portada-hero-buscador h1 {
-  max-width: 22ch;
-  margin: 16px auto 18px;
-  font: 700 clamp(40px, 5.4vw, 70px) / 1.02 Archivo, var(--sg-sans);
-  letter-spacing: -0.045em;
+  max-width: 20ch;
+  margin: 12px auto 18px;
+  font: 700 clamp(38px, 5vw, 64px) / 1.04 Archivo, var(--sg-sans);
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
 }
 
 .portada .portada-hero-sub {
@@ -733,13 +728,13 @@ html[data-tema] body .portada .portada-hero-buscador {
   display: flex;
   min-height: 330px;
   padding: 60px clamp(24px, 5vw, 72px);
-  background: radial-gradient(90% 75% at 15% 100%, var(--h-hero-brillo), transparent 62%), var(--h-hero);
+  background: var(--h-hero);
 }
 
 .portada .portada-camino-phishguard {
   --c-acento: var(--h-pg-acento);
   border-left: 1px solid var(--h-linea);
-  background: radial-gradient(90% 75% at 85% 100%, var(--h-pg-brillo), transparent 62%), var(--h-pg-fondo);
+  background: var(--h-pg-fondo);
 }
 
 .portada-camino-adentro {
@@ -755,17 +750,16 @@ html[data-tema] body .portada .portada-hero-buscador {
 
 .portada-camino-eti {
   color: var(--c-acento);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .portada .portada-camino strong {
-  margin: 10px 0 12px;
+  margin: 8px 0 12px;
   color: var(--h-tinta);
-  font: 700 clamp(36px, 4vw, 52px) / 1 Archivo, var(--sg-sans);
-  letter-spacing: -0.045em;
+  font: 700 clamp(34px, 3.8vw, 48px) / 1 Archivo, var(--sg-sans);
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
 }
 
 .portada-camino-texto {
@@ -781,20 +775,18 @@ html[data-tema] body .portada .portada-hero-buscador {
   gap: 8px;
   width: fit-content;
   margin-top: 26px;
-  padding: 13px 24px;
-  border-radius: 999px;
+  padding: 13px 22px;
+  border-radius: 8px;
   background: var(--c-acento);
-  box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--c-acento) 90%, transparent);
   color: #ffffff;
   font-weight: 700;
-  transition-property: background-color, box-shadow, transform;
+  transition-property: background-color, transform;
   transition-duration: 180ms;
   transition-timing-function: ease-out;
 }
 
 .portada-camino:hover .portada-camino-boton {
   background: color-mix(in srgb, var(--c-acento) 88%, var(--h-tinta));
-  box-shadow: 0 16px 32px -14px color-mix(in srgb, var(--c-acento) 90%, transparent);
 }
 
 html[data-tema='oscuro'] .portada-camino:hover .portada-camino-boton {

@@ -7,7 +7,6 @@
   --em-acento: #f8846e;
   --em-boton: #e5664d;
   --em-hero: #1c1210;
-  --em-brillo: rgb(248 132 110 / 26%);
   --em-pista: rgb(255 255 255 / 10%);
   color: var(--sg-text);
 }
@@ -16,7 +15,6 @@ html[data-tema='claro'] .em {
   --em-acento: #c4472f;
   --em-boton: #c4472f;
   --em-hero: #f2ddd0;
-  --em-brillo: rgb(228 120 90 / 30%);
   --em-pista: rgb(120 60 40 / 12%);
 }
 
@@ -27,7 +25,7 @@ html[data-tema='claro'] .em {
 
 .em-hero {
   border-bottom: 1px solid var(--sg-line);
-  background: radial-gradient(60% 90% at 85% 100%, var(--em-brillo), transparent 70%), var(--em-hero);
+  background: var(--em-hero);
 }
 
 .em-hero-cuerpo {
@@ -41,10 +39,8 @@ html[data-tema='claro'] .em {
 .em .em-eti {
   margin: 0;
   color: var(--em-acento);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .sg-landing .em .em-hero h1 {
@@ -52,7 +48,8 @@ html[data-tema='claro'] .em {
   margin: 14px 0 18px;
   color: var(--sg-text);
   font: 700 clamp(36px, 4.4vw, 58px) / 1.05 Archivo, var(--sg-sans);
-  letter-spacing: -0.04em;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
 }
 
 .em .em-sub {
@@ -78,7 +75,7 @@ html[data-tema='claro'] .em {
   align-items: center;
   width: fit-content;
   padding: 13px 24px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
@@ -316,7 +313,7 @@ html[data-tema='claro'] .em .em-ejemplo-anillo .em-ejemplo-mejora {
   padding: 32px;
   border: 1px solid var(--sg-line);
   border-radius: 22px;
-  background: radial-gradient(70% 90% at 100% 0%, var(--em-brillo), transparent 65%), var(--sg-surface);
+  background: var(--sg-surface);
   scroll-margin-top: 96px;
 }
 
@@ -449,7 +446,7 @@ html[data-tema] .em .elegir-personas {
   padding: 40px;
   border: 1px solid var(--sg-line);
   border-radius: 22px;
-  background: radial-gradient(60% 100% at 50% 100%, var(--em-brillo), transparent 70%), var(--sg-surface);
+  background: var(--sg-surface);
   text-align: center;
 }
 
