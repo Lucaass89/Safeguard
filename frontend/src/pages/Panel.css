@@ -2556,8 +2556,8 @@ html[data-tema='claro'] .sg-landing .panel-lienzo {
   --sg-text: #3a2a1c;
   --sg-muted: #6e5843;
   --sg-line: #dec5af;
-  --sg-blue: #b8895f;
-  --sg-accent: #b8895f;
+  --sg-blue: #406b68;
+  --sg-accent: #406b68;
   color: #3a2a1c;
 }
 
@@ -2576,7 +2576,7 @@ html[data-tema='claro'] .panel-empresas .panel-campo select {
 
 html[data-tema='claro'] .sg-landing .panel-lienzo .panel-boton,
 html[data-tema='claro'] .sg-landing .panel-lienzo a.panel-boton {
-  background: #b8895f;
+  background: #406b68;
 }
 
 html[data-tema='claro'] .sg-landing .panel-lienzo .panel-boton:hover:not(:disabled),
@@ -2594,16 +2594,16 @@ html[data-tema='claro'] .sg-landing .panel-lienzo .panel-boton-borde:focus-visib
 
 @media (min-width: 901px) {
   html[data-tema='claro'] .mesa-grupos .panel-empresas {
-    border-top: 3px solid #b8895f;
+    border-top: 3px solid #406b68;
   }
 }
 
 html[data-tema='claro'] .panel-plan-accion {
-  background: #b8895f;
+  background: #406b68;
 }
 
 html[data-tema='claro'] .panel-plan-accion:hover {
-  background: #a07450;
+  background: #2f5552;
 }
 
 html[data-tema='claro'] .check-empleado {
@@ -2612,7 +2612,7 @@ html[data-tema='claro'] .check-empleado {
 }
 
 html[data-tema='claro'] .check-empleado:has(input:checked) {
-  border-color: #b8895f;
+  border-color: #406b68;
   background: #f7e2cf;
 }
 
@@ -2623,7 +2623,7 @@ html[data-tema='claro'] .azar-cantidad input {
 
 html[data-tema='claro'] .mesa-hoja a span:last-child {
   background: #f7e2cf;
-  color: #b8895f;
+  color: #406b68;
 }
 
 html[data-tema='claro'] .perfil-nota {

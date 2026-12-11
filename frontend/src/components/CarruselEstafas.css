@@ -467,6 +467,6 @@ html[data-tema='claro'] .carrusel {
   --c-suave: var(--h-suave, #6e5843);
   --c-linea: var(--h-linea, #dec5af);
   --c-campo: var(--h-gris, #faeee2);
-  --c-acento: var(--h-verde, #b8895f);
+  --c-acento: var(--h-verde, #406b68);
   --c-gris: #6e5843;
 }

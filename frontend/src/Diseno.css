@@ -366,13 +366,13 @@ html[data-tema='claro'] {
   --sg-text: #3a2a1c;
   --sg-muted: #6e5843;
   --sg-line: #dec5af;
-  --sg-accent: #b8895f;
+  --sg-accent: #406b68;
   --sg-titulo: #3a2a1c;
   --sg-cuerpo: #5a4634;
   --sg-sombra-caja: 0 1px 2px rgb(58 42 28 / 5%), 0 12px 32px -20px rgb(58 42 28 / 28%);
-  --sg-blue: #b8895f;
-  --sg-degradado: #8a5f3c;
-  --sg-degradado-hover: #7a5233;
+  --sg-blue: #406b68;
+  --sg-degradado: #406b68;
+  --sg-degradado-hover: #2f5552;
   --sg-brillo: 0 0 #0000;
 
   background: #f0dfcc;
@@ -391,7 +391,7 @@ html[data-tema='claro'] .portada {
 html[data-tema='claro'] .sg-landing {
   --ink: #3a2a1c;
   --navy: #3a2a1c;
-  --blue: #b8895f;
+  --blue: #406b68;
   --muted: #6e5843;
   --line: #dec5af;
   --white: #fdf6ef;
@@ -407,8 +407,8 @@ html[data-tema='claro'] .portada {
   --h-linea: #dec5af;
   --h-tinta: #3a2a1c;
   --h-suave: #6e5843;
-  --h-verde: #b8895f;
-  --h-verde-hondo: #a07450;
+  --h-verde: #406b68;
+  --h-verde-hondo: #2f5552;
   --h-verde-suave: #dec5af;
   --h-banda: #f0dfcc;
   --h-banda-texto: #fdf4eb;
@@ -457,7 +457,7 @@ html[data-tema='claro'] .portada .portada-pie {
 }
 
 html[data-tema='claro'] .portada .portada-pie .portada-marca > span > span {
-  color: #7a5233;
+  color: #2f5552;
 }
 
 html[data-tema='claro'] .portada .portada-pie-final {
@@ -484,7 +484,7 @@ html[data-tema='claro'] body .sg-landing .site-footer .brand > span:last-child {
 }
 
 html[data-tema='claro'] body .sg-landing .site-footer .brand > span:last-child > span {
-  color: #7a5233;
+  color: #2f5552;
 }
 
 html[data-tema='claro'] body .panel-lienzo :is(.panel-seccion, .panel-card, .panel-plan, .panel-datos-empresa details, .tarjeta-metrica, .metricas-franja > *),
