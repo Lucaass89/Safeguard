@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import ElegirPersonas from '../components/ElegirPersonas.jsx'
 import Marco from '../components/Marco.jsx'
-import { PERSONAS_POR_DEFECTO, precioPhishguard, TRAMOS } from '../lib/precioPhishguard.js'
+import { formatoTarifa, formatoUsd, MINIMO_USD, PERSONAS_POR_DEFECTO, precioPhishguard, TRAMOS } from '../lib/precioPhishguard.js'
 import { pasosCampana } from '../lib/pasosCampana.js'
 import './Empresas.css'
 
@@ -33,7 +33,6 @@ const incluye = [
 ]
 
 const RANGOS = ['1 a 100', '101 a 300', '301 a 600', 'Más de 600']
-const VALORES = ['1,00', '0,85', '0,70', '0,55']
 
 const preguntas = [
   [
@@ -175,7 +174,7 @@ function Empresas() {
               <p className="em-eti">Precio</p>
               <h2 id="em-precios-titulo">Pagás por persona, por mes</h2>
               <p>
-                Todas las personas pagan la tarifa del tramo en el que cae tu organización, con un mínimo de USD 25 por
+                Todas las personas pagan la tarifa del tramo en el que cae tu organización, con un mínimo de {formatoUsd(MINIMO_USD)} por
                 mes. El plan cubre la cantidad que elegís, con un margen del 10 %.
               </p>
               <ul className="em-tramos">
@@ -183,7 +182,7 @@ function Empresas() {
                   <li key={rango} className={precio?.tramo === TRAMOS[i] ? 'em-tramo-activo' : undefined}>
                     <span>{rango} personas</span>
                     <strong>
-                      <small>USD</small> {VALORES[i]}
+                      <small>USD</small> {formatoTarifa(TRAMOS[i].centavos)}
                     </strong>
                   </li>
                 ))}

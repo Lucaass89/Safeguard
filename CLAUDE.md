@@ -7,9 +7,11 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   kit de texto para WhatsApp/SMS (no se envía), página de enseñanza en el momento (`/simulacion/:token`,
   `/bien/:token`), tablero, informe, alta/baja de empleados por planilla y cobro con Mercado Pago
   (función `phishguard-mercadopago`). La organización elige cuántas personas cubre el plan y paga en un pago
-  único el primer mes según los tramos: USD 1 por persona de 1 a 100, USD 0,85 de 101 a 300, USD 0,70 de 301 a
-  600 y USD 0,55 desde 601, con un mínimo de USD 25 por mes, pasado a pesos con USD 1 = ARS 1.500
-  (`src/lib/precioPhishguard.js` y `precio.ts` de la función tienen que coincidir). La cantidad queda en
+  único el primer mes según los tramos: USD 1,18 por persona de 1 a 100, USD 1,00 de 101 a 300, USD 0,83 de 301 a
+  600 y USD 0,65 desde 601, con un mínimo de USD 29,42 por mes, pasado a pesos con USD 1 = ARS 1.500
+  (`src/lib/precioPhishguard.js` y `precio.ts` de la función tienen que coincidir). Desde el 11/12/2026 los tramos cubren
+  el 15 % que se descuenta de cada cobro (`COMISION_PORCENTAJE`): son los anteriores (1 / 0,85 / 0,70 / 0,55 y mínimo 25)
+  divididos por 0,85 y redondeados hacia arriba. Los precios de las páginas salen de `precioPhishguard.js`. La cantidad queda en
   `organizaciones.usuarios_contratados` y el panel de la empresa la muestra contra las personas activas (RF-07).
   Límite: hasta un 10 % más de personas activas que las contratadas, redondeado hacia arriba (sin cantidad guardada
   cuentan 25). Lo hace cumplir el disparador `empleados_respetar_limite` en la base (error `SG001`), y
@@ -19,7 +21,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `phishguard_solicitudes` y los aplica al aprobarse el pago; el panel los edita con `phishguard_guardar_empresa`.
   La validación del navegador (`datosEmpresa.js`) tiene que coincidir con la de la base. `organizaciones` no se
   escribe desde el navegador.
-  Los pagos de ARS 37.500 hechos antes cuentan como 25 personas, y los viejos de prueba de ARS 500 siguen valiendo.
+  Los pagos de ARS 37.500 hechos antes cuentan como 25 personas, los viejos de prueba de ARS 500 siguen valiendo y
+  `montosAceptados` también acepta un pago hecho con los tramos anteriores.
   Los cobros van a la cuenta de Mercado Pago de SafeGuard (saafeguardd@gmail.com, desde el 29/11/2026): la función lee el
   Access Token del Vault (`mercado_pago_access_token`) y solo si no está usa el secreto `MERCADO_PAGO_ACCESS_TOKEN`.
   Si la vuelta de Mercado Pago no llega, `PhishGuardAcceso` recupera el acceso consultando el pago. No hay

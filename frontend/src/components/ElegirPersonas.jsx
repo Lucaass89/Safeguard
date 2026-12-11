@@ -3,6 +3,7 @@ import {
   etiquetaTramo,
   formatoPesos,
   formatoUsd,
+  MINIMO_USD,
   MAX_PERSONAS,
   MIN_PERSONAS,
   precioPhishguard,
@@ -41,7 +42,7 @@ function ElegirPersonas({ valor, onCambiar, mostrarPesos = true }) {
             </p>
             <p>
               {precio.aplicaMinimo
-                ? `Con ${precio.personas} ${precio.personas === 1 ? 'persona' : 'personas'} se cobra el mínimo de USD 25 por mes.`
+                ? `Con ${precio.personas} ${precio.personas === 1 ? 'persona' : 'personas'} se cobra el mínimo de ${formatoUsd(MINIMO_USD)} por mes.`
                 : `${etiquetaTramo(precio.tramo)}: ${formatoUsd(precio.porPersonaUsd)} por persona.`}
             </p>
             {mostrarPesos && (

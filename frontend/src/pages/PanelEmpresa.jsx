@@ -7,7 +7,7 @@ import { nombreEmpresa } from '../lib/formato.js'
 import FormEmpresa from '../components/FormEmpresa.jsx'
 import { empresaDesdeOrganizacion, TIPOS_ORGANIZACION, validarEmpresa } from '../lib/datosEmpresa.js'
 import { cargarEmpresaGuardada } from '../lib/empresaGuardada.js'
-import { estadoPlan, formatoUsd, puedeActivar } from '../lib/precioPhishguard.js'
+import { estadoPlan, formatoUsd, MINIMO_USD, puedeActivar } from '../lib/precioPhishguard.js'
 import { supabase } from '../lib/supabase.js'
 import { useMembresia } from '../lib/useMembresia.js'
 import { useSesion } from '../lib/useSesion.js'
@@ -31,7 +31,7 @@ function PlanContratado({ plan }) {
       </p>
       <p className="te-plan-detalle">
         PhishGuard para <strong>{plan.contratados} {plan.contratados === 1 ? 'persona' : 'personas'}</strong>
-        {plan.porDefecto ? ', el mínimo de USD 25 por mes' : `, ${formatoUsd(plan.precio.totalUsd)} por mes`}.
+        {plan.porDefecto ? `, el mínimo de ${formatoUsd(MINIMO_USD)} por mes` : `, ${formatoUsd(plan.precio.totalUsd)} por mes`}.
         {' '}Podés tener hasta <strong>{plan.limite} activas</strong> (lo contratado más un 10 %).
       </p>
       <p className="panel-plan-cuenta">
