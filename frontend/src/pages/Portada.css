@@ -681,6 +681,18 @@ html[data-tema] body .portada .portada-hero-buscador {
   font-weight: 600;
 }
 
+.portada .portada-hero-eti::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 34px;
+  border-radius: 50%;
+  background: var(--h-verde-luz);
+  box-shadow: 12px 0 0 var(--h-amarillo-luz), 24px 0 0 var(--h-rojo-luz);
+  content: '';
+  vertical-align: 1px;
+}
+
 .portada .portada-hero-buscador h1 {
   max-width: 20ch;
   margin: 12px auto 18px;

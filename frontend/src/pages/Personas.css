@@ -22,6 +22,14 @@ html[data-tema='claro'] .pe {
   --pe-rojo: #b42318;
 }
 
+.pe .bp {
+  margin: 0;
+}
+
+.pe .bp-pie {
+  text-align: left;
+}
+
 .pe-ancho {
   width: min(1160px, calc(100% - 40px));
   margin: 0 auto;
@@ -34,7 +42,6 @@ html[data-tema='claro'] .pe {
 
 .pe-hero-centro {
   padding-block: 80px 60px;
-  text-align: center;
 }
 
 .pe .pe-eti {
@@ -44,9 +51,21 @@ html[data-tema='claro'] .pe {
   font-weight: 600;
 }
 
+.pe .pe-hero .pe-eti::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 34px;
+  border-radius: 50%;
+  background: var(--pe-verde);
+  box-shadow: 12px 0 0 var(--pe-amarillo), 24px 0 0 var(--pe-rojo);
+  content: '';
+  vertical-align: 1px;
+}
+
 .sg-landing .pe .pe-hero h1 {
-  max-width: 20ch;
-  margin: 14px auto 16px;
+  max-width: 18ch;
+  margin: 14px 0 16px;
   color: var(--sg-text);
   font: 700 clamp(38px, 5vw, 64px) / 1.03 Archivo, var(--sg-sans);
   font-stretch: 112%;
@@ -54,17 +73,17 @@ html[data-tema='claro'] .pe {
 }
 
 .pe .pe-sub {
-  max-width: 40em;
-  margin: 0 auto 32px;
+  max-width: 38em;
+  margin: 0 0 32px;
   color: var(--sg-muted);
   font-size: 19px;
   line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .pe-revisa {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 8px;
   margin: 26px 0 0;
   padding: 0;
@@ -97,15 +116,21 @@ html[data-tema='claro'] .pe {
 .pe-colores {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  overflow: hidden;
+  border: 1px solid var(--sg-line);
+  border-radius: 12px;
+  background: var(--sg-surface);
 }
 
 .pe-color {
   --pe-c: var(--pe-verde);
   padding: 24px;
-  border: 1px solid color-mix(in srgb, var(--pe-c) 35%, var(--sg-line));
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--pe-c) 8%, var(--sg-surface));
+  border-top: 6px solid var(--pe-c);
+  background: color-mix(in srgb, var(--pe-c) 6%, transparent);
+}
+
+.pe-color + .pe-color {
+  border-left: 1px solid var(--sg-line);
 }
 
 .pe-color-amarillo {
@@ -149,28 +174,33 @@ html[data-tema='oscuro'] .pe-color-simbolo {
 .pe-donde {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 32px;
 }
 
 .pe-lugar {
-  padding: 22px;
-  border: 1px solid var(--sg-line);
-  border-radius: 18px;
-  background: var(--sg-surface);
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-content: start;
+  column-gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--sg-text) 28%, transparent);
 }
 
 .pe-lugar-icono {
   display: grid;
+  grid-row: span 2;
+  width: 24px;
+  height: 24px;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--pe-acento) 16%, transparent);
   color: var(--pe-acento);
 }
 
+.pe-lugar p {
+  grid-column: 2;
+}
+
 .sg-landing .pe .pe-lugar h3 {
-  margin: 14px 0 6px;
+  margin: 0 0 6px;
   color: var(--sg-text);
   font: 700 18px/1.25 Archivo, var(--sg-sans);
 }
@@ -287,6 +317,14 @@ html[data-tema='oscuro'] .pe-color-simbolo {
   .pe-colores,
   .pe-donde {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pe-donde {
+    gap: 24px;
+  }
+
+  .pe-color + .pe-color {
+    border-left: 0;
   }
 
   .pe-cuerpo {

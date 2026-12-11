@@ -29,8 +29,16 @@ html[data-tema='claro'] .ct {
 }
 
 .ct-hero-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  grid-template-rows: auto auto 1fr;
+  column-gap: 64px;
+  align-items: start;
   padding-block: 76px 64px;
-  text-align: center;
+}
+
+.ct-hero-cuerpo > :not(.ct-canales) {
+  grid-column: 1;
 }
 
 .ct .ct-eti {
@@ -49,20 +57,20 @@ html[data-tema='claro'] .ct {
 }
 
 .ct .ct-sub {
-  max-width: 36em;
-  margin: 0 auto 40px;
+  max-width: 34em;
+  margin: 0;
   color: var(--sg-muted);
   font-size: 18px;
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .ct-canales {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  max-width: 820px;
-  margin: 0 auto;
-  text-align: left;
+  grid-column: 2;
+  grid-row: 1 / -1;
+  gap: 12px;
+  align-self: center;
 }
 
 .sg-landing .ct .ct-canal {
@@ -72,11 +80,11 @@ html[data-tema='claro'] .ct {
   gap: 18px;
   padding: 24px;
   border: 1px solid color-mix(in srgb, var(--ct-c) 35%, var(--sg-line));
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--sg-surface);
   color: var(--sg-text);
   text-decoration: none;
-  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color 160ms ease-out;
 }
 
 .sg-landing .ct .ct-canal-whatsapp {
@@ -85,18 +93,16 @@ html[data-tema='claro'] .ct {
 
 .sg-landing .ct .ct-canal:hover {
   border-color: var(--ct-c);
-  box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--ct-c) 70%, transparent);
-  transform: translateY(-2px);
 }
 
 .ct-canal-icono {
   display: grid;
   flex: none;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--ct-c) 16%, transparent);
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ct-c) 14%, transparent);
   color: var(--ct-c);
 }
 
@@ -124,9 +130,8 @@ html[data-tema='claro'] .ct {
   font-weight: 700;
 }
 
-.ct-canales-uno {
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 420px;
+.ct-canales-uno .ct-canal {
+  min-height: 140px;
 }
 
 .sg-landing .ct div.ct-canal:hover {
@@ -277,6 +282,17 @@ html[data-tema='oscuro'] .sg-landing .ct .ct-motivo-acciones a:first-child {
   .ct-motivos {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .ct-hero-cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .ct-canales {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 32px;
+  }
 }
 
 @media (max-width: 700px) {
@@ -286,10 +302,6 @@ html[data-tema='oscuro'] .sg-landing .ct .ct-motivo-acciones a:first-child {
 
   .ct-canal-texto strong {
     font-size: 17px;
-  }
-
-  .ct-canales {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .ct-cuerpo {
