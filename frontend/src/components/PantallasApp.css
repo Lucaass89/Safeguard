@@ -143,11 +143,11 @@ html[data-tema='claro'] .pantallas-captura-claro {
   align-items: center;
 }
 
-.portada .recorrido h2 {
+.tapa .recorrido h2 {
   margin: 0;
 }
 
-.portada .recorrido .recorrido-capitulos {
+.tapa .recorrido .recorrido-capitulos {
   display: grid;
   gap: 6px;
   margin: 28px 0 0;
@@ -307,7 +307,7 @@ html[data-tema='claro'] .pantallas-captura-claro {
   font-variant-numeric: tabular-nums;
 }
 
-.portada .recorrido .pantallas-pie {
+.tapa .recorrido .pantallas-pie {
   margin: 28px 0 0;
   text-align: left;
 }
@@ -326,7 +326,7 @@ html[data-tema='claro'] .pantallas-captura-claro {
     display: contents;
   }
 
-  .portada .recorrido .recorrido-capitulos {
+  .tapa .recorrido .recorrido-capitulos {
     grid-auto-columns: max-content;
     grid-auto-flow: column;
     margin: 0;
@@ -368,7 +368,7 @@ html[data-tema='claro'] .pantallas-captura-claro {
     width: min(78vw, 300px);
   }
 
-  .portada .recorrido .pantallas-pie {
+  .tapa .recorrido .pantallas-pie {
     text-align: center;
   }
 }
