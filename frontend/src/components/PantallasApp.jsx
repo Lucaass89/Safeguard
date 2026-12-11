@@ -67,8 +67,8 @@ function PantallasApp() {
       <div className="recorrido-texto">
         <h2 id="pantallas-titulo">Así funciona la app en tu celular</h2>
         <p>
-          Una grabación real de la app de SafeGuard para Android, de punta a punta. Tocá un paso para
-          ir directo a esa parte.
+          Es una grabación de la app para Android, sin cortes ni retoques. Tocá un paso para ir directo a
+          esa parte.
         </p>
 
         <ol className="recorrido-capitulos">
@@ -100,7 +100,7 @@ function PantallasApp() {
         </ol>
 
         <p className="pantallas-pie">
-          <Link className="portada-boton" to="/personas">Probar SafeLink gratis</Link>
+          <Link className="pub-boton" to="/personas">Probar SafeLink gratis</Link>
         </p>
       </div>
 
