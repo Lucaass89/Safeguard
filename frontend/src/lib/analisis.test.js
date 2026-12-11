@@ -4,6 +4,7 @@ import {
   analizar,
   combinarConAmenaza,
   combinarConEnriquecimiento,
+  esNotaConTitulo,
   marcarSinVerificar,
   SIN_FORMATO,
 } from './analisis.js'
@@ -176,4 +177,35 @@ describe('mensajes', () => {
     const final = combinarConEnriquecimiento(analizar('https://www.mercadolibre.com.ar'), { dominio: 'mercadolibre.com.ar' })
     assert.equal(final.nivel, 'verde')
   })
+})
+
+test('una nota de un diario con el título en la dirección no cuenta como página suelta', () => {
+  const nota = analizar('https://www.ole.com.ar/boca-juniors/mercado-pases-boca-negocia-refuerzos-francisco-alvarez-matias-galarza_0_LZFzqGmeal.html')
+  assert.equal(nota.nivel, 'verde')
+  assert.ok(!(nota.senales ?? []).some((senal) => senal.id === 'pagina_suelta' && senal.puntos > 0))
+  assert.equal(esNotaConTitulo('/deportes/mercado-pases-boca-negocia-refuerzos-galarza_0_LZFzqGmeal.html'), true)
+  assert.equal(esNotaConTitulo('/tr/kur-korumali-tl-vadeli-mevduat-hesaplari/yuvam-tl-vadeli-mevduat-hesabi.html'), false)
+  assert.equal(esNotaConTitulo('/secure/login.html'), false)
+})
+
+test('una página suelta dice qué archivo abre', () => {
+  const r = analizar('https://ejemplo-raro.com/sccu/security.html')
+  assert.ok(r.motivos.some((motivo) => motivo.includes('security.html')))
+})
+
+test('si el enlace http termina en la versión https del mismo sitio, no se cuenta la falta de candado', () => {
+  const inicio = 'http://ole.com.ar/boca-juniors/mercado-pases-boca-negocia-refuerzos-francisco-alvarez-matias-galarza_0_LZFzqGmeal.html'
+  const fin = 'https://www.ole.com.ar/boca-juniors/mercado-pases-boca-negocia-refuerzos-francisco-alvarez-matias-galarza_0_LZFzqGmeal.html'
+  const local = analizar(inicio)
+  assert.equal(local.nivel, 'amarillo')
+  const final = combinarConEnriquecimiento(local, { destino: fin, cadena: [inicio, fin], dominio: 'ole.com.ar' })
+  assert.equal(final.nivel, 'verde')
+  assert.ok(!final.motivos.some((motivo) => motivo.startsWith('No tiene candado')))
+  assert.ok(final.motivos.some((motivo) => motivo.includes('versión con candado')))
+})
+
+test('si el enlace http lleva a otro sitio, la falta de candado se sigue contando', () => {
+  const local = analizar('http://hardwoodbr.com/sccu/security.html')
+  const final = combinarConEnriquecimiento(local, { destino: 'https://otro-sitio.com/x', cadena: [], dominio: 'otro-sitio.com' })
+  assert.ok(final.motivos.some((motivo) => motivo.startsWith('No tiene candado')))
 })

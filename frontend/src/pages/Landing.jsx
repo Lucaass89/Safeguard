@@ -6,6 +6,7 @@ import PantallasApp from '../components/PantallasApp.jsx'
 import BuscadorPortada from '../components/BuscadorPortada.jsx'
 import TemaControl from '../components/TemaControl.jsx'
 import { useSesion } from '../lib/useSesion.js'
+import { formatoUsd, TRAMOS } from '../lib/precioPhishguard.js'
 import './Portada.css'
 
 const UTILIDADES = {
@@ -45,7 +46,7 @@ const caminos = [
   {
     id: 'phishguard',
     icono: 'simulacion',
-    etiqueta: 'Desde USD 1 por persona',
+    etiqueta: `Desde ${formatoUsd(TRAMOS[TRAMOS.length - 1].centavos / 100)} por persona`,
     para: 'Para tu empresa o escuela',
     titulo: 'PhishGuard',
     texto: 'Le mandamos a tu equipo correos de práctica que imitan estafas reales. Si alguien cae, ve en el momento qué tenía que mirar, sin retos.',

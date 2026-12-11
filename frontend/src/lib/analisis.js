@@ -388,6 +388,16 @@ function sinSitio(lectura) {
   }
 }
 
+function archivoDe(camino) {
+  return decodificarSeguro(camino.split('/').filter(Boolean).pop() ?? camino)
+}
+
+export function esNotaConTitulo(camino) {
+  const nombre = archivoDe(camino).replace(/\.(html?|svg)$/i, '')
+  const palabras = nombre.split(/[-_]+/).filter((parte) => /^[a-záéíóúñü]{2,}$/i.test(parte))
+  return palabras.length >= 5 && nombre.length >= 30 && /\d/.test(nombre)
+}
+
 export function analizar(entrada) {
   const lectura = leerEnlace(entrada)
   if (!lectura) return null
@@ -431,7 +441,7 @@ export function analizar(entrada) {
   }
 
   if (lectura.tipoHost !== 'dominio') {
-    sumar('ip', 40, 'Lleva a una dirección IP, no a un nombre de sitio.', 'fuerte', 'engano')
+    sumar('ip', 40, `Lleva a ${host}, un número (dirección IP) en vez del nombre de un sitio.`, 'fuerte', 'engano')
     if (lectura.formaIp) {
       sumar(
         'ip_disfrazada',
@@ -504,7 +514,7 @@ export function analizar(entrada) {
     sumar(
       'sin_https',
       20,
-      'No tiene candado: es http, no https. Una página que pide datos no debería estar así.',
+      'No tiene candado (empieza con http, no https): no escribas claves ni datos de tarjetas ahí.',
       'debil',
       'debiles',
     )
@@ -531,7 +541,13 @@ export function analizar(entrada) {
 
   const { subdominios } = lectura
   if (!oficial && subdominios > 3) {
-    sumar('muchos_subdominios', 12, 'Tiene demasiados subdominios, un truco típico para parecer oficial.', 'debil', 'debiles')
+    sumar(
+      'muchos_subdominios',
+      12,
+      `Antes de ${base} hay ${subdominios} subdominios (${host}), un truco típico para parecer oficial.`,
+      'debil',
+      'debiles',
+    )
   }
 
   const prefijoW = subdominios > 0 ? host.match(/^(w{2}|w{4,})\./)?.[1] : null
@@ -547,7 +563,7 @@ export function analizar(entrada) {
 
   const etiqueta = decodificarEtiqueta(base.split('.')[0])
   if (!oficial && etiqueta.split('-').length - 1 >= 3) {
-    sumar('muchos_guiones', 15, 'El dominio está armado con muchos guiones, como un nombre inventado.', 'debil', 'debiles')
+    sumar('muchos_guiones', 15, `El dominio ${base} está armado con muchos guiones, como un nombre inventado.`, 'debil', 'debiles')
   }
 
   if (url.port && !['80', '443', '8080', '8443'].includes(url.port)) {
@@ -665,8 +681,14 @@ export function analizar(entrada) {
       'fuerte',
       'archivo',
     )
-  } else if (!oficial && /\.(html|htm|svg)(?=$|[?#])/i.test(url.pathname)) {
-    sumar('pagina_suelta', 16, 'Abre una página suelta, no el sitio de siempre.', 'debil', 'debiles')
+  } else if (!oficial && /\.(html|htm|svg)(?=$|[?#])/i.test(url.pathname) && !esNotaConTitulo(url.pathname)) {
+    sumar(
+      'pagina_suelta',
+      16,
+      `Abre directamente el archivo ${archivoDe(url.pathname)}, como hacen muchas páginas falsas armadas a las apuradas.`,
+      'debil',
+      'debiles',
+    )
   }
 
   if (!oficial && CMS_ESCONDIDO.test(url.pathname) && !ARCHIVO_DE_MEDIOS.test(url.pathname)) {
@@ -904,6 +926,15 @@ export function combinarConEnriquecimiento(local, extra) {
 
   const desdeAcortador = local.plataforma?.tipo === 'acortador'
   const destino = extra.destino ? analizar(extra.destino) : null
+
+  const conCandado = destino && destino.dominio === local.dominio && hostDe(extra.destino) && /^https:/i.test(extra.destino)
+  const sinCandado = actual.senales.find((senal) => senal.id === 'sin_https' && senal.puntos > 0)
+  if (conCandado && sinCandado) {
+    puntos = Math.max(0, puntos - sinCandado.puntos)
+    actual.senales = actual.senales.map((senal) => (senal === sinCandado ? { ...senal, puntos: 0 } : senal))
+    actual.motivos = actual.motivos.filter((m) => m !== sinCandado.texto)
+    actual.motivos.push('Empieza con http, pero te lleva a la versión con candado (https) del mismo sitio.')
+  }
   const cadena = recorridoDe(extra)
   if (cadena.length > 1) actual.cadena = cadena
   if (extra.fallo) actual.falloAlSeguir = extra.fallo

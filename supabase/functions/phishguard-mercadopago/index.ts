@@ -6,6 +6,7 @@ import {
   personasDeReferencia,
   PERSONAS_PRECIO_ANTERIOR,
   PRECIO_ANTERIOR,
+  montosAceptados,
   precioPesos,
   referencia,
 } from './precio.ts'
@@ -153,8 +154,8 @@ function personasPagadas(pago: Record<string, unknown>, usuarioId: string): numb
   if (pago.status !== 'approved' || pago.currency_id !== MONEDA) return null
   const personas = personasDeReferencia(pago.external_reference, usuarioId)
   if (personas === null) return null
-  const esperado = pago.external_reference === usuarioId ? PRECIO_ANTERIOR : precioPesos(personas)
-  return Number(pago.transaction_amount) === esperado ? personas : null
+  const aceptados = pago.external_reference === usuarioId ? [PRECIO_ANTERIOR] : montosAceptados(personas)
+  return aceptados.includes(Number(pago.transaction_amount)) ? personas : null
 }
 
 async function buscarPagoAprobado(usuarioId: string, token: string, personas: number | null) {

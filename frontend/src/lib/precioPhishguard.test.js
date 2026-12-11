@@ -6,50 +6,69 @@ import {
   limitePersonas,
   puedeActivar,
   formatoPesos,
+  formatoTarifa,
   formatoUsd,
+  MINIMO_CENTAVOS,
+  MINIMO_USD,
+  netoDespuesDeComision,
+  TRAMOS,
   leerPersonas,
   precioPhishguard,
   tramoDe,
 } from './precioPhishguard.js'
 
 test('cada cantidad cae en el tramo publicado', () => {
-  assert.equal(tramoDe(1).centavos, 100)
-  assert.equal(tramoDe(100).centavos, 100)
-  assert.equal(tramoDe(101).centavos, 85)
-  assert.equal(tramoDe(300).centavos, 85)
-  assert.equal(tramoDe(301).centavos, 70)
-  assert.equal(tramoDe(600).centavos, 70)
-  assert.equal(tramoDe(601).centavos, 55)
-  assert.equal(tramoDe(5000).centavos, 55)
+  assert.equal(tramoDe(1).centavos, 118)
+  assert.equal(tramoDe(100).centavos, 118)
+  assert.equal(tramoDe(101).centavos, 100)
+  assert.equal(tramoDe(300).centavos, 100)
+  assert.equal(tramoDe(301).centavos, 83)
+  assert.equal(tramoDe(600).centavos, 83)
+  assert.equal(tramoDe(601).centavos, 65)
+  assert.equal(tramoDe(5000).centavos, 65)
 })
 
-test('con pocas personas se cobra el mínimo de USD 25', () => {
+test('con pocas personas se cobra el mínimo de USD 29,42', () => {
   const precio = precioPhishguard(10)
-  assert.equal(precio.subtotalUsd, 10)
-  assert.equal(precio.totalUsd, 25)
+  assert.equal(precio.subtotalUsd, 11.8)
+  assert.equal(precio.totalUsd, 29.42)
   assert.equal(precio.aplicaMinimo, true)
-  assert.equal(precio.totalPesos, 37500)
+  assert.equal(precio.totalPesos, 44130)
+  assert.equal(precioPhishguard(24).aplicaMinimo, true)
 })
 
-test('con 25 personas el total es justo el mínimo', () => {
+test('con 25 personas el total ya pasa el mínimo', () => {
   const precio = precioPhishguard(25)
-  assert.equal(precio.totalUsd, 25)
+  assert.equal(precio.totalUsd, 29.5)
   assert.equal(precio.aplicaMinimo, false)
-  assert.equal(precio.totalPesos, 37500)
+  assert.equal(precio.totalPesos, 44250)
 })
 
 test('toda la organización paga la tarifa del tramo en el que cae', () => {
-  assert.equal(precioPhishguard(100).totalUsd, 100)
-  assert.equal(precioPhishguard(101).totalUsd, 85.85)
-  assert.equal(precioPhishguard(150).totalUsd, 127.5)
-  assert.equal(precioPhishguard(400).totalUsd, 280)
-  assert.equal(precioPhishguard(1000).totalUsd, 550)
+  assert.equal(precioPhishguard(100).totalUsd, 118)
+  assert.equal(precioPhishguard(101).totalUsd, 101)
+  assert.equal(precioPhishguard(150).totalUsd, 150)
+  assert.equal(precioPhishguard(400).totalUsd, 332)
+  assert.equal(precioPhishguard(1000).totalUsd, 650)
 })
 
 test('pasa a pesos con USD 1 igual a ARS 1.500 sin errores de redondeo', () => {
-  assert.equal(precioPhishguard(150).totalPesos, 191250)
-  assert.equal(precioPhishguard(101).totalPesos, 128775)
-  assert.equal(precioPhishguard(333).totalPesos, 349650)
+  assert.equal(precioPhishguard(150).totalPesos, 225000)
+  assert.equal(precioPhishguard(101).totalPesos, 151500)
+  assert.equal(precioPhishguard(333).totalPesos, 414585)
+})
+
+test('después de restar el 15 % queda al menos lo que se cobraba antes', () => {
+  const anteriores = [100, 85, 70, 55]
+  TRAMOS.forEach((tramo, i) => assert.ok(netoDespuesDeComision(tramo.centavos) >= anteriores[i]))
+  assert.ok(netoDespuesDeComision(MINIMO_CENTAVOS) >= 2500)
+  assert.equal(MINIMO_USD, 29.42)
+})
+
+test('muestra cada tarifa con coma y dos decimales', () => {
+  assert.equal(formatoTarifa(118), '1,18')
+  assert.equal(formatoTarifa(100), '1,00')
+  assert.equal(formatoTarifa(65), '0,65')
 })
 
 test('rechaza cantidades que no son un número entero de personas', () => {
@@ -95,7 +114,7 @@ test('el plan cuenta solo a las personas activas contra lo contratado y el lími
   assert.equal(holgado.lugares, 3)
   assert.equal(holgado.excede, false)
   assert.equal(holgado.lleno, false)
-  assert.equal(holgado.precio.totalUsd, 25)
+  assert.equal(holgado.precio.totalUsd, 29.42)
 
   const enMargen = estadoPlan(2, equipo)
   assert.equal(enMargen.limite, 3)

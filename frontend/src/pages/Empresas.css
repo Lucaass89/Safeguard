@@ -7,7 +7,6 @@
   --em-acento: #f8846e;
   --em-boton: #e5664d;
   --em-hero: #1c1210;
-  --em-brillo: rgb(248 132 110 / 26%);
   --em-pista: rgb(255 255 255 / 10%);
   color: var(--sg-text);
 }
@@ -16,7 +15,6 @@ html[data-tema='claro'] .em {
   --em-acento: #c4472f;
   --em-boton: #c4472f;
   --em-hero: #f2ddd0;
-  --em-brillo: rgb(228 120 90 / 30%);
   --em-pista: rgb(120 60 40 / 12%);
 }
 
@@ -27,7 +25,7 @@ html[data-tema='claro'] .em {
 
 .em-hero {
   border-bottom: 1px solid var(--sg-line);
-  background: radial-gradient(60% 90% at 85% 100%, var(--em-brillo), transparent 70%), var(--em-hero);
+  background: var(--em-hero);
 }
 
 .em-hero-cuerpo {
@@ -41,10 +39,8 @@ html[data-tema='claro'] .em {
 .em .em-eti {
   margin: 0;
   color: var(--em-acento);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .sg-landing .em .em-hero h1 {
@@ -52,7 +48,8 @@ html[data-tema='claro'] .em {
   margin: 14px 0 18px;
   color: var(--sg-text);
   font: 700 clamp(36px, 4.4vw, 58px) / 1.05 Archivo, var(--sg-sans);
-  letter-spacing: -0.04em;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
 }
 
 .em .em-sub {
@@ -78,7 +75,7 @@ html[data-tema='claro'] .em {
   align-items: center;
   width: fit-content;
   padding: 13px 24px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
@@ -288,24 +285,33 @@ html[data-tema='claro'] .em .em-ejemplo-anillo .em-ejemplo-mejora {
 .em-incluye {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 36px 40px;
 }
 
 .em-item {
-  padding: 22px;
-  border: 1px solid var(--sg-line);
-  border-radius: 18px;
-  background: var(--sg-surface);
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-content: start;
+  column-gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--sg-text) 28%, transparent);
 }
 
 .em-item-icono {
   display: grid;
+  grid-row: span 2;
+  width: 24px;
+  height: 24px;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--em-acento) 16%, transparent);
   color: var(--em-acento);
+}
+
+.em-item p {
+  grid-column: 2;
+}
+
+.sg-landing .em .em-incluye .em-item h3 {
+  margin: 0 0 6px;
 }
 
 .em-precios {
@@ -316,7 +322,7 @@ html[data-tema='claro'] .em .em-ejemplo-anillo .em-ejemplo-mejora {
   padding: 32px;
   border: 1px solid var(--sg-line);
   border-radius: 22px;
-  background: radial-gradient(70% 90% at 100% 0%, var(--em-brillo), transparent 65%), var(--sg-surface);
+  background: var(--sg-surface);
   scroll-margin-top: 96px;
 }
 
@@ -449,7 +455,7 @@ html[data-tema] .em .elegir-personas {
   padding: 40px;
   border: 1px solid var(--sg-line);
   border-radius: 22px;
-  background: radial-gradient(60% 100% at 50% 100%, var(--em-brillo), transparent 70%), var(--sg-surface);
+  background: var(--sg-surface);
   text-align: center;
 }
 
@@ -489,6 +495,10 @@ html[data-tema] .em .elegir-personas {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .em-incluye {
+    gap: 24px;
+  }
+
   .em-cuerpo {
     gap: 52px;
     padding-block: 52px 56px;
@@ -506,7 +516,7 @@ html[data-tema] .em .elegir-personas {
 }
 
 .em .em-item-icono svg {
-  width: 30px;
-  height: 30px;
-  stroke-width: 1.7;
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
 }

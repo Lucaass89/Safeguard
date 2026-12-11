@@ -1,11 +1,22 @@
-const TRAMOS = [
+type Tramo = { hasta: number; centavos: number }
+
+const TRAMOS: Tramo[] = [
+  { hasta: 100, centavos: 118 },
+  { hasta: 300, centavos: 100 },
+  { hasta: 600, centavos: 83 },
+  { hasta: Infinity, centavos: 65 },
+]
+
+const MINIMO_CENTAVOS = 2942
+
+const TRAMOS_ANTERIORES: Tramo[] = [
   { hasta: 100, centavos: 100 },
   { hasta: 300, centavos: 85 },
   { hasta: 600, centavos: 70 },
   { hasta: Infinity, centavos: 55 },
 ]
 
-const MINIMO_CENTAVOS = 2500
+const MINIMO_ANTERIOR_CENTAVOS = 2500
 const PESOS_POR_DOLAR = 1500
 const MAX_PERSONAS = 10000
 
@@ -20,10 +31,18 @@ export function leerPersonas(valor: unknown): number | null {
   return numero
 }
 
-export function precioPesos(personas: number): number {
-  const tramo = TRAMOS.find((t) => personas <= t.hasta) ?? TRAMOS[TRAMOS.length - 1]
-  const totalCentavos = Math.max(personas * tramo.centavos, MINIMO_CENTAVOS)
+function pesosSegun(tramos: Tramo[], minimo: number, personas: number): number {
+  const tramo = tramos.find((t) => personas <= t.hasta) ?? tramos[tramos.length - 1]
+  const totalCentavos = Math.max(personas * tramo.centavos, minimo)
   return (totalCentavos * PESOS_POR_DOLAR) / 100
+}
+
+export function precioPesos(personas: number): number {
+  return pesosSegun(TRAMOS, MINIMO_CENTAVOS, personas)
+}
+
+export function montosAceptados(personas: number): number[] {
+  return [precioPesos(personas), pesosSegun(TRAMOS_ANTERIORES, MINIMO_ANTERIOR_CENTAVOS, personas)]
 }
 
 export function referencia(usuarioId: string, personas: number): string {

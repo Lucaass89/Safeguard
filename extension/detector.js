@@ -24168,6 +24168,13 @@ function sinSitio(lectura) {
 		]
 	};
 }
+function archivoDe(camino) {
+	return decodificarSeguro(camino.split("/").filter(Boolean).pop() ?? camino);
+}
+function esNotaConTitulo(camino) {
+	const nombre = archivoDe(camino).replace(/\.(html?|svg)$/i, "");
+	return nombre.split(/[-_]+/).filter((parte) => /^[a-záéíóúñü]{2,}$/i.test(parte)).length >= 5 && nombre.length >= 30 && /\d/.test(nombre);
+}
 function analizar(entrada) {
 	const lectura = leerEnlace(entrada);
 	if (!lectura) return null;
@@ -24206,7 +24213,7 @@ function analizar(entrada) {
 	if (lectura.usuario !== null) sumar("arroba_userinfo", 60, lectura.usuario ? `Lo que va antes de la arroba (${lectura.usuario}) no es el sitio: el enlace abre ${host}.` : `Esconde el destino real detrás de una arroba: el enlace abre ${host}.`, "fuerte", "engano");
 	if (lectura.barraInvertida) sumar("barra_invertida", 30, `Usa una barra invertida (\\) para confundir: el navegador abre ${host}.`, "fuerte", "engano");
 	if (lectura.tipoHost !== "dominio") {
-		sumar("ip", 40, "Lleva a una dirección IP, no a un nombre de sitio.", "fuerte", "engano");
+		sumar("ip", 40, `Lleva a ${host}, un número (dirección IP) en vez del nombre de un sitio.`, "fuerte", "engano");
 		if (lectura.formaIp) sumar("ip_disfrazada", 25, `La IP está escrita ${FORMA_IP[lectura.formaIp]} para que no se reconozca: es ${host}.`, "fuerte", "engano");
 	}
 	if (lectura.disfrazado && !oficial) sumar("nombre_disfrazado", 30, `El nombre del sitio está escrito disfrazado (${lectura.escrito}): el navegador lo abre como ${lectura.hostUnicode}.`, "fuerte", "engano");
@@ -24220,7 +24227,7 @@ function analizar(entrada) {
 	if (apk && (oficial || descargaConfiable(host))) sumar("apk_sitio_oficial", 25, `Descarga una app para instalar (.apk) desde ${base}, que parece su sitio oficial. Igual, si está en el Play Store, instalala desde ahí.`, "media", "archivo");
 	else if (apk) sumar("descarga_apk", 55, MOTIVO_APK, "fuerte", "archivo");
 	else if (!oficial && EXT_PELIGROSA.test(`${url.pathname}${url.search}`)) sumar("descarga_ejecutable", 55, "El enlace descarga un programa, una app o un archivo que puede ejecutarse.", "fuerte", "archivo");
-	if (url.protocol === "http:") sumar("sin_https", 20, "No tiene candado: es http, no https. Una página que pide datos no debería estar así.", "debil", "debiles");
+	if (url.protocol === "http:") sumar("sin_https", 20, "No tiene candado (empieza con http, no https): no escribas claves ni datos de tarjetas ahí.", "debil", "debiles");
 	if (!oficial && TLD_BARATOS.has(tld)) sumar("tld_barato", 20, `El final .${tld} se usa mucho en sitios truchos.`, "debil", "debiles");
 	if (plataforma?.tipo === "acortador") anotar("acortador", AVISO_ACORTADOR);
 	else if (plataforma?.tipo === "temporal") sumar("direccion_temporal", 18, `Está en ${plataforma.plataforma}, un servicio de direcciones temporales: cualquiera arma una en minutos.`, "media", "plataforma");
@@ -24229,11 +24236,11 @@ function analizar(entrada) {
 		if (marca) refuerzos += 1;
 	}
 	const { subdominios } = lectura;
-	if (!oficial && subdominios > 3) sumar("muchos_subdominios", 12, "Tiene demasiados subdominios, un truco típico para parecer oficial.", "debil", "debiles");
+	if (!oficial && subdominios > 3) sumar("muchos_subdominios", 12, `Antes de ${base} hay ${subdominios} subdominios (${host}), un truco típico para parecer oficial.`, "debil", "debiles");
 	const prefijoW = subdominios > 0 ? host.match(/^(w{2}|w{4,})\./)?.[1] : null;
 	if (prefijoW) sumar("prefijo_www_falso", 20, `Empieza con "${prefijoW}." en vez de "www.", un truco para que parezca una dirección real.`, "fuerte", "engano");
 	const etiqueta = decodificarEtiqueta(base.split(".")[0]);
-	if (!oficial && etiqueta.split("-").length - 1 >= 3) sumar("muchos_guiones", 15, "El dominio está armado con muchos guiones, como un nombre inventado.", "debil", "debiles");
+	if (!oficial && etiqueta.split("-").length - 1 >= 3) sumar("muchos_guiones", 15, `El dominio ${base} está armado con muchos guiones, como un nombre inventado.`, "debil", "debiles");
 	if (url.port && ![
 		"80",
 		"443",
@@ -24273,7 +24280,7 @@ function analizar(entrada) {
 	const camino = decodificarSeguro(`${url.pathname}${url.search}${url.hash}`);
 	if (/https?:\/\//i.test(url.pathname) || /https?:\/\//i.test(url.hash)) sumar("enlace_escondido", 32, "La dirección esconde otro enlace adentro.", "fuerte", "engano");
 	if (/\.(pdf|jpg|jpeg|png|docx?|xlsx?|txt)\.(apk|exe|scr|bat|cmd|msi|hta|lnk|iso|js|html|htm)(?=$|[?#])/i.test(camino)) sumar("doble_extension", 48, "El archivo muestra una extensión inofensiva y otra que puede ejecutarse.", "fuerte", "archivo");
-	else if (!oficial && /\.(html|htm|svg)(?=$|[?#])/i.test(url.pathname)) sumar("pagina_suelta", 16, "Abre una página suelta, no el sitio de siempre.", "debil", "debiles");
+	else if (!oficial && /\.(html|htm|svg)(?=$|[?#])/i.test(url.pathname) && !esNotaConTitulo(url.pathname)) sumar("pagina_suelta", 16, `Abre directamente el archivo ${archivoDe(url.pathname)}, como hacen muchas páginas falsas armadas a las apuradas.`, "debil", "debiles");
 	if (!oficial && CMS_ESCONDIDO.test(url.pathname) && !ARCHIVO_DE_MEDIOS.test(url.pathname)) sumar("pagina_en_cms", 22, "La página está escondida adentro de las carpetas internas de un WordPress. Así se esconden las páginas truchas en sitios hackeados.", "media", "pagina");
 	if ([...url.searchParams.values()].some((valor) => /^[A-Za-z0-9+/_=-]{48,}$/.test(valor))) sumar("dato_codificado", 12, "Un dato de la dirección viene codificado y no se puede leer.", "debil", "debiles");
 	if (/@[\p{L}\p{N}-]+\.[\p{L}]{2,}/u.test(decodificarSeguro(url.pathname))) sumar("arroba_en_camino", 25, "Hay una arroba en el camino de la dirección.", "media", "camino");
@@ -24448,6 +24455,17 @@ function combinarConEnriquecimiento(local, extra) {
 	};
 	const desdeAcortador = local.plataforma?.tipo === "acortador";
 	const destino = extra.destino ? analizar(extra.destino) : null;
+	const conCandado = destino && destino.dominio === local.dominio && hostDe(extra.destino) && /^https:/i.test(extra.destino);
+	const sinCandado = actual.senales.find((senal) => senal.id === "sin_https" && senal.puntos > 0);
+	if (conCandado && sinCandado) {
+		puntos = Math.max(0, puntos - sinCandado.puntos);
+		actual.senales = actual.senales.map((senal) => senal === sinCandado ? {
+			...senal,
+			puntos: 0
+		} : senal);
+		actual.motivos = actual.motivos.filter((m) => m !== sinCandado.texto);
+		actual.motivos.push("Empieza con http, pero te lleva a la versión con candado (https) del mismo sitio.");
+	}
 	const cadena = recorridoDe(extra);
 	if (cadena.length > 1) actual.cadena = cadena;
 	if (extra.fallo) actual.falloAlSeguir = extra.fallo;
