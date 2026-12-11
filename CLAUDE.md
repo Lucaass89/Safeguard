@@ -29,7 +29,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   Los factores TOTP que alguien ya había creado quedan en `auth.mfa_factors` pero la app no los pide.
 - **SafeLink** (puerta Personas, `/personas`, gratis): detector propio que devuelve un semáforo
   (verde, amarillo, rojo, gris) con el motivo, para URL, QR, PDF, correo y WhatsApp. **Faro** es el chat que
-  explica cada resultado (función `safelink-faro`), en la web y en la app. No consulta VirusTotal ni Google Safe Browsing en el veredicto.
+  explica cada resultado (función `safelink-faro`), en la web y en la app. Faro y Cebo (`phishguard-generar-plantilla`, el generador de plantillas de PhishGuard) usan la API de Claude
+  (`npm:@anthropic-ai/sdk`, modelo `claude-opus-5-5`, se cambia con el secreto opcional `CLAUDE_MODEL`) con el secreto
+  `ANTHROPIC_API_KEY` de Supabase y el respaldo del servidor si el modelo se niega. No consulta VirusTotal ni Google Safe Browsing en el veredicto.
   APK: un enlace a un `.apk` da rojo, salvo desde el sitio oficial de una marca de `marcas.json` o de `descargaConfiable`
   (F-Droid y el sitio de SafeGuard), que da amarillo; nunca verde. En un WhatsApp o un correo, un APK (enlace, adjunto o
   nombre de archivo) siempre da rojo. No se analiza el contenido del archivo.

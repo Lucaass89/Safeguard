@@ -1,5 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'jsr:@supabase/supabase-js@2'
+import Anthropic from 'npm:@anthropic-ai/sdk@1.19.0'
 import { conCors } from '../_shared/seguridad.ts'
 
 const corsHeaders = {
@@ -373,10 +374,8 @@ function instrucciones(c: Consulta) {
   ].join('\n')
 }
 
-function claveGemini() {
-  return ['GEMINI_API_KEY', 'Gemini API Key', 'GEMINI_KEY', 'GOOGLE_API_KEY']
-    .map((nombre) => Deno.env.get(nombre)?.trim() ?? '')
-    .find(Boolean) ?? ''
+function claveClaude() {
+  return Deno.env.get('ANTHROPIC_API_KEY')?.trim() ?? ''
 }
 
 function topes(modo: Modo) {
@@ -386,13 +385,15 @@ function topes(modo: Modo) {
 }
 
 function topeTokens(modo: Modo) {
-  if (modo === 'avanzado') return 1200
-  if (modo === 'tecnico') return 700
-  return 300
+  if (modo === 'avanzado') return 8000
+  if (modo === 'tecnico') return 5000
+  return 3000
 }
 
+const MODELO = Deno.env.get('CLAUDE_MODEL')?.trim() || 'claude-opus-5-5'
+const INTENTOS = 2
 const TOPE_USUARIO_DIA = 30
-const TIEMPO_MODELO_MS = 9000
+const TIEMPO_MODELO_MS = 25000
 const TOPE_IP_DIA = 60
 const VENTANA_MS = 24 * 60 * 60 * 1000
 
@@ -436,14 +437,14 @@ function numeroToken(valor: unknown) {
   return n
 }
 
-function gastoDe(data: { usageMetadata?: Record<string, unknown> }): Gasto | null {
-  const uso = data?.usageMetadata
+function gastoDe(uso: Anthropic.Beta.BetaUsage | undefined): Gasto | null {
   if (!uso) return null
-  const entrada = numeroToken(uso.promptTokenCount)
-  const salida = numeroToken(uso.candidatesTokenCount)
-  const declarado = numeroToken(uso.totalTokenCount)
-  if (entrada === null && salida === null && declarado === null) return null
-  return { entrada: entrada ?? 0, salida: salida ?? 0, total: declarado ?? (entrada ?? 0) + (salida ?? 0) }
+  const entrada = [uso.input_tokens, uso.cache_creation_input_tokens, uso.cache_read_input_tokens]
+    .map(numeroToken)
+    .reduce<number | null>((suma, n) => (n === null ? suma : (suma ?? 0) + n), null)
+  const salida = numeroToken(uso.output_tokens)
+  if (entrada === null && salida === null) return null
+  return { entrada: entrada ?? 0, salida: salida ?? 0, total: (entrada ?? 0) + (salida ?? 0) }
 }
 
 function sumarGasto(a: Gasto | null, b: Gasto | null): Gasto | null {
@@ -468,79 +469,63 @@ async function tokensDelUsuario(admin: ReturnType<typeof createClient>, usuarioI
   return Number.isFinite(suma) ? suma : null
 }
 
-async function pedirGemini(c: Consulta): Promise<{ texto: string | null; gasto: Gasto | null }> {
+function mensajes(turnos: Turno[], pregunta: string): Anthropic.Beta.BetaMessageParam[] {
+  const desde = turnos.findIndex((turno) => turno.rol === 'vos')
+  const previos = desde === -1 ? [] : turnos.slice(desde)
+  return [
+    ...previos.map((turno): Anthropic.Beta.BetaMessageParam => ({
+      role: turno.rol === 'vos' ? 'user' : 'assistant',
+      content: turno.texto,
+    })),
+    { role: 'user', content: pregunta },
+  ]
+}
+
+async function pedirClaude(c: Consulta): Promise<{ texto: string | null; gasto: Gasto | null }> {
   const { nivel, pregunta, turnos, modo } = c
-  const clave = claveGemini()
+  const clave = claveClaude()
   if (!clave) {
     console.log('faro-sin-clave')
     return { texto: null, gasto: null }
   }
 
-  const preferido = Deno.env.get('GEMINI_MODEL') || 'gemini-3.8-flash'
-  const modelos = [...new Set([preferido, 'gemini-2.5-flash'])]
-  const contents = [
-    ...turnos.map((turno) => ({
-      role: turno.rol === 'vos' ? 'user' : 'model',
-      parts: [{ text: turno.texto }],
-    })),
-    { role: 'user', parts: [{ text: pregunta }] },
-  ]
-  const tope = topeTokens(modo)
+  const cliente = new Anthropic({ apiKey: clave, timeout: TIEMPO_MODELO_MS, maxRetries: 1 })
   let gasto: Gasto | null = null
-  const configs = [
-    { temperature: 0.2, maxOutputTokens: tope, thinkingConfig: { thinkingBudget: 0, includeThoughts: false } },
-    { temperature: 0.2, maxOutputTokens: tope },
-  ]
 
-  for (const modelo of modelos) {
-    for (const generationConfig of configs) {
-      let res: Response
-      try {
-        res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,
-          {
-            method: 'POST',
-            signal: AbortSignal.timeout(TIEMPO_MODELO_MS),
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': clave,
-            },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: instrucciones(c) }] },
-              contents,
-              generationConfig,
-            }),
-          },
-        )
-      } catch (error) {
-        console.log('faro-modelo', modelo, error instanceof Error ? error.name : 'error')
-        break
-      }
-      if (res.status === 404) {
-        console.log('faro-modelo', modelo, 404)
-        break
-      }
-      if (res.status === 400) continue
-      if (!res.ok) {
-        const detalle = await res.text()
-        console.log('faro-modelo', res.status, detalle.replace(/AIza[0-9A-Za-z_-]+/g, '').slice(0, 180))
-        break
-      }
-      const data = await res.json()
-      gasto = sumarGasto(gasto, gastoDe(data))
-      const partes = data?.candidates?.[0]?.content?.parts
-      if (!Array.isArray(partes)) continue
-      const texto = sinEmojis(
-        partes
-          .filter((parte: { thought?: boolean; text?: string }) => !parte?.thought && typeof parte?.text === 'string')
-          .map((parte: { text?: string }) => parte.text ?? '')
-          .join(' '),
-      )
-      const corta = cerradas(texto, modo).replace(/\b(Dudoso|Sospechoso)\b/g, c.titulo)
-      const cortada = data?.candidates?.[0]?.finishReason === 'MAX_TOKENS'
-      if (!corta || cortada || contradice(nivel, corta) || revelaInstrucciones(corta)) continue
-      return { texto: corta, gasto }
+  for (let intento = 0; intento < INTENTOS; intento++) {
+    let res: Anthropic.Beta.BetaMessage
+    try {
+      res = await cliente.beta.messages.create({
+        model: MODELO,
+        max_tokens: topeTokens(modo),
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { effort: 'low' },
+        system: instrucciones(c),
+        messages: mensajes(turnos, pregunta),
+      })
+    } catch (error) {
+      if (error instanceof Anthropic.RateLimitError) console.log('faro-modelo', 429)
+      else if (error instanceof Anthropic.AuthenticationError) console.log('faro-modelo', 401)
+      else if (error instanceof Anthropic.APIError) console.log('faro-modelo', error.status ?? 'error')
+      else console.log('faro-modelo', error instanceof Error ? error.name : 'error')
+      break
     }
+    gasto = sumarGasto(gasto, gastoDe(res.usage))
+    if (res.stop_reason === 'refusal') {
+      console.log('faro-rechazo', res.stop_details?.category ?? 'sin-categoria')
+      break
+    }
+    if (res.stop_reason === 'max_tokens') continue
+    const texto = sinEmojis(
+      res.content
+        .filter((bloque): bloque is Anthropic.Beta.BetaTextBlock => bloque.type === 'text')
+        .map((bloque) => bloque.text)
+        .join(' '),
+    )
+    const corta = cerradas(texto, modo).replace(/\b(Dudoso|Sospechoso)\b/g, c.titulo)
+    if (!corta || contradice(nivel, corta) || revelaInstrucciones(corta)) continue
+    return { texto: corta, gasto }
   }
 
   return { texto: null, gasto }
@@ -595,7 +580,7 @@ Deno.serve(conCors(async (req) => {
       }
     }
 
-    const { texto: respuesta, gasto } = await pedirGemini(consulta)
+    const { texto: respuesta, gasto } = await pedirClaude(consulta)
     const { error: errorUso } = await admin.from('safelink_faro_uso').insert({
       usuario_id: data.user.id,
       ip: ip || null,

@@ -211,7 +211,8 @@ function Privacidad() {
               <p>
                 La base de datos y las funciones están en Supabase, en servidores de Estados Unidos (región us-west-2).
                 El sitio se sirve desde Vercel. Los avisos al celular pasan por Firebase Cloud Messaging (Google) y los
-                pagos, por Mercado Pago.
+                pagos, por Mercado Pago. Las preguntas a Faro y los pedidos de plantillas a Cebo los responde Claude, el
+                modelo de Anthropic, en Estados Unidos.
               </p>
               <p>
                 Podés pedir ver, corregir o borrar tus datos escribiendo a <a href={`mailto:${CONTACTO.correo}`}>{CONTACTO.correo}</a>.
