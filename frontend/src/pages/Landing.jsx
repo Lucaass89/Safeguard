@@ -31,13 +31,13 @@ function Landing() {
               <BuscadorPortada />
             </div>
 
-            <aside className="tapa-colores" aria-labelledby="tapa-colores-titulo">
-              <h2 id="tapa-colores-titulo" className="pub-rotulo">
+            <aside className="pub-colores" aria-labelledby="pub-colores-titulo">
+              <h2 id="pub-colores-titulo" className="pub-rotulo">
                 Cómo leer el resultado
               </h2>
               <dl>
                 {COLORES.map(([nivel, nombre, texto]) => (
-                  <div key={nivel} className={`tapa-color tapa-color-${nivel}`}>
+                  <div key={nivel} className={`pub-color pub-color-${nivel}`}>
                     <dt>{nombre}</dt>
                     <dd>{texto}</dd>
                   </div>

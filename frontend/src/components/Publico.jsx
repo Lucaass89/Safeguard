@@ -52,6 +52,16 @@ export function CabeceraPublica() {
   useColorDelNavegador()
 
   useEffect(() => {
+    const id = hash.startsWith('#') ? decodeURIComponent(hash.slice(1)) : ''
+    const destino = id ? document.getElementById(id) : null
+    if (destino) {
+      destino.scrollIntoView()
+      return
+    }
+    window.scrollTo(0, 0)
+  }, [pathname, hash])
+
+  useEffect(() => {
     function alBajar() {
       setBaja(window.scrollY > 8)
     }
