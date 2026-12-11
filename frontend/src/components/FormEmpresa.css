@@ -122,7 +122,7 @@ html[data-tema='oscuro'] .form-empresa {
 html[data-tema='claro'] .form-empresa {
   --fe-tinta: #3a2a1c;
   --fe-suave: #6e5843;
-  --fe-linea: #d8c9b3;
-  --fe-campo: #f6efe4;
+  --fe-linea: #dec5af;
+  --fe-campo: #faeee2;
   --fe-acento: #b8895f;
 }

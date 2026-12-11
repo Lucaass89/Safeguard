@@ -176,8 +176,8 @@ html[data-tema='claro'] body :is(
   .panel-boton-borde,
   .panel-boton.panel-boton-borde
 ) {
-  border-color: #d8c9b3;
-  background: #f6efe4;
+  border-color: #dec5af;
+  background: #faeee2;
   color: #3a2a1c;
 }
 
@@ -361,11 +361,11 @@ html[data-tema='oscuro'] body .panel-lienzo :is(.tabla-wrap, .tabla-equipo td) {
 }
 
 html[data-tema='claro'] {
-  --sg-bg: #e9dfcf;
-  --sg-surface: #f6efe4;
+  --sg-bg: #f0dfcc;
+  --sg-surface: #faeee2;
   --sg-text: #3a2a1c;
   --sg-muted: #6e5843;
-  --sg-line: #d8c9b3;
+  --sg-line: #dec5af;
   --sg-accent: #b8895f;
   --sg-titulo: #3a2a1c;
   --sg-cuerpo: #5a4634;
@@ -375,11 +375,11 @@ html[data-tema='claro'] {
   --sg-degradado-hover: #7a5233;
   --sg-brillo: 0 0 #0000;
 
-  background: #e9dfcf;
+  background: #f0dfcc;
 }
 
 html[data-tema='claro'] body {
-  background: #e9dfcf;
+  background: #f0dfcc;
   color: var(--sg-cuerpo);
 }
 
@@ -393,28 +393,28 @@ html[data-tema='claro'] .sg-landing {
   --navy: #3a2a1c;
   --blue: #b8895f;
   --muted: #6e5843;
-  --line: #d8c9b3;
-  --white: #fbf7f0;
+  --line: #dec5af;
+  --white: #fdf6ef;
   --shadow: 0 12px 32px rgb(58 42 28 / 14%);
-  --nav-activo: #ead9c2;
-  --tinta: #efe6d8;
+  --nav-activo: #f1d7be;
+  --tinta: #f4e4d5;
   --tinta-fuerte: #3a2a1c;
 }
 
 html[data-tema='claro'] .portada {
-  --h-fondo: #f6efe4;
-  --h-gris: #f6efe4;
-  --h-linea: #d8c9b3;
+  --h-fondo: #faeee2;
+  --h-gris: #faeee2;
+  --h-linea: #dec5af;
   --h-tinta: #3a2a1c;
   --h-suave: #6e5843;
   --h-verde: #b8895f;
   --h-verde-hondo: #a07450;
-  --h-verde-suave: #d8c9b3;
-  --h-banda: #e9dfcf;
-  --h-banda-texto: #fbf5ec;
-  --h-banda-suave: #ead9c3;
+  --h-verde-suave: #dec5af;
+  --h-banda: #f0dfcc;
+  --h-banda-texto: #fdf4eb;
+  --h-banda-suave: #f1d7bf;
   --h-oscuro: #3a2a1c;
-  --h-oscuro-texto: #fbf5ec;
+  --h-oscuro-texto: #fdf4eb;
   --h-oscuro-suave: #d6c3a8;
 }
 
@@ -427,25 +427,25 @@ html[data-tema='claro'] body :is(.portada-caja-dividida > div > p, .sl-hero-text
 }
 
 html[data-tema='claro'] .portada .portada-utilidades {
-  border-bottom-color: #d8c9b3;
+  border-bottom-color: #dec5af;
   background: rgb(233 223 207 / 90%);
 }
 
 html[data-tema='claro'] .portada .portada-cabecera,
 html[data-tema='claro'] body .sg-landing .site-header {
-  border-bottom-color: #d8c9b3;
+  border-bottom-color: #dec5af;
   background: rgb(243 235 222 / 90%);
   backdrop-filter: blur(14px);
 }
 
 html[data-tema='claro'] body :is(.portada .portada-caja, .portada .portada-luz, .elegir-personas, .form-empresa, .sg-landing .pg-tablero, .sg-landing .sl-banda, .sg-landing .pg-precio-pago) {
-  border: 1px solid #d8c9b3;
-  background: #f6efe4;
+  border: 1px solid #dec5af;
+  background: #faeee2;
   box-shadow: var(--sg-sombra-caja);
 }
 
 html[data-tema='claro'] body .portada .portada-caja .portada-luz {
-  background: #ece2d3;
+  background: #f2e0cf;
   box-shadow: none;
 }
 
@@ -465,79 +465,79 @@ html[data-tema='claro'] body .sg-landing .site-footer :is(a, p, small) {
 
 html[data-tema='claro'] body .sg-landing .site-footer .brand,
 html[data-tema='claro'] body .sg-landing .site-footer .brand > span:last-child {
-  color: #fbf5ec;
+  color: #fdf4eb;
 }
 
 html[data-tema='claro'] body .sg-landing .site-footer .brand > span:last-child > span {
-  color: #ead0b0;
+  color: #f1ceac;
 }
 
 html[data-tema='claro'] body .panel-lienzo :is(.panel-seccion, .panel-card, .panel-plan, .panel-datos-empresa details, .tarjeta-metrica, .metricas-franja > *),
 html[data-tema='claro'] body .panel-barra {
-  border: 1px solid #d8c9b3;
+  border: 1px solid #dec5af;
   border-radius: var(--sg-radio-caja);
-  background: #f6efe4;
+  background: #faeee2;
   box-shadow: var(--sg-sombra-caja);
 }
 
 html[data-tema='claro'] body .panel-lienzo :is(input, select, textarea):not([type='checkbox']):not([type='radio']) {
-  border-color: #d8c9b3;
-  background: #ece2d3;
+  border-color: #dec5af;
+  background: #f2e0cf;
   color: #3a2a1c;
 }
 
 html[data-tema='claro'] body :is(.sg-landing .acceso-caja, .sg-landing .pg-banda, .phish-pago, .mesa-hoja) {
-  border-color: #d8c9b3;
-  background: #f6efe4;
+  border-color: #dec5af;
+  background: #faeee2;
 }
 
 html[data-tema='claro'] body .sg-landing .acceso-pestanas button.activa {
-  background: #f6efe4;
+  background: #faeee2;
 }
 
 html[data-tema='claro'] body :is(.mesa-hoja, .mesa-grupos section, .check-empleado, .azar-cantidad input, .panel-personas .panel-campo :is(input, textarea), .panel-empresas .panel-campo :is(input, textarea, select)) {
-  border-color: #d8c9b3;
-  background: #ece2d3;
+  border-color: #dec5af;
+  background: #f2e0cf;
   color: #3a2a1c;
 }
 
 html[data-tema='claro'] body :is(.mesa-hoja, .mesa-grupos section) {
-  background: #f6efe4;
+  background: #faeee2;
 }
 
 html[data-tema='claro'] body .check-empleado:has(input:checked) {
   border-color: #d6b48f;
-  background: #ead9c2;
+  background: #f1d7be;
 }
 
 html[data-tema='claro'] body .mesa-hoja a span:last-child {
-  background: #ece2d3;
+  background: #f2e0cf;
 }
 
 html[data-tema='claro'] body :is(.sg-landing .panel-lienzo .panel-boton-borde, .bienvenida-marca) {
-  background: #f6efe4;
+  background: #faeee2;
 }
 
 html[data-tema='claro'] body .instalar-app {
-  border-top-color: #d8c9b3;
-  background: #ece2d3;
+  border-top-color: #dec5af;
+  background: #f2e0cf;
 }
 
 @media (max-width: 850px) {
   html[data-tema='claro'] body .sg-landing .main-nav {
-    background: #f6efe4;
+    background: #faeee2;
   }
 }
 
 html[data-tema='claro'] body :is(.app-shell, .sg-landing .panel-lienzo) {
-  --sg-bg: #e9dfcf;
-  --sg-surface: #f6efe4;
-  --sg-line: #d8c9b3;
+  --sg-bg: #f0dfcc;
+  --sg-surface: #faeee2;
+  --sg-line: #dec5af;
 }
 
 html[data-tema='claro'] body .slapp-entrada {
-  border-color: #d8c9b3;
-  background: #f6efe4;
+  border-color: #dec5af;
+  background: #faeee2;
 }
 
 html[data-tema] body .portada .portada-pie nav h2 {
@@ -560,7 +560,7 @@ html[data-tema='claro'] body :is(
 }
 
 html[data-tema='claro'] body :is(.portada .portada-boton, .sg-landing .sl-boton, .panel-boton, .panel-boton-borde, .phish-armar, .pg-cta, .pg-cta-secundario, .nav-cta):focus-visible {
-  outline: 3px solid #ead0b0;
+  outline: 3px solid #f1ceac;
 }
 
 html[data-tema='claro'] body .panel-lienzo :is(input, select, textarea):focus-visible {

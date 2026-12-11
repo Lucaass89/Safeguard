@@ -116,20 +116,20 @@
 }
 
 html[data-tema='claro'] .bienvenida {
-  --sg-logo-0: #e7d3bf;
+  --sg-logo-0: #eed1bb;
   --sg-logo-1: #c4a88e;
   --sg-logo-2: #8f7360;
   --sg-logo-3: #5c4638;
 
-  background: #f6efe4;
+  background: #faeee2;
   color: #3a2a1c;
 }
 
 html[data-tema='claro'] .bienvenida-marca {
-  background: #fbf7f0;
+  background: #fdf6ef;
   box-shadow:
     0 10px 28px rgb(58 42 28 / 8%),
-    inset 0 0 0 1px #d8c9b3;
+    inset 0 0 0 1px #dec5af;
 }
 
 html[data-tema='claro'] .bienvenida-seguir {

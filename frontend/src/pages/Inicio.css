@@ -392,8 +392,8 @@ html[data-tema='oscuro'] .inicio {
 
 html[data-tema='claro'] .inicio {
   --inicio-hero: linear-gradient(140deg, #5e4330 0%, #8f6a4a 55%, #b8895f 100%);
-  --inicio-hero-texto: #fbf5ec;
-  --inicio-hero-suave: #ead9c3;
+  --inicio-hero-texto: #fdf4eb;
+  --inicio-hero-suave: #f1d7bf;
 }
 
 .inicio-saludo {

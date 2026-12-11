@@ -1,9 +1,9 @@
 html[data-tema='claro'] {
-  --sg-bg: #f6efe4;
+  --sg-bg: #faeee2;
   --sg-surface: #ffffff;
   --sg-text: #3a2a1c;
   --sg-muted: #6e5843;
-  --sg-line: #d8c9b3;
+  --sg-line: #dec5af;
   --sg-blue: #b8895f;
   --sg-accent: #b8895f;
   color-scheme: light;

@@ -379,7 +379,7 @@ html[data-tema='oscuro'] .pg-precio-pago {
 .sl-secundario {
   background: transparent !important;
   color: #102a43 !important;
-  border: 1px solid #d9cfc0;
+  border: 1px solid #e0cdbc;
 }
 
 .sl-cuerpo {
@@ -635,8 +635,8 @@ html[data-tema='oscuro'] .pg-precio-pago {
 }
 
 html[data-tema='claro'] .sg-landing .pg-banda {
-  border: 1px solid #d8c9b3;
-  background: #fbf7f0;
+  border: 1px solid #dec5af;
+  background: #fdf6ef;
   color: #3a2a1c;
 }
 
@@ -653,7 +653,7 @@ html[data-tema='claro'] .sg-landing .pg-tablero li span {
 
 html[data-tema='claro'] .sg-landing .pg-tablero,
 html[data-tema='claro'] .sg-landing .pg-tablero li {
-  border-top-color: #d8c9b3;
+  border-top-color: #dec5af;
 }
 
 html[data-tema='claro'] .sg-landing .pg-banda .pg-cta,
@@ -673,7 +673,7 @@ html[data-tema='claro'] .sg-landing .adquirir-precio:hover {
 }
 
 html[data-tema='claro'] .sg-landing .pg-banda .pg-cta-secundario {
-  border-color: #d8c9b3;
+  border-color: #dec5af;
   color: #3a2a1c;
 }
 
@@ -685,9 +685,9 @@ html[data-tema='claro'] .sl-verde {
 }
 
 html[data-tema='claro'] .sl-amarillo {
-  background: #fbf3df;
+  background: #fff2dd;
   color: #8a6414;
-  border-color: #ead7a4;
+  border-color: #f1d5a0;
   border-left-color: #c4922e;
 }
 
@@ -915,11 +915,11 @@ html[data-tema='oscuro'] .sg-landing .pg-precios li.pg-precio-activo strong {
 }
 
 html[data-tema='claro'] .pg-riel li + li {
-  border-left: 1px solid #d8c9b3;
+  border-left: 1px solid #dec5af;
 }
 
 html[data-tema='claro'] .pg-incluye div {
-  border-bottom: 1px solid #d8c9b3;
+  border-bottom: 1px solid #dec5af;
 }
 
 html[data-tema='claro'] .sl-lado a,
@@ -928,13 +928,13 @@ html[data-tema='claro'] .sl-lado button {
 }
 
 html[data-tema='claro'] .sl-lugares div {
-  border-top: 1px solid #d8c9b3;
+  border-top: 1px solid #dec5af;
 }
 
 @media (max-width: 900px) {
   html[data-tema='claro'] .pg-riel li,
   html[data-tema='claro'] .pg-riel li + li {
-    border-top: 1px solid #d8c9b3;
+    border-top: 1px solid #dec5af;
   }
 }
 
@@ -971,23 +971,23 @@ html[data-tema='claro'] .sl {
 
 html[data-tema='claro'] .pg-banda {
   background: #3a2a1c;
-  color: #f6efe4;
+  color: #faeee2;
 }
 
 html[data-tema='claro'] .pg-banda p {
-  color: #d8c9b3;
+  color: #dec5af;
 }
 
 html[data-tema='claro'] .pg-banda .pg-cta:hover {
-  background: #f1e4d2;
+  background: #f7e2cf;
 }
 
 html[data-tema='claro'] .pg-banda .pg-cta-secundario {
-  border: 1px solid #e3d7c4;
+  border: 1px solid #ead5c0;
 }
 
 html[data-tema='claro'] .pg-tablero li span {
-  color: #e3d7c4;
+  color: #ead5c0;
 }
 
 html[data-tema='claro'] .pg-riel p,
@@ -1015,7 +1015,7 @@ html[data-tema='claro'] .pg-precio-nota {
 
 html[data-tema='claro'] .pg-precio-pago {
   border-left: 3px solid var(--blue, #b8895f);
-  background: #ead9c2;
+  background: #f1d7be;
   color: #3a2a1c;
 }
 

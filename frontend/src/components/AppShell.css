@@ -24,11 +24,11 @@ html[data-tema='oscuro'] .app-shell {
 }
 
 html[data-tema='claro'] .app-shell {
-  --sg-bg: #f6efe4;
+  --sg-bg: #faeee2;
   --sg-surface: #ffffff;
   --sg-text: #3a2a1c;
   --sg-muted: #6e5843;
-  --sg-line: #d8c9b3;
+  --sg-line: #dec5af;
   --sg-blue: #b8895f;
   --sg-accent: #b8895f;
   --sg-enlace: #6b5644;
@@ -125,7 +125,7 @@ html[data-tema='claro'] .app-shell .panel-boton {
 }
 
 html[data-tema='claro'] .app-shell .panel-boton:hover:not(:disabled) {
-  background: #d8c9b3;
+  background: #dec5af;
 }
 
 .app-nav-item {
