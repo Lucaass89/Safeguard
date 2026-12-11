@@ -39,7 +39,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
 - **Páginas públicas** (Portada, Personas, Empresas, Contacto, Términos, Privacidad, Ingresar, Adquirir con su vuelta de Mercado Pago y `/funcion/:id`): usan `components/Publico.jsx` (`CabeceraPublica` con SafeLink,
   PhishGuard, Precios y Contacto, y `PiePublico`) y los estilos de `Publico.css` (prefijo `pub-`: títulos con la serifa Newsreader,
   texto en Archivo, secciones separadas por una línea fina, listas con líneas en vez de tarjetas, sin chips ni puntitos de
-  rótulo). Los textos van en un tono cercano y concreto, sin frases de marketing. `components/Marco.jsx` queda solo para el panel (`PanelShell`).
+  rótulo). Los textos van en un tono cercano y concreto, sin frases de marketing. El panel web (`PanelShell`) usa `CabeceraPanel` (Inicio, Historial, Perfil, tema y el menú de la cuenta de `components/MenuCuenta.jsx`) y `PiePanel` de `Publico.jsx`, y `components/PanelWeb.css` le da el mismo estilo (títulos en Newsreader, franjas planas, bordes rectos) solo bajo `.panel-web`, para que la app Android no cambie.
   Adquirir (`Adquirir.css`, prefijo `aq-`) pone el plan y los datos de la empresa a la izquierda y el resumen con el pago a la derecha.
 - **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`): arriba el buscador `components/BuscadorPortada.jsx`, que da el color
   al pegar un enlace sin entrar a la cuenta ("Revisar" lleva a `/panel/enlaces?url=…`), con cómo leer cada color al costado; después

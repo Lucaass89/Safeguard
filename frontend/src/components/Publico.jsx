@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import Logo from './Logo.jsx'
+import MenuCuenta from './MenuCuenta.jsx'
 import TemaControl from './TemaControl.jsx'
+import { useColorDelNavegador } from '../lib/useColorDelNavegador.js'
 import { useSesion } from '../lib/useSesion.js'
 import './Publico.css'
 
@@ -21,22 +23,6 @@ function Marca({ className = 'pub-marca' }) {
       </span>
     </Link>
   )
-}
-
-function useColorDelNavegador() {
-  useEffect(() => {
-    const meta = document.querySelector('meta[name="theme-color"]')
-    const previo = meta?.getAttribute('content')
-    function pintar() {
-      meta?.setAttribute('content', document.documentElement.dataset.tema === 'oscuro' ? '#0b1220' : '#f0dfcc')
-    }
-    pintar()
-    window.addEventListener('sg-tema', pintar)
-    return () => {
-      window.removeEventListener('sg-tema', pintar)
-      if (previo) meta?.setAttribute('content', previo)
-    }
-  }, [])
 }
 
 export function CabeceraPublica() {
@@ -156,6 +142,57 @@ export function PiePublico() {
         </nav>
       </div>
       <div className="pub-ancho pub-pie-final">
+        <small>© 2026 SafeGuard</small>
+      </div>
+    </footer>
+  )
+}
+
+const SECCIONES_PANEL = [
+  ['/panel', 'Inicio'],
+  ['/panel/historial', 'Historial'],
+  ['/panel/perfil', 'Perfil'],
+]
+
+export function CabeceraPanel() {
+  const { sesion } = useSesion()
+  const { pathname } = useLocation()
+
+  function actual(ruta) {
+    if (ruta === '/panel') return !SECCIONES_PANEL.slice(1).some(([otra]) => pathname.startsWith(otra))
+    return pathname.startsWith(ruta)
+  }
+
+  return (
+    <header className="pub pub-cabecera pub-cabecera-panel">
+      <div className="pub-ancho pub-cabecera-fila">
+        <Marca />
+        <nav className="pub-nav pub-nav-panel" aria-label="Panel">
+          {SECCIONES_PANEL.map(([ruta, texto]) => (
+            <Link key={ruta} to={ruta} aria-current={actual(ruta) ? 'page' : undefined}>
+              {texto}
+            </Link>
+          ))}
+        </nav>
+        <div className="pub-acciones">
+          <TemaControl icono />
+          {sesion ? <MenuCuenta sesion={sesion} /> : null}
+        </div>
+      </div>
+    </header>
+  )
+}
+
+export function PiePanel() {
+  return (
+    <footer className="pub pub-pie pub-pie-panel">
+      <div className="pub-ancho pub-pie-panel-fila">
+        <Marca />
+        <nav aria-label="Enlaces del sitio">
+          <Link to="/terminos">Términos</Link>
+          <Link to="/privacidad">Privacidad</Link>
+          <Link to="/contacto">Contacto</Link>
+        </nav>
         <small>© 2026 SafeGuard</small>
       </div>
     </footer>
