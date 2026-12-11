@@ -65,11 +65,17 @@ html[data-tema='claro'] .bp {
   color: #ffffff;
   font-size: 16px;
   font-weight: 700;
-  transition: filter 160ms ease;
+  transition-property: filter, transform;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
 }
 
 .bp .bp-boton:hover {
   filter: brightness(1.08);
+}
+
+.bp .bp-boton:active {
+  transform: scale(0.97);
 }
 
 .bp-resultado {
@@ -101,6 +107,7 @@ html[data-tema='claro'] .bp {
   color: var(--h-suave, var(--sg-muted));
   font-size: 15px;
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .bp-resultado strong {
@@ -128,6 +135,18 @@ html[data-tema='claro'] .bp {
   font-size: 13px;
   line-height: 1.5;
   text-align: center;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-barra,
+  .bp .bp-boton {
+    transition: none;
+  }
+
+  .bp .bp-boton:active {
+    transform: none;
+  }
 }
 
 @media (max-width: 600px) {

@@ -18,6 +18,7 @@ html[data-tema='claro'] .pantallas {
   color: var(--h-suave);
   font-size: 18px;
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .pantallas-telefono {
@@ -125,8 +126,13 @@ html[data-tema='claro'] .pantallas-captura-claro {
 
 @media (prefers-reduced-motion: reduce) {
   .pantallas-telefono,
-  .pantallas-captura {
+  .pantallas-captura,
+  .recorrido-boton {
     transition: none;
+  }
+
+  .recorrido-boton:active {
+    transform: none;
   }
 }
 
@@ -217,6 +223,7 @@ html[data-tema='claro'] .pantallas-captura-claro {
   color: var(--h-suave);
   font-size: 14px;
   line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .recorrido-avance {
@@ -265,8 +272,8 @@ html[data-tema='claro'] .pantallas-captura-claro {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 40px;
+  padding: 0 16px;
   border: 1px solid var(--h-linea);
   border-radius: 999px;
   background: var(--h-fondo);
@@ -275,10 +282,17 @@ html[data-tema='claro'] .pantallas-captura-claro {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  transition-property: border-color, transform;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
 }
 
 .recorrido-boton:hover {
   border-color: var(--h-verde);
+}
+
+.recorrido-boton:active {
+  transform: scale(0.96);
 }
 
 .recorrido-boton:focus-visible {

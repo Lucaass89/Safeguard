@@ -64,6 +64,7 @@ html[data-tema='claro'] .carrusel {
   color: var(--c-suave);
   font-size: 18px;
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .carrusel-controles {
@@ -89,12 +90,23 @@ html[data-tema='claro'] .carrusel {
   font-size: 18px;
   font-weight: 700;
   cursor: pointer;
-  transition: border-color 160ms ease, transform 160ms ease;
+  transition-property: border-color, transform;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
 }
 
 .carrusel-control:hover {
   border-color: var(--c-acento);
-  transform: translateY(-1px);
+}
+
+@media (hover: hover) {
+  .carrusel-control:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.carrusel-control:active {
+  transform: scale(0.96);
 }
 
 .carrusel-pausa {
@@ -303,6 +315,7 @@ html[data-tema='claro'] .carrusel {
   color: var(--c-tinta);
   font-size: 15px;
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .carrusel-consejo {
@@ -326,6 +339,7 @@ html[data-tema='claro'] .carrusel {
   color: var(--c-suave);
   font-size: 15px;
   line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .carrusel-pie {
@@ -425,6 +439,11 @@ html[data-tema='claro'] .carrusel {
   .carrusel-control,
   .carrusel-punto {
     transition: none;
+  }
+
+  .carrusel-control:hover,
+  .carrusel-control:active {
+    transform: none;
   }
 
   .carrusel-progreso-andando {
