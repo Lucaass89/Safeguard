@@ -36,10 +36,11 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   APK: un enlace a un `.apk` da rojo, salvo desde el sitio oficial de una marca de `marcas.json` o de `descargaConfiable`
   (F-Droid y el sitio de SafeGuard), que da amarillo; nunca verde. En un WhatsApp o un correo, un APK (enlace, adjunto o
   nombre de archivo) siempre da rojo. No se analiza el contenido del archivo.
-- **Páginas públicas** (Portada, Personas, Empresas y Contacto): usan `components/Publico.jsx` (`CabeceraPublica` con SafeLink,
+- **Páginas públicas** (Portada, Personas, Empresas, Contacto, Términos, Privacidad, Ingresar, Adquirir con su vuelta de Mercado Pago y `/funcion/:id`): usan `components/Publico.jsx` (`CabeceraPublica` con SafeLink,
   PhishGuard, Precios y Contacto, y `PiePublico`) y los estilos de `Publico.css` (prefijo `pub-`: títulos con la serifa Newsreader,
   texto en Archivo, secciones separadas por una línea fina, listas con líneas en vez de tarjetas, sin chips ni puntitos de
-  rótulo). Los textos van en un tono cercano y concreto, sin frases de marketing.
+  rótulo). Los textos van en un tono cercano y concreto, sin frases de marketing. `components/Marco.jsx` queda solo para el panel (`PanelShell`).
+  Adquirir (`Adquirir.css`, prefijo `aq-`) pone el plan y los datos de la empresa a la izquierda y el resumen con el pago a la derecha.
 - **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`): arriba el buscador `components/BuscadorPortada.jsx`, que da el color
   al pegar un enlace sin entrar a la cuenta ("Revisar" lleva a `/panel/enlaces?url=…`), con cómo leer cada color al costado; después
   las estafas que circulan, los dos caminos partidos al medio (SafeLink y PhishGuard), el video de la app y "Quiénes estamos detrás". En el tema oscuro las franjas de PhishGuard son petróleo (`#003142`) con acento `#8CBCB6`; en el claro son beige (`#DEC5AF` con brillo `#F0DFCC`) con acento `#2F5552`, y el resto de la página usa `#406B68`. El fondo del tema claro es `#F0DFCC` y los bordes `#DEC5AF`; los botones y acentos del tema claro son verde gris `#406B68` (`#2F5552` al pasar el mouse), sin marrón; la franja de arriba de la app (Inicio y Perfil) es un degradado verde gris de `#1F3A38` a `#406B68`.

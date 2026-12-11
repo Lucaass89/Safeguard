@@ -1,50 +1,79 @@
 .acceso {
-  display: flex;
-  justify-content: center;
-  padding: 0 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: clamp(40px, 7vw, 112px);
+  align-items: start;
+  padding-block: clamp(48px, 7vw, 104px) clamp(72px, 9vw, 120px);
+}
+
+.acceso-lado h1 {
+  max-width: 14ch;
+}
+
+.acceso-lado .pub-entrada {
+  margin-top: 24px;
+}
+
+.acceso-para {
+  max-width: 34em;
+  margin: 48px 0 0;
+  border-top: 1px solid var(--p-linea-fuerte);
+}
+
+.acceso-para > div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 20px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--p-linea);
+}
+
+.acceso-para dt {
+  font-weight: 600;
+}
+
+.acceso-para dd {
+  margin: 0;
+  color: var(--p-suave);
+  font-size: 16px;
+}
+
+.acceso-estado {
+  color: var(--p-suave);
 }
 
 .acceso-caja {
-  width: min(460px, 100%);
-  padding: 32px;
-  background: var(--sg-surface);
-  border: 1px solid var(--sg-line);
-  border-radius: var(--sg-radius);
-}
-
-.acceso-caja h1 {
-  font-size: 26px;
-}
-
-.acceso-texto {
-  margin-top: 8px;
-  color: var(--sg-muted);
+  padding: clamp(24px, 3vw, 36px);
+  border: 1px solid var(--p-linea);
+  border-radius: 12px;
+  background: var(--p-papel);
+  font-size: 16px;
 }
 
 .acceso-acepto {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  margin-top: 18px;
-  color: var(--sg-muted);
-  font-size: 14px;
-  line-height: 1.45;
+  margin-bottom: 20px;
+  color: var(--p-suave);
+  font-size: 15px;
+  line-height: 1.5;
   cursor: pointer;
 }
 
 .acceso-acepto input {
-  margin-top: 3px;
-  flex: 0 0 auto;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--p-acento);
 }
 
-.acceso-acepto a {
-  font-weight: 700;
+.pub .acceso-acepto a {
+  color: var(--p-tinta);
   text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.acceso-estado {
-  color: var(--sg-muted);
+  text-decoration-color: var(--p-linea-fuerte);
+  text-underline-offset: 3px;
 }
 
 .boton-google {
@@ -53,29 +82,24 @@
   justify-content: center;
   gap: 10px;
   width: 100%;
-  min-height: 44px;
-  margin-top: 24px;
+  min-height: 48px;
   padding: 0 20px;
-  border: 1px solid var(--sg-line);
-  border-radius: var(--sg-radius-sm);
-  background: var(--sg-surface);
-  color: var(--sg-text);
+  border: 1px solid var(--p-linea-fuerte);
+  border-radius: 8px;
+  background: var(--p-fondo);
+  color: var(--p-tinta);
   font: inherit;
-  font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  transition:
-    border-color var(--sg-ease),
-    background-color var(--sg-ease);
+  transition: border-color 160ms ease;
 }
 
 .boton-google:hover:not(:disabled) {
-  border-color: rgb(255 255 255 / 22%);
-  background: color-mix(in srgb, var(--sg-bg) 55%, var(--sg-surface));
+  border-color: var(--p-tinta);
 }
 
 .boton-google:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: default;
 }
 
@@ -87,49 +111,48 @@
 .separador {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   margin-top: 24px;
+  color: var(--p-tenue);
   font-size: 14px;
-  color: var(--sg-muted);
 }
 
 .separador::before,
 .separador::after {
-  content: '';
   flex: 1;
   height: 1px;
-  background: var(--sg-line);
+  background: var(--p-linea);
+  content: '';
 }
 
 .acceso-pestanas {
   display: flex;
-  gap: 4px;
-  margin-top: 16px;
-  padding: 4px;
-  background: var(--sg-bg);
-  border-radius: var(--sg-radius-sm);
+  gap: 24px;
+  margin-top: 20px;
+  border-bottom: 1px solid var(--p-linea);
 }
 
 .acceso-pestanas button {
-  flex: 1;
-  min-height: 40px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 4px;
+  margin-bottom: -1px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
-  color: var(--sg-muted);
+  color: var(--p-suave);
   font: inherit;
-  font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color var(--sg-ease),
-    color var(--sg-ease);
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.acceso-pestanas button:hover {
+  color: var(--p-tinta);
 }
 
 .acceso-pestanas button.activa {
-  background: var(--sg-surface);
-  color: var(--sg-text);
-  font-weight: 500;
+  border-bottom-color: var(--p-acento);
+  color: var(--p-tinta);
+  font-weight: 600;
 }
 
 .acceso-form {
@@ -140,71 +163,82 @@
 
 .acceso-form label {
   margin-bottom: 6px;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .acceso-form label + input {
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .acceso-form input {
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 14px;
-  border: 1px solid var(--sg-line);
-  border-radius: var(--sg-radius-sm);
-  background: var(--sg-bg);
-  color: var(--sg-text);
+  border: 1px solid var(--p-linea-fuerte);
+  border-radius: 8px;
+  background: var(--p-fondo);
+  color: var(--p-tinta);
   font: inherit;
   font-size: 16px;
-  transition: border-color var(--sg-ease);
+}
+
+.acceso-form input::placeholder {
+  color: var(--p-tenue);
 }
 
 .acceso-form input:focus {
-  border-color: var(--sg-accent);
+  border-color: var(--p-acento);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-acento) 22%, transparent);
 }
 
 .acceso-boton {
-  min-height: 44px;
-  margin-top: 8px;
-  padding: 0 20px;
-  border: none;
-  border-radius: var(--sg-radius-sm);
-  background: var(--sg-blue);
-  color: #fff;
+  min-height: 48px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--p-acento);
+  color: var(--p-acento-tinta);
   font: inherit;
-  font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  transition: background-color var(--sg-ease);
+  transition: background-color 160ms ease;
 }
 
 .acceso-boton:hover:not(:disabled) {
-  background: #153f94;
+  background: var(--p-acento-hondo);
 }
 
 .acceso-boton:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: default;
+}
+
+.acceso-pestanas button:focus-visible,
+.acceso-boton:focus-visible,
+.boton-google:focus-visible,
+.acceso-reenviar:focus-visible {
+  outline: 2px solid var(--p-acento);
+  outline-offset: 3px;
 }
 
 .acceso-error,
 .acceso-aviso {
-  margin-bottom: 16px;
-  padding: 12px 14px;
-  border-radius: var(--sg-radius-sm);
+  margin: 0 0 16px;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid;
   font-size: 15px;
-  border: 1px solid var(--sg-line);
+  line-height: 1.5;
 }
 
 .acceso-error {
-  background: color-mix(in srgb, var(--sg-red) 12%, var(--sg-surface));
-  color: color-mix(in srgb, var(--sg-red) 70%, var(--sg-text));
+  border-color: var(--p-rojo);
+  color: var(--p-rojo);
 }
 
 .acceso-aviso {
-  background: var(--sg-bg);
-  color: var(--sg-text);
+  border-color: var(--p-verde);
+  color: var(--p-tinta);
 }
 
 .acceso-reenviar {
@@ -213,11 +247,12 @@
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
+  color: var(--p-tinta);
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
@@ -226,158 +261,12 @@
   cursor: default;
 }
 
-.sg-landing .acceso-caja {
-  background: #ffffff;
-  border: 1px solid #dce3ee;
-  border-radius: 8px;
-  color: #0f1b2d;
-}
-
-.sg-landing .acceso-caja h1 {
-  font-family: Archivo, var(--sg-sans);
-  font-size: 40px;
-  letter-spacing: -1.4px;
-  color: #0f1b2d;
-}
-
-.sg-landing .acceso-texto,
-.sg-landing .acceso-estado,
-.sg-landing .separador,
-.sg-landing .acceso-acepto {
-  color: #60768b;
-}
-
-.sg-landing .boton-google {
-  background: #edf1f7;
-  color: #0f1b2d;
-  border-color: #dce3ee;
-}
-
-.sg-landing .boton-google:hover {
-  background: #f5f7fb;
-  border-color: #c9d4e4;
-}
-
-.sg-landing .separador::before,
-.sg-landing .separador::after {
-  background: #dbe6e7;
-}
-
-.sg-landing .acceso-pestanas {
-  background: #f5f7fb;
-}
-
-.sg-landing .acceso-pestanas button {
-  color: #52627a;
-}
-
-.sg-landing .acceso-pestanas button.activa {
-  background: #ffffff;
-  color: #0f1b2d;
-}
-
-.sg-landing .acceso-form input {
-  background: #edf1f7;
-  color: #0f1b2d;
-  border-color: #dce3ee;
-}
-
-.sg-landing .acceso-form input:focus {
-  border-color: #1a52be;
-}
-
-.sg-landing .acceso-boton {
-  background: #1a52be;
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.sg-landing .acceso-boton:hover:not(:disabled) {
-  background: #c9d4e4;
-}
-
-.sg-landing .acceso-error {
-  background: #fff1ee;
-  color: #9a3b2f;
-  border-color: #f0c7c0;
-}
-
-.sg-landing .acceso-aviso {
-  background: #edf1f7;
-  color: #0f1b2d;
-  border-color: #dce3ee;
-}
-
-@media (max-width: 700px) {
-  .acceso-caja,
-  .sg-landing .acceso-caja {
-    padding: 24px 18px;
+@media (max-width: 900px) {
+  .acceso {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .sg-landing .acceso-caja h1 {
-    font-size: 32px;
-    letter-spacing: -1px;
+  .acceso-para {
+    display: none;
   }
-}
-
-html[data-tema='claro'] .acceso-boton:hover:not(:disabled) {
-  background: #2f5552;
-}
-
-html[data-tema='claro'] .sg-landing .acceso-caja {
-  background: #fdf6ef;
-  border: 1px solid #dec5af;
-  color: #3a2a1c;
-}
-
-html[data-tema='claro'] .sg-landing .acceso-caja h1 {
-  color: #3a2a1c;
-}
-
-html[data-tema='claro'] .sg-landing .boton-google:hover {
-  background: #faeee2;
-  border-color: #dec5af;
-}
-
-html[data-tema='claro'] .sg-landing .acceso-pestanas {
-  background: #faeee2;
-}
-
-html[data-tema='claro'] .sg-landing .acceso-pestanas button {
-  color: #6e5843;
-}
-
-html[data-tema='claro'] .sg-landing .acceso-pestanas button.activa {
-  background: #fdf6ef;
-  color: #3a2a1c;
-}
-
-html[data-tema='claro'] .sg-landing .acceso-form input:focus {
-  border-color: #406b68;
-}
-
-html[data-tema='claro'] .sg-landing .acceso-boton {
-  background: #406b68;
-}
-
-html[data-tema='claro'] .sg-landing .acceso-boton:hover:not(:disabled) {
-  background: #dec5af;
-}
-
-html[data-tema='claro'] .sg-landing .boton-google {
-  background: #f4e4d5;
-  color: #3a2a1c;
-  border-color: #dec5af;
-}
-
-html[data-tema='claro'] .sg-landing .acceso-form input {
-  background: #f4e4d5;
-  color: #3a2a1c;
-  border-color: #dec5af;
-}
-
-html[data-tema='claro'] .sg-landing .acceso-aviso {
-  background: #f4e4d5;
-  color: #3a2a1c;
-  border-color: #dec5af;
 }

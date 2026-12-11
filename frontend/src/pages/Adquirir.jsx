@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import ElegirPersonas from '../components/ElegirPersonas.jsx'
 import FormEmpresa from '../components/FormEmpresa.jsx'
-import Marco from '../components/Marco.jsx'
+import { CabeceraPublica, PiePublico } from '../components/Publico.jsx'
 import { EMPRESA_VACIA, empresaDesdeOrganizacion, guardarBorrador, leerBorrador, validarEmpresa } from '../lib/datosEmpresa.js'
 import { cargarEmpresaGuardada } from '../lib/empresaGuardada.js'
 import { personasRecordadas, recordarPersonas } from '../lib/planRecordado.js'
@@ -10,7 +10,7 @@ import { formatoPesos, leerPersonas, PERSONAS_POR_DEFECTO, precioPhishguard } fr
 import { supabase } from '../lib/supabase.js'
 import { useSesion } from '../lib/useSesion.js'
 import { olvidarAcceso, verificarPagoPhishguard } from '../lib/verificarPago.js'
-import './Modulo.css'
+import './Adquirir.css'
 
 function esCheckoutReal(valor) {
   try {
@@ -124,61 +124,78 @@ function Adquirir() {
   }
 
   return (
-    <Marco interior>
-      <div className="container pg">
-        <section className="pg-bloque">
-          <p className="adquirir-vuelta">
-            <Link to="/empresas">← PhishGuard</Link>
-          </p>
+    <div className="pub aq">
+      <CabeceraPublica />
+      <main className="pub-ancho aq-cuerpo">
+        <header className="aq-cabeza">
+          <Link className="aq-volver" to="/empresas">
+            ← Volver a PhishGuard
+          </Link>
           <h1>Elegí tu plan</h1>
-          <ElegirPersonas valor={personas} onCambiar={setPersonas} mostrarPesos={false} />
-          <div ref={formulario}>
-            <FormEmpresa valor={empresa} onCambiar={setEmpresa} errores={erroresEmpresa} />
+          <p className="pub-entrada">
+            Dos pasos: cuántas personas querés cubrir y los datos de la empresa. Después pagás con Mercado Pago.
+          </p>
+        </header>
+
+        <div className="aq-grilla">
+          <div className="aq-pasos">
+            <section className="aq-paso" aria-labelledby="aq-paso-1">
+              <h2 id="aq-paso-1">
+                <span className="aq-numero">1</span>Cuántas personas
+              </h2>
+              <ElegirPersonas valor={personas} onCambiar={setPersonas} mostrarPesos={false} />
+            </section>
+            <section className="aq-paso" aria-labelledby="aq-paso-2">
+              <h2 id="aq-paso-2">
+                <span className="aq-numero">2</span>Datos de la empresa
+              </h2>
+              <div ref={formulario}>
+                <FormEmpresa valor={empresa} onCambiar={setEmpresa} errores={erroresEmpresa} />
+              </div>
+            </section>
           </div>
-          <p className="adquirir-monto">{precio ? formatoPesos(precio.totalPesos) : '—'}</p>
-          <p>
-            Es un pago único en pesos por el primer mes del plan que elegiste,
-            y desbloquea PhishGuard en esta cuenta. No hay suscripción
-            automática.
-          </p>
-          <p>
-            El botón abre el checkout de Mercado Pago. Cerrá antes la sesión de
-            la cuenta que cobra y pagá como invitado con una tarjeta. Cuando el
-            pago queda aprobado, se desbloquea PhishGuard.
-          </p>
-          <label className="adquirir-acepto">
-            <input
-              type="checkbox"
-              checked={acepta}
-              onChange={(evento) => setAcepta(evento.target.checked)}
-            />
-            <span>
-              Acepto los{' '}
-              <Link to="/terminos">términos y condiciones de servicio</Link>
-              . PhishGuard es un ejercicio de capacitación: los resultados no se
-              usan para sancionar.
-            </span>
-          </label>
-          {cargando ? (
-            <p>Verificando tu sesión…</p>
-          ) : sesion ? (
-            <button
-              type="button"
-              className="medio-pago"
-              onClick={pagar}
-              disabled={enviando || !acepta || !precio}
-            >
-              {enviando ? 'Abriendo Mercado Pago…' : 'Pagar con Mercado Pago'}
-            </button>
-          ) : (
-            <Link className="medio-pago" to={`/ingresar?volver=${encodeURIComponent(volver)}`}>
-              Entrá para pagar
-            </Link>
-          )}
-          {error ? <p className="adquirir-error">{error}</p> : null}
-        </section>
-      </div>
-    </Marco>
+
+          <aside className="aq-resumen" aria-labelledby="aq-resumen-titulo">
+            <h2 id="aq-resumen-titulo" className="pub-rotulo">
+              Pagás hoy
+            </h2>
+            <p className="aq-monto">{precio ? formatoPesos(precio.totalPesos) : '—'}</p>
+            <p>
+              Es un pago único en pesos por el primer mes del plan que elegiste, y desbloquea PhishGuard en esta cuenta.
+              No hay suscripción automática.
+            </p>
+            <p>
+              El botón abre Mercado Pago. Si tenés abierta la sesión de la cuenta que cobra, cerrala antes y pagá como
+              invitado con una tarjeta. Cuando el pago queda aprobado, se desbloquea PhishGuard.
+            </p>
+            <label className="aq-acepto">
+              <input type="checkbox" checked={acepta} onChange={(evento) => setAcepta(evento.target.checked)} />
+              <span>
+                Acepto los <Link to="/terminos">términos y condiciones de servicio</Link>. PhishGuard es un ejercicio de
+                capacitación: los resultados no se usan para sancionar.
+              </span>
+            </label>
+            {cargando ? (
+              <p>Verificando tu sesión…</p>
+            ) : sesion ? (
+              <button type="button" className="pub-boton aq-pagar" onClick={pagar} disabled={enviando || !acepta || !precio}>
+                {enviando ? 'Abriendo Mercado Pago…' : 'Pagar con Mercado Pago'}
+              </button>
+            ) : (
+              <Link className="pub-boton aq-pagar" to={`/ingresar?volver=${encodeURIComponent(volver)}`}>
+                Entrá para pagar
+              </Link>
+            )}
+            {error ? (
+              <p className="aq-error" role="alert">
+                {error}
+              </p>
+            ) : null}
+          </aside>
+        </div>
+      </main>
+      <PiePublico />
+    </div>
   )
 }
 
