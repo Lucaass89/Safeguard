@@ -264,6 +264,33 @@ html[data-tema='claro'] .em-hero .em-ejemplo-anillo .em-ejemplo-mejora {
   letter-spacing: -0.03em;
 }
 
+.em-video-texto {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--sg-muted);
+}
+
+.em .video-phishguard-capitulos {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.em .video-phishguard .video-instalar-numero {
+  background: var(--em-boton);
+  color: var(--em-boton-tinta);
+}
+
+@media (max-width: 960px) {
+  .em .video-phishguard-capitulos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .em .video-phishguard-capitulos {
+    grid-template-columns: 1fr;
+  }
+}
+
 .em-pasos {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

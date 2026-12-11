@@ -19,7 +19,8 @@
     "lint": "eslint .",
     "test": "node --test src/lib/*.test.js",
     "preview": "vite preview",
-    "video:extension": "node scripts/instalar-extension/grabar.js"
+    "video:extension": "node scripts/instalar-extension/grabar.js",
+    "video:phishguard": "node scripts/video-phishguard/grabar.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",
