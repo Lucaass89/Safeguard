@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import ElegirPersonas from '../components/ElegirPersonas.jsx'
 import Marco from '../components/Marco.jsx'
+import VideoPhishGuard from '../components/VideoPhishGuard.jsx'
 import { formatoTarifa, formatoUsd, MINIMO_USD, PERSONAS_POR_DEFECTO, precioPhishguard, TRAMOS } from '../lib/precioPhishguard.js'
 import { pasosCampana } from '../lib/pasosCampana.js'
 import './Empresas.css'
@@ -152,6 +153,15 @@ function Empresas() {
                 </li>
               ))}
             </ol>
+          </section>
+
+          <section aria-labelledby="em-video">
+            <h2 id="em-video">Mirá cómo se usa</h2>
+            <p className="em-video-texto">
+              Un recorrido por el panel con una empresa y datos de ejemplo: armás una campaña, ves lo que le aparece a
+              quien toca el enlace y cómo queda el tablero.
+            </p>
+            <VideoPhishGuard />
           </section>
 
           <section aria-labelledby="em-incluye">

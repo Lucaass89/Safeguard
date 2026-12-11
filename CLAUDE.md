@@ -44,7 +44,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   la extensión con su video (`#instalar`) y la invitación a crear la cuenta. El botón de la app baja el archivo que dice
   `public/app/version.json`, así que no hay que tocar la página al publicar una versión.
 - **Empresas** (`/empresas`, `pages/Empresas.jsx`, `Empresas.css`): franja de PhishGuard con un ejemplo del tablero (datos ficticios),
-  los pasos de una campaña (`pasosCampana.js`), lo que trae el panel, los tramos al lado de la calculadora `ElegirPersonas`
+  los pasos de una campaña (`pasosCampana.js`), el video "Mirá cómo se usa" (`components/VideoPhishGuard.jsx`,
+  `public/capturas/phishguard-{claro,oscuro}.mp4`, capítulos en `lib/videoPhishguard.js` y segundos en `data/videoPhishguard.json`;
+  se graba con `npm run video:phishguard`, ver `scripts/video-phishguard/README.md`, con datos inventados y sin tocar la base;
+  si cambian esas pantallas del panel hay que volver a grabarlo), lo que trae el panel, los tramos al lado de la calculadora `ElegirPersonas`
   (el botón lleva a `/adquirir?personas=…`), preguntas frecuentes y un cierre con "Escribinos". Si cambian los precios o las
   reglas del plan, revisar también los textos de esta página.
 - **Contacto** (`/contacto`, `pages/Contacto.jsx`, `Contacto.css`): tarjetas de correo y WhatsApp, tres motivos con el mensaje
@@ -156,6 +159,7 @@ npm run eval       # evaluación del detector con eval/
 npm run build      # corre eval y después vite build
 npm run extension  # regenera extension/detector.js
 npm run recorrido  # vuelve a grabar el video de la app (ver scripts/recorrido/README.md)
+npm run video:phishguard  # vuelve a grabar el video de /empresas (ver scripts/video-phishguard/README.md)
 npm run lint
 ```
 
