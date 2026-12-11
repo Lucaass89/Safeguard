@@ -13,7 +13,7 @@
 html[data-tema='claro'] .sg-landing .panel-empresas:has(> .pgc-hero) {
   --pgc-acento: #406b68;
   --pgc-acento-2: #2f5552;
-  --pgc-hero: #003142;
+  --pgc-hero: #dec5af;
   --pgc-tinta-boton: #ffffff;
 }
 
@@ -358,14 +358,17 @@ html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) 
 }
 
 html[data-tema='claro'] .pgc-hero {
-  --pgc-acento: #8cbcb6;
-  --pgc-acento-2: #6a9e98;
-  --pgc-tinta-boton: #00222e;
-  --sg-surface: #0b3e51;
-  --sg-text: #eef4f3;
-  --sg-muted: #b3cac7;
-  --sg-line: rgb(255 255 255 / 16%);
-  --sg-titulo: #ffffff;
-  --sg-cuerpo: #eef4f3;
+  --pgc-acento: #2f5552;
+  --pgc-acento-2: #406b68;
+  --pgc-tinta-boton: #ffffff;
+  background:
+    radial-gradient(55% 120% at 85% 100%, #f0dfcc, transparent 70%),
+    #dec5af;
+  --sg-surface: #f0dfcc;
+  --sg-text: #3a2a1c;
+  --sg-muted: #5a4634;
+  --sg-line: #c9a98d;
+  --sg-titulo: #3a2a1c;
+  --sg-cuerpo: #3a2a1c;
   color: var(--sg-text);
 }

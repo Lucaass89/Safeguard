@@ -38,12 +38,12 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   nombre de archivo) siempre da rojo. No se analiza el contenido del archivo.
 - **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`): arriba el buscador `components/BuscadorPortada.jsx`, que da el color
   al pegar un enlace sin entrar a la cuenta ("Revisar" lleva a `/panel/enlaces?url=…`), y abajo los dos caminos partidos al
-  medio: SafeLink en azul y PhishGuard en petróleo (`#003142`) con acento verde gris (`#406B68` en el tema claro, `#8CBCB6` en el oscuro y sobre el petróleo).
+  medio: SafeLink en azul y PhishGuard con acento verde gris. En el tema oscuro las franjas de PhishGuard son petróleo (`#003142`) con acento `#8CBCB6`; en el claro son beige (`#DEC5AF` con brillo `#F0DFCC`) con acento `#2F5552`, y el resto de la página usa `#406B68`. El fondo del tema claro es `#F0DFCC` y los bordes `#DEC5AF`.
 - **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): franja azul con el mismo buscador y lo que se puede revisar,
   qué significa cada color, dónde usarlo (web, celular, Chrome y Faro) con los botones de la app y la extensión, la tarjeta de
   la extensión con su video (`#instalar`) y la invitación a crear la cuenta. El botón de la app baja el archivo que dice
   `public/app/version.json`, así que no hay que tocar la página al publicar una versión.
-- **Empresas** (`/empresas`, `pages/Empresas.jsx`, `Empresas.css`): franja petróleo con un ejemplo del tablero (datos ficticios),
+- **Empresas** (`/empresas`, `pages/Empresas.jsx`, `Empresas.css`): franja de PhishGuard con un ejemplo del tablero (datos ficticios),
   los pasos de una campaña (`pasosCampana.js`), lo que trae el panel, los tramos al lado de la calculadora `ElegirPersonas`
   (el botón lleva a `/adquirir?personas=…`), preguntas frecuentes y un cierre con "Escribinos". Si cambian los precios o las
   reglas del plan, revisar también los textos de esta página.
@@ -67,12 +67,12 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     En la web, `/panel` abre según el rol (`fasePanel` en `lib/inicioPanel.js`): quien administra entra directo a PhishGuard
     y quien no, directo a SafeLink a pantalla completa, con un enlace chico abajo a `/empresas` ("¿Sos de sistemas en tu
     empresa?"). Quien administra puede pasar a la pantalla partida de `components/ElegirApp.jsx` con "Elegir otra aplicación": oscura con
-    un brillo azul (SafeLink) y verde gris sobre petróleo (PhishGuard), y en el tema claro SafeLink en beige y PhishGuard siempre en petróleo, a todo el ancho, con un dato real de cada una (`lib/elegirApp.js`). PhishGuard abre `components/PhishGuardWeb.jsx`: franja con el nombre de la organización, la frase de la última
+    un brillo azul (SafeLink) y verde gris sobre petróleo (PhishGuard), y en el tema claro SafeLink en gris claro y PhishGuard en beige, a todo el ancho, con un dato real de cada una (`lib/elegirApp.js`). PhishGuard abre `components/PhishGuardWeb.jsx`: franja con el nombre de la organización, la frase de la última
     campaña, el anillo con el % que tocó el enlace contra la anterior, "Para hacer hoy" (hasta tres pendientes de
     `pendientesPhishguard`: cargar el equipo, la primera campaña, quienes cayeron y no terminaron la explicación, un mes sin
     simulaciones y los lugares del plan), los cuatro pasos del plan, la última campaña en barras,
     las áreas para reforzar y los accesos (`lib/resumenPhishguard.js`, con los datos de `phishguard_tablero`). Tu empresa, Campañas, Tablero e Informe
-    usan `components/CabeceraPhishGuard.jsx` (franja petróleo con "← Volver a PhishGuard"; dentro de la app, la cabecera de siempre) y sus
+    usan `components/CabeceraPhishGuard.jsx` (franja de PhishGuard con "← Volver a PhishGuard"; dentro de la app, la cabecera de siempre) y sus
     estilos de tarjetas, tablas, campos y botones; al imprimir el informe se ve sobre blanco, sin la franja de color ni los botones.
     Tablero e Informe usan `components/AnalisisEquipo.jsx` y `lib/analisisEquipo.js`: cifras con %, "Qué hacer ahora" (recomendaciones
     armadas con los datos), evolución por campaña, barras por área y la tabla por persona con filtros y búsqueda (el informe, sin filtros).

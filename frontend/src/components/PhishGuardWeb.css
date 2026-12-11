@@ -14,7 +14,7 @@ html[data-tema='claro'] .pgw {
   --pgw-acento: #406b68;
   --pgw-acento-2: #2f5552;
   --pgw-verde: #13795b;
-  --pgw-hero: #003142;
+  --pgw-hero: #dec5af;
 }
 
 .pgw-hero {
@@ -555,17 +555,17 @@ html[data-tema='claro'] .pgw .pgw-boton {
 }
 
 html[data-tema='claro'] .pgw-hero {
-  --pgw-acento: #8cbcb6;
-  --pgw-acento-2: #6a9e98;
-  --sg-surface: #0b3e51;
-  --sg-text: #eef4f3;
-  --sg-muted: #b3cac7;
-  --sg-line: rgb(255 255 255 / 16%);
-  --sg-titulo: #ffffff;
-  --sg-cuerpo: #eef4f3;
+  --pgw-acento: #2f5552;
+  --pgw-acento-2: #406b68;
+  --pgw-verde: #0e5c44;
+  background:
+    radial-gradient(55% 120% at 85% 100%, #f0dfcc, transparent 70%),
+    #dec5af;
+  --sg-surface: #f0dfcc;
+  --sg-text: #3a2a1c;
+  --sg-muted: #5a4634;
+  --sg-line: #c9a98d;
+  --sg-titulo: #3a2a1c;
+  --sg-cuerpo: #3a2a1c;
   color: var(--sg-text);
-}
-
-html[data-tema='claro'] .pgw-hero .pgw-boton {
-  color: #00222e;
 }

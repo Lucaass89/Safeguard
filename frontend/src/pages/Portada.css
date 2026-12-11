@@ -651,8 +651,8 @@ html[data-tema='oscuro'] .portada .portada-boton {
 
 .portada {
   --h-hero: #e9ecf1;
-  --h-pg-fondo: #003142;
-  --h-pg-acento: #406b68;
+  --h-pg-fondo: #dec5af;
+  --h-pg-acento: #2f5552;
   --h-sl-acento: #2f5fc4;
 }
 
@@ -862,11 +862,5 @@ html[data-tema='oscuro'] .portada-camino-boton {
 }
 
 html[data-tema='claro'] .portada .portada-camino-phishguard {
-  --c-acento: #8cbcb6;
-  --h-tinta: #ffffff;
-  --h-suave: #b3cac7;
-}
-
-html[data-tema='claro'] .portada-camino-phishguard .portada-camino-boton {
-  color: #00222e;
+  --h-suave: #5a4634;
 }
