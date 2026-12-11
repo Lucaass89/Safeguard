@@ -575,10 +575,10 @@ html[data-tema='claro'] body :is(
 }
 
 html[data-tema='claro'] body :is(.portada .portada-boton, .sg-landing .sl-boton, .panel-boton, .panel-boton-borde, .phish-armar, .pg-cta, .pg-cta-secundario, .nav-cta):focus-visible {
-  outline: 3px solid #f1ceac;
+  outline: 3px solid #8cbcb6;
 }
 
 html[data-tema='claro'] body .panel-lienzo :is(input, select, textarea):focus-visible {
-  border-color: #cfa47a;
-  outline: 2px solid rgb(184 137 95 / 55%);
+  border-color: #406b68;
+  outline: 2px solid rgb(64 107 104 / 45%);
 }

@@ -2589,7 +2589,7 @@ html[data-tema='claro'] .sg-landing .panel-lienzo .panel-boton:focus-visible:not
 
 html[data-tema='claro'] .sg-landing .panel-lienzo .panel-boton-borde:hover:not(:disabled),
 html[data-tema='claro'] .sg-landing .panel-lienzo .panel-boton-borde:focus-visible:not(:disabled) {
-  border-color: #f1ceac;
+  border-color: #406b68;
 }
 
 @media (min-width: 901px) {
