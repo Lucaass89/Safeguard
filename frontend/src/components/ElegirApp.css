@@ -102,12 +102,10 @@ html[data-tema='claro'] .ea-safelink {
 }
 
 html[data-tema='claro'] .ea-phish {
-  --ea-acento: #8cbcb6;
-  --ea-tinta: #ffffff;
-  --ea-tinta-boton: #00222e;
+  --ea-acento: #2f5552;
   background:
-    radial-gradient(110% 85% at 85% 100%, rgb(140 188 182 / 30%), transparent 62%),
-    linear-gradient(180deg, #0a3a4b 0%, #003142 100%);
+    radial-gradient(110% 85% at 85% 100%, #f0dfcc, transparent 62%),
+    linear-gradient(180deg, #e4cdb8 0%, #dec5af 100%);
   box-shadow: inset 1px 0 0 rgb(58 42 28 / 12%);
 }
 

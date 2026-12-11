@@ -15,22 +15,25 @@
 html[data-tema='claro'] .em {
   --em-acento: #406b68;
   --em-boton: #406b68;
-  --em-hero: #003142;
+  --em-hero: #dec5af;
   --em-pista: rgb(0 34 46 / 12%);
   --em-boton-tinta: #ffffff;
 }
 
 html[data-tema='claro'] .em-hero {
-  --em-acento: #8cbcb6;
-  --em-boton: #8cbcb6;
-  --em-boton-tinta: #00222e;
-  --em-pista: rgb(255 255 255 / 12%);
-  --sg-surface: #0b3e51;
-  --sg-text: #eef4f3;
-  --sg-muted: #b3cac7;
-  --sg-line: rgb(255 255 255 / 16%);
-  --sg-titulo: #ffffff;
-  --sg-cuerpo: #eef4f3;
+  --em-acento: #2f5552;
+  --em-boton: #2f5552;
+  --em-boton-tinta: #ffffff;
+  --em-pista: rgb(58 42 28 / 14%);
+  background:
+    radial-gradient(55% 120% at 85% 100%, #f0dfcc, transparent 70%),
+    #dec5af;
+  --sg-surface: #f0dfcc;
+  --sg-text: #3a2a1c;
+  --sg-muted: #5a4634;
+  --sg-line: #c9a98d;
+  --sg-titulo: #3a2a1c;
+  --sg-cuerpo: #3a2a1c;
   color: var(--sg-text);
 }
 
@@ -205,7 +208,7 @@ html[data-tema='claro'] .em .em-ejemplo-anillo .em-ejemplo-mejora {
 }
 
 html[data-tema='claro'] .em-hero .em-ejemplo-anillo .em-ejemplo-mejora {
-  color: #6ee7b7;
+  color: #0e5c44;
 }
 
 .em-ejemplo-areas {
