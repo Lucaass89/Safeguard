@@ -59,15 +59,6 @@ html[data-tema] .sg-landing.sg-noche,
   color: #fff;
 }
 
-.sg-landing.sg-noche .button-primary {
-  background: #1a52be;
-  color: #fff;
-}
-
-.sg-landing.sg-noche .button-primary:hover {
-  background: #153f94;
-}
-
 .sg-landing.sg-noche .nav-fin .nav-cta,
 .sg-landing.sg-noche .nav-cta {
   border-color: transparent;
@@ -101,10 +92,6 @@ html[data-tema] .sg-landing.sg-noche,
 
 .sg-landing.sg-noche .footer-wrap > small {
   color: #6b7280;
-}
-
-.sg-landing.sg-noche .eyebrow {
-  color: #0d9488;
 }
 
 .sg-landing.sg-noche .pg-banda {
