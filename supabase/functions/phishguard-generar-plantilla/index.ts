@@ -1,6 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import Anthropic from 'npm:@anthropic-ai/sdk@1.19.0'
 import { conCors, demasiados, pasaLimite } from '../_shared/seguridad.ts'
 
 const corsHeaders = {
@@ -18,11 +17,7 @@ const TEMAS: Record<string, string> = {
   TIENDA: 'una tienda o compra en línea',
   CEO: 'un pedido urgente de un jefe o director',
 }
-const MODELO = Deno.env.get('CLAUDE_MODEL')?.trim() || 'claude-haiku-5-5'
-const RESPALDO = /^claude-(opus-5|sonnet-5-5|fable-5|mythos-5)/.test(MODELO)
-  ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }
-  : {}
-const TIEMPO_MODELO_MS = 60000
+const TIEMPO_MODELO_MS = 20000
 
 function json(cuerpo: unknown, status = 200) {
   return new Response(JSON.stringify(cuerpo), {
@@ -36,8 +31,10 @@ function administra(rol: string | null) {
   return texto.startsWith('admin') || texto === 'tecnico'
 }
 
-function claveClaude() {
-  return Deno.env.get('ANTHROPIC_API_KEY')?.trim() ?? ''
+function claveGemini() {
+  return ['GEMINI_API_KEY', 'GEMINI_KEY', 'GOOGLE_API_KEY']
+    .map((nombre) => Deno.env.get(nombre)?.trim() ?? '')
+    .find((valor) => valor) ?? ''
 }
 
 function soloNombre(valor: unknown) {
@@ -107,47 +104,41 @@ function esquema(incluirLeccion: boolean) {
       type: 'object',
       properties: { titulo: { type: 'string' }, cuerpo: { type: 'string' } },
       required: ['titulo', 'cuerpo'],
-      additionalProperties: false,
     }
-    requeridos.push('lesson')
   }
-  return { type: 'object', properties: propiedades, required: requeridos, additionalProperties: false }
+  return { type: 'object', properties: propiedades, required: requeridos }
 }
 
-async function pedirClaude(sistema: string, pedido: string, schema: Record<string, unknown>) {
-  const clave = claveClaude()
-  if (!clave) {
-    console.log('cebo-sin-clave')
-    return null
+async function pedirGemini(cuerpo: unknown) {
+  const clave = claveGemini()
+  if (!clave) return null
+  const preferido = Deno.env.get('GEMINI_MODEL') || 'gemini-3.8-flash'
+  const modelos = [...new Set([preferido, 'gemini-2.5-flash'])]
+  for (const modelo of modelos) {
+    let res: Response
+    try {
+      res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,
+        {
+          method: 'POST',
+          signal: AbortSignal.timeout(TIEMPO_MODELO_MS),
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave },
+          body: JSON.stringify(cuerpo),
+        },
+      )
+    } catch {
+      continue
+    }
+    if (res.status === 404 || res.status === 400) continue
+    if (!res.ok) continue
+    const data = await res.json()
+    const partes = data?.candidates?.[0]?.content?.parts
+    const texto = Array.isArray(partes)
+      ? partes.map((p: { text?: string }) => p?.text ?? '').join('')
+      : ''
+    if (texto) return texto
   }
-  const cliente = new Anthropic({ apiKey: clave, timeout: TIEMPO_MODELO_MS, maxRetries: 1 })
-  let res: Anthropic.Beta.BetaMessage
-  try {
-    res = await cliente.beta.messages.create({
-      model: MODELO,
-      max_tokens: 16000,
-      ...RESPALDO,
-      output_config: { effort: 'medium', format: { type: 'json_schema', schema } },
-      system: sistema,
-      messages: [{ role: 'user', content: pedido }],
-    })
-  } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) console.log('cebo-modelo', 429)
-    else if (error instanceof Anthropic.AuthenticationError) console.log('cebo-modelo', 401)
-    else if (error instanceof Anthropic.APIError) console.log('cebo-modelo', error.status ?? 'error')
-    else console.log('cebo-modelo', error instanceof Error ? error.name : 'error')
-    return null
-  }
-  if (res.stop_reason === 'refusal') {
-    console.log('cebo-rechazo', res.stop_details?.category ?? 'sin-categoria')
-    return null
-  }
-  if (res.stop_reason === 'max_tokens') return null
-  const texto = res.content
-    .filter((bloque): bloque is Anthropic.Beta.BetaTextBlock => bloque.type === 'text')
-    .map((bloque) => bloque.text)
-    .join('')
-  return texto || null
+  return null
 }
 
 function sanear(crudo: Record<string, unknown>, incluirLeccion: boolean) {
@@ -210,11 +201,16 @@ Deno.serve(conCors(async (req) => {
   const incluirLeccion = cuerpoReq?.incluir_leccion === true
   if (!canal || !tema) return json({ ok: false, error: 'Elegí un canal y un tema.' }, 400)
 
-  const texto = await pedirClaude(
-    instrucciones(incluirLeccion),
-    prompt(tema, dificultad, canal, area),
-    esquema(incluirLeccion),
-  )
+  const texto = await pedirGemini({
+    systemInstruction: { parts: [{ text: instrucciones(incluirLeccion) }] },
+    contents: [{ role: 'user', parts: [{ text: prompt(tema, dificultad, canal, area) }] }],
+    generationConfig: {
+      temperature: 0.9,
+      maxOutputTokens: 900,
+      responseMimeType: 'application/json',
+      responseSchema: esquema(incluirLeccion),
+    },
+  })
 
   if (!texto) return json({ ok: false, error: 'No se pudo generar la plantilla ahora. Probá de nuevo.' })
 
