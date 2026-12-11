@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import Marco from '../components/Marco.jsx'
+import { CabeceraPublica, PiePublico } from '../components/Publico.jsx'
 import { personasRecordadas } from '../lib/planRecordado.js'
 import { supabase } from '../lib/supabase.js'
 import { useSesion } from '../lib/useSesion.js'
-import './Modulo.css'
+import './Adquirir.css'
 
 function AdquirirVuelta() {
   const { sesion, cargando } = useSesion()
@@ -57,27 +57,36 @@ function AdquirirVuelta() {
   }
 
   return (
-    <Marco interior>
-      <div className="container pg">
-        <section className="pg-bloque">
-          <p className="adquirir-vuelta">
-            <Link to="/adquirir">← Medios de pago</Link>
-          </p>
-          <h1>Mercado Pago</h1>
-          <p>{texto}</p>
+    <div className="pub aq">
+      <CabeceraPublica />
+      <main className="pub-ancho aq-cuerpo aq-vuelta">
+        <Link className="aq-volver" to="/adquirir">
+          ← Volver al plan
+        </Link>
+        <h1>Tu pago</h1>
+        <p className="pub-entrada" role="status">
+          {texto}
+        </p>
+        <div className="pub-botones">
           {!cargando && !sesion ? (
-            <Link className="medio-pago" to={`/ingresar?volver=${encodeURIComponent(volver)}`}>
+            <Link className="pub-boton" to={`/ingresar?volver=${encodeURIComponent(volver)}`}>
               Entrá para terminar
             </Link>
           ) : null}
           {estado === 'aprobado' ? (
-            <Link className="medio-pago" to="/panel?app=phishguard">
+            <Link className="pub-boton" to="/panel?app=phishguard">
               Ir a PhishGuard
             </Link>
           ) : null}
-        </section>
-      </div>
-    </Marco>
+          {estado === 'rechazado' || estado === 'sin_pago' || estado === 'error' ? (
+            <Link className="pub-boton-sec" to="/contacto">
+              Escribinos
+            </Link>
+          ) : null}
+        </div>
+      </main>
+      <PiePublico />
+    </div>
   )
 }
 

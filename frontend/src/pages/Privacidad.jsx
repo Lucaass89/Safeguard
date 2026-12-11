@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { EnCorto, Indice, Seccion } from '../components/Legal.jsx'
-import Marco from '../components/Marco.jsx'
+import { CabeceraPublica, PiePublico } from '../components/Publico.jsx'
 import { CONTACTO } from '../lib/contacto.js'
 import './Legal.css'
 
@@ -27,23 +27,24 @@ const INDICE = [
 
 function Privacidad() {
   return (
-    <Marco interior>
-      <div className="lg">
+    <div className="pub lg">
+      <CabeceraPublica />
+      <main>
         <header className="lg-hero">
-          <div className="lg-ancho">
-            <p className="lg-eti">Privacidad · SafeLink y PhishGuard</p>
+          <div className="pub-ancho">
+            <p className="pub-rotulo">Legales</p>
             <h1>Qué hace SafeGuard con los datos</h1>
             <p className="lg-sub">Esta página describe solo lo que se puede leer en el código de esta versión.</p>
             <p className="lg-aviso">Este documento está en elaboración y puede cambiar.</p>
-            <div className="lg-acciones">
-              <Link className="lg-boton-sec" to="/terminos">
+            <div className="pub-botones lg-acciones">
+              <Link className="pub-boton-sec" to="/terminos">
                 Ver Términos y condiciones
               </Link>
             </div>
           </div>
         </header>
 
-        <div className="lg-ancho lg-grilla">
+        <div className="pub-ancho lg-grilla">
           <Indice items={INDICE} />
 
           <div className="lg-texto">
@@ -231,8 +232,9 @@ function Privacidad() {
             </p>
           </div>
         </div>
-      </div>
-    </Marco>
+      </main>
+      <PiePublico />
+    </div>
   )
 }
 

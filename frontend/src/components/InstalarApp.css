@@ -79,3 +79,34 @@ html[data-tema='claro'] body:has(.landing-puertas) .instalar-app {
 html[data-tema='claro'] .instalar-app-si:hover {
   background: color-mix(in srgb, var(--sg-blue) 82%, #3a2a1c);
 }
+
+body:has(.pub) .instalar-app {
+  border-top-color: #1e2b44;
+  background: #111b2e;
+  color: #e9eef6;
+}
+
+body:has(.pub) .instalar-app-si {
+  background: #8cbcb6;
+  color: #0b1f1e;
+  font-weight: 600;
+}
+
+body:has(.pub) .instalar-app-si:hover {
+  background: #a9d0cb;
+}
+
+html[data-tema='claro'] body:has(.pub) .instalar-app {
+  border-top-color: #dec5af;
+  background: #f7ebdd;
+  color: #2a1f16;
+}
+
+html[data-tema='claro'] body:has(.pub) .instalar-app-si {
+  background: #406b68;
+  color: #ffffff;
+}
+
+html[data-tema='claro'] body:has(.pub) .instalar-app-si:hover {
+  background: #2f5552;
+}
