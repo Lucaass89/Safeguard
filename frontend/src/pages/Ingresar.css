@@ -321,7 +321,7 @@
 }
 
 html[data-tema='claro'] .acceso-boton:hover:not(:disabled) {
-  background: #a07450;
+  background: #2f5552;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-caja {
@@ -353,11 +353,11 @@ html[data-tema='claro'] .sg-landing .acceso-pestanas button.activa {
 }
 
 html[data-tema='claro'] .sg-landing .acceso-form input:focus {
-  border-color: #b8895f;
+  border-color: #406b68;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-boton {
-  background: #b8895f;
+  background: #406b68;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-boton:hover:not(:disabled) {

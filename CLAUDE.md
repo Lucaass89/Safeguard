@@ -38,7 +38,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   nombre de archivo) siempre da rojo. No se analiza el contenido del archivo.
 - **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`): arriba el buscador `components/BuscadorPortada.jsx`, que da el color
   al pegar un enlace sin entrar a la cuenta ("Revisar" lleva a `/panel/enlaces?url=…`), y abajo los dos caminos partidos al
-  medio: SafeLink en azul y PhishGuard con acento verde gris. En el tema oscuro las franjas de PhishGuard son petróleo (`#003142`) con acento `#8CBCB6`; en el claro son beige (`#DEC5AF` con brillo `#F0DFCC`) con acento `#2F5552`, y el resto de la página usa `#406B68`. El fondo del tema claro es `#F0DFCC` y los bordes `#DEC5AF`.
+  medio: SafeLink en azul y PhishGuard con acento verde gris. En el tema oscuro las franjas de PhishGuard son petróleo (`#003142`) con acento `#8CBCB6`; en el claro son beige (`#DEC5AF` con brillo `#F0DFCC`) con acento `#2F5552`, y el resto de la página usa `#406B68`. El fondo del tema claro es `#F0DFCC` y los bordes `#DEC5AF`; los botones y acentos del tema claro son verde gris `#406B68` (`#2F5552` al pasar el mouse), sin marrón salvo el degradado de la franja de la app (`Inicio.css`, `PerfilApp.css`).
 - **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): franja azul con el mismo buscador y lo que se puede revisar,
   qué significa cada color, dónde usarlo (web, celular, Chrome y Faro) con los botones de la app y la extensión, la tarjeta de
   la extensión con su video (`#instalar`) y la invitación a crear la cuenta. El botón de la app baja el archivo que dice

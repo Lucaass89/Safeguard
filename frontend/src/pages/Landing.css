@@ -1284,20 +1284,20 @@
 
 html[data-tema='claro'] .sg-landing .main-nav .nav-cta,
 html[data-tema='claro'] .sg-landing .nav-fin .nav-cta {
-  border-color: #b8895f;
-  background: #b8895f;
+  border-color: #406b68;
+  background: #406b68;
   color: #ffffff;
 }
 
 html[data-tema='claro'] .sg-landing .main-nav .nav-cta:hover,
 html[data-tema='claro'] .sg-landing .nav-fin .nav-cta:hover {
-  border-color: #a07450;
-  background: #a07450;
+  border-color: #2f5552;
+  background: #2f5552;
   color: #ffffff;
 }
 
 html[data-tema='claro'] .sg-landing .brand > span:last-child > span {
-  color: #b8895f;
+  color: #406b68;
 }
 
 @media (min-width: 901px) {
@@ -1306,28 +1306,28 @@ html[data-tema='claro'] .sg-landing .brand > span:last-child > span {
   }
 
   html[data-tema='claro'] .sg-landing .main-nav .nav-cta {
-    border-color: #b8895f;
-    background: #b8895f;
+    border-color: #406b68;
+    background: #406b68;
   }
 
   html[data-tema='claro'] .sg-landing .main-nav .nav-cta:hover {
-    background: #a07450;
-    border-color: #a07450;
+    background: #2f5552;
+    border-color: #2f5552;
   }
 }
 
 html[data-tema='claro'] .sg-landing .nav-fin .nav-cta {
-  border-color: #b8895f;
-  background: #b8895f;
+  border-color: #406b68;
+  background: #406b68;
 }
 
 html[data-tema='claro'] .sg-landing .nav-fin .nav-cta:hover {
-  background: #a07450;
-  border-color: #a07450;
+  background: #2f5552;
+  border-color: #2f5552;
 }
 
 html[data-tema='claro'] .sg-landing .button-primary {
-  background: #b8895f;
+  background: #406b68;
 }
 
 html[data-tema='claro'] .sg-landing .button-primary:hover {
@@ -1341,7 +1341,7 @@ html[data-tema='claro'] .sg-landing .site-footer {
 html[data-tema='claro'] .sg-landing {
   --ink: #3a2a1c;
   --navy: #3a2a1c;
-  --blue: #b8895f;
+  --blue: #406b68;
   --muted: #6e5843;
   --line: #dec5af;
   --nav-activo: #f1d7be;
@@ -1361,13 +1361,13 @@ html[data-tema='claro'] .sg-landing .nav-app > a:not(.nav-cta) {
   }
 
   html[data-tema='claro'] .sg-landing .main-nav .nav-cta {
-    border-color: #b8895f;
-    background: #b8895f;
+    border-color: #406b68;
+    background: #406b68;
   }
 
   html[data-tema='claro'] .sg-landing .main-nav .nav-cta:hover {
-    background: #a07450;
-    border-color: #a07450;
+    background: #2f5552;
+    border-color: #2f5552;
   }
 
   html[data-tema='claro'] .sg-landing .main-nav .nav-salir:hover {

@@ -660,7 +660,7 @@ html[data-tema='claro'] .sg-landing .pg-banda .pg-cta,
 html[data-tema='claro'] .sg-landing .sl-lado a,
 html[data-tema='claro'] .sg-landing .sl-lado button,
 html[data-tema='claro'] .sg-landing .adquirir-precio {
-  background: #b8895f;
+  background: #406b68;
   color: #ffffff;
 }
 
@@ -668,7 +668,7 @@ html[data-tema='claro'] .sg-landing .pg-banda .pg-cta:hover,
 html[data-tema='claro'] .sg-landing .sl-lado a:hover,
 html[data-tema='claro'] .sg-landing .sl-lado button:hover,
 html[data-tema='claro'] .sg-landing .adquirir-precio:hover {
-  background: #a07450;
+  background: #2f5552;
   color: #ffffff;
 }
 
@@ -924,7 +924,7 @@ html[data-tema='claro'] .pg-incluye div {
 
 html[data-tema='claro'] .sl-lado a,
 html[data-tema='claro'] .sl-lado button {
-  background: #b8895f;
+  background: #406b68;
 }
 
 html[data-tema='claro'] .sl-lugares div {
@@ -939,29 +939,29 @@ html[data-tema='claro'] .sl-lugares div {
 }
 
 html[data-tema='claro'] .adquirir-precio {
-  background: var(--blue, #b8895f);
+  background: var(--blue, #406b68);
 }
 
 html[data-tema='claro'] .adquirir-precio:hover {
-  background: #a07450;
+  background: #2f5552;
 }
 
 html[data-tema='claro'] .sg-landing .sl-boton {
-  border: 1px solid #b8895f;
-  background: #b8895f;
+  border: 1px solid #406b68;
+  background: #406b68;
 }
 
 html[data-tema='claro'] .sg-landing .sl-boton:hover {
-  border-color: #a07450;
-  background: #a07450;
+  border-color: #2f5552;
+  background: #2f5552;
 }
 
 html[data-tema='claro'] .sg-landing .pg-precios li.pg-precio-activo {
-  border-top: 3px solid #b8895f;
+  border-top: 3px solid #406b68;
 }
 
 html[data-tema='claro'] .sg-landing .pg-precios li.pg-precio-activo strong {
-  color: #b8895f;
+  color: #406b68;
 }
 
 html[data-tema='claro'] .pg,
@@ -1014,7 +1014,7 @@ html[data-tema='claro'] .pg-precio-nota {
 }
 
 html[data-tema='claro'] .pg-precio-pago {
-  border-left: 3px solid var(--blue, #b8895f);
+  border-left: 3px solid var(--blue, #406b68);
   background: #f1d7be;
   color: #3a2a1c;
 }
@@ -1043,12 +1043,12 @@ html[data-tema='claro'] .adquirir-acepto a {
 
 html[data-tema='claro'] .sg-landing .pg-banda .pg-cta,
 html[data-tema='claro'] .sg-landing .pg-banda .pg-cta {
-  background: #b8895f;
+  background: #406b68;
 }
 
 html[data-tema='claro'] .sg-landing .pg-banda .pg-cta:hover,
 html[data-tema='claro'] .sg-landing .pg-banda .pg-cta:hover {
-  background: #a07450;
+  background: #2f5552;
 }
 
 html[data-tema='claro'] .sg-landing .pg-tablero {
@@ -1056,5 +1056,5 @@ html[data-tema='claro'] .sg-landing .pg-tablero {
 }
 
 html[data-tema='claro'] .sg-landing .pg-riel span {
-  color: #b8895f;
+  color: #406b68;
 }
