@@ -450,26 +450,41 @@ html[data-tema='claro'] body .portada .portada-caja .portada-luz {
 }
 
 html[data-tema='claro'] .portada .portada-pie {
-  background: #3a2a1c;
+  --h-oscuro: #dec5af;
+  --h-oscuro-texto: #3a2a1c;
+  --h-oscuro-suave: #5a4634;
+  border-top: 1px solid #c9a98d;
+}
+
+html[data-tema='claro'] .portada .portada-pie .portada-marca > span > span {
+  color: #7a5233;
+}
+
+html[data-tema='claro'] .portada .portada-pie-final {
+  border-top-color: #c9a98d;
 }
 
 html[data-tema='claro'] body .sg-landing .site-footer {
-  border-top: 1px solid #5a4634;
-  background: #3a2a1c;
-  color: #d6c3a8;
+  border-top: 1px solid #c9a98d;
+  background: #dec5af;
+  color: #5a4634;
 }
 
 html[data-tema='claro'] body .sg-landing .site-footer :is(a, p, small) {
-  color: #d6c3a8;
+  color: #5a4634;
+}
+
+html[data-tema='claro'] body .sg-landing .site-footer a:hover {
+  color: #3a2a1c;
 }
 
 html[data-tema='claro'] body .sg-landing .site-footer .brand,
 html[data-tema='claro'] body .sg-landing .site-footer .brand > span:last-child {
-  color: #fdf4eb;
+  color: #3a2a1c;
 }
 
 html[data-tema='claro'] body .sg-landing .site-footer .brand > span:last-child > span {
-  color: #f1ceac;
+  color: #7a5233;
 }
 
 html[data-tema='claro'] body .panel-lienzo :is(.panel-seccion, .panel-card, .panel-plan, .panel-datos-empresa details, .tarjeta-metrica, .metricas-franja > *),
