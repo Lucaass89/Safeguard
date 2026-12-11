@@ -21,9 +21,9 @@ html[data-tema='oscuro'] .pa {
 }
 
 html[data-tema='claro'] .pa {
-  --pa-hero: linear-gradient(140deg, #5e4330 0%, #8f6a4a 55%, #b8895f 100%);
-  --pa-hero-texto: #fdf4eb;
-  --pa-hero-suave: #f1d7bf;
+  --pa-hero: linear-gradient(140deg, #1f3a38 0%, #2f5552 55%, #406b68 100%);
+  --pa-hero-texto: #f2f7f6;
+  --pa-hero-suave: #cfe2df;
 }
 
 .pa h1,
