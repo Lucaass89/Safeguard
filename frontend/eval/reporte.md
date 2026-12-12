@@ -38,6 +38,35 @@ La lista puede traer algún sitio legítimo mal reportado; no se limpió a mano.
 | --- | --- | --- | --- |
 | 410 | 172 | 366 | 52 |
 
+## Revisión completa
+
+La dirección más la respuesta de `safelink-enriquecer`, con respuestas reales guardadas en `eval/datos/revision-completa.json`.
+Cada caso se prueba con la respuesta guardada (si hay) y sin respuesta de la función; los maliciosos, además, con el sitio sin responder.
+Un legítimo en Precaución o Peligroso, o un malicioso en Sin señales o No pudimos verificarlo, hace fallar la evaluación.
+
+| Dirección | Esperado | Escenario | Nivel | Señales |
+| --- | --- | --- | --- | --- |
+| http://ole.com.ar/boca-juniors/mercado-pases-boca-negocia-refuerzos-francisco-alvarez-matias-galarza_0_LZFzqGmeal.html | legitimo | con la respuesta guardada | verde | - |
+| http://ole.com.ar/boca-juniors/mercado-pases-boca-negocia-refuerzos-francisco-alvarez-matias-galarza_0_LZFzqGmeal.html | legitimo | sin respuesta de la función | gris | - |
+| https://www.tycsports.com/river-plate/deyverson-river-copa-libertadores-2024-atletico-mineiro--id772573.html | legitimo | con la respuesta guardada | verde | - |
+| https://www.tycsports.com/river-plate/deyverson-river-copa-libertadores-2024-atletico-mineiro--id772573.html | legitimo | sin respuesta de la función | gris | - |
+| http://www.lanacion.com.ar/m1/?utm_source=lanacion_web&utm_medium=Nota_LN&utm_campaign=codigoQR | legitimo | con la respuesta guardada | verde | - |
+| http://www.lanacion.com.ar/m1/?utm_source=lanacion_web&utm_medium=Nota_LN&utm_campaign=codigoQR | legitimo | sin respuesta de la función | gris | - |
+| https://www.ole.com.ar/ | legitimo | con la respuesta guardada | verde | - |
+| https://www.ole.com.ar/ | legitimo | sin respuesta de la función | gris | - |
+| https://www.clarin.com/ | legitimo | con la respuesta guardada | verde | pide_datos |
+| https://www.clarin.com/ | legitimo | sin respuesta de la función | gris | - |
+| http://68.183.222.123/banks/atb/confirm.html | malicioso | sin respuesta de la función | rojo | ip, sin_https, pagina_suelta |
+| http://68.183.222.123/banks/atb/confirm.html | malicioso | el sitio no respondió | rojo | ip, sin_https, pagina_suelta |
+| http://giftcards-amazon.com/?rid=oaoi0ya | malicioso | sin respuesta de la función | rojo | marca_nombre, sin_https |
+| http://giftcards-amazon.com/?rid=oaoi0ya | malicioso | el sitio no respondió | rojo | marca_nombre, sin_https |
+| http://tkmallalliancea01.top/wap | malicioso | sin respuesta de la función | amarillo | sin_https, tld_barato |
+| http://tkmallalliancea01.top/wap | malicioso | el sitio no respondió | amarillo | sin_https, tld_barato |
+| http://dhl-service-client.azurewebsites.net/package/dhl/account/informaions/f307f6db967e925210ef77ac4bcde70b/cvv.html | malicioso | sin respuesta de la función | amarillo | sin_https, pagina_suelta |
+| http://dhl-service-client.azurewebsites.net/package/dhl/account/informaions/f307f6db967e925210ef77ac4bcde70b/cvv.html | malicioso | el sitio no respondió | amarillo | sin_https, pagina_suelta |
+
+Phishing real: de 418 enlaces detectados con la dirección sola, 117 pasan a No pudimos verificarlo si la función no responde, porque lo único que suman es la falta de candado. Si el sitio mismo no responde, siguen detectados.
+
 ## Matriz de confusión
 
 | Esperado | verde (Sin señales) | gris (No pudimos verificarlo) | amarillo (Precaución) | rojo (Peligroso) |

@@ -2,6 +2,7 @@ import {
   analizar,
   combinarConAmenaza,
   combinarConEnriquecimiento,
+  marcarSinAbrir,
   marcarSinVerificar,
   motivosLimpios,
   queHacer,
@@ -72,7 +73,7 @@ export function dominiosARevisar(local, extra) {
 export function estadoDe(local, { indice = null, extra = null, intentoAbrir = false, aviso = '' } = {}) {
   const amenaza = indice ? peorAmenaza(indice, dominiosARevisar(local, extra)) : null
   let final = combinarConEnriquecimiento(combinarConAmenaza(local, amenaza), extra)
-  if (intentoAbrir && !extra) final = marcarSinVerificar(final, SIN_ABRIR)
+  if (intentoAbrir && !extra) final = marcarSinAbrir(final, SIN_ABRIR)
   if (!indice) final = marcarSinVerificar(final, SIN_BASE)
   return {
     nivel: final.nivel,

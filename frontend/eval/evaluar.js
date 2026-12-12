@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
-import { analizar } from '../src/lib/analisis.js'
+import { analizar, combinarConEnriquecimiento, marcarSinAbrir } from '../src/lib/analisis.js'
+import { SIN_ABRIR } from '../src/lib/veredicto.js'
 import { construirCasos, leerPhishingReal, PHISHING_REAL, TRANCO } from './casos.js'
 
 const NIVELES = ['verde', 'gris', 'amarillo', 'rojo']
@@ -32,7 +33,45 @@ export function evaluarReal(urls = leerPhishingReal()) {
   }
 }
 
-export function evaluar(casos = construirCasos(), real = evaluarReal()) {
+export function leerRevisionCompleta() {
+  return JSON.parse(readFileSync(new URL('./datos/revision-completa.json', import.meta.url), 'utf8')).casos
+}
+
+export function escenariosDe(caso) {
+  const local = analizar(caso.url)
+  const escenarios = []
+  if (caso.respuesta) escenarios.push(['con la respuesta guardada', combinarConEnriquecimiento(local, caso.respuesta)])
+  escenarios.push(['sin respuesta de la función', marcarSinAbrir(local, SIN_ABRIR)])
+  if (caso.esperado === 'malicioso') {
+    escenarios.push(['el sitio no respondió', combinarConEnriquecimiento(local, { fallo: 'tiempo', cadena: [caso.url] })])
+  }
+  return escenarios
+}
+
+export function evaluarCompleta(casos = leerRevisionCompleta(), real = leerPhishingReal()) {
+  const filas = casos.flatMap((caso) =>
+    escenariosDe(caso).map(([escenario, resultado]) => ({
+      url: caso.url,
+      esperado: caso.esperado,
+      fuente: caso.fuente,
+      escenario,
+      nivel: resultado.nivel,
+      senales: senalesDe(resultado).map((senal) => senal.id),
+    })),
+  )
+  const errores = filas.filter((fila) =>
+    fila.esperado === 'legitimo' ? DETECTA.has(fila.nivel) : !DETECTA.has(fila.nivel),
+  )
+  const detectadosReal = real.map((url) => analizar(url)).filter((resultado) => resultado && DETECTA.has(resultado.nivel))
+  const realSinRespuesta = detectadosReal.filter((resultado) => !DETECTA.has(marcarSinAbrir(resultado, SIN_ABRIR).nivel))
+  return {
+    filas,
+    errores,
+    real: { casos: real.length, detectados: detectadosReal.length, bajanSinRespuesta: realSinRespuesta.length },
+  }
+}
+
+export function evaluar(casos = construirCasos(), real = evaluarReal(), completa = evaluarCompleta()) {
   const filas = casos.map((caso) => {
     const resultado = analizar(caso.url)
     return {
@@ -78,6 +117,7 @@ export function evaluar(casos = construirCasos(), real = evaluarReal()) {
     fueraDeLoEsperado,
     marcaEquivocada,
     real,
+    completa,
   }
 }
 
@@ -105,6 +145,9 @@ export function verificarUmbrales(resultado, umbrales) {
   }
   for (const fila of resultado.fueraDeLoEsperado) {
     fallas.push(`${fila.url} (${fila.categoria}) salió ${fila.nivel}; se esperaba ${fila.niveles.join(' o ')}.`)
+  }
+  for (const fila of resultado.completa?.errores ?? []) {
+    fallas.push(`Revisión completa: ${fila.url} (${fila.esperado}, ${fila.escenario}) salió ${fila.nivel}.`)
   }
   for (const fila of resultado.marcaEquivocada) {
     fallas.push(`${fila.url} debía imitar a ${fila.marca} y el motor marcó ${fila.marcaDetectada ?? 'ninguna marca'}.`)
@@ -195,6 +238,19 @@ export function armarReporte(resultado, umbrales, fallas) {
     ),
     '',
     tabla(columnas, [porNivel(resultado.real.filas)]),
+    '',
+    '## Revisión completa',
+    '',
+    'La dirección más la respuesta de `safelink-enriquecer`, con respuestas reales guardadas en `eval/datos/revision-completa.json`.',
+    'Cada caso se prueba con la respuesta guardada (si hay) y sin respuesta de la función; los maliciosos, además, con el sitio sin responder.',
+    'Un legítimo en Precaución o Peligroso, o un malicioso en Sin señales o No pudimos verificarlo, hace fallar la evaluación.',
+    '',
+    tabla(
+      ['Dirección', 'Esperado', 'Escenario', 'Nivel', 'Señales'],
+      resultado.completa.filas.map((fila) => [celda(fila.url), fila.esperado, fila.escenario, fila.nivel, fila.senales.join(', ') || '-']),
+    ),
+    '',
+    `Phishing real: de ${resultado.completa.real.detectados} enlaces detectados con la dirección sola, ${resultado.completa.real.bajanSinRespuesta} pasan a No pudimos verificarlo si la función no responde, porque lo único que suman es la falta de candado. Si el sitio mismo no responde, siguen detectados.`,
     '',
     '## Matriz de confusión',
     '',
@@ -290,6 +346,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(`Detección: ${porciento(tasas.deteccion)} (mínimo ${porciento(umbrales.deteccionMin)})`)
   console.log(`Phishing real: ${porciento(resultado.real.deteccion)} detectado (mínimo ${porciento(umbrales.deteccionRealMin)})`)
   console.log(`Maliciosos sin verificar: ${porciento(tasas.maliciososSinVerificar)} (máximo ${porciento(umbrales.maliciososSinVerificarMax)})`)
+  console.log(`Revisión completa: ${resultado.completa.filas.length} escenarios, ${resultado.completa.errores.length} con error`)
   console.log('Reporte: eval/reporte.md')
   if (fallas.length) {
     console.error(`\nLa evaluación falló:\n${fallas.map((falla) => `- ${falla}`).join('\n')}`)
