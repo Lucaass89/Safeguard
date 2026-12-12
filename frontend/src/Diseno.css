@@ -529,7 +529,7 @@ html[data-tema='claro'] body .mesa-hoja a span:last-child {
   background: #f1f5f9;
 }
 
-html[data-tema='claro'] body :is(.sg-landing .panel-lienzo .panel-boton-borde, .bienvenida-marca) {
+html[data-tema='claro'] body .sg-landing .panel-lienzo .panel-boton-borde {
   background: #f8fafc;
 }
 

@@ -134,38 +134,56 @@ function Buscador({ revision }) {
       onDragLeave={() => setArrastrando(false)}
       onDrop={soltar}
     >
-      <div className="slw-barra-busqueda">
-        <label className="visualmente-oculto" htmlFor="slw-entrada">
-          Lo que te llegó
-        </label>
-        <textarea
-          id="slw-entrada"
-          ref={campoRef}
-          value={entrada}
-          rows={1}
-          onChange={(evento) => {
-            setEntrada(evento.target.value)
-            crecer(evento.target)
-            if (aviso) setAviso('')
-          }}
-          onKeyDown={(evento) => {
-            if (evento.key === 'Enter' && !evento.shiftKey) {
-              evento.preventDefault()
-              revisarTexto(entrada)
-            }
-          }}
-          placeholder="Pegá lo que te mandaron…"
-          autoComplete="off"
-          spellCheck="false"
-          disabled={Boolean(revisando)}
-        />
-        <button type="submit" className="slw-boton" disabled={Boolean(revisando)}>
-          {revisando ? 'Revisando…' : 'Revisar'}
-        </button>
+      <div className="slw-caja">
+        <div className="slw-barra-busqueda">
+          <label className="visualmente-oculto" htmlFor="slw-entrada">
+            Lo que te llegó
+          </label>
+          <textarea
+            id="slw-entrada"
+            ref={campoRef}
+            value={entrada}
+            rows={1}
+            onChange={(evento) => {
+              setEntrada(evento.target.value)
+              crecer(evento.target)
+              if (aviso) setAviso('')
+            }}
+            onKeyDown={(evento) => {
+              if (evento.key === 'Enter' && !evento.shiftKey) {
+                evento.preventDefault()
+                revisarTexto(entrada)
+              }
+            }}
+            placeholder="Pegá un enlace, un mensaje o un correo…"
+            autoComplete="off"
+            spellCheck="false"
+            disabled={Boolean(revisando)}
+          />
+          <button type="submit" className="slw-boton" disabled={Boolean(revisando)}>
+            {revisando ? 'Revisando…' : 'Revisar'}
+          </button>
+        </div>
+        <div className="slw-herramientas-barra">
+          <div className="slw-opciones" role="group" aria-label="Otras formas de revisar">
+            <button type="button" onClick={pegar} disabled={Boolean(revisando)}>
+              <Icono nombre="pegar" />
+              Pegar lo copiado
+            </button>
+            <button type="button" onClick={() => archivoRef.current?.click()} disabled={Boolean(revisando)}>
+              <Icono nombre="pdf" />
+              Subir un PDF
+            </button>
+            <Link to="/panel/qr">
+              <Icono nombre="qr" />
+              Foto de un QR
+            </Link>
+          </div>
+          <p className="slw-detectado" aria-live="polite">
+            {detectado ? `Parece ${NOMBRE_TIPO[detectado]} · Enter para revisar` : 'Enter para revisar · Shift + Enter, otra línea · soltá un PDF'}
+          </p>
+        </div>
       </div>
-      <p className="slw-detectado" aria-live="polite">
-        {detectado ? `Parece ${NOMBRE_TIPO[detectado]} · Enter para revisar, Shift + Enter para otra línea` : 'Enter para revisar · también podés soltar un PDF acá'}
-      </p>
       <input
         ref={archivoRef}
         className="slw-archivo"
@@ -179,20 +197,6 @@ function Buscador({ revision }) {
           if (elegido) ejecutar('pdf', '', elegido)
         }}
       />
-      <div className="slw-opciones">
-        <button type="button" onClick={pegar} disabled={Boolean(revisando)}>
-          <Icono nombre="pegar" />
-          Pegar lo copiado
-        </button>
-        <button type="button" onClick={() => archivoRef.current?.click()} disabled={Boolean(revisando)}>
-          <Icono nombre="pdf" />
-          Subir un PDF
-        </button>
-        <Link to="/panel/qr">
-          <Icono nombre="qr" />
-          Foto de un QR
-        </Link>
-      </div>
       {revisando ? <Pasos tipo={revisando} /> : null}
       {aviso ? (
         <p className="slw-aviso" role="status">
@@ -215,11 +219,18 @@ function Actividad({ totales }) {
         <p className="slw-nota">Todavía no revisaste nada.</p>
       ) : (
         <>
+          <p className="slw-total">
+            <strong className="sg-cifra">{totales.total}</strong>
+            <span>{totales.total === 1 ? 'revisión' : 'revisiones'} en total</span>
+          </p>
           <ul className="slw-contadores">
             {partes.map((parte) => (
               <li key={parte.id} className={`slw-contador slw-nivel-${parte.id}`}>
-                <span>{parte.etiqueta}</span>
-                <strong>{parte.cantidad}</strong>
+                <span className="slw-contador-nombre">{parte.etiqueta}</span>
+                <span className="slw-contador-barra" aria-hidden="true">
+                  <span style={{ width: `${Math.max(4, parte.porcentaje)}%` }} />
+                </span>
+                <strong className="sg-cifra">{parte.cantidad}</strong>
               </li>
             ))}
           </ul>
@@ -237,27 +248,45 @@ function Ultimos({ items, cargando, onAbrir }) {
     <section className="slw-ultimos" aria-labelledby="slw-ultimos-titulo">
       <div className="slw-cabeza">
         <h2 id="slw-ultimos-titulo">Lo último que revisaste</h2>
-        {items.length > 0 ? <Link to="/panel/historial">Ver todo el historial</Link> : null}
+        {items.length > 0 ? (
+          <Link className="sg-enlace" to="/panel/historial">
+            Ver todo el historial →
+          </Link>
+        ) : null}
       </div>
       {cargando ? (
         <p className="slw-nota">Buscando tus revisiones…</p>
       ) : items.length === 0 ? (
         <p className="slw-nota">Cuando revises algo, aparece acá.</p>
       ) : (
-        <ul className="slw-lista">
-          {items.map((item) => (
-            <li key={item.id}>
-              <button type="button" onClick={() => onAbrir(item)}>
-                <ChipEstado nivel={item.nivel} />
-                <span className="slw-lista-que">
-                  <strong>{item.titulo}</strong>
-                  {item.ruta ? <span>{item.ruta}</span> : null}
-                </span>
-                <span className="slw-lista-cuando">{FECHA_CORTA.format(new Date(item.fecha))}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="slw-tabla-lista">
+          <div className="slw-fila slw-fila-cabeza" aria-hidden="true">
+            <span>Resultado</span>
+            <span>Qué revisaste</span>
+            <span>Tipo</span>
+            <span className="slw-lista-cuando">Cuándo</span>
+          </div>
+          <ul className="slw-lista">
+            {items.map((item) => (
+              <li key={item.id}>
+                <button type="button" className="slw-fila" onClick={() => onAbrir(item)}>
+                  <span>
+                    <ChipEstado nivel={item.nivel} />
+                  </span>
+                  <span className={item.host ? 'slw-lista-que slw-lista-que-url' : 'slw-lista-que'}>
+                    <strong>{item.titulo}</strong>
+                    {item.ruta ? <span>{item.ruta}</span> : null}
+                  </span>
+                  <span className="slw-lista-tipo">
+                    <IconoEntrada entrada={item.entrada} />
+                    {item.tipo}
+                  </span>
+                  <span className="slw-lista-cuando sg-cifra">{FECHA_CORTA.format(new Date(item.fecha))}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   )
@@ -434,7 +463,7 @@ export function HistorialWeb() {
                             <IconoEntrada entrada={item.entrada} />
                           </span>
                           <span className="slh-texto">
-                            <span className="slh-que">
+                            <span className={item.host ? 'slh-que slh-que-url' : 'slh-que'}>
                               <strong>{item.titulo}</strong>
                               {item.ruta ? <span>{item.ruta}</span> : null}
                             </span>

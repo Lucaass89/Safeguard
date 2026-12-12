@@ -100,7 +100,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   - Rutas en `src/App.jsx`: `/panel/*` en la web; `/safelink`, `/phishguard/*` y `/perfil` solo dentro de la app Android (`esAppNativa`).
     En la app, `/safelink/enlaces`, `/whatsapp`, `/correo` y `/pdf` llevan a `/safelink` (con `?url=` pasa a revisarse solo, `destinoSafeLink`);
     `/safelink/qr` sigue siendo el lector.
-    En la web, `/panel` abre según el rol (`fasePanel` en `lib/inicioPanel.js`): quien administra entra directo a PhishGuard
+    En la web, al entrar por primera vez en la sesión se ve la bienvenida (`components/Bienvenida.jsx`, "Buen día, [nombre]"); a quien
+    administra le muestra SafeLink y PhishGuard para elegir, y a los demás "Continuar" (en la app, siempre "Continuar").
+    `/panel` abre según el rol (`fasePanel` en `lib/inicioPanel.js`): quien administra entra directo a PhishGuard
     y quien no, directo a SafeLink a pantalla completa, con un enlace chico abajo a `/empresas` ("¿Sos de sistemas en tu
     empresa?"). Quien administra puede pasar a la pantalla partida de `components/ElegirApp.jsx` con "Elegir otra aplicación": oscura con
     un brillo azul (SafeLink) y cian (PhishGuard) con los colores de `Marca.css`, a todo el ancho, con un dato real de cada una (`lib/elegirApp.js`). PhishGuard abre `components/PhishGuardWeb.jsx`: franja con el nombre de la organización, la frase de la última
@@ -119,7 +121,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     datos de la empresa como resumen con "Editar", "Sumar personas" con pestañas y la lista con búsqueda y áreas. SafeLink abre
     directo el diseño propio de compu (`components/SafeLinkWeb.jsx`, también con `?app=safelink` o `?url=`): una franja a todo
     el ancho con brillo azul, "¿Qué te llegó?" y una barra tipo buscador (Enter revisa, Shift+Enter agrega una línea, se puede
-    soltar un PDF), con Pegar lo copiado, Subir un PDF y Foto de un QR; abajo, lo último que revisaste y tu actividad por color. El panel no tiene barra lateral: se navega con las tarjetas, los "Volver" de cada pantalla y el menú de la cuenta
+    soltar un PDF) con Pegar lo copiado, Subir un PDF y Foto de un QR dentro de la misma caja; abajo, lo último que revisaste
+    como tabla (resultado, qué, tipo y cuándo) y tu actividad con el total y una barra por color. El panel no tiene barra lateral: se navega con las tarjetas, los "Volver" de cada pantalla y el menú de la cuenta
     (Inicio del panel, Historial de SafeLink, Perfil). `/panel/historial` tiene la franja azul con contadores por color que filtran, búsqueda, lo
     revisado agrupado por día (ícono del tipo, el motivo corto, revisar de nuevo y borrar) y tus reportes (`MisReportes`). La lógica de revisar es la misma que la app (`revisarSafeLink.js`, `revisados.js`). `/panel/enlaces`, `/whatsapp`, `/pdf` y `/correo` llevan a `/panel` y conservan `?url=`
     (`destinoPanel`), que solo completa la caja.
