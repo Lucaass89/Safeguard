@@ -77,8 +77,9 @@ export function Evolucion({ puntos }) {
   const ancho = 520
   const alto = 170
   const margen = { izq: 44, der: 20, arr: 26, aba: 34 }
+  const aire = 32
   const maximo = Math.max(50, Math.ceil(Math.max(...puntos.map((p) => p.porcentaje)) / 10) * 10)
-  const x = (i) => margen.izq + (i * (ancho - margen.izq - margen.der)) / (puntos.length - 1)
+  const x = (i) => margen.izq + aire + (i * (ancho - margen.izq - margen.der - 2 * aire)) / (puntos.length - 1)
   const y = (v) => margen.arr + (1 - v / maximo) * (alto - margen.arr - margen.aba)
   const primera = puntos[0].porcentaje
   const ultima = puntos[puntos.length - 1].porcentaje
@@ -96,7 +97,7 @@ export function Evolucion({ puntos }) {
         {[0, maximo / 2, maximo].map((v) => (
           <g key={v}>
             <line x1={margen.izq} x2={ancho - margen.der} y1={y(v)} y2={y(v)} className="ae-grafico-linea" />
-            <text x={4} y={y(v) + 4} className="ae-grafico-eje">
+            <text x={margen.izq - 8} y={y(v) + 4} textAnchor="end" className="ae-grafico-eje">
               {v} %
             </text>
           </g>
