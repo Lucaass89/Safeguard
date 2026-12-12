@@ -7,6 +7,7 @@ import {
   parecidoAMarca,
   plataformaDe,
 } from './marcas.js'
+import { esElSitioMismo, frasePopular, puestoValido } from './populares.js'
 import { nivelPorPuntaje, nuevaSenal, pesoConTope, PUNTAJE, puntajeFinal } from './puntaje.js'
 
 export { marcaEnTexto }
@@ -1102,6 +1103,29 @@ export function combinarConEnriquecimiento(local, extra) {
     } else {
       sumar('pide_clave', 18, 'La página pide una clave.', 'debil', 'debiles')
     }
+  }
+
+  const puesto = puestoValido(extra.puesto_popular)
+  const mismoSitioDePuntaAPunta = cadena.every((paso) => dominioBase(hostDe(paso) ?? '') === dominioFinal)
+  const popular =
+    puesto &&
+    !oficial &&
+    !deTerceros &&
+    !local.plataforma &&
+    !local.parecido &&
+    !actual.parecido &&
+    !extra.archivo_peligroso &&
+    !esApk(extra.destino || local.url) &&
+    local.dominio === dominioFinal &&
+    mismoSitioDePuntaAPunta &&
+    esElSitioMismo(local.host, local.dominio) &&
+    esElSitioMismo(hostFinal, dominioFinal)
+  if (popular) {
+    const chicas = actual.senales.filter((senal) => senal.puntos > 0 && senal.fuerza === 'debil')
+    puntos = Math.max(0, puntos - chicas.reduce((total, senal) => total + senal.puntos, 0))
+    actual.senales = actual.senales.map((senal) => (chicas.includes(senal) ? { ...senal, puntos: 0 } : senal))
+    actual.motivos.push(frasePopular(dominioFinal, puesto))
+    actual.puestoPopular = puesto
   }
 
   if (actual.parecido && refuerzos > 0) puntos = Math.max(puntos, PISO_PARECIDO_FUERTE)

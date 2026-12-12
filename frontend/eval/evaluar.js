@@ -33,14 +33,35 @@ export function evaluarReal(urls = leerPhishingReal()) {
   }
 }
 
+export function leerPopulares() {
+  const lineas = readFileSync(new URL('../public/datos/populares.txt', import.meta.url), 'utf8').split('\n')
+  return new Map(lineas.map((dominio, indice) => [dominio.trim(), indice + 1]).filter(([dominio]) => dominio))
+}
+
+const conPuesto = (respuesta, populares) =>
+  respuesta && !respuesta.fallo && respuesta.dominio && populares.has(respuesta.dominio)
+    ? { ...respuesta, puesto_popular: populares.get(respuesta.dominio) }
+    : respuesta
+
+export function phishingQueTapaLaLista(real, populares) {
+  return real.filter((url) => {
+    const local = analizar(url)
+    if (!local || !DETECTA.has(local.nivel) || !populares.has(local.dominio)) return false
+    const respuesta = { destino: local.url, cadena: [local.url], dominio: local.dominio, puesto_popular: populares.get(local.dominio) }
+    return !DETECTA.has(combinarConEnriquecimiento(local, respuesta).nivel)
+  })
+}
+
 export function leerRevisionCompleta() {
   return JSON.parse(readFileSync(new URL('./datos/revision-completa.json', import.meta.url), 'utf8')).casos
 }
 
-export function escenariosDe(caso) {
+export function escenariosDe(caso, populares = new Map()) {
   const local = analizar(caso.url)
   const escenarios = []
-  if (caso.respuesta) escenarios.push(['con la respuesta guardada', combinarConEnriquecimiento(local, caso.respuesta)])
+  if (caso.respuesta) {
+    escenarios.push(['con la respuesta guardada', combinarConEnriquecimiento(local, conPuesto(caso.respuesta, populares))])
+  }
   escenarios.push(['sin respuesta de la función', marcarSinAbrir(local, SIN_ABRIR)])
   if (caso.esperado === 'malicioso') {
     escenarios.push(['el sitio no respondió', combinarConEnriquecimiento(local, { fallo: 'tiempo', cadena: [caso.url] })])
@@ -48,9 +69,9 @@ export function escenariosDe(caso) {
   return escenarios
 }
 
-export function evaluarCompleta(casos = leerRevisionCompleta(), real = leerPhishingReal()) {
+export function evaluarCompleta(casos = leerRevisionCompleta(), real = leerPhishingReal(), populares = leerPopulares()) {
   const filas = casos.flatMap((caso) =>
-    escenariosDe(caso).map(([escenario, resultado]) => ({
+    escenariosDe(caso, populares).map(([escenario, resultado]) => ({
       url: caso.url,
       esperado: caso.esperado,
       fuente: caso.fuente,
@@ -68,6 +89,8 @@ export function evaluarCompleta(casos = leerRevisionCompleta(), real = leerPhish
     filas,
     errores,
     real: { casos: real.length, detectados: detectadosReal.length, bajanSinRespuesta: realSinRespuesta.length },
+    tapadosPorLaLista: phishingQueTapaLaLista(real, populares),
+    populares: populares.size,
   }
 }
 
@@ -145,6 +168,9 @@ export function verificarUmbrales(resultado, umbrales) {
   }
   for (const fila of resultado.fueraDeLoEsperado) {
     fallas.push(`${fila.url} (${fila.categoria}) salió ${fila.nivel}; se esperaba ${fila.niveles.join(' o ')}.`)
+  }
+  for (const url of resultado.completa?.tapadosPorLaLista ?? []) {
+    fallas.push(`Sitios populares: ${url} es phishing real y con la lista deja de detectarse.`)
   }
   for (const fila of resultado.completa?.errores ?? []) {
     fallas.push(`Revisión completa: ${fila.url} (${fila.esperado}, ${fila.escenario}) salió ${fila.nivel}.`)
@@ -242,7 +268,7 @@ export function armarReporte(resultado, umbrales, fallas) {
     '## Revisión completa',
     '',
     'La dirección más la respuesta de `safelink-enriquecer`, con respuestas reales guardadas en `eval/datos/revision-completa.json`.',
-    'Cada caso se prueba con la respuesta guardada (si hay) y sin respuesta de la función; los maliciosos, además, con el sitio sin responder.',
+    'Cada caso se prueba con la respuesta guardada (si hay, con el puesto de la lista de populares) y sin respuesta de la función; los maliciosos, además, con el sitio sin responder.',
     'Un legítimo en Precaución o Peligroso, o un malicioso en Sin señales o No pudimos verificarlo, hace fallar la evaluación.',
     '',
     tabla(
@@ -251,6 +277,8 @@ export function armarReporte(resultado, umbrales, fallas) {
     ),
     '',
     `Phishing real: de ${resultado.completa.real.detectados} enlaces detectados con la dirección sola, ${resultado.completa.real.bajanSinRespuesta} pasan a No pudimos verificarlo si la función no responde, porque lo único que suman es la falta de candado. Si el sitio mismo no responde, siguen detectados.`,
+    '',
+    `Sitios populares: con los ${resultado.completa.populares} primeros de Tranco (\`public/datos/populares.txt\`), ${resultado.completa.tapadosPorLaLista.length} enlaces de phishing real dejan de detectarse. Tiene que ser cero.`,
     '',
     '## Matriz de confusión',
     '',

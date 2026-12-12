@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { REGRESIONES, typosquats } from '../../eval/casos.js'
-import { escenariosDe, evaluar, evaluarCompleta, evaluarReal, leerUmbrales, verificarUmbrales } from '../../eval/evaluar.js'
+import {
+  escenariosDe,
+  evaluar,
+  evaluarCompleta,
+  evaluarReal,
+  leerPopulares,
+  leerUmbrales,
+  phishingQueTapaLaLista,
+  verificarUmbrales,
+} from '../../eval/evaluar.js'
 import { analizar } from './analisis.js'
 
 describe('regresiones', () => {
@@ -134,5 +143,26 @@ describe('revisión completa', () => {
     const fallas = verificarUmbrales({ ...evaluar(), completa }, leerUmbrales())
     assert.equal(fallas.length, 1)
     assert.match(fallas[0], /Revisión completa/)
+  })
+})
+
+describe('sitios populares en la evaluación', () => {
+  test('la lista de populares no tapa ningún phishing de la muestra real', () => {
+    assert.deepEqual(evaluarCompleta().tapadosPorLaLista, [])
+  })
+
+  test('si un phishing con señales chicas estuviera en la lista, se cuenta y hace fallar la evaluación', () => {
+    const url = 'http://tienda-ejemplo.xyz/'
+    const tapados = phishingQueTapaLaLista([url], new Map([['tienda-ejemplo.xyz', 10]]))
+    assert.deepEqual(tapados, [url])
+    const fallas = verificarUmbrales({ ...evaluar(), completa: { errores: [], tapadosPorLaLista: tapados } }, leerUmbrales())
+    assert.equal(fallas.length, 1)
+    assert.match(fallas[0], /Sitios populares/)
+  })
+
+  test('la lista que lee la evaluación es la publicada', () => {
+    const populares = leerPopulares()
+    assert.equal(populares.get('google.com'), 1)
+    assert.equal(populares.get('ole.com.ar'), 7370)
   })
 })
