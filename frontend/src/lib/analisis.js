@@ -835,6 +835,8 @@ export function queHacer(nivel) {
   return 'No encontramos señales de riesgo. Esto no garantiza que el sitio sea seguro: antes de poner una clave, fijate que la dirección sea exactamente la del sitio oficial.'
 }
 
+export const LISTAS_EXTERNAS = { openphish: 'OpenPhish' }
+
 export function combinarConAmenaza(local, amenaza) {
   if (!amenaza) return { ...local, motivos: motivosLimpios(local.motivos) }
 
@@ -847,7 +849,10 @@ export function combinarConAmenaza(local, amenaza) {
     senales.push(nuevaSenal({ id, grupo: 'base_safelink', peso: puntuacion - local.puntuacion, texto, fuerza }))
   }
 
-  if (amenaza.nivel === 'rojo') {
+  const lista = LISTAS_EXTERNAS[amenaza.origen]
+  if (amenaza.nivel === 'rojo' && lista) {
+    anotar('en_lista_externa', `Este dominio aparece en la lista pública de phishing de ${lista}, que se actualiza todos los días.`, 'fuerte')
+  } else if (amenaza.nivel === 'rojo') {
     const veces = amenaza.veces_reportado
     anotar(
       'denunciado_en_safelink',

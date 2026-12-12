@@ -86,6 +86,9 @@ function Privacidad() {
               el nombre del sitio, sin la ruta ni los datos de la dirección, al DNS público
               de Cloudflare. No guarda el contenido de la página. También se
               busca cada dominio del recorrido en la tabla propia <code>amenazas</code>.
+              Esa tabla también tiene los dominios de la lista pública de phishing de
+              OpenPhish, que el servidor baja cada 6 horas por su cuenta: para eso no se
+              manda nada tuyo.
             </p>
             <p>
               Pendiente de definir. El texto del WhatsApp, el correo y el PDF se leen

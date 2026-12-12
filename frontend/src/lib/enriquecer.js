@@ -8,7 +8,7 @@ import {
 } from './analisis.js'
 import { analizarCorreo } from './analisisCorreo.js'
 import { analizarWhatsapp } from './analisisWhatsapp.js'
-import { dominiosDelRecorrido, sinFragmento } from './enlace.js'
+import { conYSinWww, dominiosDelRecorrido, sinFragmento } from './enlace.js'
 import { guardarFragmento } from './fragmentos.js'
 import { supabase } from './supabase.js'
 import { SIN_ABRIR, SIN_BASE } from './veredicto.js'
@@ -35,7 +35,7 @@ export async function consultarAmenaza(dominio) {
 
   const { data, error } = await supabase
     .from('amenazas')
-    .select('nivel, motivo, veces_reportado')
+    .select('nivel, motivo, veces_reportado, origen')
     .eq('dominio', dominio)
     .maybeSingle()
 
@@ -49,7 +49,7 @@ function peso(nivel) {
 }
 
 export async function consultarPeorAmenaza(dominios) {
-  const unicos = [...new Set(dominios.filter((dominio) => dominio && dominio.includes('.')))]
+  const unicos = [...new Set(conYSinWww(dominios).filter((dominio) => dominio.includes('.')))]
   if (unicos.length === 0) return { amenaza: null, fallo: null }
 
   const resultados = await Promise.all(unicos.map((dominio) => consultarAmenaza(dominio)))
