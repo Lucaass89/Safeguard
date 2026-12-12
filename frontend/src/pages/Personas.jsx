@@ -50,7 +50,7 @@ const donde = [
   {
     icono: 'chrome',
     titulo: 'En Chrome',
-    texto: 'La extensión revisa la página que estás viendo y pone un color en el ícono. Avisa, no bloquea.',
+    texto: 'La extensión revisa la página que estás viendo y pone un color en el ícono y en los resultados de Google. Avisa, no bloquea.',
   },
   {
     icono: 'faro',
@@ -158,7 +158,8 @@ function Personas() {
               <p className="pe-eti">Extensión de Chrome</p>
               <h2 id="pe-extension-titulo">Que SafeLink te avise solo</h2>
               <p>
-                Revisa la página que estás viendo y pone un color en el ícono de la barra. No bloquea nada y no guarda
+                Revisa la página que estás viendo y pone un color en el ícono de la barra. En Google, Bing y DuckDuckGo
+                pone un círculo de color al lado de cada resultado, antes de que hagas clic. No bloquea nada y no guarda
                 tu historial.
               </p>
               <p>

@@ -58,8 +58,11 @@ function Privacidad() {
               <li>
                 La extensión de Chrome, en la carpeta <code>extension</code> y en el
                 archivo <code>safelink.zip</code> que se descarga desde SafeLink: lee la
-                dirección de la pestaña activa si es http o https. No lee el contenido
-                de la página y no bloquea la navegación.
+                dirección de la pestaña activa si es http o https. En las páginas de
+                resultados de Google, Bing y DuckDuckGo lee además los enlaces de los
+                resultados para ponerles un círculo de color; esa revisión se hace en el
+                navegador y esos enlaces no se mandan a ningún servidor. Fuera de eso no
+                lee el contenido de las páginas y no bloquea la navegación.
               </li>
               <li>
                 Códigos QR, en <code>/panel/qr</code>: la cámara del celular lee el código

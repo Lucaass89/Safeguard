@@ -16,6 +16,7 @@ const hacer = document.querySelector('#hacer')
 const aviso = document.querySelector('#aviso')
 const completo = document.querySelector('#completo')
 const avisar = document.querySelector('#avisar')
+const circulos = document.querySelector('#circulos')
 
 function mostrar(estado) {
   const nivel = estado?.nivel && NOMBRES[estado.nivel] ? estado.nivel : 'neutro'
@@ -46,4 +47,12 @@ chrome.storage.sync.get('avisar').then(({ avisar: activo = true }) => {
 
 avisar.addEventListener('change', () => {
   chrome.storage.sync.set({ avisar: avisar.checked })
+})
+
+chrome.storage.sync.get('circulos').then(({ circulos: activo = true }) => {
+  circulos.checked = activo
+})
+
+circulos.addEventListener('change', () => {
+  chrome.storage.sync.set({ circulos: circulos.checked })
 })
