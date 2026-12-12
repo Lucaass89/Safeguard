@@ -8,7 +8,7 @@ const TEMAS = ['claro', 'oscuro']
 const ALT =
   'Recorrido por la app de SafeGuard para Android: escanear un QR, revisar un enlace, un mensaje y un PDF, preguntarle a Faro, ingresar y ver el perfil.'
 
-function PantallasApp() {
+function PantallasApp({ conBoton = true }) {
   const [modo] = useState(() => leerModo())
   const celular = useRef(null)
   const videos = useRef({})
@@ -99,9 +99,11 @@ function PantallasApp() {
           })}
         </ol>
 
-        <p className="pantallas-pie">
-          <Link className="portada-boton" to="/personas">Probar SafeLink gratis</Link>
-        </p>
+        {conBoton ? (
+          <p className="pantallas-pie">
+            <Link className="portada-boton" to="/personas">Probar SafeLink gratis</Link>
+          </p>
+        ) : null}
       </div>
 
       <div className="recorrido-celular">

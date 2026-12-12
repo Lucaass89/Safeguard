@@ -47,19 +47,23 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `safelink_listas_clave` del Vault (migración `20261212120000_safelink_listas_externas.sql`); se publica con `verify_jwt` apagado.
   `plataformas.json` de la función es copia de `src/data/plataformas.json` (la prueba falla si difieren). Los dominios de listas
   externas no generan plantillas de PhishGuard. El motivo dice de qué lista sale y la búsqueda prueba con y sin `www.`.
-- **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`): arriba el buscador `components/BuscadorPortada.jsx`, que da el color
-  al pegar un enlace sin entrar a la cuenta ("Revisar" lleva a `/panel/enlaces?url=…`), y abajo los dos caminos partidos al
-  medio: SafeLink en azul y PhishGuard con acento verde gris. El tema oscuro de las páginas públicas y el panel web es el "ejecutivo" de `src/TemaEjecutivo.css` (se carga último en `main.jsx`): fondo `#0B0F19`, superficies `#111827` con borde `rgb(255 255 255 / 8%)`, texto `#F3F4F6` y `#9CA3AF`, SafeLink en índigo `#6366F1` (`#818CF8` en textos), PhishGuard en cian `#06B6D4` sobre `#0D1620`, semáforo `#10B981`, `#EAB308` y `#EF4444`, cabecera con `backdrop-filter: blur(12px)`, botones con transición de 150 ms en borde y brillo, sin sombras pesadas. La letra de todo el sitio es Inter (`--sg-sans` en `index.css`) y los datos técnicos van en JetBrains Mono; la app Android (`AppShell.css`) no usa este tema. En el claro son beige (`#DEC5AF` con brillo `#F0DFCC`) con acento `#2F5552`, y el resto de la página usa `#406B68`. El fondo del tema claro es `#F0DFCC` y los bordes `#DEC5AF`; los botones y acentos del tema claro son verde gris `#406B68` (`#2F5552` al pasar el mouse), sin marrón; la franja de arriba de la app (Inicio y Perfil) es un degradado verde gris de `#1F3A38` a `#406B68`.
-- **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): franja azul con el mismo buscador y lo que se puede revisar,
-  qué significa cada color, dónde usarlo (web, celular, Chrome y Faro) con los botones de la app y la extensión, la tarjeta de
-  la extensión con su video (`#instalar`) y la invitación a crear la cuenta. El botón de la app baja el archivo que dice
-  `public/app/version.json`, así que no hay que tocar la página al publicar una versión.
+- **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`): un solo menú (SafeLink, PhishGuard, Precios, Contacto e Ingresar, igual
+  que en `Marco.jsx`). Arriba el buscador `components/BuscadorPortada.jsx`, que da el color al pegar un enlace sin entrar a la
+  cuenta ("Revisar" lleva a `/panel/enlaces?url=…`), con los tres colores en una línea; después "Usalo donde estés" (web, app
+  y Chrome, el archivo de la app sale de `version.json` con `useApk`), las estafas que circulan hoy, "Cómo decidimos el color"
+  (detector propio, la cantidad de marcas de `marcas.json`, los 50.000 sitios de Tranco y OpenPhish cada 6 horas) y la franja
+  de PhishGuard a todo el ancho con los pasos de `pasosCampana.js`. SafeLink en azul y PhishGuard con acento verde gris. El tema oscuro de las páginas públicas y el panel web es el "ejecutivo" de `src/TemaEjecutivo.css` (se carga último en `main.jsx`): fondo `#0B0F19`, superficies `#111827` con borde `rgb(255 255 255 / 8%)`, texto `#F3F4F6` y `#9CA3AF`, SafeLink en índigo `#6366F1` (`#818CF8` en textos), PhishGuard en cian `#06B6D4` sobre `#0D1620`, semáforo `#10B981`, `#EAB308` y `#EF4444`, cabecera con `backdrop-filter: blur(12px)`, botones con transición de 150 ms en borde y brillo, sin sombras pesadas. La letra de todo el sitio es Inter (`--sg-sans` en `index.css`) y los datos técnicos van en JetBrains Mono; la app Android (`AppShell.css`) no usa este tema. En el claro son beige (`#DEC5AF` con brillo `#F0DFCC`) con acento `#2F5552`, y el resto de la página usa `#406B68`. El fondo del tema claro es `#F0DFCC` y los bordes `#DEC5AF`; los botones y acentos del tema claro son verde gris `#406B68` (`#2F5552` al pasar el mouse), sin marrón; la franja de arriba de la app (Inicio y Perfil) es un degradado verde gris de `#1F3A38` a `#406B68`.
+- **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): la página de cómo usar SafeLink a fondo, sin repetir el
+  buscador de la portada. Franja azul con los botones de la app, la extensión y "Revisar algo ahora", qué significa cada color,
+  el recorrido de la app (`PantallasApp` con `conBoton={false}`), la tarjeta de la extensión con su video (`#instalar`), Faro y
+  cuidar a un familiar, y la invitación a crear la cuenta. El botón de la app baja el archivo que dice
+  `public/app/version.json` (`useApk`, `lib/apk.js`), así que no hay que tocar la página al publicar una versión.
 - **Empresas** (`/empresas`, `pages/Empresas.jsx`, `Empresas.css`): franja de PhishGuard con un ejemplo del tablero (datos ficticios),
-  los pasos de una campaña (`pasosCampana.js`), el video "Mirá cómo se usa" (`components/VideoPhishGuard.jsx`,
+  los pasos de una campaña (`pasosCampana.js`), los tramos al lado de la calculadora `ElegirPersonas`
+  (el botón lleva a `/adquirir?personas=…`), el video "Mirá cómo se usa" (`components/VideoPhishGuard.jsx`,
   `public/capturas/phishguard-{claro,oscuro}.mp4`, capítulos en `lib/videoPhishguard.js` y segundos en `data/videoPhishguard.json`;
   se graba con `npm run video:phishguard`, ver `scripts/video-phishguard/README.md`, con datos inventados y sin tocar la base;
-  si cambian esas pantallas del panel hay que volver a grabarlo), lo que trae el panel, los tramos al lado de la calculadora `ElegirPersonas`
-  (el botón lleva a `/adquirir?personas=…`), preguntas frecuentes y un cierre con "Escribinos". Si cambian los precios o las
+  si cambian esas pantallas del panel hay que volver a grabarlo), lo que trae el panel, preguntas frecuentes y un cierre con "Escribinos". Si cambian los precios o las
   reglas del plan, revisar también los textos de esta página.
 - **Contacto** (`/contacto`, `pages/Contacto.jsx`, `Contacto.css`): tarjetas de correo y WhatsApp, tres motivos con el mensaje
   ya escrito y el aviso de que nunca se piden claves. El correo y el número salen de `CONTACTO` en `lib/contacto.js`: se
@@ -142,7 +146,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   la función `familia-avisar` manda un aviso al celular de quien la cuida (como mucho uno cada 10 minutos). Migración
   `20261118120000_perfil_familia.sql`.
 - `android/` — contenedor WebView en Java (`com.safeguard.app`) que carga el sitio publicado; usa la cámara para QR.
-  La portada muestra `public/capturas/recorrido-{claro,oscuro}.mp4`, una grabación real de la app con capítulos
+  `/personas` muestra `public/capturas/recorrido-{claro,oscuro}.mp4`, una grabación real de la app con capítulos
   (textos en `src/lib/recorridoApp.js`, segundos de inicio en `src/data/recorridoApp.json`). Se graba con
   `npm run recorrido` (`scripts/recorrido/`, ver su README) y la cuenta de prueba `cuenta.demo@example.com`
   ("Ana Prueba"); si cambian esas pantallas hay que volver a grabarla.

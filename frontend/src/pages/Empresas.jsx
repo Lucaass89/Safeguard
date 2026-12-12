@@ -155,30 +155,6 @@ function Empresas() {
             </ol>
           </section>
 
-          <section aria-labelledby="em-video">
-            <h2 id="em-video">Mirá cómo se usa</h2>
-            <p className="em-video-texto">
-              Un recorrido por el panel con una empresa y datos de ejemplo: armás una campaña, ves lo que le aparece a
-              quien toca el enlace y cómo queda el tablero.
-            </p>
-            <VideoPhishGuard />
-          </section>
-
-          <section aria-labelledby="em-incluye">
-            <h2 id="em-incluye">Qué tenés en el panel</h2>
-            <div className="em-incluye">
-              {incluye.map(([icono, titulo, texto]) => (
-                <article key={titulo} className="em-item">
-                  <span className="em-item-icono">
-                    <Icono nombre={icono} />
-                  </span>
-                  <h3>{titulo}</h3>
-                  <p>{texto}</p>
-                </article>
-              ))}
-            </div>
-          </section>
-
           <section id="precios" className="em-precios" aria-labelledby="em-precios-titulo">
             <div className="em-precios-texto">
               <p className="em-eti">Precio</p>
@@ -210,6 +186,30 @@ function Empresas() {
               <p className="em-terminos">
                 Al adquirirlo aceptás los <Link to="/terminos">términos y condiciones de servicio</Link>.
               </p>
+            </div>
+          </section>
+
+          <section aria-labelledby="em-video">
+            <h2 id="em-video">Mirá cómo se usa</h2>
+            <p className="em-video-texto">
+              Un recorrido por el panel con una empresa y datos de ejemplo: armás una campaña, ves lo que le aparece a
+              quien toca el enlace y cómo queda el tablero.
+            </p>
+            <VideoPhishGuard />
+          </section>
+
+          <section aria-labelledby="em-incluye">
+            <h2 id="em-incluye">Qué tenés en el panel</h2>
+            <div className="em-incluye">
+              {incluye.map(([icono, titulo, texto]) => (
+                <article key={titulo} className="em-item">
+                  <span className="em-item-icono">
+                    <Icono nombre={icono} />
+                  </span>
+                  <h3>{titulo}</h3>
+                  <p>{texto}</p>
+                </article>
+              ))}
             </div>
           </section>
 
