@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import Bienvenida from '../components/Bienvenida.jsx'
 import ElegirApp from '../components/ElegirApp.jsx'
 import PhishGuardWeb from '../components/PhishGuardWeb.jsx'
 import { HistorialWeb, InicioSafeLinkWeb } from '../components/SafeLinkWeb.jsx'
 import { supabase } from '../lib/supabase.js'
-import { fasePanel, pendientesPhishguard } from '../lib/inicioPanel.js'
+import { fasePanel, fasePedida, pendientesPhishguard } from '../lib/inicioPanel.js'
 import { estadoPlan } from '../lib/precioPhishguard.js'
 import { personasRecordadas } from '../lib/planRecordado.js'
 import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
@@ -19,37 +19,26 @@ function primerNombre(nombre, email) {
   return limpio.split(/\s+/)[0]
 }
 
-function appPedida() {
-  if (typeof window === 'undefined') return null
-  const parametros = new URLSearchParams(window.location.search)
-  const app = parametros.get('app')
-  if (app === 'safelink' || app === 'phishguard') return app
-  if (parametros.get('url')) return 'safelink'
-  return null
-}
-
 function Panel() {
   const { sesion } = useSesion()
   const { rol, cargando: cargandoMembresia } = useMembresia()
   const [tablero, setTablero] = useState(null)
   const acceso = cargandoMembresia ? null : esAdministrador(rol)
   const [contratados, setContratados] = useState(undefined)
-  const [faseElegida, setFase] = useState(() => appPedida())
+  const location = useLocation()
+  const pedida = () => fasePedida({ elegir: location.state?.elegir === true, busqueda: location.search })
+  const [faseElegida, setFase] = useState(pedida)
+  const [visita, setVisita] = useState(location.key)
+  if (visita !== location.key) {
+    setVisita(location.key)
+    setFase(pedida())
+  }
   const fase = fasePanel(faseElegida, acceso)
   const nombre = sesion.user.user_metadata?.full_name ?? sesion.user.user_metadata?.name ?? sesion.user.email
   const saludo = primerNombre(nombre, sesion.user.email)
 
   function marcarRecibido() {
     sessionStorage.setItem('sg-recibido', sesion.user.id)
-  }
-
-  function volverAElegir() {
-    marcarRecibido()
-    setFase('elegir')
-    const url = new URL(window.location.href)
-    url.searchParams.delete('app')
-    url.searchParams.delete('url')
-    window.history.replaceState(null, '', `${url.pathname}${url.search}`)
   }
 
   useEffect(() => {
@@ -128,7 +117,6 @@ function Panel() {
 
       {fase === 'safelink' && (
         <InicioSafeLinkWeb
-          onVolver={acceso ? volverAElegir : null}
           pie={
             acceso === false ? (
               <p className="slw-pie-phish">
@@ -140,7 +128,7 @@ function Panel() {
       )}
 
       {fase === 'phishguard' && acceso && (
-        <PhishGuardWeb tablero={tablero} pendientes={pendientes} onVolver={volverAElegir} />
+        <PhishGuardWeb tablero={tablero} pendientes={pendientes} />
       )}
     </div>
   )

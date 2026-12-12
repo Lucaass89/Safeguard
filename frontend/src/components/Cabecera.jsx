@@ -69,7 +69,7 @@ function Cabecera({ fija = false, conSesion = false, cuenta = null, cargando = f
             <span>SafeGuard</span>
           </Link>
           {conSesion && !publico && (
-            <Link className={enPanel ? 'cab-panel cab-activa' : 'cab-panel'} to="/panel" aria-current={enPanel ? 'page' : undefined}>
+            <Link className={enPanel ? 'cab-panel cab-activa' : 'cab-panel'} to="/panel" state={{ elegir: true }} aria-current={enPanel ? 'page' : undefined}>
               Panel
             </Link>
           )}

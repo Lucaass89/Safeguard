@@ -16,6 +16,7 @@ const hacer = document.querySelector('#hacer')
 const aviso = document.querySelector('#aviso')
 const completo = document.querySelector('#completo')
 const avisar = document.querySelector('#avisar')
+const marcar = document.querySelector('#marcar')
 const circulos = document.querySelector('#circulos')
 
 function mostrar(estado) {
@@ -41,12 +42,17 @@ function mostrar(estado) {
 
 chrome.runtime.sendMessage({ tipo: 'actual' }, mostrar)
 
-chrome.storage.sync.get('avisar').then(({ avisar: activo = true }) => {
+chrome.storage.sync.get(['avisar', 'marcar']).then(({ avisar: activo = true, marcar: marcas = true }) => {
   avisar.checked = activo
+  marcar.checked = marcas
 })
 
 avisar.addEventListener('change', () => {
   chrome.storage.sync.set({ avisar: avisar.checked })
+})
+
+marcar.addEventListener('change', () => {
+  chrome.storage.sync.set({ marcar: marcar.checked })
 })
 
 chrome.storage.sync.get('circulos').then(({ circulos: activo = true }) => {

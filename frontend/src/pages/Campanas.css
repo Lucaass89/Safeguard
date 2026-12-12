@@ -63,6 +63,16 @@
   margin-bottom: var(--sg-esp-12);
 }
 
+.nc,
+.nc-lista {
+  overflow-wrap: anywhere;
+}
+
+.nc-plantilla > *,
+.nc-resumen dd {
+  min-width: 0;
+}
+
 .nc-guia {
   display: flex;
   align-items: center;
@@ -280,6 +290,50 @@ html[data-tema] .nc .nc-elegido {
   color: var(--sg-tinta-2);
   font-size: var(--sg-texto-sm);
   line-height: 1.5;
+}
+
+.nc-categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sg-esp-2);
+  margin: 0 0 var(--sg-esp-6);
+}
+
+.nc-categoria {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: var(--sg-radio-pill);
+  background: var(--sg-boton-sec-fondo);
+  color: var(--sg-tinta-2);
+  font: inherit;
+  font-size: var(--sg-texto-sm);
+  cursor: pointer;
+  transition: background-color var(--sg-rapido) ease;
+}
+
+.nc-categoria span {
+  color: inherit;
+  font-size: var(--sg-texto-xs);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.nc-categoria:hover {
+  background: var(--sg-boton-sec-hover);
+}
+
+.nc-categoria:focus-visible {
+  outline: 2px solid var(--sg-enlace);
+  outline-offset: 2px;
+}
+
+.nc .nc-categoria-activa {
+  background: var(--nc-boton);
+  color: var(--nc-tinta);
+  font-weight: 600;
 }
 
 .nc-plantillas {

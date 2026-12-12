@@ -292,7 +292,7 @@ function Ultimos({ items, cargando, onAbrir }) {
   )
 }
 
-export function InicioSafeLinkWeb({ onVolver, pie = null }) {
+export function InicioSafeLinkWeb({ pie = null }) {
   const revisados = useAnalisisPropios({ limite: 20 })
   const totales = useTotalesPropios()
   const revision = useRevisionWeb(() => {
@@ -305,11 +305,6 @@ export function InicioSafeLinkWeb({ onVolver, pie = null }) {
     <div className="slw-inicio">
       <section className="slw-hero" aria-labelledby="slw-titulo">
         <div className="slw-hero-adentro">
-          {onVolver ? (
-            <button type="button" className="slw-volver" onClick={onVolver}>
-              ← Elegir otra aplicación
-            </button>
-          ) : null}
           <p className="slw-eti">SafeLink</p>
           <h1 id="slw-titulo">¿Qué te llegó?</h1>
           <p className="slw-sub">Pegá un enlace, un WhatsApp o un correo. Te decimos si es seguro antes de que lo abras.</p>

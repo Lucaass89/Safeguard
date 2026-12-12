@@ -31,6 +31,56 @@ export function etiquetaCategoria(categoria, amenaza) {
   return CATEGORIA[categoria] ?? 'General'
 }
 
+export function categoriasDePlantillas(plantillas) {
+  const cuenta = new Map()
+  for (const p of plantillas ?? []) {
+    const etiqueta = etiquetaCategoria(p.categoria, p.amenaza_dominio)
+    cuenta.set(etiqueta, (cuenta.get(etiqueta) ?? 0) + 1)
+  }
+  return [...cuenta.entries()]
+    .map(([etiqueta, cantidad]) => ({ etiqueta, cantidad }))
+    .sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es'))
+}
+
+export function filtrarPorCategoria(plantillas, etiqueta) {
+  if (!etiqueta) return plantillas ?? []
+  return (plantillas ?? []).filter((p) => etiquetaCategoria(p.categoria, p.amenaza_dominio) === etiqueta)
+}
+
+export const LARGO_DOMINIO = 32
+
+export function dominioCorto(dominio, largo = LARGO_DOMINIO) {
+  const texto = String(dominio ?? '').trim()
+  if (texto.length <= largo) return texto
+  const partes = texto.split('.')
+  const base = partes.length >= 2 ? partes.slice(-2).join('.') : ''
+  if (base && base.length < largo - 4) {
+    const inicio = texto.slice(0, largo - base.length - 2)
+    return `${inicio}….${base}`
+  }
+  return `${texto.slice(0, largo - 1)}…`
+}
+
+export function plantillaDeAmenaza({ dominio, motivo } = {}) {
+  const corto = dominioCorto(dominio)
+  return {
+    titulo: `Estafa real: ${corto}`,
+    asunto_mail: 'Tenés un reclamo pendiente',
+    remitente_falso: 'Soporte de tu cuenta',
+    cuerpo_html: 'Hola, te escribimos de soporte. Tenés un reclamo pendiente. Entrá ahora o se vence el plazo: {link}',
+    nivel_dificultad: 'alto',
+    categoria: 'AMENAZA_REAL',
+    canal: 'whatsapp',
+    amenaza_dominio: dominio,
+    metadata: {
+      lesson: {
+        titulo: `Esta estafa ya circuló: ${corto}`,
+        cuerpo: `SafeLink marcó ${corto} en rojo${motivo ? ` (${motivo})` : ''}. El mensaje apura y usa un nombre que parece conocido. Nadie de un sitio serio te pide por WhatsApp que entres a un link así.`,
+      },
+    },
+  }
+}
+
 export function vistaPrevia(plantilla, largo = 150) {
   const texto = String(plantilla?.cuerpo_html ?? '')
     .replace(/<br\s*\/?>/gi, '\n')

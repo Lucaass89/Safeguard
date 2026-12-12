@@ -34,26 +34,11 @@ html[data-tema='claro'] .pgw-hero {
   margin: 0 auto;
 }
 
-.pgw-volver {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--sg-tinta-2);
-  font: 500 var(--sg-texto-sm) / 1.4 var(--sg-sans);
-  cursor: pointer;
-  transition: color var(--sg-rapido) ease;
-}
-
-.pgw-volver:hover {
-  color: var(--sg-tinta);
-}
-
 .pgw-hero-grilla {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--sg-esp-12);
-  margin-top: var(--sg-esp-8);
 }
 
 .pgw-eti {

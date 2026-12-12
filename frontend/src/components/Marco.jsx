@@ -133,7 +133,7 @@ function MenuCuenta({ sesion }) {
             {lineaEmpresa && <span className="nav-menu-empresa">{lineaEmpresa}</span>}
           </div>
           <hr className="nav-menu-linea" />
-          <Link role="menuitem" tabIndex={-1} to="/panel" onClick={() => setAbierto(false)}>
+          <Link role="menuitem" tabIndex={-1} to="/panel" state={{ elegir: true }} onClick={() => setAbierto(false)}>
             Inicio del panel
           </Link>
           <Link role="menuitem" tabIndex={-1} to="/panel/historial" onClick={() => setAbierto(false)}>

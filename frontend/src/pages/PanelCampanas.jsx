@@ -11,13 +11,16 @@ import {
   alternarGrupo,
   areasDeEmpleados,
   CANALES_CAMPANA,
+  categoriasDePlantillas,
   cuantasPersonas,
   estadoGrupo,
   etiquetaCategoria,
   etiquetaDificultad,
   faltaEnPaso,
+  filtrarPorCategoria,
   nombrePorDefecto,
   PASOS_CAMPANA,
+  plantillaDeAmenaza,
   puedeIrAlPaso,
   resumenFila,
   vistaPrevia,
@@ -145,6 +148,7 @@ async function inspirarDesdeSafeLink() {
     .from('amenazas')
     .select('dominio, motivo')
     .eq('nivel', 'rojo')
+    .eq('origen', 'reporte')
 
   if (!amenazas?.length) return 0
 
@@ -158,22 +162,7 @@ async function inspirarDesdeSafeLink() {
   if (nuevas.length === 0) return 0
 
   const { error: fallo } = await supabase.from('plantillas_phishing').insert(
-    nuevas.map((a) => ({
-      titulo: `Estafa real: ${a.dominio}`,
-      asunto_mail: `Reclamo pendiente — ${a.dominio}`,
-      remitente_falso: `Soporte ${a.dominio}`,
-      cuerpo_html: `Hola, te escribe ${a.dominio}. Tenés un reclamo pendiente. Entrá ahora o se vence el plazo: {link}`,
-      nivel_dificultad: 'alto',
-      categoria: 'AMENAZA_REAL',
-      canal: 'whatsapp',
-      amenaza_dominio: a.dominio,
-      metadata: {
-        lesson: {
-          titulo: `Esta estafa ya circuló: ${a.dominio}`,
-          cuerpo: `SafeLink marcó ${a.dominio} en rojo${a.motivo ? ` (${a.motivo})` : ''}. El mensaje apura y usa un nombre que parece conocido. Nadie de un sitio serio te pide por WhatsApp que entres a un link así.`,
-        },
-      },
-    })),
+    nuevas.map(plantillaDeAmenaza),
   )
 
   return fallo ? 0 : nuevas.length
@@ -244,10 +233,14 @@ function PanelCampanas() {
   const [vista, setVista] = useState(() => (location.state?.abrir ? 'lista' : 'nueva'))
   const [paso, setPaso] = useState(0)
 
-  const visibles = useMemo(
+  const [categoria, setCategoria] = useState('')
+  const delCanal = useMemo(
     () => plantillas.filter((p) => p.canal === canal || p.canal === 'todos'),
     [plantillas, canal],
   )
+  const categorias = useMemo(() => categoriasDePlantillas(delCanal), [delCanal])
+  const categoriaActiva = categorias.some((c) => c.etiqueta === categoria) ? categoria : ''
+  const visibles = useMemo(() => filtrarPorCategoria(delCanal, categoriaActiva), [delCanal, categoriaActiva])
   const areas = useMemo(() => areasDeEmpleados(empleados), [empleados])
   const plantillaElegida = plantillas.find((p) => p.id === plantillaId) ?? null
   const canalElegido = CANALES.find((c) => c.id === canal)
@@ -304,6 +297,7 @@ function PanelCampanas() {
 
   function usarPlantillaGenerada(fila) {
     setPlantillas((previo) => [fila, ...previo])
+    setCategoria('')
     setPlantillaId(fila.id)
     setAviso('Plantilla creada y elegida. Revisala o seguí con a quiénes.')
   }
@@ -572,6 +566,29 @@ function PanelCampanas() {
                     <p className="nc-ayuda">
                       Son mensajes de prueba que imitan engaños reales por {canalElegido?.etiqueta}. Nadie pierde nada si cae.
                     </p>
+                    {categorias.length > 1 && (
+                      <div className="nc-categorias" role="group" aria-label="Filtrar por categoría">
+                        <button
+                          type="button"
+                          className={categoriaActiva === '' ? 'nc-categoria nc-categoria-activa' : 'nc-categoria'}
+                          aria-pressed={categoriaActiva === ''}
+                          onClick={() => setCategoria('')}
+                        >
+                          Todas <span>{delCanal.length}</span>
+                        </button>
+                        {categorias.map((c) => (
+                          <button
+                            key={c.etiqueta}
+                            type="button"
+                            className={categoriaActiva === c.etiqueta ? 'nc-categoria nc-categoria-activa' : 'nc-categoria'}
+                            aria-pressed={categoriaActiva === c.etiqueta}
+                            onClick={() => setCategoria(c.etiqueta)}
+                          >
+                            {c.etiqueta} <span>{c.cantidad}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     {visibles.length === 0 ? (
                       <p className="panel-vacio">Todavía no hay mensajes para este canal. Probá con otro o creá uno con Cebo.</p>
                     ) : (
