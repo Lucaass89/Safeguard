@@ -85,6 +85,88 @@ export function estadoDe(local, { indice = null, extra = null, intentoAbrir = fa
   }
 }
 
+const BUSCADOR = /(^|\.)(google\.[a-z]{2,3}(\.[a-z]{2})?|bing\.com|duckduckgo\.com)$/i
+export const MAX_RESULTADOS = 60
+
+function desdeBase64(texto) {
+  try {
+    const base = texto.replace(/-/g, '+').replace(/_/g, '/')
+    const binario = atob(base + '='.repeat((4 - (base.length % 4)) % 4))
+    return new TextDecoder().decode(Uint8Array.from(binario, (letra) => letra.charCodeAt(0)))
+  } catch {
+    return null
+  }
+}
+
+function externo(texto) {
+  if (!texto) return null
+  try {
+    const destino = new URL(texto)
+    if (destino.protocol !== 'http:' && destino.protocol !== 'https:') return null
+    if (BUSCADOR.test(destino.hostname)) return null
+    destino.hash = ''
+    return destino.href
+  } catch {
+    return null
+  }
+}
+
+export function destinoDeResultado(href, pagina) {
+  let enlace
+  try {
+    enlace = new URL(href, pagina)
+  } catch {
+    return null
+  }
+  const host = enlace.hostname.toLowerCase()
+  if (BUSCADOR.test(host) && host.includes('google.') && enlace.pathname === '/url') {
+    return externo(enlace.searchParams.get('q') ?? enlace.searchParams.get('url'))
+  }
+  if (BUSCADOR.test(host) && host.endsWith('bing.com') && enlace.pathname.startsWith('/ck/')) {
+    const cifrado = enlace.searchParams.get('u') ?? ''
+    return cifrado.startsWith('a1') ? externo(desdeBase64(cifrado.slice(2))) : null
+  }
+  if (BUSCADOR.test(host) && host.endsWith('duckduckgo.com') && enlace.pathname === '/l/') {
+    return externo(enlace.searchParams.get('uddg'))
+  }
+  return externo(enlace.href)
+}
+
+export const NOMBRES_CIRCULO = {
+  verde: 'Verde: no vemos señales en la dirección',
+  amarillo: 'Amarillo: hay algo raro',
+  rojo: 'Rojo: no lo abras',
+  gris: 'Gris: no lo podemos revisar',
+}
+
+export function textoCirculo(estado) {
+  const base = `SafeLink · ${NOMBRES_CIRCULO[estado.nivel] ?? NOMBRES_CIRCULO.gris}`
+  if (estado.nivel === 'verde') {
+    return `${base}. No garantiza que sea seguro: antes de poner una clave, fijate que la dirección sea la oficial.`
+  }
+  const motivo = estado.motivos?.[0]
+  return motivo ? `${base}. ${motivo}` : `${base}.`
+}
+
+export function marcaDeResultado(url, indice) {
+  const local = analizar(url)
+  if (!local) return null
+  const estado = estadoDe(local, { indice })
+  return { nivel: estado.nivel, texto: textoCirculo(estado) }
+}
+
+export function marcasDeResultados(enlaces, pagina, indice, maximo = MAX_RESULTADOS) {
+  const marcas = {}
+  for (const enlace of (Array.isArray(enlaces) ? enlaces : []).slice(0, maximo)) {
+    if (typeof enlace !== 'string' || enlace.length > 4096) continue
+    const destino = destinoDeResultado(enlace, pagina)
+    if (!destino || destino.length > 2048) continue
+    const marca = marcaDeResultado(destino, indice)
+    if (marca) marcas[enlace] = marca
+  }
+  return marcas
+}
+
 export function recordar(mapa, clave, valor, maximo = MAX_RECORDADAS) {
   if (mapa.has(clave)) mapa.delete(clave)
   mapa.set(clave, valor)
