@@ -57,18 +57,6 @@ html[data-tema='claro'] .carrusel {
   font-weight: 600;
 }
 
-.portada .carrusel .carrusel-ceja::before {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 34px;
-  border-radius: 50%;
-  background: var(--c-verde);
-  box-shadow: 12px 0 0 var(--c-amarillo), 24px 0 0 var(--c-rojo);
-  content: '';
-  vertical-align: 1px;
-}
-
 .carrusel .carrusel-cabeza > div > p:last-child {
   margin: 16px 0 0;
   color: var(--c-suave);
@@ -171,7 +159,6 @@ html[data-tema='claro'] .carrusel {
   min-width: 0;
   padding: 24px;
   border: 1px solid var(--c-linea);
-  border-top: 3px solid var(--luz);
   border-radius: 18px;
   background: var(--c-papel);
   box-shadow: 0 24px 48px -36px rgb(7 13 26 / 70%);

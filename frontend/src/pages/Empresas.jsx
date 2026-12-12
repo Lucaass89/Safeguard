@@ -147,7 +147,7 @@ function Empresas() {
             <ol className="em-pasos">
               {pasosCampana.map((paso, i) => (
                 <li key={paso.titulo}>
-                  <span className="em-paso-numero">{i + 1}</span>
+                  <span className="em-paso-numero">{String(i + 1).padStart(2, '0')}</span>
                   <h3>{paso.titulo}</h3>
                   <p>{paso.texto}</p>
                 </li>

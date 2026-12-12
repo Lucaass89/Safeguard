@@ -681,18 +681,6 @@ html[data-tema] body .portada .portada-hero-buscador {
   font-weight: 600;
 }
 
-.portada .portada-hero-eti::before {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 34px;
-  border-radius: 50%;
-  background: var(--h-verde-luz);
-  box-shadow: 12px 0 0 var(--h-amarillo-luz), 24px 0 0 var(--h-rojo-luz);
-  content: '';
-  vertical-align: 1px;
-}
-
 .portada .portada-hero-buscador h1 {
   max-width: 20ch;
   margin: 12px auto 18px;
@@ -714,7 +702,7 @@ html[data-tema] body .portada .portada-hero-buscador {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px 30px;
+  gap: 8px 0;
   margin: 30px 0 0;
   padding: 0;
   list-style: none;
@@ -722,11 +710,10 @@ html[data-tema] body .portada .portada-hero-buscador {
   font-size: 14px;
 }
 
-.portada-confianza li::before {
-  content: '✓';
-  margin-right: 6px;
-  color: var(--h-sl-acento);
-  font-weight: 700;
+.portada-confianza li + li::before {
+  margin: 0 12px;
+  color: var(--h-linea);
+  content: '/';
 }
 
 .portada-caminos {

@@ -123,17 +123,21 @@ html[data-tema='claro'] .em-hero {
 .em-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px 0;
   margin: 26px 0 0;
   padding: 0;
   list-style: none;
 }
 
+.em-chips li + li::before {
+  margin: 0 10px;
+  color: var(--sg-muted);
+  font-weight: 400;
+  content: '·';
+}
+
 .em-chips li {
-  padding: 6px 14px;
-  border: 1px solid var(--sg-line);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--sg-surface) 70%, transparent);
+  padding: 0;
   font-size: 14px;
   font-weight: 600;
 }
@@ -309,14 +313,11 @@ html[data-tema='claro'] .em-hero .em-ejemplo-anillo .em-ejemplo-mejora {
 }
 
 .em-paso-numero {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--em-boton);
-  color: var(--em-boton-tinta);
-  font-weight: 800;
+  display: block;
+  color: var(--em-acento);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }
 
 .sg-landing .em :is(.em-pasos, .em-incluye) h3 {
