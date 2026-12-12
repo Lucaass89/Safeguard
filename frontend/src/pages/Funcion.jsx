@@ -1,7 +1,5 @@
-import { useEffect } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
-import IconoFuncion from '../components/IconoFuncion.jsx'
-import Marco from '../components/Marco.jsx'
+import { CabeceraPublica, PiePublico } from '../components/Publico.jsx'
 import { funciones, partes } from '../lib/funciones.js'
 import { useSesion } from '../lib/useSesion.js'
 import './Funcion.css'
@@ -59,10 +57,6 @@ function Funcion() {
   const { sesion } = useSesion()
   const funcion = funciones[id]
 
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [id])
-
   if (!funcion) return <Navigate to="/" replace />
 
   const parte = partes[funcion.parte]
@@ -72,103 +66,104 @@ function Funcion() {
   const textoAccion = pideCuenta ? 'Ingresar para usarlo' : accion.texto
 
   return (
-    <Marco interior>
-      <div className="container fn">
-        <nav className="fn-migas" aria-label="Estás en">
-          <Link to="/">Inicio</Link>
-          <span aria-hidden="true">/</span>
-          <Link to={parte.ruta}>{funcion.parte}</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{funcion.titulo}</span>
-        </nav>
-
+    <div className="pub fn">
+      <CabeceraPublica />
+      <main>
         <header className="fn-hero">
-          <div className="fn-hero-texto">
-            <div className="fn-sello">
-              <span className="fn-icono">
-                <IconoFuncion nombre={id} className="fn-icono-svg" />
-              </span>
-              <span>
-                <strong>{funcion.parte}</strong>
-                <span>{parte.texto}</span>
-              </span>
-            </div>
-            <h1>{funcion.titulo}</h1>
-            <p className="fn-bajada">{funcion.bajada}</p>
-            <div className="fn-acciones">
-              <Link className="fn-cta" to={destino}>
-                {textoAccion}
-              </Link>
-              <a className="fn-cta-secundario" href="#como-funciona">
-                Ver cómo funciona
-              </a>
+          <div className="pub-ancho">
+            <nav className="fn-migas" aria-label="Estás en">
+              <Link to="/">Inicio</Link>
+              <span aria-hidden="true">/</span>
+              <Link to={parte.ruta}>{funcion.parte}</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{funcion.titulo}</span>
+            </nav>
+            <div className="fn-hero-grilla">
+              <div>
+                <h1>{funcion.titulo}</h1>
+                <p className="pub-entrada">{funcion.bajada}</p>
+                <div className="pub-botones">
+                  <Link className="pub-boton" to={destino}>
+                    {textoAccion}
+                  </Link>
+                  <a className="pub-boton-sec" href="#como-funciona">
+                    Ver cómo funciona
+                  </a>
+                </div>
+              </div>
+              <Muestra muestra={funcion.muestra} />
             </div>
           </div>
-          <Muestra muestra={funcion.muestra} />
         </header>
 
-        <section className="fn-bloque" id="como-funciona">
-          <p className="fn-ceja">Paso a paso</p>
-          <h2>Cómo funciona</h2>
-          <ol className="fn-pasos">
-            {funcion.pasos.map(([titulo, texto], indice) => (
-              <li key={titulo}>
-                <span className="fn-numero" aria-hidden="true">
-                  {indice + 1}
-                </span>
-                <h3>{titulo}</h3>
-                <p>{texto}</p>
-              </li>
-            ))}
-          </ol>
+        <section className="pub-seccion" id="como-funciona" aria-labelledby="fn-como">
+          <div className="pub-ancho">
+            <h2 id="fn-como">Cómo funciona</h2>
+            <ol className="fn-pasos">
+              {funcion.pasos.map(([titulo, texto], indice) => (
+                <li key={titulo}>
+                  <span className="fn-numero" aria-hidden="true">
+                    {indice + 1}
+                  </span>
+                  <h3>{titulo}</h3>
+                  <p>{texto}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
 
-        <section className="fn-bloque fn-consejos">
-          <div>
-            <p className="fn-ceja">Para recordar</p>
-            <h2>Tres reglas simples</h2>
+        <section className="pub-seccion" aria-labelledby="fn-reglas">
+          <div className="pub-ancho pub-dos">
+            <h2 id="fn-reglas">Para recordar</h2>
+            <ol className="fn-consejos">
+              {funcion.consejos.map((consejo) => (
+                <li key={consejo}>{consejo}</li>
+              ))}
+            </ol>
           </div>
-          <ul>
-            {funcion.consejos.map((consejo) => (
-              <li key={consejo}>{consejo}</li>
-            ))}
-          </ul>
         </section>
 
-        <section className="fn-bloque">
-          <p className="fn-ceja">Dudas</p>
-          <h2>Preguntas frecuentes</h2>
-          <div className="fn-preguntas">
-            {funcion.preguntas.map(([pregunta, respuesta]) => (
-              <details key={pregunta}>
-                <summary>{pregunta}</summary>
-                <p>{respuesta}</p>
-              </details>
-            ))}
+        <section className="pub-seccion" aria-labelledby="fn-dudas">
+          <div className="pub-ancho pub-dos">
+            <h2 id="fn-dudas">Preguntas frecuentes</h2>
+            <div>
+              <div className="fn-preguntas">
+                {funcion.preguntas.map(([pregunta, respuesta]) => (
+                  <details key={pregunta}>
+                    <summary>{pregunta}</summary>
+                    <p>{respuesta}</p>
+                  </details>
+                ))}
+              </div>
+              <p className="fn-nota">{funcion.nota}</p>
+            </div>
           </div>
-          <p className="fn-nota">{funcion.nota}</p>
         </section>
 
-        <section className="fn-cierre">
-          <div>
-            <h2>¿Lo probás ahora?</h2>
-            <p>
-              {accion.cuenta
-                ? 'Probalo con algo que te haya llegado hoy. Tarda menos de un minuto.'
-                : 'Conocé el resto de la plataforma y elegí por dónde empezar.'}
-            </p>
-          </div>
-          <div className="fn-acciones">
-            <Link className="fn-cta" to={destino}>
-              {textoAccion}
-            </Link>
-            <Link className="fn-cta-secundario" to="/">
-              Volver al inicio
-            </Link>
+        <section className="pub-seccion" aria-labelledby="fn-cierre">
+          <div className="pub-ancho pub-dos">
+            <h2 id="fn-cierre">¿Lo probás ahora?</h2>
+            <div>
+              <p className="fn-cierre-texto">
+                {accion.cuenta
+                  ? 'Probalo con algo que te haya llegado hoy. Tarda menos de un minuto.'
+                  : 'Conocé el resto de la plataforma y elegí por dónde empezar.'}
+              </p>
+              <div className="pub-botones">
+                <Link className="pub-boton" to={destino}>
+                  {textoAccion}
+                </Link>
+                <Link className="pub-boton-sec" to={parte.ruta}>
+                  Volver a {funcion.parte}
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
-      </div>
-    </Marco>
+      </main>
+      <PiePublico />
+    </div>
   )
 }
 

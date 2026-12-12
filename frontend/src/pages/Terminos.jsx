@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { EnCorto, Indice, Marca, Seccion } from '../components/Legal.jsx'
-import Marco from '../components/Marco.jsx'
+import { CabeceraPublica, PiePublico } from '../components/Publico.jsx'
 import './Legal.css'
 
 const EN_CORTO = [
@@ -36,28 +36,29 @@ const INDICE = [
 
 function Terminos() {
   return (
-    <Marco interior>
-      <div className="lg">
+    <div className="pub lg">
+      <CabeceraPublica />
+      <main>
         <header className="lg-hero">
-          <div className="lg-ancho">
-            <p className="lg-eti">Legal · SafeLink y PhishGuard</p>
+          <div className="pub-ancho">
+            <p className="pub-rotulo">Legales</p>
             <h1>Términos y condiciones de servicio</h1>
             <p className="lg-sub">
               Esta página resume el convenio de SafeGuard en palabras de todos los días. El texto completo se puede
               leer y descargar más abajo.
             </p>
-            <div className="lg-acciones">
-              <a className="lg-boton" href="/convenio-piloto-safeguard.pdf" download="convenio-piloto-safeguard.pdf">
+            <div className="pub-botones lg-acciones">
+              <a className="pub-boton" href="/convenio-piloto-safeguard.pdf" download="convenio-piloto-safeguard.pdf">
                 Descargar el convenio completo
               </a>
-              <Link className="lg-boton-sec" to="/privacidad">
+              <Link className="pub-boton-sec" to="/privacidad">
                 Ver Privacidad
               </Link>
             </div>
           </div>
         </header>
 
-        <div className="lg-ancho lg-grilla">
+        <div className="pub-ancho lg-grilla">
           <Indice items={INDICE} />
 
           <div className="lg-texto">
@@ -191,8 +192,9 @@ function Terminos() {
             </p>
           </div>
         </div>
-      </div>
-    </Marco>
+      </main>
+      <PiePublico />
+    </div>
   )
 }
 
