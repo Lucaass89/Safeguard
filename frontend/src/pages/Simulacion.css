@@ -16,9 +16,9 @@
   margin: 4rem auto;
   padding: 2.5rem;
   min-height: 0;
-  background: #0d1830;
-  color: #e6edf7;
-  border: 1px solid #1e2f52;
+  background: #10233f;
+  color: #f1f5f9;
+  border: 1px solid #1c3457;
   border-radius: 16px;
   box-shadow: 0 10px 25px -5px rgb(0 0 0 / 50%);
   text-align: center;
@@ -54,7 +54,7 @@
   padding: 0 18px;
   border: 0;
   border-radius: 6px;
-  background: #1a52be;
+  background: #2563eb;
   color: white;
   font: inherit;
   font-weight: 500;
@@ -180,7 +180,7 @@
   min-height: 100vh;
   background: #ededed;
   color: #333;
-  font-family: Archivo, system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--sg-sans);
 }
 
 .tienda-barra {
@@ -322,7 +322,7 @@
   min-height: 100vh;
   background: #f5f5f5;
   color: #333;
-  font-family: Archivo, system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--sg-sans);
 }
 
 .pago-barra {
@@ -412,9 +412,9 @@
 }
 
 html[data-tema='claro'] .sim-leccion {
-  border: 1px solid #5a4634;
+  border: 1px solid #475569;
 }
 
 html[data-tema='claro'] .sim-boton {
-  background: #406b68;
+  background: #1d4ed8;
 }

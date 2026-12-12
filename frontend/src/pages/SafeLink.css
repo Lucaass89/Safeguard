@@ -2,7 +2,7 @@
   --sl-secundario: #2b3a52;
   --sl-hero: #ffffff;
   --sl-hero-borde: #c3cede;
-  --sl-boton: #0f1b2d;
+  --sl-boton: #0f172a;
   --sl-boton-texto: #ffffff;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -21,11 +21,11 @@
 }
 
 html[data-tema='oscuro'] .slapp {
-  color: #e6edf7;
+  color: #f1f5f9;
   --sl-secundario: #d5deea;
-  --sl-hero: #1e2f52;
+  --sl-hero: #1c3457;
   --sl-hero-borde: #314664;
-  --sl-boton: #1a52be;
+  --sl-boton: #2563eb;
   --sl-boton-texto: #ffffff;
 }
 
@@ -43,7 +43,7 @@ html[data-tema='oscuro'] .slapp {
 }
 
 html[data-tema='claro'] .slapp-entrada {
-  box-shadow: 0 10px 28px rgb(58 42 28 / 8%);
+  box-shadow: 0 10px 28px rgb(15 23 42 / 8%);
 }
 
 .slapp-etiqueta {
@@ -160,9 +160,9 @@ html[data-tema='oscuro'] .slapp-aviso {
 }
 
 html[data-tema='claro'] .slapp {
-  --sl-secundario: #5a4634;
-  --sl-boton: #406b68;
-  color: #3a2a1c;
+  --sl-secundario: #475569;
+  --sl-boton: #1d4ed8;
+  color: #0f172a;
 }
 
 .slapp {

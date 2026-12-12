@@ -6,16 +6,16 @@
 .ct {
   --ct-azul: #60a5fa;
   --ct-verde: #34d399;
-  --ct-acento: #8cbcb6;
-  --ct-hero: #0f1424;
+  --ct-acento: #22d3ee;
+  --ct-hero: #0b192e;
   color: var(--sg-text);
 }
 
 html[data-tema='claro'] .ct {
-  --ct-azul: #2f5fc4;
+  --ct-azul: #1d4ed8;
   --ct-verde: #13795b;
-  --ct-acento: #406b68;
-  --ct-hero: #f1e8e1;
+  --ct-acento: #1d4ed8;
+  --ct-hero: #f1f5f9;
 }
 
 .ct-ancho {

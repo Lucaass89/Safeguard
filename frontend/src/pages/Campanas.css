@@ -1,12 +1,12 @@
 .nc,
 .nc-vistas,
 .nc-lista {
-  --nc-acento: #8cbcb6;
-  --nc-tinta: #00222e;
+  --nc-acento: #22d3ee;
+  --nc-tinta: #071120;
 }
 
 html[data-tema='claro'] :is(.nc, .nc-vistas, .nc-lista) {
-  --nc-acento: #406b68;
+  --nc-acento: #1d4ed8;
   --nc-tinta: #ffffff;
 }
 
@@ -554,7 +554,7 @@ html[data-tema] body .panel-lienzo .nc-nombre input:not([type='checkbox']):not([
 }
 
 html[data-tema='claro'] .nc-lista .nc-fila-barra i {
-  background: #406b68;
+  background: #1d4ed8;
 }
 
 .nc-fila-ir {

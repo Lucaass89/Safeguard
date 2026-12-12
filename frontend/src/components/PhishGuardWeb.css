@@ -3,18 +3,18 @@
 }
 
 .pgw {
-  --pgw-acento: #8cbcb6;
-  --pgw-acento-2: #6a9e98;
+  --pgw-acento: #22d3ee;
+  --pgw-acento-2: #0891b2;
   --pgw-verde: #34d399;
-  --pgw-hero: #003142;
+  --pgw-hero: #0b192e;
   display: grid;
 }
 
 html[data-tema='claro'] .pgw {
-  --pgw-acento: #406b68;
-  --pgw-acento-2: #2f5552;
+  --pgw-acento: #1d4ed8;
+  --pgw-acento-2: #1e40af;
   --pgw-verde: #13795b;
-  --pgw-hero: #dec5af;
+  --pgw-hero: #e2e8f0;
 }
 
 .pgw-hero {
@@ -101,7 +101,7 @@ html[data-tema='claro'] .pgw {
 
 .pgw .pgw-boton {
   background: var(--pgw-acento);
-  color: #00222e;
+  color: #071120;
 }
 
 html[data-tema='claro'] .pgw .pgw-boton {
@@ -555,17 +555,17 @@ html[data-tema='claro'] .pgw .pgw-boton {
 }
 
 html[data-tema='claro'] .pgw-hero {
-  --pgw-acento: #2f5552;
-  --pgw-acento-2: #406b68;
+  --pgw-acento: #1e40af;
+  --pgw-acento-2: #1d4ed8;
   --pgw-verde: #0e5c44;
   background:
-    radial-gradient(55% 120% at 85% 100%, #f0dfcc, transparent 70%),
-    #dec5af;
-  --sg-surface: #f0dfcc;
-  --sg-text: #3a2a1c;
-  --sg-muted: #5a4634;
-  --sg-line: #c9a98d;
-  --sg-titulo: #3a2a1c;
-  --sg-cuerpo: #3a2a1c;
+    radial-gradient(55% 120% at 85% 100%, #f1f5f9, transparent 70%),
+    #e2e8f0;
+  --sg-surface: #f1f5f9;
+  --sg-text: #0f172a;
+  --sg-muted: #475569;
+  --sg-line: #cbd5e1;
+  --sg-titulo: #0f172a;
+  --sg-cuerpo: #0f172a;
   color: var(--sg-text);
 }

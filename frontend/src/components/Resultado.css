@@ -29,8 +29,8 @@
 }
 
 html[data-tema='claro'] .veredicto {
-  --v-contenedor: #f2e0cf;
-  --v-sobre: #5a4634;
+  --v-contenedor: #f1f5f9;
+  --v-sobre: #475569;
 }
 
 html[data-tema='claro'] .veredicto-seguro,

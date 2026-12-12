@@ -1,10 +1,10 @@
 .form-empresa {
-  --fe-tinta: #0f1b2d;
-  --fe-suave: #52627a;
-  --fe-linea: #dce3ee;
+  --fe-tinta: #0f172a;
+  --fe-suave: #475569;
+  --fe-linea: #e2e8f0;
   --fe-papel: #ffffff;
-  --fe-campo: #f5f7fb;
-  --fe-acento: #1a52be;
+  --fe-campo: #f1f5f9;
+  --fe-acento: #2563eb;
   --fe-error: #b42318;
 
   max-width: 760px;
@@ -18,11 +18,11 @@
 }
 
 html[data-tema='oscuro'] .form-empresa {
-  --fe-tinta: #e6edf7;
+  --fe-tinta: #f1f5f9;
   --fe-suave: #a9b7cc;
-  --fe-linea: #1e2f52;
-  --fe-papel: #0d1830;
-  --fe-campo: #081022;
+  --fe-linea: #1c3457;
+  --fe-papel: #10233f;
+  --fe-campo: #0b192e;
   --fe-acento: #8eb4ff;
   --fe-error: #f87171;
 }
@@ -120,9 +120,9 @@ html[data-tema='oscuro'] .form-empresa {
 }
 
 html[data-tema='claro'] .form-empresa {
-  --fe-tinta: #3a2a1c;
-  --fe-suave: #6e5843;
-  --fe-linea: #dec5af;
-  --fe-campo: #faeee2;
-  --fe-acento: #406b68;
+  --fe-tinta: #0f172a;
+  --fe-suave: #475569;
+  --fe-linea: #e2e8f0;
+  --fe-campo: #f8fafc;
+  --fe-acento: #1d4ed8;
 }

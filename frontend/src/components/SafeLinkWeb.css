@@ -22,7 +22,7 @@ html[data-tema='oscuro'] :is(.slw-inicio, .slw-historial, .slw-resultado) {
 }
 
 html[data-tema='claro'] .slw-inicio {
-  --slw-acento: #2f5fc4;
+  --slw-acento: #1d4ed8;
 }
 
 .slw-hero {
@@ -30,7 +30,7 @@ html[data-tema='claro'] .slw-inicio {
   margin-left: calc(50% - 50vw);
   padding: 34px 20px 52px;
   border-bottom: 1px solid var(--sg-line);
-  background: radial-gradient(60% 90% at 50% 100%, rgb(59 130 246 / 28%), transparent 70%), #0d1830;
+  background: radial-gradient(60% 90% at 50% 100%, rgb(59 130 246 / 28%), transparent 70%), #10233f;
 }
 
 html[data-tema='claro'] .slw-hero {
@@ -102,7 +102,7 @@ html[data-tema='claro'] .slw-hero {
   padding: 9px 9px 9px 24px;
   border: 1px solid color-mix(in srgb, var(--slw-acento) 45%, var(--sg-line));
   border-radius: 30px;
-  background: var(--sg-bg, #0a1328);
+  background: var(--sg-bg, #0b192e);
   box-shadow: 0 20px 60px -24px color-mix(in srgb, var(--slw-acento) 80%, transparent);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
@@ -507,7 +507,7 @@ html[data-tema] body .panel-lienzo .slw-campo textarea:focus-visible {
 }
 
 html[data-tema='claro'] .slw-boton {
-  background: #406b68;
+  background: #1d4ed8;
 }
 
 .slw-boton:disabled {
@@ -1219,7 +1219,7 @@ html[data-tema] body .panel-lienzo .slh-buscar input:focus-visible {
 }
 
 html[data-tema='oscuro'] .sg-landing .slh .slh-boton {
-  color: #0a1328;
+  color: #0b192e;
 }
 
 @media (pointer: coarse) {

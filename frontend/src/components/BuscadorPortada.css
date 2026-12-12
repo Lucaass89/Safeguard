@@ -3,7 +3,7 @@
   --bp-rojo: #b42318;
   --bp-amarillo: #9a6400;
   --bp-verde: #13795b;
-  --bp-gris: #52627a;
+  --bp-gris: #475569;
   display: grid;
   gap: 14px;
   width: min(780px, 100%);
@@ -20,7 +20,7 @@ html[data-tema='oscuro'] .bp {
 }
 
 html[data-tema='claro'] .bp {
-  --bp-acento: #2f5fc4;
+  --bp-acento: #1d4ed8;
 }
 
 .bp-barra {
@@ -31,7 +31,7 @@ html[data-tema='claro'] .bp {
   border: 1px solid color-mix(in srgb, var(--bp-acento) 45%, var(--h-linea, var(--sg-line)));
   border-radius: 14px;
   background: var(--h-fondo, var(--sg-bg));
-  box-shadow: 0 1px 2px rgb(15 27 45 / 8%);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 8%);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -39,7 +39,7 @@ html[data-tema='claro'] .bp {
   border-color: var(--bp-acento);
   box-shadow:
     0 0 0 4px color-mix(in srgb, var(--bp-acento) 22%, transparent),
-    0 1px 2px rgb(15 27 45 / 8%);
+    0 1px 2px rgb(15 23 42 / 8%);
 }
 
 .bp .bp-barra input {

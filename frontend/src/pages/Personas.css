@@ -6,7 +6,7 @@
 .pe {
   --pe-acento: #60a5fa;
   --pe-boton: #3b82f6;
-  --pe-hero: #0d1830;
+  --pe-hero: #10233f;
   --pe-verde: #34d399;
   --pe-amarillo: #fbbf24;
   --pe-rojo: #f87171;
@@ -14,9 +14,9 @@
 }
 
 html[data-tema='claro'] .pe {
-  --pe-acento: #2f5fc4;
-  --pe-boton: #2f5fc4;
-  --pe-hero: #e9ecf1;
+  --pe-acento: #1d4ed8;
+  --pe-boton: #1d4ed8;
+  --pe-hero: #f1f5f9;
   --pe-verde: #13795b;
   --pe-amarillo: #9a6400;
   --pe-rojo: #b42318;
@@ -145,7 +145,7 @@ html[data-tema='claro'] .pe {
 }
 
 html[data-tema='oscuro'] .pe-color-simbolo {
-  color: #0a1328;
+  color: #0b192e;
 }
 
 .sg-landing .pe .pe-color h3 {
@@ -352,4 +352,9 @@ html[data-tema='oscuro'] .pe-color-simbolo {
   .sg-landing .pe .pe-ademas {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.pe-revisar {
+  max-width: 760px;
+  scroll-margin-top: 96px;
 }

@@ -4,15 +4,15 @@
 
 .sg-landing .panel-lienzo .perfil-web {
   --pw-acento: #60a5fa;
-  --pw-hero: #0d1830;
+  --pw-hero: #10233f;
   --pw-verde: #34d399;
   --pw-ambar: #fbbf24;
   max-width: none;
 }
 
 html[data-tema='claro'] .sg-landing .panel-lienzo .perfil-web {
-  --pw-acento: #2f5fc4;
-  --pw-hero: #e9ecf1;
+  --pw-acento: #1d4ed8;
+  --pw-hero: #f1f5f9;
   --pw-verde: #13795b;
   --pw-ambar: #9a6400;
 }
@@ -142,7 +142,7 @@ html[data-tema] body .sg-landing .panel-lienzo .perfil-web :is(.panel-boton, .pa
 }
 
 html[data-tema='oscuro'] body .sg-landing .panel-lienzo .perfil-web :is(.panel-boton, .panel-plan-accion) {
-  color: #0a1328;
+  color: #0b192e;
 }
 
 html[data-tema] body .sg-landing .panel-lienzo .perfil-web .panel-campo :is(input, select):not([type='checkbox']):not([type='radio']) {

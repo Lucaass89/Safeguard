@@ -180,7 +180,7 @@
 }
 
 .acceso-boton:hover:not(:disabled) {
-  background: #153f94;
+  background: #1d4ed8;
 }
 
 .acceso-boton:disabled {
@@ -228,16 +228,16 @@
 
 .sg-landing .acceso-caja {
   background: #ffffff;
-  border: 1px solid #dce3ee;
+  border: 1px solid #e2e8f0;
   border-radius: 8px;
-  color: #0f1b2d;
+  color: #0f172a;
 }
 
 .sg-landing .acceso-caja h1 {
   font-family: var(--sg-sans);
   font-size: 40px;
   letter-spacing: -1.4px;
-  color: #0f1b2d;
+  color: #0f172a;
 }
 
 .sg-landing .acceso-texto,
@@ -249,12 +249,12 @@
 
 .sg-landing .boton-google {
   background: #edf1f7;
-  color: #0f1b2d;
-  border-color: #dce3ee;
+  color: #0f172a;
+  border-color: #e2e8f0;
 }
 
 .sg-landing .boton-google:hover {
-  background: #f5f7fb;
+  background: #f1f5f9;
   border-color: #c9d4e4;
 }
 
@@ -264,30 +264,30 @@
 }
 
 .sg-landing .acceso-pestanas {
-  background: #f5f7fb;
+  background: #f1f5f9;
 }
 
 .sg-landing .acceso-pestanas button {
-  color: #52627a;
+  color: #475569;
 }
 
 .sg-landing .acceso-pestanas button.activa {
   background: #ffffff;
-  color: #0f1b2d;
+  color: #0f172a;
 }
 
 .sg-landing .acceso-form input {
   background: #edf1f7;
-  color: #0f1b2d;
-  border-color: #dce3ee;
+  color: #0f172a;
+  border-color: #e2e8f0;
 }
 
 .sg-landing .acceso-form input:focus {
-  border-color: #1a52be;
+  border-color: #2563eb;
 }
 
 .sg-landing .acceso-boton {
-  background: #1a52be;
+  background: #2563eb;
   color: #ffffff;
   font-weight: 700;
 }
@@ -304,8 +304,8 @@
 
 .sg-landing .acceso-aviso {
   background: #edf1f7;
-  color: #0f1b2d;
-  border-color: #dce3ee;
+  color: #0f172a;
+  border-color: #e2e8f0;
 }
 
 @media (max-width: 700px) {
@@ -321,63 +321,63 @@
 }
 
 html[data-tema='claro'] .acceso-boton:hover:not(:disabled) {
-  background: #2f5552;
+  background: #1e40af;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-caja {
-  background: #fdf6ef;
-  border: 1px solid #dec5af;
-  color: #3a2a1c;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #0f172a;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-caja h1 {
-  color: #3a2a1c;
+  color: #0f172a;
 }
 
 html[data-tema='claro'] .sg-landing .boton-google:hover {
-  background: #faeee2;
-  border-color: #dec5af;
+  background: #f8fafc;
+  border-color: #e2e8f0;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-pestanas {
-  background: #faeee2;
+  background: #f8fafc;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-pestanas button {
-  color: #6e5843;
+  color: #475569;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-pestanas button.activa {
-  background: #fdf6ef;
-  color: #3a2a1c;
+  background: #ffffff;
+  color: #0f172a;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-form input:focus {
-  border-color: #406b68;
+  border-color: #1d4ed8;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-boton {
-  background: #406b68;
+  background: #1d4ed8;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-boton:hover:not(:disabled) {
-  background: #dec5af;
+  background: #e2e8f0;
 }
 
 html[data-tema='claro'] .sg-landing .boton-google {
-  background: #f4e4d5;
-  color: #3a2a1c;
-  border-color: #dec5af;
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #e2e8f0;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-form input {
-  background: #f4e4d5;
-  color: #3a2a1c;
-  border-color: #dec5af;
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #e2e8f0;
 }
 
 html[data-tema='claro'] .sg-landing .acceso-aviso {
-  background: #f4e4d5;
-  color: #3a2a1c;
-  border-color: #dec5af;
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #e2e8f0;
 }

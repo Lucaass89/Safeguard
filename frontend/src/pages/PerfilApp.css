@@ -2,7 +2,7 @@
   --pa-verde: #13795b;
   --pa-amarillo: #9a6400;
   --pa-rojo: #b42318;
-  --pa-hero: linear-gradient(140deg, #0f2350 0%, #13254a 45%, #1a52be 100%);
+  --pa-hero: linear-gradient(140deg, #0f2350 0%, #152d50 45%, #2563eb 100%);
   --pa-hero-texto: #eef3fb;
   --pa-hero-suave: #c3d3f0;
   display: grid;
@@ -21,9 +21,9 @@ html[data-tema='oscuro'] .pa {
 }
 
 html[data-tema='claro'] .pa {
-  --pa-hero: linear-gradient(140deg, #1f3a38 0%, #2f5552 55%, #406b68 100%);
-  --pa-hero-texto: #f2f7f6;
-  --pa-hero-suave: #cfe2df;
+  --pa-hero: linear-gradient(140deg, #1e3a8a 0%, #1e40af 55%, #1d4ed8 100%);
+  --pa-hero-texto: #eff6ff;
+  --pa-hero-suave: #dbeafe;
 }
 
 .pa h1,

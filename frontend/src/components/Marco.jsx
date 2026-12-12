@@ -186,7 +186,7 @@ function Marco({ children, interior = false }) {
     if (!noche) return undefined
     const meta = document.querySelector('meta[name="theme-color"]')
     const previo = meta?.getAttribute('content')
-    meta?.setAttribute('content', '#070d1a')
+    meta?.setAttribute('content', '#071120')
     return () => {
       if (previo) meta?.setAttribute('content', previo)
     }
@@ -296,6 +296,9 @@ function Marco({ children, interior = false }) {
                 ) : (
                   <>
                     <div className="nav-publico">
+                      <Link to="/#enfoque" onClick={cerrarMenu}>
+                        Enfoque
+                      </Link>
                       <Link
                         className={pathname === '/personas' ? 'nav-activa' : undefined}
                         to="/personas"

@@ -47,14 +47,27 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `safelink_listas_clave` del Vault (migración `20261212120000_safelink_listas_externas.sql`); se publica con `verify_jwt` apagado.
   `plataformas.json` de la función es copia de `src/data/plataformas.json` (la prueba falla si difieren). Los dominios de listas
   externas no generan plantillas de PhishGuard. El motivo dice de qué lista sale y la búsqueda prueba con y sin `www.`.
-- **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`): un solo menú (SafeLink, PhishGuard, Precios, Contacto e Ingresar, igual
-  que en `Marco.jsx`). Arriba el buscador `components/BuscadorPortada.jsx`, que da el color al pegar un enlace sin entrar a la
-  cuenta ("Revisar" lleva a `/panel/enlaces?url=…`), con los tres colores en una línea; después "Usalo donde estés" (web, app
-  y Chrome, el archivo de la app sale de `version.json` con `useApk`), las estafas que circulan hoy, "Cómo decidimos el color"
-  (detector propio, la cantidad de marcas de `marcas.json`, los 50.000 sitios de Tranco y OpenPhish cada 6 horas) y la franja
-  de PhishGuard a todo el ancho con los pasos de `pasosCampana.js`. SafeLink en azul y PhishGuard con acento verde gris. El tema oscuro de las páginas públicas y el panel web es el "ejecutivo" de `src/TemaEjecutivo.css` (se carga último en `main.jsx`): fondo `#0B0F19`, superficies `#111827` con borde `rgb(255 255 255 / 8%)`, texto `#F3F4F6` y `#9CA3AF`, SafeLink en índigo `#6366F1` (`#818CF8` en textos), PhishGuard en cian `#06B6D4` sobre `#0D1620`, semáforo `#10B981`, `#EAB308` y `#EF4444`, cabecera con `backdrop-filter: blur(12px)`, botones con transición de 150 ms en borde y brillo, sin sombras pesadas. La letra de todo el sitio es Inter (`--sg-sans` en `index.css`) y los datos técnicos van en JetBrains Mono; la app Android (`AppShell.css`) no usa este tema. En el claro son beige (`#DEC5AF` con brillo `#F0DFCC`) con acento `#2F5552`, y el resto de la página usa `#406B68`. El fondo del tema claro es `#F0DFCC` y los bordes `#DEC5AF`; los botones y acentos del tema claro son verde gris `#406B68` (`#2F5552` al pasar el mouse), sin marrón; la franja de arriba de la app (Inicio y Perfil) es un degradado verde gris de `#1F3A38` a `#406B68`.
-- **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): la página de cómo usar SafeLink a fondo, sin repetir el
-  buscador de la portada. Franja azul con los botones de la app, la extensión y "Revisar algo ahora", qué significa cada color,
+- **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`, prefijo `sgp-`): presenta a SafeGuard como marca madre, sin el buscador de
+  SafeLink. Menú: Enfoque (`/#enfoque`), SafeLink, PhishGuard, Precios y Contacto, con el tema e Ingresar a la derecha (igual que en
+  `Marco.jsx`). Bloques: hero institucional con dos caminos (Para personas → `/personas`, Para organizaciones → `/empresas`), "Para
+  quién es" (dos bloques abiertos y asimétricos), "Nuestro enfoque" (`#enfoque`: tres pilares, las cifras de `marcas.json`, Tranco y
+  OpenPhish, y la nota de qué datos se guardan), "Dos productos" con una vista de ejemplo de cada uno (datos ficticios) y el pie.
+  El buscador sin cuenta (`components/BuscadorPortada.jsx`) y las estafas que circulan hoy (`CarruselEstafas`) están en `/personas`.
+- **Sistema de diseño** (`src/Marca.css`, se carga último en `main.jsx`; desde el 12/12/2026 reemplaza al tema "ejecutivo" y al beige):
+  tokens de tipografía (Inter, JetBrains Mono para datos, cifras con `tabular-nums`), espaciado (`--sg-esp-*`, `--sg-seccion` de 64 a
+  128 px), contenedor de 1200 px, radios (`--sg-radio-sm` 8, `md` 12, `lg` 16, `xl` 24) y la paleta de cada tema, que alimenta las
+  variables viejas (`--sg-bg`, `--sg-surface`, `--pe-*`, `--em-*`, `--c-*`, `--ct-*`). Oscuro: fondo `#071120`, secciones `#0B192E`,
+  superficies `#10233F` (`#152D50` al pasar), divisores `rgb(56 189 248 / 12%)`, texto `#F1F5F9` y `#94A3B8`, primario `#2563EB`
+  (`#3B82F6` al pasar), PhishGuard cian `#06B6D4` con letra oscura. Claro: fondo `#F8FAFC`, secciones `#F1F5F9`, superficies blancas
+  con sombra suave y borde `#E2E8F0`, texto `#0F172A` y `#475569`, primario `#1D4ED8`, PhishGuard `#0E7490` (el `#0891B2` no llega
+  a AA con letra blanca). Semáforo `#10B981`, `#F59E0B`, `#EF4444` para puntos y rellenos; en textos del claro, `#047857`, `#B45309`
+  y `#B91C1C`. Botones: `.sg-boton` (sólido), `.sg-boton-sec` (fondo tintado, sin borde), `.sg-boton-pg` (PhishGuard),
+  `.sg-boton-chico` (filas y listas) y `.sg-enlace`; `.sg-tarjeta` para el único nivel de elevación. La app Android (`AppShell.css`)
+  usa la misma paleta y la misma letra; los colores nativos de `android/app/src/main/res` (pantalla de arranque) siguen siendo los
+  anteriores hasta la próxima versión.
+- **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): la página de cómo usar SafeLink a fondo. Franja azul con los
+  botones de la app, la extensión y "Revisar algo ahora" (`#revisar`, el buscador sin cuenta), qué significa cada color, las estafas
+  que circulan hoy,
   el recorrido de la app (`PantallasApp` con `conBoton={false}`), la tarjeta de la extensión con su video (`#instalar`), Faro y
   cuidar a un familiar, y la invitación a crear la cuenta. El botón de la app baja el archivo que dice
   `public/app/version.json` (`useApk`, `lib/apk.js`), así que no hay que tocar la página al publicar una versión.
@@ -85,7 +98,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     En la web, `/panel` abre según el rol (`fasePanel` en `lib/inicioPanel.js`): quien administra entra directo a PhishGuard
     y quien no, directo a SafeLink a pantalla completa, con un enlace chico abajo a `/empresas` ("¿Sos de sistemas en tu
     empresa?"). Quien administra puede pasar a la pantalla partida de `components/ElegirApp.jsx` con "Elegir otra aplicación": oscura con
-    un brillo azul (SafeLink) y verde gris sobre petróleo (PhishGuard), y en el tema claro SafeLink en gris claro y PhishGuard en beige, a todo el ancho, con un dato real de cada una (`lib/elegirApp.js`). PhishGuard abre `components/PhishGuardWeb.jsx`: franja con el nombre de la organización, la frase de la última
+    un brillo azul (SafeLink) y cian (PhishGuard) con los colores de `Marca.css`, a todo el ancho, con un dato real de cada una (`lib/elegirApp.js`). PhishGuard abre `components/PhishGuardWeb.jsx`: franja con el nombre de la organización, la frase de la última
     campaña, el anillo con el % que tocó el enlace contra la anterior, "Para hacer hoy" (hasta tres pendientes de
     `pendientesPhishguard`: cargar el equipo, la primera campaña, quienes cayeron y no terminaron la explicación, un mes sin
     simulaciones y los lugares del plan), los cuatro pasos del plan, la última campaña en barras,

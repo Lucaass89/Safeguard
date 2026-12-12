@@ -1,6 +1,6 @@
 .ae-bloque {
-  --ae-acento: #8cbcb6;
-  --ae-acento-2: #6a9e98;
+  --ae-acento: #22d3ee;
+  --ae-acento-2: #0891b2;
   --ae-verde: #34d399;
   --ae-gris: #8e9db8;
   display: grid;
@@ -15,8 +15,8 @@
 }
 
 html[data-tema='claro'] .ae-bloque {
-  --ae-acento: #406b68;
-  --ae-acento-2: #2f5552;
+  --ae-acento: #1d4ed8;
+  --ae-acento-2: #1e40af;
   --ae-verde: #13795b;
   --ae-gris: #7a6553;
 }
@@ -401,8 +401,8 @@ html[data-tema] body .panel-lienzo .ae-buscar input:not([type='checkbox']):not([
 
 @media print {
   .ae-bloque {
-    --ae-acento: #406b68;
-    --ae-acento-2: #2f5552;
+    --ae-acento: #1d4ed8;
+    --ae-acento-2: #1e40af;
     --ae-verde: #13795b;
     gap: 14px;
   }
@@ -426,7 +426,7 @@ html[data-tema] body .panel-lienzo .ae-buscar input:not([type='checkbox']):not([
   .ae-bloque .ae-cifras strong,
   .ae-bloque .ae-etiqueta,
   .ae-bloque .ae-pastilla-rojo {
-    color: #2f5552 !important;
+    color: #1e40af !important;
   }
 
   .ae-bloque .ae-cifra-verde strong,

@@ -3,17 +3,17 @@
 }
 
 .sg-landing .panel-empresas:has(> .pgc-hero) {
-  --pgc-acento: #8cbcb6;
-  --pgc-acento-2: #6a9e98;
-  --pgc-hero: #003142;
-  --pgc-tinta-boton: #00222e;
+  --pgc-acento: #22d3ee;
+  --pgc-acento-2: #0891b2;
+  --pgc-hero: #0b192e;
+  --pgc-tinta-boton: #071120;
   max-width: none;
 }
 
 html[data-tema='claro'] .sg-landing .panel-empresas:has(> .pgc-hero) {
-  --pgc-acento: #406b68;
-  --pgc-acento-2: #2f5552;
-  --pgc-hero: #dec5af;
+  --pgc-acento: #1d4ed8;
+  --pgc-acento-2: #1e40af;
+  --pgc-hero: #e2e8f0;
   --pgc-tinta-boton: #ffffff;
 }
 
@@ -285,7 +285,7 @@ html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) 
     width: auto;
     margin: 0 0 18px;
     padding: 0 0 14px;
-    border-bottom: 2px solid #406b68;
+    border-bottom: 2px solid #1d4ed8;
     background: none !important;
   }
 
@@ -294,7 +294,7 @@ html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) 
   }
 
   .pgc-eti {
-    color: #2f5552 !important;
+    color: #1e40af !important;
   }
 
   .sg-landing .panel-lienzo .pgc-hero h1 {
@@ -323,7 +323,7 @@ html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) 
   }
 
   html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) .metricas-franja strong {
-    color: #2f5552 !important;
+    color: #1e40af !important;
   }
 
   html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) .metricas-franja span,
@@ -332,7 +332,7 @@ html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) 
   }
 
   html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) .pgc-eti {
-    color: #2f5552 !important;
+    color: #1e40af !important;
   }
 
   .instalar-app {
@@ -358,17 +358,17 @@ html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) 
 }
 
 html[data-tema='claro'] .pgc-hero {
-  --pgc-acento: #2f5552;
-  --pgc-acento-2: #406b68;
+  --pgc-acento: #1e40af;
+  --pgc-acento-2: #1d4ed8;
   --pgc-tinta-boton: #ffffff;
   background:
-    radial-gradient(55% 120% at 85% 100%, #f0dfcc, transparent 70%),
-    #dec5af;
-  --sg-surface: #f0dfcc;
-  --sg-text: #3a2a1c;
-  --sg-muted: #5a4634;
-  --sg-line: #c9a98d;
-  --sg-titulo: #3a2a1c;
-  --sg-cuerpo: #3a2a1c;
+    radial-gradient(55% 120% at 85% 100%, #f1f5f9, transparent 70%),
+    #e2e8f0;
+  --sg-surface: #f1f5f9;
+  --sg-text: #0f172a;
+  --sg-muted: #475569;
+  --sg-line: #cbd5e1;
+  --sg-titulo: #0f172a;
+  --sg-cuerpo: #0f172a;
   color: var(--sg-text);
 }

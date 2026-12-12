@@ -9,7 +9,7 @@ import { seguirSistema } from './lib/tema.js'
 import './TemaOscuro.css'
 import './pages/Noche.css'
 import './Diseno.css'
-import './TemaEjecutivo.css'
+import './Marca.css'
 
 seguirSistema()
 

@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import BuscadorPortada from '../components/BuscadorPortada.jsx'
+import CarruselEstafas from '../components/CarruselEstafas.jsx'
 import Marco from '../components/Marco.jsx'
 import PantallasApp from '../components/PantallasApp.jsx'
 import VideoInstalar from '../components/VideoInstalar.jsx'
@@ -69,7 +71,7 @@ function Personas() {
             <p className="pe-eti">SafeLink · Para vos · Gratis</p>
             <h1 id="pe-titulo">Llevalo en el celular y en Chrome.</h1>
             <p className="pe-sub">
-              El mismo detector de la página de inicio, donde te llegan las cosas: la app lee QR y lo que te comparten por
+              Revisá enlaces, QR, PDF y mensajes antes de abrirlos. Probalo acá abajo sin cuenta, o llevalo donde te llegan las cosas: la app lee QR y lo que te comparten por
               WhatsApp, y la extensión te avisa antes de hacer clic.
             </p>
             <div className="pe-acciones pe-hero-acciones">
@@ -79,9 +81,9 @@ function Personas() {
               <a className="pe-boton-sec" href="#instalar">
                 Instalar la extensión de Chrome
               </a>
-              <Link className="pe-boton-sec" to="/">
+              <a className="pe-boton-sec" href="#revisar">
                 Revisar algo ahora
-              </Link>
+              </a>
             </div>
             <ul className="pe-revisa" aria-label="Qué podés revisar">
               {QUE_REVISA.map((item) => (
@@ -92,6 +94,11 @@ function Personas() {
         </section>
 
         <div className="pe-ancho pe-cuerpo">
+          <section id="revisar" className="pe-revisar" aria-labelledby="pe-revisar-titulo">
+            <h2 id="pe-revisar-titulo">Probalo ahora, sin cuenta</h2>
+            <BuscadorPortada />
+          </section>
+
           <section aria-labelledby="pe-colores">
             <h2 id="pe-colores">Qué significa cada color</h2>
             <div className="pe-colores">
@@ -106,6 +113,10 @@ function Personas() {
               ))}
             </div>
           </section>
+
+          <div className="portada">
+            <CarruselEstafas />
+          </div>
 
           <div className="portada pe-recorrido">
             <PantallasApp conBoton={false} />
