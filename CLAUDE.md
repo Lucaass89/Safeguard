@@ -65,13 +65,14 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `.sg-boton-chico` (filas y listas) y `.sg-enlace`; `.sg-tarjeta` para el único nivel de elevación. La app Android (`AppShell.css`)
   usa la misma paleta y la misma letra; los colores nativos de `android/app/src/main/res` (pantalla de arranque) siguen siendo los
   anteriores hasta la próxima versión.
-- **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): la página de cómo usar SafeLink a fondo. Franja azul con los
-  botones de la app, la extensión y "Revisar algo ahora" (`#revisar`, el buscador sin cuenta), qué significa cada color, las estafas
-  que circulan hoy,
+- **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): la página de cómo usar SafeLink a fondo, en secciones abiertas
+  a todo el ancho (`pe-seccion`, alternando fondo). Hero con los botones de la app y la extensión y, al lado, el buscador sin cuenta
+  (`#revisar`), qué significa cada color, las estafas que circulan hoy,
   el recorrido de la app (`PantallasApp` con `conBoton={false}`), la tarjeta de la extensión con su video (`#instalar`), Faro y
   cuidar a un familiar, y la invitación a crear la cuenta. El botón de la app baja el archivo que dice
   `public/app/version.json` (`useApk`, `lib/apk.js`), así que no hay que tocar la página al publicar una versión.
-- **Empresas** (`/empresas`, `pages/Empresas.jsx`, `Empresas.css`): franja de PhishGuard con un ejemplo del tablero (datos ficticios),
+- **Empresas** (`/empresas`, `pages/Empresas.jsx`, `Empresas.css`): secciones abiertas a todo el ancho (`em-seccion`), con botones
+  `sg-boton-pg`. Hero de PhishGuard con un ejemplo del tablero (datos ficticios),
   los pasos de una campaña (`pasosCampana.js`), los tramos al lado de la calculadora `ElegirPersonas`
   (el botón lleva a `/adquirir?personas=…`), el video "Mirá cómo se usa" (`components/VideoPhishGuard.jsx`,
   `public/capturas/phishguard-{claro,oscuro}.mp4`, capítulos en `lib/videoPhishguard.js` y segundos en `data/videoPhishguard.json`;

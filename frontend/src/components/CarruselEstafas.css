@@ -157,11 +157,11 @@ html[data-tema='claro'] .carrusel {
   flex-direction: column;
   gap: 16px;
   min-width: 0;
-  padding: 24px;
-  border: 1px solid var(--c-linea);
-  border-radius: 18px;
-  background: var(--c-papel);
-  box-shadow: 0 24px 48px -36px rgb(7 17 32 / 70%);
+  padding: 28px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--sg-brillo-sup, none), var(--c-papel);
+  box-shadow: var(--sg-sombra, 0 24px 48px -36px rgb(7 17 32 / 70%));
   color: var(--c-tinta);
   scroll-snap-align: start;
 }
@@ -199,7 +199,7 @@ html[data-tema='claro'] .carrusel {
 }
 
 .carrusel-mensaje {
-  border: 1px solid var(--c-linea);
+  border: 0;
   border-radius: 14px;
   background: var(--c-campo);
   font-size: 15px;
@@ -274,8 +274,9 @@ html[data-tema='claro'] .carrusel {
 
 .carrusel-veredicto {
   padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--luz) 35%, transparent);
-  border-radius: 14px;
+  border: 0;
+  border-left: 3px solid var(--luz);
+  border-radius: 6px 14px 14px 6px;
   background: color-mix(in srgb, var(--luz) 10%, var(--c-papel));
 }
 

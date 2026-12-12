@@ -115,19 +115,20 @@ function Empresas() {
     <Marco interior>
       <div className="em">
         <section className="em-hero" aria-labelledby="em-titulo">
+          <div className="em-hero-brillo" aria-hidden="true" />
           <div className="em-ancho em-hero-cuerpo">
             <div>
               <p className="em-eti">PhishGuard · Para empresas e instituciones</p>
-              <h1 id="em-titulo">Que tu equipo aprenda a reconocer la estafa antes de que llegue la de verdad.</h1>
+              <h1 id="em-titulo">Que tu equipo reconozca la estafa antes de que llegue la de verdad.</h1>
               <p className="em-sub">
                 Le mandás a tu equipo un mensaje de phishing simulado. Si alguien cae, ve en el momento por qué era
                 riesgoso, y vos ves en el tablero quién necesita reforzar. Sin sanciones.
               </p>
               <div className="em-acciones">
-                <Link className="em-boton" to={destino}>
+                <Link className="sg-boton sg-boton-pg" to={destino}>
                   Adquirir PhishGuard
                 </Link>
-                <a className="em-boton-sec" href="#precios">
+                <a className="sg-boton-sec" href="#precios">
                   Ver precios
                 </a>
               </div>
@@ -141,9 +142,12 @@ function Empresas() {
           </div>
         </section>
 
-        <div className="em-ancho em-cuerpo">
-          <section aria-labelledby="em-pasos">
-            <h2 id="em-pasos">Cómo funciona una campaña</h2>
+        <section className="em-seccion" aria-labelledby="em-pasos">
+          <div className="em-ancho">
+            <p className="em-eti">Cómo funciona</p>
+            <h2 id="em-pasos" className="em-titulo">
+              Una campaña, cuatro pasos
+            </h2>
             <ol className="em-pasos">
               {pasosCampana.map((paso, i) => (
                 <li key={paso.titulo}>
@@ -153,12 +157,16 @@ function Empresas() {
                 </li>
               ))}
             </ol>
-          </section>
+          </div>
+        </section>
 
-          <section id="precios" className="em-precios" aria-labelledby="em-precios-titulo">
+        <section id="precios" className="em-seccion em-seccion-alterna" aria-labelledby="em-precios-titulo">
+          <div className="em-ancho em-precios">
             <div className="em-precios-texto">
               <p className="em-eti">Precio</p>
-              <h2 id="em-precios-titulo">Pagás por persona, por mes</h2>
+              <h2 id="em-precios-titulo" className="em-titulo">
+                Pagás por persona, por mes
+              </h2>
               <p>
                 Todas las personas pagan la tarifa del tramo en el que cae tu organización, con un mínimo de {formatoUsd(MINIMO_USD)} por
                 mes. El plan cubre la cantidad que elegís, con un margen del 10 %.
@@ -167,7 +175,7 @@ function Empresas() {
                 {RANGOS.map((rango, i) => (
                   <li key={rango} className={precio?.tramo === TRAMOS[i] ? 'em-tramo-activo' : undefined}>
                     <span>{rango} personas</span>
-                    <strong>
+                    <strong className="sg-cifra">
                       <small>USD</small> {formatoTarifa(TRAMOS[i].centavos)}
                     </strong>
                   </li>
@@ -180,26 +188,36 @@ function Empresas() {
                 Mercado Pago cobra en pesos el primer mes, en un pago único. Con ese pago se activa PhishGuard en tu
                 cuenta.
               </p>
-              <Link className="em-boton" to={destino}>
+              <Link className="sg-boton sg-boton-pg em-calculadora-boton" to={destino}>
                 Adquirir PhishGuard
               </Link>
               <p className="em-terminos">
                 Al adquirirlo aceptás los <Link to="/terminos">términos y condiciones de servicio</Link>.
               </p>
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section aria-labelledby="em-video">
-            <h2 id="em-video">Mirá cómo se usa</h2>
+        <section className="em-seccion" aria-labelledby="em-video">
+          <div className="em-ancho">
+            <p className="em-eti">Recorrido</p>
+            <h2 id="em-video" className="em-titulo">
+              Mirá cómo se usa
+            </h2>
             <p className="em-video-texto">
               Un recorrido por el panel con una empresa y datos de ejemplo: armás una campaña, ves lo que le aparece a
               quien toca el enlace y cómo queda el tablero.
             </p>
             <VideoPhishGuard />
-          </section>
+          </div>
+        </section>
 
-          <section aria-labelledby="em-incluye">
-            <h2 id="em-incluye">Qué tenés en el panel</h2>
+        <section className="em-seccion em-seccion-alterna" aria-labelledby="em-incluye">
+          <div className="em-ancho">
+            <p className="em-eti">Incluido</p>
+            <h2 id="em-incluye" className="em-titulo">
+              Qué tenés en el panel
+            </h2>
             <div className="em-incluye">
               {incluye.map(([icono, titulo, texto]) => (
                 <article key={titulo} className="em-item">
@@ -211,10 +229,17 @@ function Empresas() {
                 </article>
               ))}
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section aria-labelledby="em-preguntas">
-            <h2 id="em-preguntas">Preguntas frecuentes</h2>
+        <section className="em-seccion" aria-labelledby="em-preguntas">
+          <div className="em-ancho em-faq">
+            <div>
+              <p className="em-eti">Preguntas</p>
+              <h2 id="em-preguntas" className="em-titulo">
+                Preguntas frecuentes
+              </h2>
+            </div>
             <div className="em-preguntas">
               {preguntas.map(([pregunta, respuesta]) => (
                 <details key={pregunta}>
@@ -223,21 +248,23 @@ function Empresas() {
                 </details>
               ))}
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section className="em-cierre" aria-labelledby="em-cierre-titulo">
+        <section className="em-cierre" aria-labelledby="em-cierre-titulo">
+          <div className="em-ancho em-cierre-centro">
             <h2 id="em-cierre-titulo">¿Tenés dudas antes de empezar?</h2>
             <p>Contanos cuántas personas son y cómo se comunican, y te ayudamos a armar la primera campaña.</p>
-            <div className="em-acciones em-acciones-centro">
-              <Link className="em-boton" to={destino}>
+            <div className="em-acciones">
+              <Link className="sg-boton sg-boton-pg" to={destino}>
                 Adquirir PhishGuard
               </Link>
-              <Link className="em-boton-sec" to="/contacto">
+              <Link className="sg-boton-sec" to="/contacto">
                 Escribinos
               </Link>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
     </Marco>
   )

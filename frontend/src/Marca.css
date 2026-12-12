@@ -380,17 +380,17 @@ html[data-tema] body :is(
   transform: none;
 }
 
-html[data-tema] body .sg-boton.sg-boton-pg {
+html[data-tema] body .sg-boton.sg-boton-pg.sg-boton-pg.sg-boton-pg {
   background: var(--sg-phishguard);
   color: var(--sg-phishguard-tinta);
 }
 
-html[data-tema] body .sg-boton.sg-boton-pg:hover:not(:disabled) {
+html[data-tema] body .sg-boton.sg-boton-pg.sg-boton-pg.sg-boton-pg:hover:not(:disabled) {
   background: var(--sg-phishguard-hover);
   box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--sg-phishguard) 80%, transparent);
 }
 
-html[data-tema] body .sg-boton.sg-boton-chico {
+html[data-tema] body .sg-boton.sg-boton-chico.sg-boton-chico.sg-boton-chico {
   min-height: 36px;
   padding: 0 14px;
   border-radius: var(--sg-radio-sm);
@@ -494,4 +494,15 @@ html[data-tema] body .tema-icono svg {
   html[data-tema] body .tema-icono.tema-animado .tema-glifo {
     transition: opacity 200ms ease-out, transform 200ms ease-out;
   }
+}
+
+html[data-tema] body .portada {
+  --h-fondo: var(--sg-elevado);
+  --h-gris: var(--sg-canvas-2);
+  --h-linea: var(--sg-divisor);
+  --h-tinta: var(--sg-tinta);
+  --h-suave: var(--sg-tinta-2);
+  --h-verde: var(--sg-enlace);
+  --h-oscuro-texto: var(--sg-tinta);
+  --sg-sombra-caja: var(--sg-sombra);
 }
