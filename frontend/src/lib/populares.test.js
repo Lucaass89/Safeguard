@@ -52,6 +52,22 @@ test('en un sitio popular no cuentan las señales chicas', () => {
   assert.ok(conPuesto.motivos.some((motivo) => motivo.includes('puesto 120')))
 })
 
+test('en un sitio popular, las señales chicas que no cuentan no aparecen entre los motivos pero quedan en el desglose', () => {
+  const conPuesto = combinarConEnriquecimiento(analizar(nota), respuesta(nota, { puesto_popular: 120 }))
+  assert.ok(!conPuesto.motivos.some((motivo) => motivo.startsWith('El texto de la página pide')))
+  assert.ok(!conPuesto.motivos.some((motivo) => motivo.startsWith('El certificado del sitio')))
+  assert.deepEqual(conPuesto.motivos, [frasePopular('clarin.com', 120)])
+  const pideDatos = conPuesto.senales.find((senal) => senal.id === 'pide_datos')
+  assert.equal(pideDatos.puntos, 0)
+})
+
+test('en un sitio popular, el motivo de una señal media se sigue mostrando', () => {
+  const url = 'https://www.clarin.com/'
+  const final = combinarConEnriquecimiento(analizar(url), respuesta(url, { puesto_popular: 120, script_otro: 'robo.xyz' }))
+  assert.ok(final.motivos.some((motivo) => motivo.startsWith('Un script de la página abre robo.xyz')))
+  assert.ok(!final.motivos.some((motivo) => motivo.startsWith('El texto de la página pide')))
+})
+
 test('en un sitio popular las señales medias y fuertes se siguen contando', () => {
   const url = 'https://www.clarin.com/'
   const final = combinarConEnriquecimiento(analizar(url), respuesta(url, { puesto_popular: 120, formulario_otro: 'robo.xyz' }))

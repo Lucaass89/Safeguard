@@ -24598,6 +24598,8 @@ function combinarConEnriquecimiento(local, extra) {
 			...senal,
 			puntos: 0
 		} : senal);
+		const textosChicos = new Set(chicas.map((senal) => senal.texto));
+		actual.motivos = actual.motivos.filter((motivo) => !textosChicos.has(motivo));
 		actual.motivos.push(frasePopular(dominioFinal, puesto));
 		actual.puestoPopular = puesto;
 	}

@@ -1124,6 +1124,8 @@ export function combinarConEnriquecimiento(local, extra) {
     const chicas = actual.senales.filter((senal) => senal.puntos > 0 && senal.fuerza === 'debil')
     puntos = Math.max(0, puntos - chicas.reduce((total, senal) => total + senal.puntos, 0))
     actual.senales = actual.senales.map((senal) => (chicas.includes(senal) ? { ...senal, puntos: 0 } : senal))
+    const textosChicos = new Set(chicas.map((senal) => senal.texto))
+    actual.motivos = actual.motivos.filter((motivo) => !textosChicos.has(motivo))
     actual.motivos.push(frasePopular(dominioFinal, puesto))
     actual.puestoPopular = puesto
   }
