@@ -297,20 +297,35 @@ function Marco({ children, interior = false }) {
                   <>
                     <div className="nav-publico">
                       <Link
-                        className={pathname === '/empresas' ? 'nav-activa' : undefined}
-                        to="/empresas"
-                        aria-current={pathname === '/empresas' ? 'page' : undefined}
-                        onClick={cerrarMenu}
-                      >
-                        PhishGuard
-                      </Link>
-                      <Link
                         className={pathname === '/personas' ? 'nav-activa' : undefined}
                         to="/personas"
                         aria-current={pathname === '/personas' ? 'page' : undefined}
                         onClick={cerrarMenu}
                       >
                         SafeLink
+                      </Link>
+                      <Link
+                        className={pathname === '/empresas' && hash !== '#precios' ? 'nav-activa' : undefined}
+                        to="/empresas"
+                        aria-current={pathname === '/empresas' && hash !== '#precios' ? 'page' : undefined}
+                        onClick={cerrarMenu}
+                      >
+                        PhishGuard
+                      </Link>
+                      <Link
+                        className={pathname === '/empresas' && hash === '#precios' ? 'nav-activa' : undefined}
+                        to="/empresas#precios"
+                        onClick={cerrarMenu}
+                      >
+                        Precios
+                      </Link>
+                      <Link
+                        className={pathname === '/contacto' ? 'nav-activa' : undefined}
+                        to="/contacto"
+                        aria-current={pathname === '/contacto' ? 'page' : undefined}
+                        onClick={cerrarMenu}
+                      >
+                        Contacto
                       </Link>
                     </div>
                     <Link className="nav-cta" to="/ingresar" onClick={cerrarMenu}>
