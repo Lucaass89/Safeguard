@@ -45,7 +45,7 @@ html[data-tema='claro'] .lg {
   max-width: 18ch;
   margin: 12px 0 14px;
   color: var(--sg-text);
-  font: 700 clamp(34px, 4.4vw, 54px) / 1.05 Archivo, var(--sg-sans);
+  font: 700 clamp(34px, 4.4vw, 54px) / 1.05 var(--sg-sans);
   font-stretch: 112%;
   letter-spacing: -0.02em;
 }
@@ -186,7 +186,7 @@ html[data-tema='claro'] .lg {
 .sg-landing .lg h2 {
   margin: 0 0 14px;
   color: var(--sg-text);
-  font: 700 clamp(22px, 2.4vw, 26px) / 1.2 Archivo, var(--sg-sans);
+  font: 700 clamp(22px, 2.4vw, 26px) / 1.2 var(--sg-sans);
   letter-spacing: -0.02em;
 }
 
@@ -248,7 +248,7 @@ html[data-tema='claro'] .lg {
 
 .lg-numero {
   color: var(--lg-acento);
-  font: 800 22px/1.25 Archivo, var(--sg-sans);
+  font: 800 22px/1.25 var(--sg-sans);
   letter-spacing: -0.02em;
 }
 

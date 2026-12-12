@@ -66,7 +66,7 @@ html[data-tema='claro'] .em-hero {
   max-width: 18ch;
   margin: 14px 0 18px;
   color: var(--sg-text);
-  font: 700 clamp(36px, 4.4vw, 58px) / 1.05 Archivo, var(--sg-sans);
+  font: 700 clamp(36px, 4.4vw, 58px) / 1.05 var(--sg-sans);
   font-stretch: 112%;
   letter-spacing: -0.02em;
 }
@@ -160,7 +160,7 @@ html[data-tema='claro'] .em-hero {
 .sg-landing .em .em-ejemplo h2 {
   margin: 4px 0 18px;
   color: var(--sg-text);
-  font: 700 20px/1.25 Archivo, var(--sg-sans);
+  font: 700 20px/1.25 var(--sg-sans);
 }
 
 .em-ejemplo-anillo {
@@ -192,7 +192,7 @@ html[data-tema='claro'] .em-hero {
 }
 
 .em-ejemplo-anillo strong {
-  font: 800 30px/1 Archivo, var(--sg-sans);
+  font: 800 30px/1 var(--sg-sans);
 }
 
 .em-ejemplo-anillo span {
@@ -264,7 +264,7 @@ html[data-tema='claro'] .em-hero .em-ejemplo-anillo .em-ejemplo-mejora {
 .sg-landing .em-cuerpo h2 {
   margin: 0 0 22px;
   color: var(--sg-text);
-  font: 700 clamp(26px, 3vw, 36px) / 1.15 Archivo, var(--sg-sans);
+  font: 700 clamp(26px, 3vw, 36px) / 1.15 var(--sg-sans);
   letter-spacing: -0.03em;
 }
 
@@ -323,7 +323,7 @@ html[data-tema='claro'] .em-hero .em-ejemplo-anillo .em-ejemplo-mejora {
 .sg-landing .em :is(.em-pasos, .em-incluye) h3 {
   margin: 14px 0 6px;
   color: var(--sg-text);
-  font: 700 18px/1.25 Archivo, var(--sg-sans);
+  font: 700 18px/1.25 var(--sg-sans);
 }
 
 .em :is(.em-pasos, .em-incluye) p {
@@ -410,7 +410,7 @@ html[data-tema='claro'] .em-hero .em-ejemplo-anillo .em-ejemplo-mejora {
 }
 
 .em-tramos strong {
-  font: 800 22px/1 Archivo, var(--sg-sans);
+  font: 800 22px/1 var(--sg-sans);
 }
 
 .em-tramos small {

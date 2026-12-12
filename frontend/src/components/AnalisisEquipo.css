@@ -52,7 +52,7 @@ html[data-tema='claro'] .ae-bloque {
 
 .ae-bloque .ae-cifras strong {
   color: var(--sg-text);
-  font: 700 34px/1.05 Archivo, var(--sg-sans);
+  font: 700 34px/1.05 var(--sg-sans);
   letter-spacing: -0.03em;
 }
 
@@ -92,7 +92,7 @@ html[data-tema='claro'] .ae-bloque {
 .ae-bloque .ae-tarjeta h2 {
   margin: 0 0 14px;
   color: var(--sg-text);
-  font: 700 18px/1.3 Archivo, var(--sg-sans);
+  font: 700 18px/1.3 var(--sg-sans);
 }
 
 .ae-nota {

@@ -684,7 +684,7 @@ html[data-tema] body .portada .portada-hero-buscador {
 .portada .portada-hero-buscador h1 {
   max-width: 20ch;
   margin: 12px auto 18px;
-  font: 700 clamp(38px, 5vw, 64px) / 1.04 Archivo, var(--sg-sans);
+  font: 700 clamp(38px, 5vw, 64px) / 1.04 var(--sg-sans);
   font-stretch: 112%;
   letter-spacing: -0.02em;
 }
@@ -756,7 +756,7 @@ html[data-tema] body .portada .portada-hero-buscador {
 .portada .portada-camino strong {
   margin: 8px 0 12px;
   color: var(--h-tinta);
-  font: 700 clamp(34px, 3.8vw, 48px) / 1 Archivo, var(--sg-sans);
+  font: 700 clamp(34px, 3.8vw, 48px) / 1 var(--sg-sans);
   font-stretch: 112%;
   letter-spacing: -0.02em;
 }
