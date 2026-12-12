@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
 import Logo from '../components/Logo.jsx'
-import TemaControl from '../components/TemaControl.jsx'
+import Cabecera from '../components/Cabecera.jsx'
 import { useSesion } from '../lib/useSesion.js'
 import { formatoUsd, TRAMOS } from '../lib/precioPhishguard.js'
 import marcas from '../data/marcas.json'
@@ -68,9 +68,6 @@ const EJEMPLO_AREAS = [
 function Landing() {
   const { sesion } = useSesion()
   const { hash } = useLocation()
-  const cabecera = useRef(null)
-  const [menu, setMenu] = useState(false)
-  const [baja, setBaja] = useState(false)
   const destino = sesion ? '/panel' : '/ingresar'
   const etiqueta = sesion ? 'Mi panel' : 'Ingresar'
 
@@ -96,73 +93,20 @@ function Landing() {
     if (id) document.getElementById(id)?.scrollIntoView()
   }, [hash])
 
-  useEffect(() => {
-    function alBajar() {
-      setBaja(window.scrollY > 8)
-    }
-    alBajar()
-    window.addEventListener('scroll', alBajar, { passive: true })
-    return () => window.removeEventListener('scroll', alBajar)
-  }, [])
-
-  useEffect(() => {
-    function afuera(evento) {
-      if (cabecera.current?.contains(evento.target)) return
-      setMenu(false)
-    }
-    function alTecla(evento) {
-      if (evento.key === 'Escape') setMenu(false)
-    }
-    document.addEventListener('mousedown', afuera)
-    window.addEventListener('keydown', alTecla)
-    return () => {
-      document.removeEventListener('mousedown', afuera)
-      window.removeEventListener('keydown', alTecla)
-    }
-  }, [])
-
-  function cerrar() {
-    setMenu(false)
-  }
 
   return (
     <div className="sgp">
-      <header ref={cabecera} className={baja ? 'portada-cabecera portada-cabecera-baja sgp-cabecera' : 'portada-cabecera sgp-cabecera'}>
-        <div className="sgp-ancho sgp-cabecera-fila">
-          <Link className="sgp-marca" to="/" aria-label="SafeGuard, ir al inicio" onClick={cerrar}>
-            <Logo className="sgp-escudo" />
-            <span>SafeGuard</span>
-          </Link>
-          <nav className={menu ? 'sgp-nav sgp-nav-abierta' : 'sgp-nav'} id="nav-principal" aria-label="Secciones">
-            <a href="#enfoque" onClick={cerrar}>Enfoque</a>
-            <Link to="/personas" onClick={cerrar}>SafeLink</Link>
-            <Link to="/empresas" onClick={cerrar}>PhishGuard</Link>
-            <Link to="/empresas#precios" onClick={cerrar}>Precios</Link>
-            <Link to="/contacto" onClick={cerrar}>Contacto</Link>
-            <Link className="sg-boton sgp-nav-ingresar" to={destino} onClick={cerrar}>
-              {etiqueta}
+      <Cabecera
+        publico
+        conSesion={Boolean(sesion)}
+        cuenta={
+          sesion ? (
+            <Link className="sg-boton sg-boton-chico" to="/panel">
+              Mi panel
             </Link>
-          </nav>
-          <div className="sgp-acciones">
-            <TemaControl icono />
-            <Link className="sg-boton sg-boton-chico sgp-ingresar" to={destino}>
-              {etiqueta}
-            </Link>
-            <button
-              type="button"
-              className="sgp-hamburguesa"
-              aria-label={menu ? 'Cerrar menú' : 'Abrir menú'}
-              aria-expanded={menu}
-              aria-controls="nav-principal"
-              onClick={() => setMenu((abierto) => !abierto)}
-            >
-              <span />
-              <span />
-              <span />
-            </button>
-          </div>
-        </div>
-      </header>
+          ) : null
+        }
+      />
 
       <main>
         <section className="sgp-hero" aria-labelledby="sgp-titulo">
@@ -355,8 +299,8 @@ function Landing() {
       <footer className="sgp-pie">
         <div className="sgp-ancho sgp-pie-grilla">
           <div className="sgp-pie-marca">
-            <Link className="sgp-marca" to="/" aria-label="SafeGuard, ir al inicio">
-              <Logo className="sgp-escudo" />
+            <Link className="cab-marca" to="/" aria-label="SafeGuard, ir al inicio">
+              <Logo className="cab-escudo" />
               <span>SafeGuard</span>
             </Link>
             <p>Prevención de estafas digitales para personas y organizaciones.</p>
@@ -370,7 +314,7 @@ function Landing() {
           </nav>
           <nav aria-label="SafeGuard">
             <h2>SafeGuard</h2>
-            <a href="#enfoque">Enfoque</a>
+            <Link to="/#enfoque">Enfoque</Link>
             <Link to="/contacto">Contacto</Link>
             <Link to={destino}>{etiqueta}</Link>
           </nav>

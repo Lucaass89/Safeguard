@@ -48,8 +48,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `plataformas.json` de la función es copia de `src/data/plataformas.json` (la prueba falla si difieren). Los dominios de listas
   externas no generan plantillas de PhishGuard. El motivo dice de qué lista sale y la búsqueda prueba con y sin `www.`.
 - **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`, prefijo `sgp-`): presenta a SafeGuard como marca madre, sin el buscador de
-  SafeLink. Menú: Enfoque (`/#enfoque`), SafeLink, PhishGuard, Precios y Contacto, con el tema e Ingresar a la derecha (igual que en
-  `Marco.jsx`). Bloques: hero institucional con dos caminos (Para personas → `/personas`, Para organizaciones → `/empresas`), "Para
+  SafeLink. Menú: `components/Cabecera.jsx` (`Cabecera.css`, prefijo `cab-`), la misma que usa
+  `Marco.jsx` en todas las demás páginas: Enfoque (`/#enfoque`), SafeLink, PhishGuard, Precios y Contacto al centro, el tema e
+  Ingresar a la derecha; con sesión, en `Marco` muestra "Panel" y el menú de la cuenta, y en la portada "Mi panel". El pie de
+  `Marco` (`.pie`) está en el mismo CSS. Bloques: hero institucional con dos caminos (Para personas → `/personas`, Para organizaciones → `/empresas`), "Para
   quién es" (dos bloques abiertos y asimétricos), "Nuestro enfoque" (`#enfoque`: tres pilares, las cifras de `marcas.json`, Tranco y
   OpenPhish, y la nota de qué datos se guardan), "Dos productos" con una vista de ejemplo de cada uno (datos ficticios) y el pie.
   El buscador sin cuenta (`components/BuscadorPortada.jsx`) y las estafas que circulan hoy (`CarruselEstafas`) están en `/personas`.
@@ -79,7 +81,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   se graba con `npm run video:phishguard`, ver `scripts/video-phishguard/README.md`, con datos inventados y sin tocar la base;
   si cambian esas pantallas del panel hay que volver a grabarlo), lo que trae el panel, preguntas frecuentes y un cierre con "Escribinos". Si cambian los precios o las
   reglas del plan, revisar también los textos de esta página.
-- **Contacto** (`/contacto`, `pages/Contacto.jsx`, `Contacto.css`): tarjetas de correo y WhatsApp, tres motivos con el mensaje
+- **Ingresar** (`/ingresar`, `pages/Ingresar.jsx`, `Ingresar.css`): a la izquierda qué da la cuenta en SafeLink y PhishGuard
+  (se oculta en el celular) y a la derecha la tarjeta con Google, las pestañas y el formulario.
+- **Contacto** (`/contacto`, `pages/Contacto.jsx`, `Contacto.css`): hero con las tarjetas de correo y WhatsApp al lado, tres motivos con el mensaje
   ya escrito y el aviso de que nunca se piden claves. El correo y el número salen de `CONTACTO` en `lib/contacto.js`: se
   cambian solo ahí. El correo es saafeguardd@gmail.com y `whatsapp` es la lista de los tres números del equipo (el primero es el de los botones de cada motivo); con la lista vacía la página no muestra nada de WhatsApp (`hayWhatsapp`).
 - **Términos** (`/terminos`, `pages/Terminos.jsx`, `Legal.css`): franja con la descarga del convenio

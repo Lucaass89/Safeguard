@@ -7,19 +7,8 @@ import { useAvisoIngreso } from '../lib/useAvisoIngreso.js'
 import { useSesion } from '../lib/useSesion.js'
 import Avatar from './Avatar.jsx'
 import Logo from './Logo.jsx'
-import TemaControl from './TemaControl.jsx'
+import Cabecera from './Cabecera.jsx'
 import '../pages/Landing.css'
-
-function Marca() {
-  return (
-    <span className="brand">
-      <Logo className="brand-mark" />
-      <span>
-        Safe<span>Guard</span>
-      </span>
-    </span>
-  )
-}
 
 function etiquetaRol(rol) {
   if (rol === 'Admin_Principal') return 'Administrador principal'
@@ -163,16 +152,12 @@ function MenuCuenta({ sesion }) {
 }
 
 function Marco({ children, interior = false }) {
-  const [menuAbierto, setMenuAbierto] = useState(false)
   const { pathname, hash } = useLocation()
   const { sesion, cargando } = useSesion()
   const [noche, setNoche] = useState(
     () => document.documentElement.dataset.tema === 'oscuro',
   )
   const conSesion = Boolean(sesion)
-  const enIngreso = pathname === '/ingresar'
-  const navegacion = useRef(null)
-  const hamburguesa = useRef(null)
 
   useEffect(() => {
     function alCambiar() {
@@ -202,161 +187,30 @@ function Marco({ children, interior = false }) {
     window.scrollTo(0, 0)
   }, [pathname, hash])
 
-  useEffect(() => {
-    setMenuAbierto(false)
-  }, [pathname, hash])
-
-  useEffect(() => {
-    if (!menuAbierto) return
-    navegacion.current?.querySelector('a, button')?.focus()
-  }, [menuAbierto])
-
-  useEffect(() => {
-    if (!menuAbierto) return undefined
-
-    function alClick(evento) {
-      if (navegacion.current?.contains(evento.target) || hamburguesa.current?.contains(evento.target)) return
-      setMenuAbierto(false)
-    }
-
-    function alTecla(evento) {
-      if (evento.key !== 'Escape') return
-      setMenuAbierto(false)
-      hamburguesa.current?.focus()
-    }
-
-    document.addEventListener('mousedown', alClick)
-    document.addEventListener('keydown', alTecla)
-    return () => {
-      document.removeEventListener('mousedown', alClick)
-      document.removeEventListener('keydown', alTecla)
-    }
-  }, [menuAbierto])
-
-  function cerrarMenu() {
-    setMenuAbierto(false)
-  }
-
-  function alternarMenu() {
-    setMenuAbierto((abierto) => !abierto)
-  }
-
   return (
     <div className={noche ? 'sg-landing sg-noche' : 'sg-landing'}>
-      <header className="site-header">
-        <div className="container nav-wrap">
-          <div className="nav-inicio">
-            <Link to="/" aria-label="SafeGuard, inicio" onClick={cerrarMenu}>
-              <Marca />
-            </Link>
-            {conSesion && (
-              <Link
-                className={pathname.startsWith('/panel') ? 'nav-panel nav-panel-fijo nav-activa' : 'nav-panel nav-panel-fijo'}
-                to="/panel"
-              >
-                Panel
-              </Link>
-            )}
-          </div>
-          <div className="nav-fin">
-            {!cargando && !enIngreso && (
-              <button
-                ref={hamburguesa}
-                className="menu-toggle"
-                type="button"
-                aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
-                aria-expanded={menuAbierto}
-                aria-controls="main-nav"
-                onClick={alternarMenu}
-              >
-                <span />
-                <span />
-              </button>
-            )}
-            {!cargando && (
-              <nav
-                ref={navegacion}
-                className={
-                  conSesion
-                    ? `main-nav nav-solo-movil${menuAbierto ? ' open' : ''}`
-                    : menuAbierto
-                      ? 'main-nav open'
-                      : 'main-nav'
-                }
-                id="main-nav"
-              >
-                {conSesion ? (
-                  <Link
-                    className={pathname.startsWith('/panel') ? 'nav-panel nav-activa' : 'nav-panel'}
-                    to="/panel"
-                    onClick={cerrarMenu}
-                  >
-                    Panel
-                  </Link>
-                ) : (
-                  <>
-                    <div className="nav-publico">
-                      <Link to="/#enfoque" onClick={cerrarMenu}>
-                        Enfoque
-                      </Link>
-                      <Link
-                        className={pathname === '/personas' ? 'nav-activa' : undefined}
-                        to="/personas"
-                        aria-current={pathname === '/personas' ? 'page' : undefined}
-                        onClick={cerrarMenu}
-                      >
-                        SafeLink
-                      </Link>
-                      <Link
-                        className={pathname === '/empresas' && hash !== '#precios' ? 'nav-activa' : undefined}
-                        to="/empresas"
-                        aria-current={pathname === '/empresas' && hash !== '#precios' ? 'page' : undefined}
-                        onClick={cerrarMenu}
-                      >
-                        PhishGuard
-                      </Link>
-                      <Link
-                        className={pathname === '/empresas' && hash === '#precios' ? 'nav-activa' : undefined}
-                        to="/empresas#precios"
-                        onClick={cerrarMenu}
-                      >
-                        Precios
-                      </Link>
-                      <Link
-                        className={pathname === '/contacto' ? 'nav-activa' : undefined}
-                        to="/contacto"
-                        aria-current={pathname === '/contacto' ? 'page' : undefined}
-                        onClick={cerrarMenu}
-                      >
-                        Contacto
-                      </Link>
-                    </div>
-                    <Link className="nav-cta" to="/ingresar" onClick={cerrarMenu}>
-                      Ingresar <span>→</span>
-                    </Link>
-                  </>
-                )}
-              </nav>
-            )}
-            <TemaControl icono />
-            {conSesion && <MenuCuenta sesion={sesion} />}
-          </div>
-        </div>
-      </header>
+      <Cabecera
+        fija
+        conSesion={conSesion}
+        cargando={cargando}
+        cuenta={conSesion ? <MenuCuenta sesion={sesion} /> : null}
+      />
 
       {interior ? <div className="pagina-interior">{children}</div> : children}
 
-      <footer className="site-footer">
-        <div className="container footer-wrap">
-          <Link to="/" aria-label="SafeGuard, inicio">
-            <Marca />
+      <footer className="pie">
+        <div className="pie-fila">
+          <Link className="cab-marca" to="/" aria-label="SafeGuard, inicio">
+            <Logo className="cab-escudo" />
+            <span>SafeGuard</span>
           </Link>
-          <p>La seguridad empieza con una mejor decisión.</p>
-          <div className="footer-links">
-            <Link to="/terminos">Términos y condiciones</Link>
+          <nav className="pie-enlaces" aria-label="Pie">
+            <Link to="/personas">SafeLink</Link>
+            <Link to="/empresas">PhishGuard</Link>
+            <Link to="/terminos">Términos</Link>
             <Link to="/privacidad">Privacidad</Link>
             <Link to="/contacto">Contacto</Link>
-          </div>
+          </nav>
           <small>© 2026 SafeGuard</small>
         </div>
       </footer>

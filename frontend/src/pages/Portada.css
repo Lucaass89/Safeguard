@@ -34,88 +34,6 @@
   transform: translateX(3px);
 }
 
-.sgp-cabecera {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-}
-
-.sgp-cabecera-fila {
-  display: flex;
-  align-items: center;
-  gap: var(--sg-esp-8);
-  height: 72px;
-}
-
-.sgp-marca {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--sg-tinta);
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.sgp-escudo {
-  width: 30px;
-  height: 30px;
-}
-
-.sgp-nav {
-  display: flex;
-  flex: 1;
-  justify-content: center;
-  gap: var(--sg-esp-1);
-}
-
-.sgp-nav a:not(.sg-boton) {
-  padding: 8px 14px;
-  border-radius: var(--sg-radio-sm);
-  color: var(--sg-tinta-2);
-  font-size: var(--sg-texto-sm);
-  font-weight: 500;
-  transition: color var(--sg-ease), background-color var(--sg-ease);
-}
-
-.sgp-nav a:not(.sg-boton):hover {
-  background: var(--sg-boton-sec-fondo);
-  color: var(--sg-tinta);
-}
-
-html[data-tema] body .sgp .sgp-nav .sgp-nav-ingresar.sg-boton {
-  display: none;
-}
-
-.sgp-acciones {
-  display: flex;
-  align-items: center;
-  gap: var(--sg-esp-3);
-}
-
-.sgp-hamburguesa {
-  display: none;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--sg-radio-sm);
-  background: var(--sg-boton-sec-fondo);
-  cursor: pointer;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-
-.sgp-hamburguesa span {
-  display: block;
-  width: 18px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--sg-tinta);
-}
-
 .sgp-eti {
   margin-bottom: var(--sg-esp-4);
   color: var(--sg-tinta-2);
@@ -667,46 +585,6 @@ html[data-tema='claro'] .sgp-pie-final {
   }
 }
 
-@media (max-width: 860px) {
-  .sgp-hamburguesa {
-    display: inline-flex;
-  }
-
-  html[data-tema] body .sgp .sgp-acciones .sgp-ingresar.sg-boton {
-    display: none;
-  }
-
-  .sgp-acciones {
-    margin-left: auto;
-  }
-
-  .sgp-nav {
-    position: absolute;
-    top: 72px;
-    left: 0;
-    right: 0;
-    display: none;
-    flex-direction: column;
-    gap: 2px;
-    padding: var(--sg-esp-4) var(--sg-margen) var(--sg-esp-6);
-    background: var(--sg-canvas);
-    border-bottom: 1px solid var(--sg-divisor);
-  }
-
-  .sgp-nav-abierta {
-    display: flex;
-  }
-
-  .sgp-nav a:not(.sg-boton) {
-    padding: 12px 8px;
-    font-size: var(--sg-texto-base);
-  }
-
-  html[data-tema] body .sgp .sgp-nav .sgp-nav-ingresar.sg-boton {
-    display: inline-flex;
-    margin-top: var(--sg-esp-3);
-  }
-}
 
 @media (max-width: 640px) {
   .sgp-caminos,
