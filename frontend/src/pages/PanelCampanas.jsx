@@ -20,6 +20,7 @@ import {
   filtrarPorCategoria,
   nombrePorDefecto,
   PASOS_CAMPANA,
+  plantillaDeAmenaza,
   puedeIrAlPaso,
   resumenFila,
   vistaPrevia,
@@ -147,6 +148,7 @@ async function inspirarDesdeSafeLink() {
     .from('amenazas')
     .select('dominio, motivo')
     .eq('nivel', 'rojo')
+    .eq('origen', 'reporte')
 
   if (!amenazas?.length) return 0
 
@@ -160,22 +162,7 @@ async function inspirarDesdeSafeLink() {
   if (nuevas.length === 0) return 0
 
   const { error: fallo } = await supabase.from('plantillas_phishing').insert(
-    nuevas.map((a) => ({
-      titulo: `Estafa real: ${a.dominio}`,
-      asunto_mail: `Reclamo pendiente — ${a.dominio}`,
-      remitente_falso: `Soporte ${a.dominio}`,
-      cuerpo_html: `Hola, te escribe ${a.dominio}. Tenés un reclamo pendiente. Entrá ahora o se vence el plazo: {link}`,
-      nivel_dificultad: 'alto',
-      categoria: 'AMENAZA_REAL',
-      canal: 'whatsapp',
-      amenaza_dominio: a.dominio,
-      metadata: {
-        lesson: {
-          titulo: `Esta estafa ya circuló: ${a.dominio}`,
-          cuerpo: `SafeLink marcó ${a.dominio} en rojo${a.motivo ? ` (${a.motivo})` : ''}. El mensaje apura y usa un nombre que parece conocido. Nadie de un sitio serio te pide por WhatsApp que entres a un link así.`,
-        },
-      },
-    })),
+    nuevas.map(plantillaDeAmenaza),
   )
 
   return fallo ? 0 : nuevas.length

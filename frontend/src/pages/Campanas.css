@@ -66,6 +66,16 @@ html[data-tema='claro'] :is(.nc, .nc-vistas, .nc-lista) {
   margin-bottom: 28px;
 }
 
+.nc,
+.nc-lista {
+  overflow-wrap: anywhere;
+}
+
+.nc-plantilla > *,
+.nc-resumen dd {
+  min-width: 0;
+}
+
 .nc-guia {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
