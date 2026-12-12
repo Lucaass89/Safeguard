@@ -144,7 +144,7 @@ function MenuCuenta({ sesion }) {
             {lineaEmpresa && <span className="nav-menu-empresa">{lineaEmpresa}</span>}
           </div>
           <hr className="nav-menu-linea" />
-          <Link role="menuitem" tabIndex={-1} to="/panel" onClick={() => setAbierto(false)}>
+          <Link role="menuitem" tabIndex={-1} to="/panel" state={{ elegir: true }} onClick={() => setAbierto(false)}>
             Inicio del panel
           </Link>
           <Link role="menuitem" tabIndex={-1} to="/panel/historial" onClick={() => setAbierto(false)}>
@@ -253,6 +253,7 @@ function Marco({ children, interior = false }) {
               <Link
                 className={pathname.startsWith('/panel') ? 'nav-panel nav-panel-fijo nav-activa' : 'nav-panel nav-panel-fijo'}
                 to="/panel"
+                state={{ elegir: true }}
               >
                 Panel
               </Link>
@@ -289,6 +290,7 @@ function Marco({ children, interior = false }) {
                   <Link
                     className={pathname.startsWith('/panel') ? 'nav-panel nav-activa' : 'nav-panel'}
                     to="/panel"
+                    state={{ elegir: true }}
                     onClick={cerrarMenu}
                   >
                     Panel

@@ -73,7 +73,7 @@ function GenerarPlantillaIA({ canal, onCreada }) {
   if (!abierto) {
     return (
       <button type="button" className="nc-ia-abrir" onClick={() => setAbierto(true)}>
-        <span aria-hidden="true">✨</span> Crear con Cebo (IA)
+        Crear con Cebo (IA)
       </button>
     )
   }
@@ -81,7 +81,7 @@ function GenerarPlantillaIA({ canal, onCreada }) {
   return (
     <div className="nc-ia">
       <div className="nc-ia-cabecera">
-        <strong>✨ Cebo · asistente de IA</strong>
+        <strong>Cebo · asistente de IA</strong>
         <button type="button" className="nc-ia-cerrar" onClick={cerrar} aria-label="Cerrar">
           ✕
         </button>

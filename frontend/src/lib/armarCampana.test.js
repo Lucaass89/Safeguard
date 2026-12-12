@@ -3,11 +3,13 @@ import { describe, test } from 'node:test'
 import {
   alternarGrupo,
   areasDeEmpleados,
+  categoriasDePlantillas,
   cuantasPersonas,
   estadoGrupo,
   etiquetaCategoria,
   etiquetaDificultad,
   faltaEnPaso,
+  filtrarPorCategoria,
   nombrePorDefecto,
   PASOS_CAMPANA,
   primerPasoIncompleto,
@@ -101,4 +103,29 @@ test('cuenta a las personas elegidas en palabras', () => {
   assert.equal(cuantasPersonas(0), 'Nadie todavía')
   assert.equal(cuantasPersonas(1), '1 persona')
   assert.equal(cuantasPersonas(7), '7 personas')
+})
+
+const CATALOGO = [
+  { id: 1, categoria: 'BANCO' },
+  { id: 2, categoria: 'TIENDA' },
+  { id: 3, categoria: 'MERCADOLIBRE' },
+  { id: 4, categoria: 'BANCO', amenaza_dominio: 'algo.com' },
+  { id: 5, categoria: 'BANCO' },
+]
+
+test('las categorías de las plantillas se agrupan por lo que ve quien administra, con su cantidad', () => {
+  assert.deepEqual(categoriasDePlantillas(CATALOGO), [
+    { etiqueta: 'Banco', cantidad: 2 },
+    { etiqueta: 'Compras', cantidad: 2 },
+    { etiqueta: 'Engaño real visto en SafeLink', cantidad: 1 },
+  ])
+  assert.deepEqual(categoriasDePlantillas([]), [])
+  assert.deepEqual(categoriasDePlantillas(undefined), [])
+})
+
+test('filtrar por categoría deja solo las plantillas de esa categoría, y sin filtro deja todas', () => {
+  assert.deepEqual(filtrarPorCategoria(CATALOGO, 'Compras').map((p) => p.id), [2, 3])
+  assert.deepEqual(filtrarPorCategoria(CATALOGO, 'Banco').map((p) => p.id), [1, 5])
+  assert.equal(filtrarPorCategoria(CATALOGO, '').length, CATALOGO.length)
+  assert.deepEqual(filtrarPorCategoria(CATALOGO, 'Colegio'), [])
 })
