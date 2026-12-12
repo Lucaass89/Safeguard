@@ -36,6 +36,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   APK: un enlace a un `.apk` da rojo, salvo desde el sitio oficial de una marca de `marcas.json` o de `descargaConfiable`
   (F-Droid y el sitio de SafeGuard), que da amarillo; nunca verde. En un WhatsApp o un correo, un APK (enlace, adjunto o
   nombre de archivo) siempre da rojo. No se analiza el contenido del archivo.
+  Sitios populares: `public/datos/populares.txt` tiene los primeros 50.000 dominios de Tranco (lista `POPULARES` en
+  `src/lib/populares.js`, se rearma con `npm run populares`). `safelink-enriquecer` la lee del sitio publicado y devuelve
+  `puesto_popular`; en el dominio mismo o con `www.`, sin plataformas, imitación de marca, APK ni redirección a otro dominio,
+  las señales débiles dejan de sumar (las medias y fuertes siguen). La evaluación falla si la lista tapa algún phishing real.
 - **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`): arriba el buscador `components/BuscadorPortada.jsx`, que da el color
   al pegar un enlace sin entrar a la cuenta ("Revisar" lleva a `/panel/enlaces?url=…`), y abajo los dos caminos partidos al
   medio: SafeLink en azul y PhishGuard con acento verde gris. En el tema oscuro las franjas de PhishGuard son petróleo (`#003142`) con acento `#8CBCB6`; en el claro son beige (`#DEC5AF` con brillo `#F0DFCC`) con acento `#2F5552`, y el resto de la página usa `#406B68`. El fondo del tema claro es `#F0DFCC` y los bordes `#DEC5AF`; los botones y acentos del tema claro son verde gris `#406B68` (`#2F5552` al pasar el mouse), sin marrón; la franja de arriba de la app (Inicio y Perfil) es un degradado verde gris de `#1F3A38` a `#406B68`.

@@ -23754,6 +23754,25 @@ function hostParaComparar(escrito) {
 	return etiquetas.length >= 2 ? etiquetas.join(".") : null;
 }
 //#endregion
+//#region src/lib/populares.js
+var POPULARES = {
+	id: "V354N",
+	fecha: "2026-11-01",
+	cantidad: 5e4,
+	url: "https://tranco-list.eu/list/V354N/1000000"
+};
+function puestoValido(valor) {
+	return Number.isInteger(valor) && valor >= 1 && valor <= POPULARES.cantidad ? valor : null;
+}
+function esElSitioMismo(host, dominio) {
+	const limpio = String(host ?? "").toLowerCase();
+	return Boolean(dominio) && (limpio === dominio || limpio === `www.${dominio}`);
+}
+var conPuntos = (numero) => String(numero).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+function frasePopular(dominio, puesto) {
+	return `${dominio} está entre los sitios más visitados de internet (puesto ${conPuntos(puesto)} de la lista Tranco): por eso no contamos las señales chicas.`;
+}
+//#endregion
 //#region src/lib/puntaje.js
 var PUNTAJE = {
 	umbrales: {
@@ -24569,6 +24588,18 @@ function combinarConEnriquecimiento(local, extra) {
 		if (marca) sumar("pide_clave_con_marca", 50, `Pide una clave y el título menciona ${marca.nombre}, pero el sitio no es el oficial.`, "fuerte", "pagina_clave");
 		else if (typeof extra.edad_dias === "number" && extra.edad_dias < 120) sumar("pide_clave_dominio_nuevo", 35, "Pide una clave en un dominio de menos de cuatro meses.", "media", "pagina_clave");
 		else sumar("pide_clave", 18, "La página pide una clave.", "debil", "debiles");
+	}
+	const puesto = puestoValido(extra.puesto_popular);
+	const mismoSitioDePuntaAPunta = cadena.every((paso) => dominioBase(hostDe(paso) ?? "") === dominioFinal);
+	if (puesto && !oficial && !deTerceros && !local.plataforma && !local.parecido && !actual.parecido && !extra.archivo_peligroso && !esApk(extra.destino || local.url) && local.dominio === dominioFinal && mismoSitioDePuntaAPunta && esElSitioMismo(local.host, local.dominio) && esElSitioMismo(hostFinal, dominioFinal)) {
+		const chicas = actual.senales.filter((senal) => senal.puntos > 0 && senal.fuerza === "debil");
+		puntos = Math.max(0, puntos - chicas.reduce((total, senal) => total + senal.puntos, 0));
+		actual.senales = actual.senales.map((senal) => chicas.includes(senal) ? {
+			...senal,
+			puntos: 0
+		} : senal);
+		actual.motivos.push(frasePopular(dominioFinal, puesto));
+		actual.puestoPopular = puesto;
 	}
 	if (actual.parecido && refuerzos > 0) puntos = Math.max(puntos, PISO_PARECIDO_FUERTE);
 	actual.senales = actual.senales.filter((senal) => senal.id !== "tope_sin_senal_fuerte");
