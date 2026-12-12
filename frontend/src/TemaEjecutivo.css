@@ -165,3 +165,7 @@ html[data-tema='oscuro'] body pre {
   border-radius: 10px;
   line-height: 1.6;
 }
+
+html[data-tema='oscuro'] body .bp {
+  --bp-acento: #6366f1;
+}
