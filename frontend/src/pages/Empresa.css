@@ -19,7 +19,7 @@ html[data-tema] body .sg-landing .panel-lienzo .panel-empresas .te-fila > * {
 .te-plan-numero strong {
   margin-right: 4px;
   color: var(--sg-text);
-  font: 700 34px/1 Archivo, var(--sg-sans);
+  font: 700 34px/1 var(--sg-sans);
 }
 
 .te-plan-detalle {

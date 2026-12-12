@@ -152,7 +152,7 @@ html[data-tema='claro'] .ea-phish {
 
 .ea-nombre {
   margin: 10px 0 14px;
-  font: 700 clamp(44px, 5.4vw, 72px) / 1 Archivo, var(--sg-sans);
+  font: 700 clamp(44px, 5.4vw, 72px) / 1 var(--sg-sans);
   letter-spacing: -0.045em;
 }
 
