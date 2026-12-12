@@ -1,0 +1,166 @@
+{
+  "_ayuda": [
+    "Revisión completa: la dirección más lo que devuelve safelink-enriquecer, con respuestas reales guardadas (12/12/2026).",
+    "Cada caso se prueba con la respuesta guardada (si hay), sin respuesta de la función y, los maliciosos, con el sitio sin responder.",
+    "Un legítimo en Precaución o Peligroso, o un malicioso en Sin señales o No pudimos verificarlo, hace fallar el build.",
+    "Para sumar un falso positivo nuevo: guardar acá la URL y la respuesta de la función para esa URL."
+  ],
+  "casos": [
+    {
+      "url": "http://ole.com.ar/boca-juniors/mercado-pases-boca-negocia-refuerzos-francisco-alvarez-matias-galarza_0_LZFzqGmeal.html",
+      "esperado": "legitimo",
+      "fuente": "Falso positivo real guardado en safelink_analisis (11/12/2026)",
+      "respuesta": {
+        "destino": "https://www.ole.com.ar/boca-juniors/mercado-pases-boca-negocia-refuerzos-francisco-alvarez-matias-galarza_0_LZFzqGmeal.html",
+        "cadena": [
+          "http://ole.com.ar/boca-juniors/mercado-pases-boca-negocia-refuerzos-francisco-alvarez-matias-galarza_0_LZFzqGmeal.html",
+          "https://www.ole.com.ar/boca-juniors/mercado-pases-boca-negocia-refuerzos-francisco-alvarez-matias-galarza_0_LZFzqGmeal.html"
+        ],
+        "acortado": true,
+        "dominio": "ole.com.ar",
+        "registrado_en": "1996-01-01T00:00:00.000Z",
+        "edad_dias": 11303,
+        "cert_dias": null,
+        "frase_edad": "Este dominio lleva 31 años registrado: es un dato a favor.",
+        "frase_certificado": null,
+        "titulo": "Boca pone primera en el mercado de pases: los dos refuerzos por los que ya está negociando :: Olé - ole.com.ar",
+        "formulario_clave": false,
+        "archivo_peligroso": false,
+        "meta_destino": null,
+        "formulario_otro": null,
+        "script_otro": null,
+        "iframe_otro": null,
+        "pide_datos": false
+      }
+    },
+    {
+      "url": "https://www.tycsports.com/river-plate/deyverson-river-copa-libertadores-2024-atletico-mineiro--id772573.html",
+      "esperado": "legitimo",
+      "fuente": "Falso positivo real guardado en safelink_analisis (22/11/2026)",
+      "respuesta": {
+        "destino": "https://www.tycsports.com/river-plate/deyverson-river-copa-libertadores-2024-atletico-mineiro--id772573.html",
+        "cadena": [
+          "https://www.tycsports.com/river-plate/deyverson-river-copa-libertadores-2024-atletico-mineiro--id772573.html"
+        ],
+        "acortado": false,
+        "dominio": "tycsports.com",
+        "registrado_en": null,
+        "edad_dias": null,
+        "cert_dias": null,
+        "frase_edad": null,
+        "frase_certificado": null,
+        "titulo": "Fue verdugo de River en la Libertadores 2024 y ahora deseó jugar en el club - TyC Sports",
+        "formulario_clave": false,
+        "archivo_peligroso": false,
+        "meta_destino": null,
+        "formulario_otro": null,
+        "script_otro": null,
+        "iframe_otro": "www.googletagmanager.com",
+        "pide_datos": false
+      }
+    },
+    {
+      "url": "http://www.lanacion.com.ar/m1/?utm_source=lanacion_web&utm_medium=Nota_LN&utm_campaign=codigoQR",
+      "esperado": "legitimo",
+      "fuente": "Falso positivo real guardado en safelink_analisis (4/11 al 21/11/2026)",
+      "respuesta": {
+        "destino": "https://www.lanacion.com.ar/m1/?utm_source=lanacion_web&utm_medium=Nota_LN&utm_campaign=codigoQR",
+        "cadena": [
+          "http://www.lanacion.com.ar/m1/?utm_source=lanacion_web&utm_medium=Nota_LN&utm_campaign=codigoQR",
+          "https://www.lanacion.com.ar/m1/?utm_source=lanacion_web&utm_medium=Nota_LN&utm_campaign=codigoQR"
+        ],
+        "acortado": true,
+        "dominio": "lanacion.com.ar",
+        "registrado_en": "1996-01-01T00:00:00.000Z",
+        "edad_dias": 11303,
+        "cert_dias": null,
+        "frase_edad": "Este dominio lleva 31 años registrado: es un dato a favor.",
+        "frase_certificado": null,
+        "titulo": "Últimas noticias de Argentina y el mundo - LA NACION",
+        "formulario_clave": false,
+        "archivo_peligroso": false,
+        "meta_destino": null,
+        "formulario_otro": null,
+        "script_otro": null,
+        "iframe_otro": null,
+        "pide_datos": false
+      }
+    },
+    {
+      "url": "https://www.ole.com.ar/",
+      "esperado": "legitimo",
+      "fuente": "Reporte del equipo: Olé salía Precaución",
+      "respuesta": {
+        "destino": "https://www.ole.com.ar/",
+        "cadena": [
+          "https://www.ole.com.ar/"
+        ],
+        "acortado": false,
+        "dominio": "ole.com.ar",
+        "registrado_en": "1996-01-01T00:00:00.000Z",
+        "edad_dias": 11303,
+        "cert_dias": null,
+        "frase_edad": "Este dominio lleva 31 años registrado: es un dato a favor.",
+        "frase_certificado": null,
+        "titulo": "Diario deportivo OLÉ - Argentina",
+        "formulario_clave": false,
+        "archivo_peligroso": false,
+        "meta_destino": null,
+        "formulario_otro": null,
+        "script_otro": null,
+        "iframe_otro": null,
+        "pide_datos": false
+      }
+    },
+    {
+      "url": "https://www.clarin.com/",
+      "esperado": "legitimo",
+      "fuente": "Diario conocido, para comparar",
+      "respuesta": {
+        "destino": "https://www.clarin.com/",
+        "cadena": [
+          "https://www.clarin.com/"
+        ],
+        "acortado": false,
+        "dominio": "clarin.com",
+        "registrado_en": "1995-08-16T04:00:00.000Z",
+        "edad_dias": 11440,
+        "cert_dias": null,
+        "frase_edad": "Este dominio lleva 31 años registrado: es un dato a favor.",
+        "frase_certificado": null,
+        "titulo": "Noticias. Últimas noticias de Argentina y el Mundo | Clarín",
+        "formulario_clave": false,
+        "archivo_peligroso": false,
+        "meta_destino": null,
+        "formulario_otro": null,
+        "script_otro": null,
+        "iframe_otro": null,
+        "pide_datos": true
+      }
+    },
+    {
+      "url": "http://68.183.222.123/banks/atb/confirm.html",
+      "esperado": "malicioso",
+      "fuente": "Phishing.Database (29/11/2026), muestra de eval/datos",
+      "respuesta": null
+    },
+    {
+      "url": "http://giftcards-amazon.com/?rid=oaoi0ya",
+      "esperado": "malicioso",
+      "fuente": "Phishing.Database (29/11/2026), muestra de eval/datos",
+      "respuesta": null
+    },
+    {
+      "url": "http://tkmallalliancea01.top/wap",
+      "esperado": "malicioso",
+      "fuente": "Phishing.Database (29/11/2026), muestra de eval/datos",
+      "respuesta": null
+    },
+    {
+      "url": "http://dhl-service-client.azurewebsites.net/package/dhl/account/informaions/f307f6db967e925210ef77ac4bcde70b/cvv.html",
+      "esperado": "malicioso",
+      "fuente": "Phishing.Database (29/11/2026), muestra de eval/datos",
+      "respuesta": null
+    }
+  ]
+}

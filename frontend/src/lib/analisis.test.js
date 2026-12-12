@@ -5,6 +5,8 @@ import {
   combinarConAmenaza,
   combinarConEnriquecimiento,
   esNotaConTitulo,
+  iframeAjeno,
+  marcarSinAbrir,
   marcarSinVerificar,
   SIN_FORMATO,
 } from './analisis.js'
@@ -208,4 +210,65 @@ test('si el enlace http lleva a otro sitio, la falta de candado se sigue contand
   const local = analizar('http://hardwoodbr.com/sccu/security.html')
   const final = combinarConEnriquecimiento(local, { destino: 'https://otro-sitio.com/x', cadena: [], dominio: 'otro-sitio.com' })
   assert.ok(final.motivos.some((motivo) => motivo.startsWith('No tiene candado')))
+})
+
+describe('cuando no pudimos abrir el sitio por un problema nuestro', () => {
+  const frase = 'No pudimos abrir el sitio.'
+
+  test('la falta de candado sola no alcanza para Precaución: queda en No pudimos verificarlo', () => {
+    const local = analizar('http://www.lanacion.com.ar/m1/?utm_source=lanacion_web')
+    assert.equal(local.nivel, 'amarillo')
+    const final = marcarSinAbrir(local, frase)
+    assert.equal(final.nivel, 'gris')
+    assert.equal(final.puntuacion, 0)
+    assert.ok(final.motivos.includes(frase))
+    assert.ok(final.motivos.some((motivo) => motivo.startsWith('No tiene candado')))
+  })
+
+  test('si hay otra señal además de la falta de candado, el resultado no baja', () => {
+    const local = analizar('http://mercadopago-validar-cuenta.xyz/login')
+    const final = marcarSinAbrir(local, frase)
+    assert.equal(final.nivel, local.nivel)
+    assert.equal(final.puntuacion, local.puntuacion)
+    assert.ok(['amarillo', 'rojo'].includes(final.nivel))
+  })
+
+  test('sin señales queda igual que antes', () => {
+    const local = analizar('https://www.ole.com.ar/')
+    assert.deepEqual(marcarSinAbrir(local, frase), marcarSinVerificar(local, frase))
+  })
+
+  test('si los puntos vienen del texto del mensaje, no se tocan', () => {
+    const conTexto = { ...analizar('http://ejemplo-tienda.com.ar/'), puntuacion: 45, nivel: 'amarillo' }
+    assert.equal(marcarSinAbrir(conTexto, frase).puntuacion, 45)
+  })
+})
+
+describe('sitios incrustados', () => {
+  test('Google Tag Manager, YouTube o un mapa de Google no cuentan', () => {
+    assert.equal(iframeAjeno('www.googletagmanager.com', 'tycsports.com'), false)
+    assert.equal(iframeAjeno('www.youtube.com', 'ole.com.ar'), false)
+    assert.equal(iframeAjeno('maps.google.com', 'pizzeria.com.ar'), false)
+  })
+
+  test('un subdominio del mismo sitio no cuenta', () => {
+    assert.equal(iframeAjeno('player.ole.com.ar', 'ole.com.ar'), false)
+  })
+
+  test('otro sitio cualquiera sí cuenta', () => {
+    assert.equal(iframeAjeno('login-seguro.xyz', 'tienda.com.ar'), true)
+    assert.equal(iframeAjeno(null, 'tienda.com.ar'), false)
+  })
+
+  test('la nota de TyC Sports con Google Tag Manager no suma puntos', () => {
+    const url = 'https://www.tycsports.com/river-plate/deyverson-river-copa-libertadores-2024-atletico-mineiro--id772573.html'
+    const final = combinarConEnriquecimiento(analizar(url), {
+      destino: url,
+      cadena: [url],
+      dominio: 'tycsports.com',
+      iframe_otro: 'www.googletagmanager.com',
+    })
+    assert.equal(final.nivel, 'verde')
+    assert.equal(final.puntuacion, 0)
+  })
 })

@@ -134,6 +134,22 @@ export function marcarSinVerificar(resultado, frase) {
   }
 }
 
+const SE_CONFIRMA_AL_ABRIR = new Set(['sin_https'])
+
+export function marcarSinAbrir(resultado, frase) {
+  const marcado = marcarSinVerificar(resultado, frase)
+  const activas = (marcado.senales ?? []).filter((senal) => senal.puntos > 0)
+  const pendientes = activas.filter((senal) => SE_CONFIRMA_AL_ABRIR.has(senal.id))
+  const puntosPendientes = pendientes.reduce((total, senal) => total + senal.puntos, 0)
+  if (pendientes.length === 0 || pendientes.length !== activas.length || marcado.puntuacion > puntosPendientes) return marcado
+  return {
+    ...marcado,
+    puntuacion: 0,
+    nivel: nivelDesde(0, true),
+    senales: marcado.senales.map((senal) => (pendientes.includes(senal) ? { ...senal, puntos: 0 } : senal)),
+  }
+}
+
 export function dominioBase(host) {
   return dominioRegistrable(host)
 }
@@ -906,6 +922,22 @@ function pisoDelTexto(local) {
   return sinDesglose && local.enlaces ? Math.min(100, local.puntuacion ?? 0) : 0
 }
 
+const IFRAMES_COMUNES = new Set([
+  'googletagmanager.com',
+  'doubleclick.net',
+  'google.com',
+  'youtube.com',
+  'youtube-nocookie.com',
+  'facebook.com',
+  'vimeo.com',
+])
+
+export function iframeAjeno(host, dominio) {
+  if (!host) return false
+  const base = dominioBase(String(host).toLowerCase())
+  return Boolean(base) && base !== dominio && !IFRAMES_COMUNES.has(base)
+}
+
 export function combinarConEnriquecimiento(local, extra) {
   if (!extra) return local
 
@@ -1047,7 +1079,7 @@ export function combinarConEnriquecimiento(local, extra) {
     sumar('script_abre_otro_sitio', 32, `Un script de la página abre ${extra.script_otro}.`, 'media', 'pagina_script')
   }
 
-  if (!oficial && extra.iframe_otro) {
+  if (!oficial && iframeAjeno(extra.iframe_otro, dominioFinal)) {
     sumar('incrusta_otro_sitio', 18, `La página incrusta otro sitio (${extra.iframe_otro}).`, 'debil', 'debiles')
   }
 

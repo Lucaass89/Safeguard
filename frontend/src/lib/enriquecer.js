@@ -2,6 +2,7 @@ import {
   analizar,
   combinarConAmenaza,
   combinarConEnriquecimiento,
+  marcarSinAbrir,
   marcarSinVerificar,
   motivosLimpios,
 } from './analisis.js'
@@ -60,7 +61,7 @@ export async function consultarPeorAmenaza(dominios) {
 
 export function marcarLoQueFalto(final, { abrio, fallo }) {
   let salida = final
-  if (!abrio) salida = marcarSinVerificar(salida, SIN_ABRIR)
+  if (!abrio) salida = marcarSinAbrir(salida, SIN_ABRIR)
   if (fallo) salida = marcarSinVerificar(salida, SIN_BASE)
   return salida
 }

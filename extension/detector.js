@@ -23929,6 +23929,23 @@ function marcarSinVerificar(resultado, frase) {
 		motivos: motivosLimpios([...resultado.motivos, frase])
 	};
 }
+var SE_CONFIRMA_AL_ABRIR = /* @__PURE__ */ new Set(["sin_https"]);
+function marcarSinAbrir(resultado, frase) {
+	const marcado = marcarSinVerificar(resultado, frase);
+	const activas = (marcado.senales ?? []).filter((senal) => senal.puntos > 0);
+	const pendientes = activas.filter((senal) => SE_CONFIRMA_AL_ABRIR.has(senal.id));
+	const puntosPendientes = pendientes.reduce((total, senal) => total + senal.puntos, 0);
+	if (pendientes.length === 0 || pendientes.length !== activas.length || marcado.puntuacion > puntosPendientes) return marcado;
+	return {
+		...marcado,
+		puntuacion: 0,
+		nivel: nivelDesde(0, true),
+		senales: marcado.senales.map((senal) => pendientes.includes(senal) ? {
+			...senal,
+			puntos: 0
+		} : senal)
+	};
+}
 function dominioBase(host) {
 	return dominioRegistrable(host);
 }
@@ -24428,6 +24445,20 @@ function pisoDelTexto(local) {
 	const senales = local.senales ?? [];
 	return (senales.length === 0 || senales.some((senal) => typeof senal !== "object")) && local.enlaces ? Math.min(100, local.puntuacion ?? 0) : 0;
 }
+var IFRAMES_COMUNES = /* @__PURE__ */ new Set([
+	"googletagmanager.com",
+	"doubleclick.net",
+	"google.com",
+	"youtube.com",
+	"youtube-nocookie.com",
+	"facebook.com",
+	"vimeo.com"
+]);
+function iframeAjeno(host, dominio) {
+	if (!host) return false;
+	const base = dominioBase(String(host).toLowerCase());
+	return Boolean(base) && base !== dominio && !IFRAMES_COMUNES.has(base);
+}
 function combinarConEnriquecimiento(local, extra) {
 	if (!extra) return local;
 	const actual = {
@@ -24531,7 +24562,7 @@ function combinarConEnriquecimiento(local, extra) {
 	}
 	if (!oficial && extra.formulario_otro) sumar("formulario_a_otro_sitio", 40, `El formulario envía lo que escribís a ${extra.formulario_otro}.`, "fuerte", "pagina");
 	if (!oficial && extra.script_otro) sumar("script_abre_otro_sitio", 32, `Un script de la página abre ${extra.script_otro}.`, "media", "pagina_script");
-	if (!oficial && extra.iframe_otro) sumar("incrusta_otro_sitio", 18, `La página incrusta otro sitio (${extra.iframe_otro}).`, "debil", "debiles");
+	if (!oficial && iframeAjeno(extra.iframe_otro, dominioFinal)) sumar("incrusta_otro_sitio", 18, `La página incrusta otro sitio (${extra.iframe_otro}).`, "debil", "debiles");
 	if (!oficial && extra.pide_datos && !extra.formulario_clave) sumar("pide_datos", 14, "El texto de la página pide una clave, un CBU o datos de una tarjeta.", "debil", "debiles");
 	if (!oficial && extra.formulario_clave) {
 		const marca = extra.titulo ? marcaEnTexto(extra.titulo) : null;
@@ -24618,7 +24649,7 @@ function dominiosARevisar(local, extra) {
 }
 function estadoDe(local, { indice = null, extra = null, intentoAbrir = false, aviso = "" } = {}) {
 	let final = combinarConEnriquecimiento(combinarConAmenaza(local, indice ? peorAmenaza(indice, dominiosARevisar(local, extra)) : null), extra);
-	if (intentoAbrir && !extra) final = marcarSinVerificar(final, SIN_ABRIR);
+	if (intentoAbrir && !extra) final = marcarSinAbrir(final, SIN_ABRIR);
 	if (!indice) final = marcarSinVerificar(final, SIN_BASE);
 	return {
 		nivel: final.nivel,
