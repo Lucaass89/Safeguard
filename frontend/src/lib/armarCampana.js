@@ -31,6 +31,22 @@ export function etiquetaCategoria(categoria, amenaza) {
   return CATEGORIA[categoria] ?? 'General'
 }
 
+export function categoriasDePlantillas(plantillas) {
+  const cuenta = new Map()
+  for (const p of plantillas ?? []) {
+    const etiqueta = etiquetaCategoria(p.categoria, p.amenaza_dominio)
+    cuenta.set(etiqueta, (cuenta.get(etiqueta) ?? 0) + 1)
+  }
+  return [...cuenta.entries()]
+    .map(([etiqueta, cantidad]) => ({ etiqueta, cantidad }))
+    .sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es'))
+}
+
+export function filtrarPorCategoria(plantillas, etiqueta) {
+  if (!etiqueta) return plantillas ?? []
+  return (plantillas ?? []).filter((p) => etiquetaCategoria(p.categoria, p.amenaza_dominio) === etiqueta)
+}
+
 export function vistaPrevia(plantilla, largo = 150) {
   const texto = String(plantilla?.cuerpo_html ?? '')
     .replace(/<br\s*\/?>/gi, '\n')

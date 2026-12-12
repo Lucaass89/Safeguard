@@ -224,6 +224,48 @@ html[data-tema='claro'] :is(.nc, .nc-vistas, .nc-lista) {
   line-height: 1.4;
 }
 
+.nc-categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.nc-categoria {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--sg-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sg-text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.nc-categoria span {
+  color: var(--sg-muted, currentColor);
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.nc-categoria:hover {
+  border-color: color-mix(in srgb, var(--nc-acento) 50%, var(--sg-line));
+}
+
+.nc-categoria:focus-visible {
+  outline: 2px solid var(--nc-acento);
+  outline-offset: 2px;
+}
+
+.nc .nc-categoria-activa {
+  border-color: var(--nc-acento);
+  background: color-mix(in srgb, var(--nc-acento) 14%, transparent);
+  font-weight: 600;
+}
+
 .nc-plantillas {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
