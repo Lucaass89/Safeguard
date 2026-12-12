@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
-import { CabeceraPublica, PiePublico } from '../components/Publico.jsx'
+import Marco from '../components/Marco.jsx'
 import { puedeReenviar, resultadoAlta, traducirError } from '../lib/altaCuenta.js'
 import { LARGO_MINIMO, problemaDeClave } from '../lib/claveSegura.js'
 import { destinoTrasIngreso } from '../lib/esAppNativa.js'
@@ -156,13 +156,11 @@ function Ingresar() {
 
   if (cargando) {
     return (
-      <div className="pub acceso-pagina">
-        <CabeceraPublica />
-        <main className="pub-ancho acceso">
+      <Marco interior>
+        <div className="acceso">
           <p className="acceso-estado">Verificando tu sesión…</p>
-        </main>
-        <PiePublico />
-      </div>
+        </div>
+      </Marco>
     )
   }
 
@@ -172,29 +170,15 @@ function Ingresar() {
   }
 
   return (
-    <div className="pub acceso-pagina">
-    <CabeceraPublica />
-    <main className="pub-ancho acceso">
-      <div className="acceso-lado">
-        <h1>{crearCuenta ? 'Creá tu cuenta' : 'Entrá a tu cuenta'}</h1>
-        <p className="pub-entrada">
-          {crearCuenta
-            ? 'Es gratis. Con la cuenta guardás lo que revisás en SafeLink y, si sos de una empresa, administrás PhishGuard.'
-            : 'Usá el correo con el que te registraste, o tu cuenta de Google.'}
-        </p>
-        <dl className="acceso-para">
-          <div>
-            <dt>SafeLink</dt>
-            <dd>Tu historial y tus reportes, en la web y en la app.</dd>
-          </div>
-          <div>
-            <dt>PhishGuard</dt>
-            <dd>Las campañas, el tablero y el informe de tu equipo.</dd>
-          </div>
-        </dl>
-      </div>
+    <Marco interior>
+    <div className="acceso">
       <div className="acceso-caja">
-        <h2 className="visualmente-oculto">{crearCuenta ? 'Crear cuenta' : 'Ingresar'}</h2>
+        <h1>{crearCuenta ? 'Crear una cuenta' : 'Ingresar'}</h1>
+        <p className="acceso-texto">
+          {crearCuenta
+            ? 'Con cuenta guardás tu historial en SafeLink y administrás las campañas de PhishGuard.'
+            : 'Entrá con el correo con el que te registraste.'}
+        </p>
 
         {crearCuenta && (
           <label className="acceso-acepto">
@@ -312,9 +296,8 @@ function Ingresar() {
           </button>
         </form>
       </div>
-    </main>
-    <PiePublico />
     </div>
+    </Marco>
   )
 }
 

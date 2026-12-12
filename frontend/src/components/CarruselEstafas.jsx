@@ -176,8 +176,9 @@ function CarruselEstafas() {
     >
       <div className="carrusel-cabeza">
         <div>
+          <p className="carrusel-ceja">Casos reales</p>
           <h2 id={`${id}-titulo`}>Estafas que circulan hoy</h2>
-          <p>Así se ven los engaños que más circulan en Argentina. Los enlaces son inventados, pero no los abras igual.</p>
+          <p>Así se ven los engaños más comunes. Los enlaces son inventados: no los abras.</p>
         </div>
         <div className="carrusel-controles">
           <button
