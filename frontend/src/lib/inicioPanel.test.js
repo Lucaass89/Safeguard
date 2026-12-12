@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { MAX_PENDIENTES, fasePanel, pendientesPhishguard } from './inicioPanel.js'
+import { MAX_PENDIENTES, fasePanel, fasePedida, pendientesPhishguard } from './inicioPanel.js'
 
 const AHORA = new Date('2026-12-04T12:00:00Z').getTime()
 
@@ -39,6 +39,28 @@ describe('fasePanel', () => {
   test('mientras se revisa el rol, espera salvo que haya pedido algo', () => {
     assert.equal(fasePanel(null, null), null)
     assert.equal(fasePanel('safelink', null), 'safelink')
+  })
+
+  test('la pantalla de elegir no aparece hasta saber que administra', () => {
+    assert.equal(fasePanel('elegir', null), null)
+  })
+})
+
+describe('fasePedida', () => {
+  test('el botón Panel pide la pantalla de elegir aplicación', () => {
+    assert.equal(fasePedida({ elegir: true }), 'elegir')
+    assert.equal(fasePedida({ elegir: true, busqueda: '?app=safelink' }), 'elegir')
+  })
+
+  test('la dirección puede pedir una aplicación o un enlace para revisar', () => {
+    assert.equal(fasePedida({ busqueda: '?app=phishguard' }), 'phishguard')
+    assert.equal(fasePedida({ busqueda: '?app=safelink' }), 'safelink')
+    assert.equal(fasePedida({ busqueda: '?url=https%3A%2F%2Fejemplo.com' }), 'safelink')
+  })
+
+  test('sin pedido no elige nada y se usa la entrada de siempre', () => {
+    assert.equal(fasePedida(), null)
+    assert.equal(fasePedida({ busqueda: '?app=otra' }), null)
   })
 })
 

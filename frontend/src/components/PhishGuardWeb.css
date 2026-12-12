@@ -32,21 +32,6 @@ html[data-tema='claro'] .pgw {
   margin: 0 auto;
 }
 
-.pgw-volver {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--sg-muted);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.pgw-volver:hover {
-  color: var(--sg-text);
-}
-
 .pgw-hero-grilla {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

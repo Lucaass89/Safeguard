@@ -72,7 +72,7 @@ function Barra({ etiqueta, valor, total, tono = 'acento' }) {
   )
 }
 
-function PhishGuardWeb({ tablero, pendientes = [], onVolver }) {
+function PhishGuardWeb({ tablero, pendientes = [] }) {
   const sinDatos = !tablero
   const ultima = ultimaCampana(tablero)
   const areas = areasParaReforzar(tablero).slice(0, 5)
@@ -94,9 +94,6 @@ function PhishGuardWeb({ tablero, pendientes = [], onVolver }) {
     <div className="pgw">
       <section className="pgw-hero" aria-labelledby="pgw-titulo">
         <div className="pgw-hero-adentro">
-          <button type="button" className="pgw-volver" onClick={onVolver}>
-            ← Elegir otra aplicación
-          </button>
           <div className="pgw-hero-grilla">
             <div>
               <p className="pgw-eti">PhishGuard{nombre ? ` · ${nombre}` : ''}</p>

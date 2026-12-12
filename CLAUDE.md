@@ -84,7 +84,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     `/safelink/qr` sigue siendo el lector.
     En la web, `/panel` abre según el rol (`fasePanel` en `lib/inicioPanel.js`): quien administra entra directo a PhishGuard
     y quien no, directo a SafeLink a pantalla completa, con un enlace chico abajo a `/empresas` ("¿Sos de sistemas en tu
-    empresa?"). Quien administra puede pasar a la pantalla partida de `components/ElegirApp.jsx` con "Elegir otra aplicación": oscura con
+    empresa?"). Quien administra vuelve a la pantalla partida de `components/ElegirApp.jsx` con el botón "Panel" de arriba o "Inicio del panel"
+    del menú de la cuenta (llegan con `state.elegir`, `fasePedida`), aunque ya esté dentro del panel; no hay botón "Elegir otra aplicación": oscura con
     un brillo azul (SafeLink) y verde gris sobre petróleo (PhishGuard), y en el tema claro SafeLink en gris claro y PhishGuard en beige, a todo el ancho, con un dato real de cada una (`lib/elegirApp.js`). PhishGuard abre `components/PhishGuardWeb.jsx`: franja con el nombre de la organización, la frase de la última
     campaña, el anillo con el % que tocó el enlace contra la anterior, "Para hacer hoy" (hasta tres pendientes de
     `pendientesPhishguard`: cargar el equipo, la primera campaña, quienes cayeron y no terminaron la explicación, un mes sin
@@ -95,7 +96,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     Tablero e Informe usan `components/AnalisisEquipo.jsx` y `lib/analisisEquipo.js`: cifras con %, "Qué hacer ahora" (recomendaciones
     armadas con los datos), evolución por campaña, barras por área y la tabla por persona con filtros y búsqueda (el informe, sin filtros).
     Campañas (`lib/armarCampana.js`, `pages/Campanas.css`) tiene dos pestañas: "Nueva campaña" y "Tus campañas". La nueva se arma de a
-    un paso por pantalla (`PASOS_CAMPANA`): canal, mensaje (tarjetas con vista previa y Cebo abajo), a quiénes (por área, al azar o de a
+    un paso por pantalla (`PASOS_CAMPANA`): canal, mensaje (tarjetas con vista previa, filtros por categoría arriba con `categoriasDePlantillas` y `filtrarPorCategoria`, y Cebo abajo), a quiénes (por área, al azar o de a
     una) y revisar y crear (resumen con "Cambiar", cómo le llega y el nombre opcional). Arriba, la guía de pasos solo deja saltar hasta el
     primero que falta (`puedeIrAlPaso`). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Tu empresa (`pages/Empresa.css`) muestra el plan y los
     datos de la empresa como resumen con "Editar", "Sumar personas" con pestañas y la lista con búsqueda y áreas. SafeLink abre
@@ -163,7 +164,11 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   En los resultados de Google (`.com` y `.com.ar`), Bing y DuckDuckGo, `busquedas.js` pone un círculo de color antes de cada título
   (`busquedas.css`). El servicio en segundo plano lo calcula con `marcasDeResultados` (detector y lista de `amenazas`, sin
   consultar al servidor) y `destinoDeResultado` saca la dirección real de los enlaces que pasan por el buscador. El verde dice
-  "no vemos señales en la dirección", no que sea seguro. Se apaga con el interruptor de la ventanita (`circulos` en `storage.sync`). "Ver el análisis completo" abre
+  "no vemos señales en la dirección", no que sea seguro. Se apaga con el interruptor de la ventanita (`circulos` en `storage.sync`).
+  En el resto de las páginas, `contenido.js` (con `contenido.css`) marca con borde y ⛔/⚠️ los enlaces rojos y amarillos y muestra el motivo
+  al pasar el mouse; lo calcula el servicio en segundo plano con `marcaDeEnlace` (detector y lista, sin consultar al servidor). Se apaga con
+  `marcar` en `storage.sync`. Clic derecho en un enlace o un texto seleccionado → "Revisar con SafeLink" (`enlaceDeContexto`,
+  `textoRevision`) avisa el color con una notificación. "Ver el análisis completo" abre
   `/panel/enlaces?url=…`, que lleva a `/panel` y solo completa la caja; si no hay sesión, el ingreso vuelve ahí (`volverTrasIngreso.js`).
 - `backend/` — solo un `package.json` de Express, sin uso real.
 - `docs/` — entregables del TFC (propuesta, ERS, casos de prueba, benchmark, competencia, diagramas, evidencia).
