@@ -5,12 +5,14 @@ import {
   areasDeEmpleados,
   categoriasDePlantillas,
   cuantasPersonas,
+  dominioCorto,
   estadoGrupo,
   etiquetaCategoria,
   etiquetaDificultad,
   faltaEnPaso,
   filtrarPorCategoria,
   nombrePorDefecto,
+  plantillaDeAmenaza,
   PASOS_CAMPANA,
   primerPasoIncompleto,
   puedeIrAlPaso,
@@ -128,4 +130,28 @@ test('filtrar por categoría deja solo las plantillas de esa categoría, y sin f
   assert.deepEqual(filtrarPorCategoria(CATALOGO, 'Banco').map((p) => p.id), [1, 5])
   assert.equal(filtrarPorCategoria(CATALOGO, '').length, CATALOGO.length)
   assert.deepEqual(filtrarPorCategoria(CATALOGO, 'Colegio'), [])
+})
+
+const LARGO = '00387sfyrukkuyuyfygfmank85387sfyruk5387sfyrukkuyuyfygfmank8538.weeblysite.com'
+
+test('un dominio largo se acorta dejando a la vista el sitio que lo aloja', () => {
+  const corto = dominioCorto(LARGO)
+  assert.ok(corto.length <= 32)
+  assert.ok(corto.endsWith('weeblysite.com'))
+  assert.ok(corto.startsWith('00387'))
+  assert.equal(dominioCorto('bna-acceso.com'), 'bna-acceso.com')
+  assert.equal(dominioCorto(''), '')
+  assert.ok(dominioCorto('a'.repeat(60)).length <= 32)
+})
+
+test('la plantilla de una estafa real no repite el dominio largo en el mensaje', () => {
+  const p = plantillaDeAmenaza({ dominio: LARGO, motivo: 'Denunciado' })
+  assert.equal(p.amenaza_dominio, LARGO)
+  assert.equal(p.categoria, 'AMENAZA_REAL')
+  assert.ok(p.cuerpo_html.includes('{link}'))
+  for (const texto of [p.titulo, p.asunto_mail, p.remitente_falso, p.cuerpo_html, p.metadata.lesson.titulo, p.metadata.lesson.cuerpo]) {
+    assert.ok(!texto.includes(LARGO), texto)
+  }
+  assert.ok(p.titulo.includes('weeblysite.com'))
+  assert.ok(p.metadata.lesson.cuerpo.includes('Denunciado'))
 })
