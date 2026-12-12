@@ -49,6 +49,14 @@ body {
   min-height: 100svh;
 }
 
+.panel {
+  overflow-wrap: anywhere;
+}
+
+.panel table {
+  overflow-wrap: break-word;
+}
+
 #root {
   min-height: 100svh;
   display: flex;
