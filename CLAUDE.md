@@ -110,13 +110,13 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     `pendientesPhishguard`: cargar el equipo, la primera campaña, quienes cayeron y no terminaron la explicación, un mes sin
     simulaciones y los lugares del plan), los cuatro pasos del plan, la última campaña en barras,
     las áreas para reforzar y los accesos (`lib/resumenPhishguard.js`, con los datos de `phishguard_tablero`). Tu empresa, Campañas, Tablero e Informe
-    usan `components/CabeceraPhishGuard.jsx` (franja de PhishGuard con "← Volver a PhishGuard"; dentro de la app, la cabecera de siempre) y sus
+    usan `components/CabeceraPhishGuard.jsx` (franja de PhishGuard con un degradado azul y cian con "← Volver a PhishGuard"; dentro de la app, la cabecera de siempre) y sus
     estilos de tarjetas, tablas, campos y botones; al imprimir el informe se ve sobre blanco, sin la franja de color ni los botones.
     Tablero e Informe usan `components/AnalisisEquipo.jsx` y `lib/analisisEquipo.js`: cifras con %, "Qué hacer ahora" (recomendaciones
     armadas con los datos), evolución por campaña, barras por área y la tabla por persona con filtros y búsqueda (el informe, sin filtros).
     Campañas (`lib/armarCampana.js`, `pages/Campanas.css`) tiene dos pestañas: "Nueva campaña" y "Tus campañas". La nueva se arma de a
     un paso por pantalla (`PASOS_CAMPANA`): canal, mensaje (tarjetas con vista previa y Cebo abajo), a quiénes (por área, al azar o de a
-    una) y revisar y crear (resumen con "Cambiar", cómo le llega y el nombre opcional). Arriba, la guía de pasos solo deja saltar hasta el
+    una) y revisar y crear (resumen con "Cambiar", cómo le llega y el nombre opcional). Arriba, la guía de pasos (círculos numerados unidos por una línea) solo deja saltar hasta el
     primero que falta (`puedeIrAlPaso`). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Tu empresa (`pages/Empresa.css`) muestra el plan y los
     datos de la empresa como resumen con "Editar", "Sumar personas" con pestañas y la lista con búsqueda y áreas. SafeLink abre
     directo el diseño propio de compu (`components/SafeLinkWeb.jsx`, también con `?app=safelink` o `?url=`): una franja a todo
