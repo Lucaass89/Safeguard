@@ -132,7 +132,7 @@ function abrirAnalisis(idAviso) {
 
 async function bajarLista() {
   const consulta = new URL('/rest/v1/amenazas', SUPABASE_URL)
-  consulta.searchParams.set('select', 'dominio,nivel,motivo,veces_reportado')
+  consulta.searchParams.set('select', 'dominio,nivel,motivo,veces_reportado,origen')
   consulta.searchParams.set('limit', '20000')
   const respuesta = await fetch(consulta, { headers: encabezados() })
   if (!respuesta.ok) throw new Error(`amenazas ${respuesta.status}`)

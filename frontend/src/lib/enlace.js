@@ -114,6 +114,18 @@ export function partesDominio(host) {
   }
 }
 
+export function conYSinWww(dominios) {
+  const salida = []
+  for (const valor of dominios ?? []) {
+    if (!valor) continue
+    const dominio = String(valor).trim().toLowerCase()
+    if (!dominio) continue
+    salida.push(dominio)
+    if (dominio.startsWith('www.') && dominio.length > 4) salida.push(dominio.slice(4))
+  }
+  return [...new Set(salida)]
+}
+
 export function sinFragmento(direccion) {
   const texto = String(direccion ?? '')
   const corte = texto.indexOf('#')

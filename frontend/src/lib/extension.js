@@ -7,7 +7,7 @@ import {
   motivosLimpios,
   queHacer,
 } from './analisis.js'
-import { dominiosDelRecorrido, sinFragmento } from './enlace.js'
+import { conYSinWww, dominiosDelRecorrido, sinFragmento } from './enlace.js'
 import { SIN_ABRIR, SIN_BASE } from './veredicto.js'
 
 export { analizar }
@@ -51,7 +51,12 @@ export function indiceDeAmenazas(filas) {
     if (!dominio.includes('.') || !PESO[fila.nivel]) continue
     const previa = indice.get(dominio)
     if (!previa || PESO[fila.nivel] > PESO[previa.nivel]) {
-      indice.set(dominio, { nivel: fila.nivel, motivo: fila.motivo ?? null, veces_reportado: fila.veces_reportado ?? 1 })
+      indice.set(dominio, {
+        nivel: fila.nivel,
+        motivo: fila.motivo ?? null,
+        veces_reportado: fila.veces_reportado ?? 1,
+        origen: fila.origen ?? null,
+      })
     }
   }
   return indice
@@ -59,7 +64,7 @@ export function indiceDeAmenazas(filas) {
 
 export function peorAmenaza(indice, dominios) {
   let peor = null
-  for (const dominio of new Set(dominios.filter(Boolean).map((d) => String(d).toLowerCase()))) {
+  for (const dominio of conYSinWww(dominios)) {
     const amenaza = indice?.get(dominio)
     if (amenaza && (!peor || PESO[amenaza.nivel] > PESO[peor.nivel])) peor = amenaza
   }

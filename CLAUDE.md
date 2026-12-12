@@ -40,6 +40,13 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `src/lib/populares.js`, se rearma con `npm run populares`). `safelink-enriquecer` la lee del sitio publicado y devuelve
   `puesto_popular`; en el dominio mismo o con `www.`, sin plataformas, imitación de marca, APK ni redirección a otro dominio,
   las señales débiles dejan de sumar (las medias y fuertes siguen). La evaluación falla si la lista tapa algún phishing real.
+  Listas externas: `safelink-listas` baja cada 6 horas la lista pública de OpenPhish (solo uso no comercial, ver
+  `docs/Revision_legal_pendiente.md`), la filtra con `listas.js` (nunca un sitio de los 50.000 populares, una plataforma entera ni
+  un acortador; sí la página de alguien dentro de una plataforma) y la carga en `amenazas` con origen `openphish` y `visto_en`.
+  Lo que deja de aparecer por 3 días se borra, salvo que alguien lo haya reportado. La llama `pg_cron` con la clave
+  `safelink_listas_clave` del Vault (migración `20261212120000_safelink_listas_externas.sql`); se publica con `verify_jwt` apagado.
+  `plataformas.json` de la función es copia de `src/data/plataformas.json` (la prueba falla si difieren). Los dominios de listas
+  externas no generan plantillas de PhishGuard. El motivo dice de qué lista sale y la búsqueda prueba con y sin `www.`.
 - **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`): arriba el buscador `components/BuscadorPortada.jsx`, que da el color
   al pegar un enlace sin entrar a la cuenta ("Revisar" lleva a `/panel/enlaces?url=…`), y abajo los dos caminos partidos al
   medio: SafeLink en azul y PhishGuard con acento verde gris. En el tema oscuro las franjas de PhishGuard son petróleo (`#003142`) con acento `#8CBCB6`; en el claro son beige (`#DEC5AF` con brillo `#F0DFCC`) con acento `#2F5552`, y el resto de la página usa `#406B68`. El fondo del tema claro es `#F0DFCC` y los bordes `#DEC5AF`; los botones y acentos del tema claro son verde gris `#406B68` (`#2F5552` al pasar el mouse), sin marrón; la franja de arriba de la app (Inicio y Perfil) es un degradado verde gris de `#1F3A38` a `#406B68`.

@@ -191,3 +191,11 @@ test('el logo entra centrado en el ícono a cualquier tamaño', () => {
     assert.ok(Math.abs((Math.min(...ys) + Math.max(...ys)) / 2 - lado / 2) < lado * 0.05)
   }
 })
+
+test('un dominio de una lista pública de phishing sale rojo con o sin www', () => {
+  const indice = indiceDeAmenazas([{ dominio: 'banco-clave.example', nivel: 'rojo', veces_reportado: 1, origen: 'openphish' }])
+  const estado = estadoDe(analizar('https://www.banco-clave.example/ingreso'), { indice })
+  assert.equal(estado.nivel, 'rojo')
+  assert.ok(estado.motivos[0].includes('lista pública de phishing de OpenPhish'))
+  assert.equal(peorAmenaza(indice, ['banco-clave.example']).origen, 'openphish')
+})

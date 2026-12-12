@@ -22655,6 +22655,17 @@ function partesDominio(host) {
 		subdominio: partes.subdomain ?? ""
 	};
 }
+function conYSinWww(dominios) {
+	const salida = [];
+	for (const valor of dominios ?? []) {
+		if (!valor) continue;
+		const dominio = String(valor).trim().toLowerCase();
+		if (!dominio) continue;
+		salida.push(dominio);
+		if (dominio.startsWith("www.") && dominio.length > 4) salida.push(dominio.slice(4));
+	}
+	return [...new Set(salida)];
+}
 function sinFragmento(direccion) {
 	const texto = String(direccion ?? "");
 	const corte = texto.indexOf("#");
@@ -24386,6 +24397,7 @@ function queHacer(nivel) {
 	if (nivel === "gris") return "No lo abras hasta confirmarlo. Si dice ser un banco, un organismo o una tienda, entrá escribiendo vos la dirección oficial.";
 	return "No encontramos señales de riesgo. Esto no garantiza que el sitio sea seguro: antes de poner una clave, fijate que la dirección sea exactamente la del sitio oficial.";
 }
+var LISTAS_EXTERNAS = { openphish: "OpenPhish" };
 function combinarConAmenaza(local, amenaza) {
 	if (!amenaza) return {
 		...local,
@@ -24405,7 +24417,9 @@ function combinarConAmenaza(local, amenaza) {
 			fuerza
 		}));
 	};
-	if (amenaza.nivel === "rojo") {
+	const lista = LISTAS_EXTERNAS[amenaza.origen];
+	if (amenaza.nivel === "rojo" && lista) anotar("en_lista_externa", `Este dominio aparece en la lista pública de phishing de ${lista}, que se actualiza todos los días.`, "fuerte");
+	else if (amenaza.nivel === "rojo") {
 		const veces = amenaza.veces_reportado;
 		anotar("denunciado_en_safelink", veces > 1 ? `Este dominio ya fue denunciado en la base de SafeLink (${veces} veces).` : "Este dominio ya fue denunciado en la base de SafeLink.", "fuerte");
 	} else if (amenaza.nivel === "amarillo") anotar("senalado_en_safelink", "Este dominio ya fue señalado en la base de SafeLink. Conviene mirarlo otra vez.", "media");
@@ -24660,14 +24674,15 @@ function indiceDeAmenazas(filas) {
 		if (!previa || PESO[fila.nivel] > PESO[previa.nivel]) indice.set(dominio, {
 			nivel: fila.nivel,
 			motivo: fila.motivo ?? null,
-			veces_reportado: fila.veces_reportado ?? 1
+			veces_reportado: fila.veces_reportado ?? 1,
+			origen: fila.origen ?? null
 		});
 	}
 	return indice;
 }
 function peorAmenaza(indice, dominios) {
 	let peor = null;
-	for (const dominio of new Set(dominios.filter(Boolean).map((d) => String(d).toLowerCase()))) {
+	for (const dominio of conYSinWww(dominios)) {
 		const amenaza = indice?.get(dominio);
 		if (amenaza && (!peor || PESO[amenaza.nivel] > PESO[peor.nivel])) peor = amenaza;
 	}
