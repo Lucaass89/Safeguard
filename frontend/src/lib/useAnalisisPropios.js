@@ -69,6 +69,7 @@ function armarItem(fila) {
     fecha: fila.fecha_analisis,
     titulo,
     ruta,
+    host,
     diferencia: fila.entrada === 'whatsapp' && !host ? null : diferenciaDe(fila, host),
     texto: `${titulo}${ruta}`,
     tipo: entrada.tipo,

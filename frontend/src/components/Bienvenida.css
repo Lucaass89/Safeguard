@@ -1,83 +1,206 @@
 .bienvenida {
-  --sg-logo-0: #eaf6ff;
-  --sg-logo-1: #b9dcff;
-  --sg-logo-2: #7eb6ff;
-  --sg-logo-3: #dbeafe;
-
   position: fixed;
   z-index: 80;
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 24px;
-  background: #070d1a;
-  color: #e6edf7;
-  animation: bienvenida-entra 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.bienvenida-marca {
-  display: grid;
-  place-items: center;
-  width: 112px;
-  height: 112px;
-  border-radius: 32px;
-  background: #1a52be;
-  transition: background-color 280ms ease;
+  overflow-y: auto;
+  padding: var(--sg-esp-6, 24px);
+  background:
+    radial-gradient(60% 50% at 30% 0%, rgb(37 99 235 / 22%), transparent 70%),
+    radial-gradient(50% 45% at 85% 100%, rgb(6 182 212 / 14%), transparent 70%),
+    var(--sg-canvas, #071120);
+  color: var(--sg-tinta, #f1f5f9);
+  font-family: var(--sg-sans);
+  animation: bienvenida-entra 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .bienvenida-caja {
   display: grid;
   justify-items: center;
-  width: min(100%, 420px);
+  width: min(100%, 460px);
   text-align: center;
-  animation: bienvenida-sube 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: bienvenida-sube 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bienvenida-caja-ancha {
+  width: min(100%, 680px);
+}
+
+.bienvenida-marca {
+  --sg-logo-0: #eaf6ff;
+  --sg-logo-1: #b9dcff;
+  --sg-logo-2: #7eb6ff;
+  --sg-logo-3: #dbeafe;
+
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--sg-radio-lg, 16px);
+  background: var(--sg-primario, #2563eb);
+  box-shadow: 0 12px 40px -8px rgb(37 99 235 / 55%);
 }
 
 .bienvenida-logo {
-  width: 64px;
-  height: 64px;
+  width: 40px;
+  height: 40px;
 }
 
 .bienvenida-hola {
-  margin: 22px 0 0;
-  color: #2b3a52;
-  font-size: 16px;
-  font-weight: 600;
+  margin: var(--sg-esp-8, 32px) 0 0;
+  color: var(--sg-tinta-2, #94a3b8);
+  font-size: var(--sg-texto-base, 1.0625rem);
+  font-weight: 500;
 }
 
 .bienvenida h1 {
-  margin: 6px 0 0;
-  font-size: clamp(28px, 7vw, 40px);
+  margin: var(--sg-esp-2, 8px) 0 0;
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.15;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.bienvenida-texto {
+  max-width: 36ch;
+  margin: var(--sg-esp-4, 16px) 0 0;
+  color: var(--sg-tinta-2, #94a3b8);
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .bienvenida-seguir {
   min-width: 180px;
   min-height: 48px;
-  margin-top: 28px;
-  padding: 0 22px;
+  margin-top: var(--sg-esp-8, 32px);
+  padding: 0 var(--sg-esp-6, 24px);
   border: 0;
-  border-radius: 999px;
-  background: #e6edf7;
-  color: #070d1a;
+  border-radius: var(--sg-radio-boton, 10px);
+  background: var(--sg-primario, #2563eb);
+  color: var(--sg-primario-texto, #ffffff);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color var(--sg-rapido, 150ms) ease,
+    box-shadow var(--sg-rapido, 150ms) ease;
 }
 
-.bienvenida-seguir:focus-visible {
-  outline: 2px solid var(--sg-accent);
+.bienvenida-seguir:hover {
+  background: var(--sg-primario-hover, #3b82f6);
+  box-shadow: 0 8px 24px -6px rgb(37 99 235 / 55%);
+}
+
+.bienvenida-apps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sg-esp-4, 16px);
+  width: 100%;
+  margin-top: var(--sg-esp-10, 40px);
+}
+
+.bienvenida-app {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--sg-esp-2, 8px);
+  min-height: 180px;
+  padding: var(--sg-esp-7, 28px);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--sg-radio-lg, 16px);
+  background: var(--sg-elevado, #10233f);
+  box-shadow: var(--sg-sombra, none);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--sg-rapido, 150ms) ease,
+    transform var(--sg-rapido, 150ms) ease;
+}
+
+.bienvenida-app::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--bienvenida-color);
+  content: '';
+}
+
+.bienvenida-app-safelink {
+  --bienvenida-color: var(--sg-primario, #2563eb);
+}
+
+.bienvenida-app-phishguard {
+  --bienvenida-color: var(--sg-phishguard, #06b6d4);
+}
+
+.bienvenida-app:hover {
+  background: var(--sg-elevado-hover, #152d50);
+  transform: translateY(-2px);
+}
+
+.bienvenida-app-nombre {
+  font-size: var(--sg-texto-xl, 1.375rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.bienvenida-app-texto {
+  color: var(--sg-tinta-2, #94a3b8);
+  font-size: var(--sg-texto-sm, 0.9375rem);
+  line-height: 1.5;
+}
+
+.bienvenida-app-ir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: var(--sg-esp-4, 16px);
+  color: var(--bienvenida-color);
+  font-size: var(--sg-texto-sm, 0.9375rem);
+  font-weight: 600;
+}
+
+.bienvenida-app-phishguard .bienvenida-app-ir {
+  color: var(--sg-phishguard-texto, #67e8f9);
+}
+
+.bienvenida-app-safelink .bienvenida-app-ir {
+  color: var(--sg-enlace, #60a5fa);
+}
+
+.bienvenida-app-ir svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--sg-rapido, 150ms) ease;
+}
+
+.bienvenida-app:hover .bienvenida-app-ir svg {
+  transform: translateX(3px);
+}
+
+.bienvenida-seguir:focus-visible,
+.bienvenida-app:focus-visible {
+  outline: 2px solid var(--sg-enlace, #60a5fa);
   outline-offset: 3px;
 }
 
 .bienvenida-sale {
-  animation: bienvenida-sale 520ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: bienvenida-sale 420ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .bienvenida-sale .bienvenida-caja {
-  animation: bienvenida-baja 520ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: bienvenida-baja 420ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 @keyframes bienvenida-entra {
@@ -93,7 +216,7 @@
 @keyframes bienvenida-sube {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(16px);
   }
 
   to {
@@ -111,49 +234,52 @@
 @keyframes bienvenida-baja {
   to {
     opacity: 0;
-    transform: translateY(-14px);
+    transform: translateY(-12px);
   }
 }
 
 html[data-tema='claro'] .bienvenida {
-  --sg-logo-0: #eed1bb;
-  --sg-logo-1: #c4a88e;
-  --sg-logo-2: #8f7360;
-  --sg-logo-3: #5c4638;
-
-  background: #faeee2;
-  color: #3a2a1c;
+  background:
+    radial-gradient(60% 50% at 30% 0%, rgb(29 78 216 / 10%), transparent 70%),
+    radial-gradient(50% 45% at 85% 100%, rgb(14 116 144 / 8%), transparent 70%),
+    var(--sg-canvas, #f8fafc);
 }
 
 html[data-tema='claro'] .bienvenida-marca {
-  background: #fdf6ef;
+  box-shadow: 0 12px 32px -10px rgb(29 78 216 / 45%);
+}
+
+html[data-tema='claro'] .bienvenida-app {
   box-shadow:
-    0 10px 28px rgb(58 42 28 / 8%),
-    inset 0 0 0 1px #dec5af;
+    0 4px 20px -2px rgb(15 23 42 / 6%),
+    inset 0 0 0 1px #e2e8f0;
 }
 
-html[data-tema='claro'] .bienvenida-seguir {
-  background: #3a2a1c;
-  color: #ffffff;
+html[data-tema='claro'] .bienvenida-app:hover {
+  background: #ffffff;
+  box-shadow:
+    0 10px 28px -6px rgb(15 23 42 / 12%),
+    inset 0 0 0 1px #cbd5e1;
 }
 
-html[data-tema='oscuro'] .bienvenida-hola {
-  color: #d5deea;
+@media (max-width: 560px) {
+  .bienvenida-apps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bienvenida-app {
+    min-height: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bienvenida,
   .bienvenida-caja,
   .bienvenida-sale,
-  .bienvenida-sale .bienvenida-caja {
+  .bienvenida-sale .bienvenida-caja,
+  .bienvenida-app,
+  .bienvenida-app-ir svg {
     animation: none;
+    transition: none;
   }
-}
-
-html[data-tema='claro'] .bienvenida-marca {
-  background: #406b68;
-}
-
-html[data-tema='claro'] .bienvenida-hola {
-  color: #5a4634;
 }

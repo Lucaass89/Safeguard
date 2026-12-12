@@ -1,23 +1,23 @@
 html[data-tema='claro'] {
-  --sg-bg: #faeee2;
+  --sg-bg: #f8fafc;
   --sg-surface: #ffffff;
-  --sg-text: #3a2a1c;
-  --sg-muted: #6e5843;
-  --sg-line: #dec5af;
-  --sg-blue: #406b68;
-  --sg-accent: #406b68;
+  --sg-text: #0f172a;
+  --sg-muted: #475569;
+  --sg-line: #e2e8f0;
+  --sg-blue: #1d4ed8;
+  --sg-accent: #1d4ed8;
   color-scheme: light;
 }
 
 html[data-tema='oscuro'] {
-  --sg-bg: #070d1a;
-  --sg-surface: #0d1830;
-  --sg-text: #e6edf7;
+  --sg-bg: #071120;
+  --sg-surface: #10233f;
+  --sg-text: #f1f5f9;
   --sg-muted: #94a3b8;
-  --sg-line: #1e2f52;
-  --sg-accent: #1a52be;
+  --sg-line: #1c3457;
+  --sg-accent: #2563eb;
   color-scheme: dark;
-  background: #070d1a;
+  background: #071120;
 }
 
 .tema-control {
@@ -25,7 +25,7 @@ html[data-tema='oscuro'] {
   flex-shrink: 0;
   margin-left: auto;
   padding: 3px;
-  border: 1px solid #dce3ee;
+  border: 1px solid #e2e8f0;
   border-radius: 6px;
   background: #ffffff;
 }
@@ -33,7 +33,7 @@ html[data-tema='oscuro'] {
 .tema-control button {
   border: 0;
   background: transparent;
-  color: #52627a;
+  color: #475569;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -44,11 +44,11 @@ html[data-tema='oscuro'] {
 
 .tema-control button[aria-pressed='true'] {
   background: #e8eefa;
-  color: #0f1b2d;
+  color: #0f172a;
 }
 
 .tema-control button:focus-visible {
-  outline: 2px solid #1a52be;
+  outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
 
@@ -69,19 +69,19 @@ html[data-tema='oscuro'] {
 }
 
 html[data-tema='oscuro'] .sg-landing {
-  --ink: #e6edf7;
+  --ink: #f1f5f9;
   --muted: #94a3b8;
-  --line: #1e2f52;
-  --nav-activo: color-mix(in srgb, var(--ink) 16%, #13254a);
-  --tinta: #13254a;
-  --tinta-fuerte: #070d1a;
-  background: #0b1426;
-  color: #e6edf7;
+  --line: #1c3457;
+  --nav-activo: color-mix(in srgb, var(--ink) 16%, #152d50);
+  --tinta: #152d50;
+  --tinta-fuerte: #071120;
+  background: #0b192e;
+  color: #f1f5f9;
 }
 
 html[data-tema='oscuro'] .tema-control {
   background: #2c3d4e;
-  border-color: #1e2f52;
+  border-color: #1c3457;
 }
 
 html[data-tema='oscuro'] .tema-control button {
@@ -152,7 +152,7 @@ html[data-tema='oscuro'] .sg-landing .footer-links {
 }
 
 html[data-tema='oscuro'] .sg-landing .site-footer {
-  background: #0b1426;
+  background: #0b192e;
 }
 
 html[data-tema='oscuro'] .sg-landing .text-link {
@@ -161,20 +161,20 @@ html[data-tema='oscuro'] .sg-landing .text-link {
 
 html[data-tema='oscuro'] .pg-banda {
   background: var(--tinta-fuerte);
-  border: 1px solid #1e2f52;
+  border: 1px solid #1c3457;
 }
 
 html[data-tema='oscuro'] .mesa-hoja,
 html[data-tema='oscuro'] .sg-landing .acceso-caja,
 html[data-tema='oscuro'] .sg-landing .acceso-pestanas button.activa,
 html[data-tema='oscuro'] .sg-landing .acceso-form input {
-  background: #13254a;
-  color: #e6edf7;
+  background: #152d50;
+  color: #f1f5f9;
 }
 
 html[data-tema='oscuro'] .pg,
 html[data-tema='oscuro'] .sl {
-  color: #e6edf7;
+  color: #f1f5f9;
 }
 
 html[data-tema='oscuro'] .pg-riel p,
@@ -192,33 +192,33 @@ html[data-tema='oscuro'] .nota li {
 html[data-tema='oscuro'] .pg-riel li + li,
 html[data-tema='oscuro'] .pg-incluye div,
 html[data-tema='oscuro'] .sl-lugares div {
-  border-color: #1e2f52;
+  border-color: #1c3457;
 }
 
 html[data-tema='oscuro'] .sl-secundario {
-  color: #e6edf7 !important;
+  color: #f1f5f9 !important;
   border-color: #8eb4ff;
 }
 
 html[data-tema='oscuro'] .elegir h1,
 html[data-tema='oscuro'] .sg-landing .panel-lienzo .mesa-saludo,
 html[data-tema='oscuro'] .sg-landing .acceso-caja h1 {
-  color: #e6edf7;
+  color: #f1f5f9;
 }
 
 html[data-tema='oscuro'] .sg-landing .panel-lienzo {
-  --sg-bg: #0b1426;
-  --sg-surface: #13254a;
-  --sg-text: #e6edf7;
+  --sg-bg: #0b192e;
+  --sg-surface: #152d50;
+  --sg-text: #f1f5f9;
   --sg-muted: #94a3b8;
-  --sg-line: #1e2f52;
+  --sg-line: #1c3457;
   --sg-accent: #8eb4ff;
-  color: #e6edf7;
+  color: #f1f5f9;
 }
 
 html[data-tema='oscuro'] .sg-landing .panel-lienzo .panel-header h1,
 html[data-tema='oscuro'] .sg-landing .panel-lienzo h2 {
-  color: #e6edf7;
+  color: #f1f5f9;
 }
 
 html[data-tema='oscuro'] .sg-landing .panel-lienzo .perfil-peligro h2,
@@ -234,7 +234,7 @@ html[data-tema='oscuro'] .perfil-candado {
 
 html[data-tema='oscuro'] .perfil .panel-campo input[readonly] {
   background: #172230;
-  border-color: #1e2f52;
+  border-color: #1c3457;
   color: var(--sg-muted);
 }
 
@@ -244,15 +244,15 @@ html[data-tema='oscuro'] .panel-empresas .panel-campo input,
 html[data-tema='oscuro'] .panel-empresas .panel-campo textarea,
 html[data-tema='oscuro'] .panel-empresas .panel-campo select,
 html[data-tema='oscuro'] .check-empleado {
-  background: #0b1426;
-  border-color: #1e2f52;
-  color: #e6edf7;
+  background: #0b192e;
+  border-color: #1c3457;
+  color: #f1f5f9;
 }
 
 html[data-tema='oscuro'] .check-empleado:has(input:checked) {
   border-color: #8eb4ff;
   background: #2a4060;
-  color: #e6edf7;
+  color: #f1f5f9;
 }
 
 html[data-tema='oscuro'] .mesa-hoja a:hover {
@@ -266,7 +266,7 @@ html[data-tema='oscuro'] .mesa-hoja a span:last-child {
 
 html[data-tema='oscuro'] .sg-landing .panel-lienzo .panel-boton-borde {
   background: #2c3d4e;
-  border-color: #1e2f52;
+  border-color: #1c3457;
   color: #8eb4ff;
 }
 
@@ -284,42 +284,42 @@ html[data-tema='oscuro'] .sg-landing .acceso-pestanas button {
 html[data-tema='oscuro'] .sg-landing .boton-google,
 html[data-tema='oscuro'] .sg-landing .boton-google:hover {
   background: #2c3d4e;
-  color: #e6edf7;
-  border-color: #1e2f52;
+  color: #f1f5f9;
+  border-color: #1c3457;
 }
 
 html[data-tema='oscuro'] .sg-landing .separador::before,
 html[data-tema='oscuro'] .sg-landing .separador::after {
-  background: #1e2f52;
+  background: #1c3457;
 }
 
 html[data-tema='oscuro'] .sg-landing .acceso-pestanas {
-  background: #0b1426;
+  background: #0b192e;
 }
 
 html[data-tema='oscuro'] .sg-landing .acceso-form input {
-  border-color: #1e2f52;
+  border-color: #1c3457;
 }
 
 html[data-tema='oscuro'] .sg-landing .acceso-caja {
-  border-color: #1e2f52;
+  border-color: #1c3457;
 }
 
 html[data-tema='oscuro'] .sg-landing .acceso-aviso {
-  background: #0b1426;
-  color: #e6edf7;
-  border-color: #1e2f52;
+  background: #0b192e;
+  color: #f1f5f9;
+  border-color: #1c3457;
 }
 
 @media (max-width: 850px) {
   html[data-tema='oscuro'] .sg-landing .main-nav {
-    background: #13254a;
+    background: #152d50;
     box-shadow: 0 16px 40px rgb(0 0 0 / 28%);
   }
 }
 
 @media (min-width: 901px) {
   html[data-tema='oscuro'] .mesa-grupos section {
-    background: #13254a;
+    background: #152d50;
   }
 }

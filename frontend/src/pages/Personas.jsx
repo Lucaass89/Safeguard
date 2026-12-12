@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import BuscadorPortada from '../components/BuscadorPortada.jsx'
+import CarruselEstafas from '../components/CarruselEstafas.jsx'
 import Marco from '../components/Marco.jsx'
 import PantallasApp from '../components/PantallasApp.jsx'
 import VideoInstalar from '../components/VideoInstalar.jsx'
@@ -65,35 +67,43 @@ function Personas() {
     <Marco interior>
       <div className="pe">
         <section className="pe-hero" aria-labelledby="pe-titulo">
-          <div className="pe-ancho pe-hero-centro">
-            <p className="pe-eti">SafeLink · Para vos · Gratis</p>
-            <h1 id="pe-titulo">Llevalo en el celular y en Chrome.</h1>
-            <p className="pe-sub">
-              El mismo detector de la página de inicio, donde te llegan las cosas: la app lee QR y lo que te comparten por
-              WhatsApp, y la extensión te avisa antes de hacer clic.
-            </p>
-            <div className="pe-acciones pe-hero-acciones">
-              <a className="pe-boton" href={apk} download>
-                Bajar la app para Android
-              </a>
-              <a className="pe-boton-sec" href="#instalar">
-                Instalar la extensión de Chrome
-              </a>
-              <Link className="pe-boton-sec" to="/">
-                Revisar algo ahora
-              </Link>
+          <div className="pe-hero-brillo" aria-hidden="true" />
+          <div className="pe-ancho pe-hero-grilla">
+            <div className="pe-hero-texto">
+              <p className="pe-eti">SafeLink · Para vos · Gratis</p>
+              <h1 id="pe-titulo">Revisá antes de abrir.</h1>
+              <p className="pe-sub">
+                Enlaces, QR, PDF y mensajes: te decimos con un color si parece un engaño y por qué. Probalo acá sin cuenta, o
+                llevalo donde te llegan las cosas: la app lee QR y lo que te comparten por WhatsApp, y la extensión te avisa
+                antes de hacer clic.
+              </p>
+              <div className="pe-acciones">
+                <a className="pe-boton" href={apk} download>
+                  Bajar la app para Android
+                </a>
+                <a className="pe-boton-sec" href="#instalar">
+                  Instalar la extensión de Chrome
+                </a>
+              </div>
+              <ul className="pe-revisa" aria-label="Qué podés revisar">
+                {QUE_REVISA.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
             </div>
-            <ul className="pe-revisa" aria-label="Qué podés revisar">
-              {QUE_REVISA.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+            <div id="revisar" className="pe-probar" aria-labelledby="pe-revisar-titulo">
+              <h2 id="pe-revisar-titulo">Probalo ahora, sin cuenta</h2>
+              <BuscadorPortada />
+            </div>
           </div>
         </section>
 
-        <div className="pe-ancho pe-cuerpo">
-          <section aria-labelledby="pe-colores">
-            <h2 id="pe-colores">Qué significa cada color</h2>
+        <section className="pe-seccion" aria-labelledby="pe-colores">
+          <div className="pe-ancho">
+            <p className="pe-eti">El semáforo</p>
+            <h2 id="pe-colores" className="pe-titulo">
+              Qué significa cada color
+            </h2>
             <div className="pe-colores">
               {semaforo.map((item) => (
                 <article key={item.nivel} className={`pe-color pe-color-${item.nivel}`}>
@@ -105,16 +115,28 @@ function Personas() {
                 </article>
               ))}
             </div>
-          </section>
+          </div>
+        </section>
 
-          <div className="portada pe-recorrido">
+        <section className="pe-seccion pe-seccion-alterna" aria-label="Estafas que circulan hoy">
+          <div className="pe-ancho portada">
+            <CarruselEstafas />
+          </div>
+        </section>
+
+        <section className="pe-seccion" aria-label="Cómo funciona la app">
+          <div className="pe-ancho portada pe-recorrido">
             <PantallasApp conBoton={false} />
           </div>
+        </section>
 
-          <section id="instalar" className="pe-extension" aria-labelledby="pe-extension-titulo">
+        <section id="instalar" className="pe-seccion pe-seccion-alterna" aria-labelledby="pe-extension-titulo">
+          <div className="pe-ancho pe-extension">
             <div className="pe-extension-texto">
               <p className="pe-eti">Extensión de Chrome</p>
-              <h2 id="pe-extension-titulo">Que SafeLink te avise solo</h2>
+              <h2 id="pe-extension-titulo" className="pe-titulo">
+                Que SafeLink te avise solo
+              </h2>
               <p>
                 Revisa la página que estás viendo y pone un color en el ícono de la barra. En Google, Bing y DuckDuckGo
                 pone un círculo de color al lado de cada resultado, antes de que hagas clic. No bloquea nada y no guarda
@@ -131,11 +153,15 @@ function Personas() {
             <div className="pe-extension-video">
               <VideoInstalar />
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section aria-labelledby="pe-ademas">
-            <h2 id="pe-ademas">Además, con tu cuenta</h2>
-            <div className="pe-donde pe-ademas">
+        <section className="pe-seccion" aria-labelledby="pe-ademas">
+          <div className="pe-ancho">
+                        <h2 id="pe-ademas" className="pe-titulo">
+              Además, con tu cuenta
+            </h2>
+            <div className="pe-ademas">
               {ademas.map((item) => (
                 <article key={item.titulo} className="pe-lugar">
                   <span className="pe-lugar-icono">
@@ -146,9 +172,11 @@ function Personas() {
                 </article>
               ))}
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section className="pe-cierre" aria-labelledby="pe-cierre-titulo">
+        <section className="pe-cierre" aria-labelledby="pe-cierre-titulo">
+          <div className="pe-ancho pe-cierre-centro">
             <h2 id="pe-cierre-titulo">¿Querés guardar lo que revisás?</h2>
             <p>
               La cuenta es opcional. Solo guarda tu historial y tus reportes, para que los veas en la web y en la app.{' '}
@@ -157,8 +185,8 @@ function Personas() {
             <Link className="pe-boton" to={sesion ? '/panel?app=safelink' : '/ingresar'}>
               {sesion ? 'Ir a SafeLink' : 'Crear mi cuenta gratis'}
             </Link>
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
     </Marco>
   )

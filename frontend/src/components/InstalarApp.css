@@ -56,26 +56,26 @@
 }
 
 body:has(.landing-puertas) .instalar-app {
-  border-top-color: #1e2f52;
-  background: #0d1830;
+  border-top-color: #1c3457;
+  background: #10233f;
   color: #f4f7fb;
 }
 
 html[data-tema='claro'] .instalar-app-si {
-  background: #406b68;
+  background: #1d4ed8;
   color: #ffffff;
 }
 
 html[data-tema='claro'] body:has(.landing-puertas) .instalar-app {
-  border-top-color: #dec5af;
-  background: #fdf6ef;
-  color: #3a2a1c;
+  border-top-color: #e2e8f0;
+  background: #ffffff;
+  color: #0f172a;
 }
 
 html[data-tema='claro'] body:has(.landing-puertas) .instalar-app {
-  border-top-color: #5a4634;
+  border-top-color: #475569;
 }
 
 html[data-tema='claro'] .instalar-app-si:hover {
-  background: color-mix(in srgb, var(--sg-blue) 82%, #3a2a1c);
+  background: color-mix(in srgb, var(--sg-blue) 82%, #0f172a);
 }

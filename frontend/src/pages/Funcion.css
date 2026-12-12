@@ -2,22 +2,22 @@
   --fn-verde: #34d399;
   --fn-amarillo: #fbbf24;
   --fn-rojo: #f87171;
-  --fn-texto: var(--sg-text, #e6edf7);
+  --fn-texto: var(--sg-text, #f1f5f9);
   --fn-suave: var(--sg-muted, #94a3b8);
-  --fn-borde: var(--sg-line, #1e2f52);
-  --fn-fondo: var(--sg-surface, #0d1830);
-  --fn-acento: var(--sg-accent, #1a52be);
+  --fn-borde: var(--sg-line, #1c3457);
+  --fn-fondo: var(--sg-surface, #10233f);
+  --fn-acento: var(--sg-accent, #2563eb);
 
   padding-block: 8px 72px;
   color: var(--fn-texto);
-  font-family: Archivo, system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--sg-sans);
 }
 
 .fn h1,
 .fn h2,
 .fn h3 {
   color: var(--fn-texto);
-  font-family: Archivo, Archivo, system-ui, sans-serif;
+  font-family: var(--sg-sans);
   letter-spacing: -0.02em;
 }
 
@@ -483,6 +483,6 @@
 }
 
 html[data-tema='claro'] .fn {
-  --fn-borde: var(--sg-line, #5a4634);
-  --fn-acento: var(--sg-accent, #406b68);
+  --fn-borde: var(--sg-line, #475569);
+  --fn-acento: var(--sg-accent, #1d4ed8);
 }

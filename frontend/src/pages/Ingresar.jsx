@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import Logo from '../components/Logo.jsx'
 import Marco from '../components/Marco.jsx'
 import { puedeReenviar, resultadoAlta, traducirError } from '../lib/altaCuenta.js'
 import { LARGO_MINIMO, problemaDeClave } from '../lib/claveSegura.js'
@@ -172,6 +173,21 @@ function Ingresar() {
   return (
     <Marco interior>
     <div className="acceso">
+      <aside className="acceso-lado" aria-label="Qué es SafeGuard">
+        <Logo className="acceso-logo" />
+        <h2>Una cuenta para SafeLink y PhishGuard.</h2>
+        <ul>
+          <li>
+            <strong>SafeLink</strong>
+            Tu historial de lo que revisaste y Faro para entender cada resultado. Gratis.
+          </li>
+          <li>
+            <strong>PhishGuard</strong>
+            Las campañas, el tablero y el informe de tu equipo, si tu organización lo contrató.
+          </li>
+        </ul>
+        <p>Nunca te vamos a pedir claves ni códigos por mensaje.</p>
+      </aside>
       <div className="acceso-caja">
         <h1>{crearCuenta ? 'Crear una cuenta' : 'Ingresar'}</h1>
         <p className="acceso-texto">

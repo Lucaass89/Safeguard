@@ -1,19 +1,19 @@
 .prog {
   --prog-verde: #13795b;
   --prog-secundario: #2b3a52;
-  --prog-boton: #0f1b2d;
+  --prog-boton: #0f172a;
   --prog-boton-texto: #ffffff;
 }
 
 html[data-tema='oscuro'] .prog {
   --prog-verde: #34d399;
   --prog-secundario: #d5deea;
-  --prog-boton: #1a52be;
+  --prog-boton: #2563eb;
 }
 
 html[data-tema='claro'] .prog {
-  --prog-secundario: #5a4634;
-  --prog-boton: #406b68;
+  --prog-secundario: #475569;
+  --prog-boton: #1d4ed8;
 }
 
 .prog-caja {

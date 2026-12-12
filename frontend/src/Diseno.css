@@ -7,18 +7,18 @@
 }
 
 html[data-tema='oscuro'] {
-  --sg-bg: #070d1a;
-  --sg-surface: #0d1830;
-  --sg-text: #e6edf7;
+  --sg-bg: #071120;
+  --sg-surface: #10233f;
+  --sg-text: #f1f5f9;
   --sg-muted: #94a3b8;
-  --sg-line: #1e2f52;
+  --sg-line: #1c3457;
   --sg-accent: #3b82f6;
   --sg-titulo: #f1f5fb;
   --sg-cuerpo: #c4d0e2;
-  --sg-vidrio: #0d1830;
+  --sg-vidrio: #10233f;
   --sg-borde-suave: rgb(148 163 184 / 16%);
 
-  background: #070d1a;
+  background: #071120;
 }
 
 html[data-tema='oscuro'] body {
@@ -176,9 +176,9 @@ html[data-tema='claro'] body :is(
   .panel-boton-borde,
   .panel-boton.panel-boton-borde
 ) {
-  border-color: #dec5af;
-  background: #faeee2;
-  color: #3a2a1c;
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
 }
 
 html[data-tema] body .portada .portada-nav > .portada-boton-menu {
@@ -210,9 +210,9 @@ html[data-tema] body :is(.panel-boton, .phish-armar):disabled {
 
 html[data-tema='oscuro'] .portada {
   --h-fondo: rgb(10 20 42 / 78%);
-  --h-gris: rgb(13 24 48 / 72%);
+  --h-gris: rgb(16 35 63 / 72%);
   --h-linea: rgb(148 163 184 / 16%);
-  --h-tinta: #e6edf7;
+  --h-tinta: #f1f5f9;
   --h-suave: #a3b2c7;
   --h-verde: #3b82f6;
   --h-verde-hondo: #5b9bff;
@@ -220,17 +220,17 @@ html[data-tema='oscuro'] .portada {
   --h-banda: transparent;
   --h-banda-texto: #f1f5fb;
   --h-banda-suave: #c4d0e2;
-  --h-oscuro: rgb(7 13 26 / 70%);
-  --h-oscuro-texto: #e6edf7;
+  --h-oscuro: rgb(7 17 32 / 70%);
+  --h-oscuro-texto: #f1f5f9;
   --h-oscuro-suave: #94a3b8;
 }
 
 html[data-tema='oscuro'] .portada .portada-utilidades {
-  background: rgb(7 13 26 / 60%);
+  background: rgb(7 17 32 / 60%);
 }
 
 html[data-tema='oscuro'] .portada .portada-cabecera {
-  background: rgb(7 13 26 / 72%);
+  background: rgb(7 17 32 / 72%);
   backdrop-filter: blur(14px);
 }
 
@@ -251,7 +251,7 @@ html[data-tema='oscuro'] .portada .portada-pie {
 
 html[data-tema='oscuro'] body .sg-landing .site-header {
   border-bottom-color: var(--sg-borde-suave);
-  background: rgb(7 13 26 / 72%);
+  background: rgb(7 17 32 / 72%);
   backdrop-filter: blur(14px);
 }
 
@@ -300,7 +300,7 @@ html[data-tema='oscuro'] body .panel-barra {
 
 html[data-tema='oscuro'] body .panel-lienzo :is(input, select, textarea):not([type='checkbox']):not([type='radio']) {
   border-color: var(--sg-borde-suave);
-  background: rgb(7 13 26 / 70%);
+  background: rgb(7 17 32 / 70%);
   color: var(--sg-text);
 }
 
@@ -361,25 +361,25 @@ html[data-tema='oscuro'] body .panel-lienzo :is(.tabla-wrap, .tabla-equipo td) {
 }
 
 html[data-tema='claro'] {
-  --sg-bg: #f0dfcc;
-  --sg-surface: #faeee2;
-  --sg-text: #3a2a1c;
-  --sg-muted: #6e5843;
-  --sg-line: #dec5af;
-  --sg-accent: #406b68;
-  --sg-titulo: #3a2a1c;
-  --sg-cuerpo: #5a4634;
-  --sg-sombra-caja: 0 1px 2px rgb(58 42 28 / 5%), 0 12px 32px -20px rgb(58 42 28 / 28%);
-  --sg-blue: #406b68;
-  --sg-degradado: #406b68;
-  --sg-degradado-hover: #2f5552;
+  --sg-bg: #f1f5f9;
+  --sg-surface: #f8fafc;
+  --sg-text: #0f172a;
+  --sg-muted: #475569;
+  --sg-line: #e2e8f0;
+  --sg-accent: #1d4ed8;
+  --sg-titulo: #0f172a;
+  --sg-cuerpo: #475569;
+  --sg-sombra-caja: 0 1px 2px rgb(15 23 42 / 5%), 0 12px 32px -20px rgb(15 23 42 / 28%);
+  --sg-blue: #1d4ed8;
+  --sg-degradado: #1d4ed8;
+  --sg-degradado-hover: #1e40af;
   --sg-brillo: 0 0 #0000;
 
-  background: #f0dfcc;
+  background: #f1f5f9;
 }
 
 html[data-tema='claro'] body {
-  background: #f0dfcc;
+  background: #f1f5f9;
   color: var(--sg-cuerpo);
 }
 
@@ -389,33 +389,33 @@ html[data-tema='claro'] .portada {
 }
 
 html[data-tema='claro'] .sg-landing {
-  --ink: #3a2a1c;
-  --navy: #3a2a1c;
-  --blue: #406b68;
-  --muted: #6e5843;
-  --line: #dec5af;
-  --white: #fdf6ef;
-  --shadow: 0 12px 32px rgb(58 42 28 / 14%);
-  --nav-activo: #f1d7be;
-  --tinta: #f4e4d5;
-  --tinta-fuerte: #3a2a1c;
+  --ink: #0f172a;
+  --navy: #0f172a;
+  --blue: #1d4ed8;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --white: #ffffff;
+  --shadow: 0 12px 32px rgb(15 23 42 / 14%);
+  --nav-activo: #e2e8f0;
+  --tinta: #f1f5f9;
+  --tinta-fuerte: #0f172a;
 }
 
 html[data-tema='claro'] .portada {
-  --h-fondo: #faeee2;
-  --h-gris: #faeee2;
-  --h-linea: #dec5af;
-  --h-tinta: #3a2a1c;
-  --h-suave: #6e5843;
-  --h-verde: #406b68;
-  --h-verde-hondo: #2f5552;
-  --h-verde-suave: #dec5af;
-  --h-banda: #f0dfcc;
-  --h-banda-texto: #fdf4eb;
+  --h-fondo: #f8fafc;
+  --h-gris: #f8fafc;
+  --h-linea: #e2e8f0;
+  --h-tinta: #0f172a;
+  --h-suave: #475569;
+  --h-verde: #1d4ed8;
+  --h-verde-hondo: #1e40af;
+  --h-verde-suave: #e2e8f0;
+  --h-banda: #f1f5f9;
+  --h-banda-texto: #ffffff;
   --h-banda-suave: #f1d7bf;
-  --h-oscuro: #3a2a1c;
-  --h-oscuro-texto: #fdf4eb;
-  --h-oscuro-suave: #d6c3a8;
+  --h-oscuro: #0f172a;
+  --h-oscuro-texto: #ffffff;
+  --h-oscuro-suave: #cbd5e1;
 }
 
 html[data-tema='claro'] body :is(.portada, .sg-landing) :is(h1, h2, h3) {
@@ -427,132 +427,132 @@ html[data-tema='claro'] body :is(.portada-caja-dividida > div > p, .sl-hero-text
 }
 
 html[data-tema='claro'] .portada .portada-utilidades {
-  border-bottom-color: #dec5af;
-  background: rgb(233 223 207 / 90%);
+  border-bottom-color: #e2e8f0;
+  background: rgb(248 250 252 / 90%);
 }
 
 html[data-tema='claro'] .portada .portada-cabecera,
 html[data-tema='claro'] body .sg-landing .site-header {
-  border-bottom-color: #dec5af;
-  background: rgb(243 235 222 / 90%);
+  border-bottom-color: #e2e8f0;
+  background: rgb(248 250 252 / 90%);
   backdrop-filter: blur(14px);
 }
 
 html[data-tema='claro'] body :is(.portada .portada-caja, .portada .portada-luz, .elegir-personas, .form-empresa, .sg-landing .pg-tablero, .sg-landing .sl-banda, .sg-landing .pg-precio-pago) {
-  border: 1px solid #dec5af;
-  background: #faeee2;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
   box-shadow: var(--sg-sombra-caja);
 }
 
 html[data-tema='claro'] body .portada .portada-caja .portada-luz {
-  background: #f2e0cf;
+  background: #f1f5f9;
   box-shadow: none;
 }
 
 html[data-tema='claro'] .portada .portada-pie {
-  --h-oscuro: #dec5af;
-  --h-oscuro-texto: #3a2a1c;
-  --h-oscuro-suave: #5a4634;
-  border-top: 1px solid #c9a98d;
+  --h-oscuro: #e2e8f0;
+  --h-oscuro-texto: #0f172a;
+  --h-oscuro-suave: #475569;
+  border-top: 1px solid #cbd5e1;
 }
 
 html[data-tema='claro'] .portada .portada-pie .portada-marca > span > span {
-  color: #2f5552;
+  color: #1e40af;
 }
 
 html[data-tema='claro'] .portada .portada-pie-final {
-  border-top-color: #c9a98d;
+  border-top-color: #cbd5e1;
 }
 
 html[data-tema='claro'] body .sg-landing .site-footer {
-  border-top: 1px solid #c9a98d;
-  background: #dec5af;
-  color: #5a4634;
+  border-top: 1px solid #cbd5e1;
+  background: #e2e8f0;
+  color: #475569;
 }
 
 html[data-tema='claro'] body .sg-landing .site-footer :is(a, p, small) {
-  color: #5a4634;
+  color: #475569;
 }
 
 html[data-tema='claro'] body .sg-landing .site-footer a:hover {
-  color: #3a2a1c;
+  color: #0f172a;
 }
 
 html[data-tema='claro'] body .sg-landing .site-footer .brand,
 html[data-tema='claro'] body .sg-landing .site-footer .brand > span:last-child {
-  color: #3a2a1c;
+  color: #0f172a;
 }
 
 html[data-tema='claro'] body .sg-landing .site-footer .brand > span:last-child > span {
-  color: #2f5552;
+  color: #1e40af;
 }
 
 html[data-tema='claro'] body .panel-lienzo :is(.panel-seccion, .panel-card, .panel-plan, .panel-datos-empresa details, .tarjeta-metrica, .metricas-franja > *),
 html[data-tema='claro'] body .panel-barra {
-  border: 1px solid #dec5af;
+  border: 1px solid #e2e8f0;
   border-radius: var(--sg-radio-caja);
-  background: #faeee2;
+  background: #f8fafc;
   box-shadow: var(--sg-sombra-caja);
 }
 
 html[data-tema='claro'] body .panel-lienzo :is(input, select, textarea):not([type='checkbox']):not([type='radio']) {
-  border-color: #dec5af;
-  background: #f2e0cf;
-  color: #3a2a1c;
+  border-color: #e2e8f0;
+  background: #f1f5f9;
+  color: #0f172a;
 }
 
 html[data-tema='claro'] body :is(.sg-landing .acceso-caja, .sg-landing .pg-banda, .phish-pago, .mesa-hoja) {
-  border-color: #dec5af;
-  background: #faeee2;
+  border-color: #e2e8f0;
+  background: #f8fafc;
 }
 
 html[data-tema='claro'] body .sg-landing .acceso-pestanas button.activa {
-  background: #faeee2;
+  background: #f8fafc;
 }
 
 html[data-tema='claro'] body :is(.mesa-hoja, .mesa-grupos section, .check-empleado, .azar-cantidad input, .panel-personas .panel-campo :is(input, textarea), .panel-empresas .panel-campo :is(input, textarea, select)) {
-  border-color: #dec5af;
-  background: #f2e0cf;
-  color: #3a2a1c;
+  border-color: #e2e8f0;
+  background: #f1f5f9;
+  color: #0f172a;
 }
 
 html[data-tema='claro'] body :is(.mesa-hoja, .mesa-grupos section) {
-  background: #faeee2;
+  background: #f8fafc;
 }
 
 html[data-tema='claro'] body .check-empleado:has(input:checked) {
-  border-color: #d6b48f;
-  background: #f1d7be;
+  border-color: #cbd5e1;
+  background: #e2e8f0;
 }
 
 html[data-tema='claro'] body .mesa-hoja a span:last-child {
-  background: #f2e0cf;
+  background: #f1f5f9;
 }
 
-html[data-tema='claro'] body :is(.sg-landing .panel-lienzo .panel-boton-borde, .bienvenida-marca) {
-  background: #faeee2;
+html[data-tema='claro'] body .sg-landing .panel-lienzo .panel-boton-borde {
+  background: #f8fafc;
 }
 
 html[data-tema='claro'] body .instalar-app {
-  border-top-color: #dec5af;
-  background: #f2e0cf;
+  border-top-color: #e2e8f0;
+  background: #f1f5f9;
 }
 
 @media (max-width: 850px) {
   html[data-tema='claro'] body .sg-landing .main-nav {
-    background: #faeee2;
+    background: #f8fafc;
   }
 }
 
 html[data-tema='claro'] body :is(.app-shell, .sg-landing .panel-lienzo) {
-  --sg-bg: #f0dfcc;
-  --sg-surface: #faeee2;
-  --sg-line: #dec5af;
+  --sg-bg: #f1f5f9;
+  --sg-surface: #f8fafc;
+  --sg-line: #e2e8f0;
 }
 
 html[data-tema='claro'] body .slapp-entrada {
-  border-color: #dec5af;
-  background: #faeee2;
+  border-color: #e2e8f0;
+  background: #f8fafc;
 }
 
 html[data-tema] body .portada .portada-pie nav h2 {
@@ -575,10 +575,10 @@ html[data-tema='claro'] body :is(
 }
 
 html[data-tema='claro'] body :is(.portada .portada-boton, .sg-landing .sl-boton, .panel-boton, .panel-boton-borde, .phish-armar, .pg-cta, .pg-cta-secundario, .nav-cta):focus-visible {
-  outline: 3px solid #8cbcb6;
+  outline: 3px solid #22d3ee;
 }
 
 html[data-tema='claro'] body .panel-lienzo :is(input, select, textarea):focus-visible {
-  border-color: #406b68;
-  outline: 2px solid rgb(64 107 104 / 45%);
+  border-color: #1d4ed8;
+  outline: 2px solid rgb(29 78 216 / 45%);
 }

@@ -1,14 +1,14 @@
 .carrusel {
-  --c-tinta: var(--h-tinta, #0f1b2d);
-  --c-suave: var(--h-suave, #52627a);
-  --c-linea: var(--h-linea, #dce3ee);
+  --c-tinta: var(--h-tinta, #0f172a);
+  --c-suave: var(--h-suave, #475569);
+  --c-linea: var(--h-linea, #e2e8f0);
   --c-papel: var(--h-fondo, #ffffff);
-  --c-campo: var(--h-gris, #f5f7fb);
-  --c-acento: var(--h-verde, #1a52be);
+  --c-campo: var(--h-gris, #f1f5f9);
+  --c-acento: var(--h-verde, #2563eb);
   --c-verde: #13795b;
   --c-amarillo: #9a6400;
   --c-rojo: #b42318;
-  --c-gris: #52627a;
+  --c-gris: #475569;
   --c-wa: #e7f6dd;
   --c-sms: #e8edf5;
   --c-hueco: 24px;
@@ -20,9 +20,9 @@
 }
 
 html[data-tema='oscuro'] .carrusel {
-  --c-papel: #0d1830;
-  --c-campo: #0a1428;
-  --c-linea: #22345a;
+  --c-papel: #10233f;
+  --c-campo: #0b192e;
+  --c-linea: #1c3457;
   --c-verde: #34d399;
   --c-amarillo: #fbbf24;
   --c-rojo: #f87171;
@@ -32,11 +32,11 @@ html[data-tema='oscuro'] .carrusel {
 }
 
 html[data-tema='claro'] .carrusel {
-  --c-papel: #faeee2;
-  --c-campo: #f2e0cf;
-  --c-linea: #dec5af;
+  --c-papel: #f8fafc;
+  --c-campo: #f1f5f9;
+  --c-linea: #e2e8f0;
   --c-wa: #dcefd2;
-  --c-sms: #f2e0cf;
+  --c-sms: #f1f5f9;
 }
 
 .carrusel-cabeza {
@@ -157,11 +157,11 @@ html[data-tema='claro'] .carrusel {
   flex-direction: column;
   gap: 16px;
   min-width: 0;
-  padding: 24px;
-  border: 1px solid var(--c-linea);
-  border-radius: 18px;
-  background: var(--c-papel);
-  box-shadow: 0 24px 48px -36px rgb(7 13 26 / 70%);
+  padding: 28px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--sg-brillo-sup, none), var(--c-papel);
+  box-shadow: var(--sg-sombra, 0 24px 48px -36px rgb(7 17 32 / 70%));
   color: var(--c-tinta);
   scroll-snap-align: start;
 }
@@ -199,7 +199,7 @@ html[data-tema='claro'] .carrusel {
 }
 
 .carrusel-mensaje {
-  border: 1px solid var(--c-linea);
+  border: 0;
   border-radius: 14px;
   background: var(--c-campo);
   font-size: 15px;
@@ -274,8 +274,9 @@ html[data-tema='claro'] .carrusel {
 
 .carrusel-veredicto {
   padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--luz) 35%, transparent);
-  border-radius: 14px;
+  border: 0;
+  border-left: 3px solid var(--luz);
+  border-radius: 6px 14px 14px 6px;
   background: color-mix(in srgb, var(--luz) 10%, var(--c-papel));
 }
 
@@ -450,10 +451,10 @@ html[data-tema='claro'] .carrusel {
 }
 
 html[data-tema='claro'] .carrusel {
-  --c-tinta: var(--h-tinta, #3a2a1c);
-  --c-suave: var(--h-suave, #6e5843);
-  --c-linea: var(--h-linea, #dec5af);
-  --c-campo: var(--h-gris, #faeee2);
-  --c-acento: var(--h-verde, #406b68);
-  --c-gris: #6e5843;
+  --c-tinta: var(--h-tinta, #0f172a);
+  --c-suave: var(--h-suave, #475569);
+  --c-linea: var(--h-linea, #e2e8f0);
+  --c-campo: var(--h-gris, #f8fafc);
+  --c-acento: var(--h-verde, #1d4ed8);
+  --c-gris: #475569;
 }

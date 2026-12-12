@@ -28,28 +28,31 @@ function Contacto() {
     <Marco interior>
       <div className="ct">
         <section className="ct-hero" aria-labelledby="ct-titulo">
+          <div className="ct-hero-brillo" aria-hidden="true" />
           <div className="ct-ancho ct-hero-cuerpo">
-            <p className="ct-eti">Contacto</p>
-            <h1 id="ct-titulo">Hablemos.</h1>
-            <p className="ct-sub">
-              Escribinos {conWhatsapp ? 'por correo o por WhatsApp' : 'por correo'}, sobre PhishGuard, SafeLink o algo
-              que te llegó. Te respondemos nosotros, en español.
-            </p>
+            <div>
+              <p className="ct-eti">Contacto</p>
+              <h1 id="ct-titulo">Hablemos.</h1>
+              <p className="ct-sub">
+                Escribinos {conWhatsapp ? 'por correo o por WhatsApp' : 'por correo'}, sobre PhishGuard, SafeLink o algo
+                que te llegó. Te respondemos nosotros, en español.
+              </p>
+            </div>
             <div className={conWhatsapp ? 'ct-canales' : 'ct-canales ct-canales-uno'}>
               <a className="ct-canal ct-canal-correo" href={enlaceCorreo('Consulta desde SafeGuard')}>
                 <span className="ct-canal-icono">
-                  <Icono nombre="correo" tam={28} />
+                  <Icono nombre="correo" />
                 </span>
                 <span className="ct-canal-texto">
                   <span className="ct-canal-tipo">Correo</span>
                   <strong>{CONTACTO.correo}</strong>
-                  <span className="ct-canal-accion">Escribir un correo →</span>
                 </span>
+                <span className="ct-canal-accion">Escribir →</span>
               </a>
               {conWhatsapp ? (
                 <div className="ct-canal ct-canal-whatsapp">
                   <span className="ct-canal-icono">
-                    <Icono nombre="whatsapp" tam={28} />
+                    <Icono nombre="whatsapp" />
                   </span>
                   <span className="ct-canal-texto">
                     <span className="ct-canal-tipo">WhatsApp</span>
@@ -61,7 +64,7 @@ function Contacto() {
                             target="_blank"
                             rel="noreferrer"
                           >
-                            <strong>{item.texto}</strong>
+                            <strong className="sg-cifra">{item.texto}</strong>
                             <span className="ct-canal-accion">Abrir →</span>
                           </a>
                         </li>
@@ -74,9 +77,12 @@ function Contacto() {
           </div>
         </section>
 
-        <div className="ct-ancho ct-cuerpo">
-          <section aria-labelledby="ct-motivos">
-            <h2 id="ct-motivos">¿Sobre qué nos escribís?</h2>
+        <section className="ct-seccion" aria-labelledby="ct-motivos">
+          <div className="ct-ancho">
+            <p className="ct-eti">Motivos</p>
+            <h2 id="ct-motivos" className="ct-titulo">
+              ¿Sobre qué nos escribís?
+            </h2>
             <div className="ct-motivos">
               {MOTIVOS_CONTACTO.map((motivo) => (
                 <article key={motivo.id} className={`ct-motivo ct-motivo-${motivo.id}`}>
@@ -84,21 +90,27 @@ function Contacto() {
                   <p>{motivo.texto}</p>
                   <div className="ct-motivo-acciones">
                     {conWhatsapp ? (
-                      <a href={enlaceWhatsapp(motivo.mensaje)} target="_blank" rel="noreferrer">
+                      <a className="sg-boton-sec sg-boton-chico" href={enlaceWhatsapp(motivo.mensaje)} target="_blank" rel="noreferrer">
                         Escribir por WhatsApp
                       </a>
                     ) : null}
-                    <a href={enlaceCorreo(motivo.titulo)}>{conWhatsapp ? 'Por correo' : 'Escribir un correo'}</a>
-                    <Link to={motivo.pagina.ruta}>{motivo.pagina.texto}</Link>
+                    <a className={conWhatsapp ? 'sg-enlace' : 'sg-boton-sec sg-boton-chico'} href={enlaceCorreo(motivo.titulo)}>
+                      {conWhatsapp ? 'Por correo' : 'Escribir un correo'}
+                    </a>
+                    <Link className="sg-enlace" to={motivo.pagina.ruta}>
+                      {motivo.pagina.texto}
+                    </Link>
                   </div>
                 </article>
               ))}
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section className="ct-aviso" aria-labelledby="ct-aviso-titulo">
+        <section className="ct-aviso" aria-labelledby="ct-aviso-titulo">
+          <div className="ct-ancho ct-aviso-fila">
             <span className="ct-aviso-icono">
-              <Icono nombre="escudo" tam={30} />
+              <Icono nombre="escudo" tam={28} />
             </span>
             <div>
               <h2 id="ct-aviso-titulo">Nunca te vamos a pedir claves ni códigos</h2>
@@ -107,8 +119,8 @@ function Contacto() {
                 engaño: no respondas y avisanos.
               </p>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
     </Marco>
   )

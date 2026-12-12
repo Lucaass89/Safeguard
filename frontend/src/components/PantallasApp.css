@@ -1,5 +1,5 @@
 .pantallas {
-  --t-marco: #0b1220;
+  --t-marco: #0b192e;
   --t-borde: #2a3650;
   --t-brillo: rgb(59 130 246 / 22%);
 
@@ -8,9 +8,9 @@
 }
 
 html[data-tema='claro'] .pantallas {
-  --t-marco: #3a2a1c;
-  --t-borde: #5a4634;
-  --t-brillo: rgb(64 107 104 / 16%);
+  --t-marco: #0f172a;
+  --t-borde: #475569;
+  --t-brillo: rgb(29 78 216 / 16%);
 }
 
 .pantallas .recorrido-texto > p {
@@ -30,7 +30,7 @@ html[data-tema='claro'] .pantallas {
   background: var(--t-marco);
   box-shadow:
     inset 0 0 0 2px rgb(255 255 255 / 4%),
-    0 30px 60px -28px rgb(7 13 26 / 60%),
+    0 30px 60px -28px rgb(7 17 32 / 60%),
     0 0 80px -20px var(--t-brillo);
   transition: transform 260ms ease;
 }
@@ -116,7 +116,7 @@ html[data-tema='claro'] .pantallas-captura-claro {
 
 @media (max-width: 900px) {
   .pantallas-telefono {
-    box-shadow: 0 16px 28px -20px rgb(7 13 26 / 55%);
+    box-shadow: 0 16px 28px -20px rgb(7 17 32 / 55%);
   }
 
   .pantallas .recorrido-texto > p {
@@ -374,11 +374,11 @@ html[data-tema='claro'] .pantallas-captura-claro {
 }
 
 html[data-tema='claro'] .pantallas {
-  --t-brillo: rgb(64 107 104 / 22%);
+  --t-brillo: rgb(29 78 216 / 22%);
 }
 
 @media (max-width: 900px) {
   html[data-tema='claro'] .pantallas-telefono {
-    box-shadow: 0 16px 28px -20px rgb(58 42 28 / 45%);
+    box-shadow: 0 16px 28px -20px rgb(15 23 42 / 45%);
   }
 }

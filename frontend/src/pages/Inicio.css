@@ -1,6 +1,6 @@
 .inicio {
   --inicio-secundario: #2b3a52;
-  --inicio-boton: #0f1b2d;
+  --inicio-boton: #0f172a;
   --inicio-boton-texto: #ffffff;
   display: grid;
   gap: 26px;
@@ -12,7 +12,7 @@
 
 html[data-tema='oscuro'] .inicio {
   --inicio-secundario: #d5deea;
-  --inicio-boton: #1a52be;
+  --inicio-boton: #2563eb;
   --inicio-boton-texto: #ffffff;
 }
 
@@ -371,15 +371,15 @@ html[data-tema='oscuro'] .inicio-juego-real {
 }
 
 html[data-tema='claro'] .inicio {
-  --inicio-secundario: #5a4634;
-  --inicio-boton: #406b68;
+  --inicio-secundario: #475569;
+  --inicio-boton: #1d4ed8;
 }
 
 .inicio {
   --inicio-verde: #13795b;
   --inicio-amarillo: #9a6400;
   --inicio-rojo: #b42318;
-  --inicio-hero: linear-gradient(140deg, #0f2350 0%, #13254a 45%, #1a52be 100%);
+  --inicio-hero: linear-gradient(140deg, #0f2350 0%, #152d50 45%, #2563eb 100%);
   --inicio-hero-texto: #eef3fb;
   --inicio-hero-suave: #c3d3f0;
 }
@@ -391,9 +391,9 @@ html[data-tema='oscuro'] .inicio {
 }
 
 html[data-tema='claro'] .inicio {
-  --inicio-hero: linear-gradient(140deg, #1f3a38 0%, #2f5552 55%, #406b68 100%);
-  --inicio-hero-texto: #f2f7f6;
-  --inicio-hero-suave: #cfe2df;
+  --inicio-hero: linear-gradient(140deg, #1e3a8a 0%, #1e40af 55%, #1d4ed8 100%);
+  --inicio-hero-texto: #eff6ff;
+  --inicio-hero-suave: #dbeafe;
 }
 
 .inicio-saludo {

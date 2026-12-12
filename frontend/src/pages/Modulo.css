@@ -174,7 +174,7 @@
 
 .pg-riel li + li {
   padding-left: 22px;
-  border-left: 1px solid #dce3ee;
+  border-left: 1px solid #e2e8f0;
 }
 
 .pg-riel span {
@@ -215,7 +215,7 @@
   grid-template-columns: 140px minmax(0, 1fr);
   gap: 16px;
   padding: 18px 28px 18px 0;
-  border-bottom: 1px solid #dce3ee;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .pg-incluye dt {
@@ -285,17 +285,17 @@
 .pg-precio-pago {
   margin: 28px 0 0;
   padding: 16px 20px;
-  border-left: 3px solid var(--blue, #1a52be);
+  border-left: 3px solid var(--blue, #2563eb);
   border-radius: 6px;
   background: #e8eefa;
-  color: #0f1b2d;
+  color: #0f172a;
   font-size: 16px;
   font-weight: 600;
 }
 
 html[data-tema='oscuro'] .pg-precio-pago {
-  background: rgb(26 82 190 / 18%);
-  color: #e6edf7;
+  background: rgb(37 99 235 / 18%);
+  color: #f1f5f9;
 }
 
 .pg-volver {
@@ -345,7 +345,7 @@ html[data-tema='oscuro'] .pg-precio-pago {
   padding: 10px 16px;
   border: 0;
   border-radius: 6px;
-  background: #1a52be;
+  background: #2563eb;
   color: #fff;
   font: inherit;
   font-weight: 700;
@@ -452,7 +452,7 @@ html[data-tema='oscuro'] .pg-precio-pago {
   gap: 16px 24px;
   min-width: 0;
   padding: 18px 0;
-  border-top: 1px solid #dce3ee;
+  border-top: 1px solid #e2e8f0;
 }
 
 .sl-lugares dt {
@@ -530,7 +530,7 @@ html[data-tema='oscuro'] .pg-precio-pago {
   .pg-riel li + li {
     padding: 20px 0;
     border-left: 0;
-    border-top: 1px solid #dce3ee;
+    border-top: 1px solid #e2e8f0;
   }
 
   .pg-incluye div,
@@ -562,12 +562,12 @@ html[data-tema='oscuro'] .pg-precio-pago {
   border-radius: 6px;
   font-family: var(--sg-sans);
   font-weight: 700;
-  background: var(--blue, #1a52be);
+  background: var(--blue, #2563eb);
   color: #fff;
 }
 
 .adquirir-precio:hover {
-  background: #153f94;
+  background: #1d4ed8;
   color: #fff;
 }
 
@@ -635,32 +635,32 @@ html[data-tema='oscuro'] .pg-precio-pago {
 }
 
 html[data-tema='claro'] .sg-landing .pg-banda {
-  border: 1px solid #dec5af;
-  background: #fdf6ef;
-  color: #3a2a1c;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #0f172a;
 }
 
 html[data-tema='claro'] .sg-landing .pg-banda h1,
 html[data-tema='claro'] .sg-landing .pg-tablero h2,
 html[data-tema='claro'] .sg-landing .pg-tablero strong {
-  color: #3a2a1c;
+  color: #0f172a;
 }
 
 html[data-tema='claro'] .sg-landing .pg-banda p,
 html[data-tema='claro'] .sg-landing .pg-tablero li span {
-  color: #6e5843;
+  color: #475569;
 }
 
 html[data-tema='claro'] .sg-landing .pg-tablero,
 html[data-tema='claro'] .sg-landing .pg-tablero li {
-  border-top-color: #dec5af;
+  border-top-color: #e2e8f0;
 }
 
 html[data-tema='claro'] .sg-landing .pg-banda .pg-cta,
 html[data-tema='claro'] .sg-landing .sl-lado a,
 html[data-tema='claro'] .sg-landing .sl-lado button,
 html[data-tema='claro'] .sg-landing .adquirir-precio {
-  background: #406b68;
+  background: #1d4ed8;
   color: #ffffff;
 }
 
@@ -668,13 +668,13 @@ html[data-tema='claro'] .sg-landing .pg-banda .pg-cta:hover,
 html[data-tema='claro'] .sg-landing .sl-lado a:hover,
 html[data-tema='claro'] .sg-landing .sl-lado button:hover,
 html[data-tema='claro'] .sg-landing .adquirir-precio:hover {
-  background: #2f5552;
+  background: #1e40af;
   color: #ffffff;
 }
 
 html[data-tema='claro'] .sg-landing .pg-banda .pg-cta-secundario {
-  border-color: #dec5af;
-  color: #3a2a1c;
+  border-color: #e2e8f0;
+  color: #0f172a;
 }
 
 html[data-tema='claro'] .sl-verde {
@@ -743,16 +743,16 @@ html[data-tema='claro'] .sl-rojo {
   align-items: center;
   min-height: 46px;
   padding: 0 20px;
-  border: 1px solid #1a52be;
+  border: 1px solid #2563eb;
   border-radius: 6px;
-  background: #1a52be;
+  background: #2563eb;
   color: #ffffff;
   font-weight: 600;
 }
 
 .sg-landing .sl-boton:hover {
-  border-color: #153f94;
-  background: #153f94;
+  border-color: #1d4ed8;
+  background: #1d4ed8;
 }
 
 .sg-landing .sl-boton-secundario,
@@ -785,7 +785,7 @@ html[data-tema='claro'] .sg-landing .sl-amarillo { color: #9a6400; background: r
 html[data-tema='claro'] .sg-landing .sl-rojo { color: #b42318; background: rgb(180 35 24 / 8%); border-color: rgb(180 35 24 / 22%); border-left-color: #b42318; }
 
 html[data-tema='claro'] .sg-landing .sl-banda p {
-  color: #3a2a1c;
+  color: #0f172a;
 }
 
 .sg-landing .pg-banda,
@@ -802,14 +802,14 @@ html[data-tema] .sg-landing .pg-banda {
 .sg-landing .pg-banda .pg-cta,
 html[data-tema] .sg-landing .pg-banda .pg-cta {
   min-height: 46px;
-  background: #1a52be;
+  background: #2563eb;
   color: #ffffff;
   font-weight: 600;
 }
 
 .sg-landing .pg-banda .pg-cta:hover,
 html[data-tema] .sg-landing .pg-banda .pg-cta:hover {
-  background: #153f94;
+  background: #1d4ed8;
   color: #ffffff;
 }
 
@@ -827,7 +827,7 @@ html[data-tema] .sg-landing .pg-tablero {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--sg-surface);
-  box-shadow: 0 24px 48px -28px rgb(15 27 45 / 35%);
+  box-shadow: 0 24px 48px -28px rgb(15 23 42 / 35%);
 }
 
 html[data-tema] .sg-landing .pg-riel {
@@ -844,7 +844,7 @@ html[data-tema] .sg-landing .pg-riel li + li {
 
 html[data-tema] .sg-landing .pg-riel span {
   margin-bottom: 10px;
-  color: #1a52be;
+  color: #2563eb;
   font-size: 30px;
   font-stretch: 112%;
   font-weight: 800;
@@ -893,11 +893,11 @@ html[data-tema='oscuro'] .sg-landing .pg-riel span {
 }
 
 .sg-landing .pg-precios li.pg-precio-activo {
-  border-top: 3px solid #1a52be;
+  border-top: 3px solid #2563eb;
 }
 
 .sg-landing .pg-precios li.pg-precio-activo strong {
-  color: #1a52be;
+  color: #2563eb;
 }
 
 html[data-tema='oscuro'] .sg-landing .pg-precios li.pg-precio-activo {
@@ -915,79 +915,79 @@ html[data-tema='oscuro'] .sg-landing .pg-precios li.pg-precio-activo strong {
 }
 
 html[data-tema='claro'] .pg-riel li + li {
-  border-left: 1px solid #dec5af;
+  border-left: 1px solid #e2e8f0;
 }
 
 html[data-tema='claro'] .pg-incluye div {
-  border-bottom: 1px solid #dec5af;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 html[data-tema='claro'] .sl-lado a,
 html[data-tema='claro'] .sl-lado button {
-  background: #406b68;
+  background: #1d4ed8;
 }
 
 html[data-tema='claro'] .sl-lugares div {
-  border-top: 1px solid #dec5af;
+  border-top: 1px solid #e2e8f0;
 }
 
 @media (max-width: 900px) {
   html[data-tema='claro'] .pg-riel li,
   html[data-tema='claro'] .pg-riel li + li {
-    border-top: 1px solid #dec5af;
+    border-top: 1px solid #e2e8f0;
   }
 }
 
 html[data-tema='claro'] .adquirir-precio {
-  background: var(--blue, #406b68);
+  background: var(--blue, #1d4ed8);
 }
 
 html[data-tema='claro'] .adquirir-precio:hover {
-  background: #2f5552;
+  background: #1e40af;
 }
 
 html[data-tema='claro'] .sg-landing .sl-boton {
-  border: 1px solid #406b68;
-  background: #406b68;
+  border: 1px solid #1d4ed8;
+  background: #1d4ed8;
 }
 
 html[data-tema='claro'] .sg-landing .sl-boton:hover {
-  border-color: #2f5552;
-  background: #2f5552;
+  border-color: #1e40af;
+  background: #1e40af;
 }
 
 html[data-tema='claro'] .sg-landing .pg-precios li.pg-precio-activo {
-  border-top: 3px solid #406b68;
+  border-top: 3px solid #1d4ed8;
 }
 
 html[data-tema='claro'] .sg-landing .pg-precios li.pg-precio-activo strong {
-  color: #406b68;
+  color: #1d4ed8;
 }
 
 html[data-tema='claro'] .pg,
 html[data-tema='claro'] .sl {
-  color: #3a2a1c;
+  color: #0f172a;
 }
 
 html[data-tema='claro'] .pg-banda {
-  background: #3a2a1c;
-  color: #faeee2;
+  background: #0f172a;
+  color: #f8fafc;
 }
 
 html[data-tema='claro'] .pg-banda p {
-  color: #dec5af;
+  color: #e2e8f0;
 }
 
 html[data-tema='claro'] .pg-banda .pg-cta:hover {
-  background: #f7e2cf;
+  background: #f1f5f9;
 }
 
 html[data-tema='claro'] .pg-banda .pg-cta-secundario {
-  border: 1px solid #ead5c0;
+  border: 1px solid #e2e8f0;
 }
 
 html[data-tema='claro'] .pg-tablero li span {
-  color: #ead5c0;
+  color: #e2e8f0;
 }
 
 html[data-tema='claro'] .pg-riel p,
@@ -998,63 +998,63 @@ html[data-tema='claro'] .sl-banda p,
 html[data-tema='claro'] .sl-lugares dd,
 html[data-tema='claro'] .nota p,
 html[data-tema='claro'] .nota li {
-  color: #6e5843;
+  color: #475569;
 }
 
 html[data-tema='claro'] .pg-precios span {
-  color: #6e5843;
+  color: #475569;
 }
 
 html[data-tema='claro'] .pg-precio-regla {
-  color: #6e5843;
+  color: #475569;
 }
 
 html[data-tema='claro'] .pg-precio-nota {
-  color: #6e5843;
+  color: #475569;
 }
 
 html[data-tema='claro'] .pg-precio-pago {
-  border-left: 3px solid var(--blue, #406b68);
-  background: #f1d7be;
-  color: #3a2a1c;
+  border-left: 3px solid var(--blue, #1d4ed8);
+  background: #e2e8f0;
+  color: #0f172a;
 }
 
 html[data-tema='claro'] .sl-lado button:disabled {
-  background: #6e5843;
+  background: #475569;
 }
 
 html[data-tema='claro'] .sl-lugares a,
 html[data-tema='claro'] .sl-cuerpo a,
 html[data-tema='claro'] .nota a {
-  color: #b08158;
+  color: #64748b;
 }
 
 html[data-tema='claro'] .sl-secundario {
-  color: #3a2a1c !important;
+  color: #0f172a !important;
 }
 
 html[data-tema='claro'] .adquirir-acepto {
-  color: #6e5843;
+  color: #475569;
 }
 
 html[data-tema='claro'] .adquirir-acepto a {
-  color: #b08158;
+  color: #64748b;
 }
 
 html[data-tema='claro'] .sg-landing .pg-banda .pg-cta,
 html[data-tema='claro'] .sg-landing .pg-banda .pg-cta {
-  background: #406b68;
+  background: #1d4ed8;
 }
 
 html[data-tema='claro'] .sg-landing .pg-banda .pg-cta:hover,
 html[data-tema='claro'] .sg-landing .pg-banda .pg-cta:hover {
-  background: #2f5552;
+  background: #1e40af;
 }
 
 html[data-tema='claro'] .sg-landing .pg-tablero {
-  box-shadow: 0 24px 48px -28px rgb(58 42 28 / 35%);
+  box-shadow: 0 24px 48px -28px rgb(15 23 42 / 35%);
 }
 
 html[data-tema='claro'] .sg-landing .pg-riel span {
-  color: #406b68;
+  color: #1d4ed8;
 }

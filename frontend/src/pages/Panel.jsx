@@ -102,7 +102,7 @@ function Panel() {
 
   return (
     <div className="panel mesa">
-      <Bienvenida />
+      <Bienvenida onElegir={acceso && !faseElegida ? setFase : null} />
       {fase === 'elegir' && (
         <ElegirApp
           nombre={saludo}

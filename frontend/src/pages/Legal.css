@@ -6,16 +6,16 @@
 .lg {
   --lg-acento: #60a5fa;
   --lg-boton: #3b82f6;
-  --lg-hero: #0f1424;
+  --lg-hero: #0b192e;
   --lg-verde: #34d399;
   --lg-rojo: #f87171;
   color: var(--sg-text);
 }
 
 html[data-tema='claro'] .lg {
-  --lg-acento: #2f5fc4;
-  --lg-boton: #2f5fc4;
-  --lg-hero: #f1e8e1;
+  --lg-acento: #1d4ed8;
+  --lg-boton: #1d4ed8;
+  --lg-hero: #f1f5f9;
   --lg-verde: #13795b;
   --lg-rojo: #b42318;
 }
