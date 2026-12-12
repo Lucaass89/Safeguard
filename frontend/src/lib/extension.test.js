@@ -255,3 +255,11 @@ test('lo que no es una página web no se marca', () => {
   assert.equal(marcaDeEnlace('javascript:void(0)'), null)
   assert.equal(marcaDeEnlace('no es una url'), null)
 })
+
+test('un dominio de una lista pública de phishing sale rojo con o sin www', () => {
+  const indice = indiceDeAmenazas([{ dominio: 'banco-clave.example', nivel: 'rojo', veces_reportado: 1, origen: 'openphish' }])
+  const estado = estadoDe(analizar('https://www.banco-clave.example/ingreso'), { indice })
+  assert.equal(estado.nivel, 'rojo')
+  assert.ok(estado.motivos[0].includes('lista pública de phishing de OpenPhish'))
+  assert.equal(peorAmenaza(indice, ['banco-clave.example']).origen, 'openphish')
+})

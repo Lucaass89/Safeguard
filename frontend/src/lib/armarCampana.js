@@ -82,3 +82,32 @@ export function resumenFila(eventos) {
     conResultados: eventos.some((evento) => evento.hizo_clic || evento.vio_reconocimiento || evento.pagina_abierta),
   }
 }
+
+export const PASOS_CAMPANA = [
+  { id: 'canal', titulo: 'Por dónde' },
+  { id: 'mensaje', titulo: 'Mensaje' },
+  { id: 'personas', titulo: 'A quiénes' },
+  { id: 'revisar', titulo: 'Revisar y crear' },
+]
+
+export function faltaEnPaso(paso, { canal, plantillaId, elegidos } = {}) {
+  if (paso === 'canal' && !CANALES_CAMPANA.some((c) => c.id === canal)) return 'Elegí por dónde lo mandás.'
+  if (paso === 'mensaje' && !plantillaId) return 'Elegí qué mensaje le llega.'
+  if (paso === 'personas' && !(elegidos?.length > 0)) return 'Elegí al menos una persona.'
+  return null
+}
+
+export function primerPasoIncompleto(estado) {
+  const indice = PASOS_CAMPANA.findIndex((paso) => faltaEnPaso(paso.id, estado))
+  return indice === -1 ? PASOS_CAMPANA.length - 1 : indice
+}
+
+export function puedeIrAlPaso(indice, estado) {
+  if (indice < 0 || indice >= PASOS_CAMPANA.length) return false
+  return indice <= primerPasoIncompleto(estado)
+}
+
+export function cuantasPersonas(cantidad) {
+  if (!cantidad) return 'Nadie todavía'
+  return cantidad === 1 ? '1 persona' : `${cantidad} personas`
+}

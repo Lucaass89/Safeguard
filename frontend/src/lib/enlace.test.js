@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { analizar, SIN_FORMATO } from './analisis.js'
-import { dominioRegistrable, LARGO_MAXIMO, leerEnlace } from './enlace.js'
+import { conYSinWww, dominioRegistrable, LARGO_MAXIMO, leerEnlace } from './enlace.js'
 
 function noVerificado(entrada) {
   const resultado = analizar(entrada)
@@ -250,4 +250,14 @@ describe('direcciones muy largas', () => {
   test('las señales fuertes se mantienen aunque sea larga', () => {
     assert.equal(analizar(`https://g0ogle.xyz/${'a'.repeat(LARGO_MAXIMO)}`).nivel, 'rojo')
   })
+})
+
+test('conYSinWww suma la versión sin www y saca vacíos y repetidos', () => {
+  assert.deepEqual(conYSinWww(['WWW.Trucho.com', null, 'trucho.com', '', 'otro.com', 'www.']), [
+    'www.trucho.com',
+    'trucho.com',
+    'otro.com',
+    'www.',
+  ])
+  assert.deepEqual(conYSinWww(undefined), [])
 })

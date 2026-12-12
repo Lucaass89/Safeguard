@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import CarruselEstafas from '../components/CarruselEstafas.jsx'
 import Logo from '../components/Logo.jsx'
-import PantallasApp from '../components/PantallasApp.jsx'
 import BuscadorPortada from '../components/BuscadorPortada.jsx'
 import TemaControl from '../components/TemaControl.jsx'
+import { useApk } from '../lib/useApk.js'
 import { useSesion } from '../lib/useSesion.js'
+import { pasosCampana } from '../lib/pasosCampana.js'
+import { formatoUsd, TRAMOS } from '../lib/precioPhishguard.js'
+import marcas from '../data/marcas.json'
 import './Portada.css'
 
 const UTILIDADES = {
@@ -13,6 +16,9 @@ const UTILIDADES = {
   precios: ['M4 12.5 12.5 4H20v7.5L11.5 20z', 'M15.5 8.5h.01'],
   contacto: ['M4 6.5h16v11H4z', 'm4.5 7 7.5 6 7.5-6'],
   flecha: ['M5 12h14', 'm13 6 6 6-6 6'],
+  web: ['M4 5.5h16v11H4z', 'M9 20h6', 'M12 16.5V20'],
+  celular: ['M8 3.5h8a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5Z', 'M11 17.5h2'],
+  chrome: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z', 'M12 8.5h8.2', 'M9 13.8 4.9 6.8', 'M15 13.8l-4 7.1'],
 }
 
 function IconoChico({ nombre, className = 'portada-icono-chico' }) {
@@ -26,31 +32,33 @@ function IconoChico({ nombre, className = 'portada-icono-chico' }) {
 }
 
 const semaforo = [
-  ['verde', 'Verde', 'No vimos nada raro.'],
-  ['amarillo', 'Amarillo', 'Hay algo dudoso. Mirá bien antes de seguir.'],
-  ['rojo', 'Rojo', 'Parece un engaño. No lo abras.'],
+  ['verde', 'Verde', 'no vimos nada raro'],
+  ['amarillo', 'Amarillo', 'mirá bien antes de seguir'],
+  ['rojo', 'Rojo', 'no lo abras'],
 ]
 
-const caminos = [
+const desde = formatoUsd(TRAMOS[TRAMOS.length - 1].centavos / 100)
+
+const criterios = [
   {
-    id: 'safelink',
-    icono: 'semaforo',
-    etiqueta: 'Gratis',
-    para: 'Para vos',
-    titulo: 'SafeLink',
-    texto: 'Revisá un enlace, un QR, un PDF, un correo o un mensaje de WhatsApp antes de abrirlo. Lo usás en la web, en el celular o en Chrome.',
-    destino: '/personas',
-    accion: 'Conocer SafeLink',
+    cifra: 'Propio',
+    titulo: 'Un detector hecho acá',
+    texto: 'Mira la dirección, cuánto hace que existe el dominio y adónde te lleva, con datos públicos del registro, los certificados y el DNS. El color lo decide SafeGuard.',
   },
   {
-    id: 'phishguard',
-    icono: 'simulacion',
-    etiqueta: 'Desde USD 1 por persona',
-    para: 'Para tu empresa o escuela',
-    titulo: 'PhishGuard',
-    texto: 'Le mandamos a tu equipo correos de práctica que imitan estafas reales. Si alguien cae, ve en el momento qué tenía que mirar, sin retos.',
-    destino: '/empresas',
-    accion: 'Conocer PhishGuard',
+    cifra: String(marcas.marcas.length),
+    titulo: 'Marcas vigiladas',
+    texto: 'Bancos, billeteras, correos, ARCA, ANSES y redes. Si alguien usa su nombre en un dominio que no es el oficial, da rojo.',
+  },
+  {
+    cifra: '50.000',
+    titulo: 'Sitios conocidos',
+    texto: 'Los más visitados del mundo, según la lista Tranco. Sirven para no asustarte con páginas legítimas.',
+  },
+  {
+    cifra: '6 h',
+    titulo: 'Denuncias al día',
+    texto: 'Cada 6 horas sumamos la lista pública de OpenPhish a lo que reportan las personas que usan SafeGuard.',
   },
 ]
 
@@ -65,6 +73,7 @@ function Landing() {
   const [baja, setBaja] = useState(false)
   const destino = sesion ? '/panel' : '/ingresar'
   const etiqueta = sesion ? 'Mi panel' : 'Ingresar'
+  const apk = useApk()
 
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
@@ -117,26 +126,6 @@ function Landing() {
 
   return (
     <div className="portada">
-      <div className="portada-utilidades">
-        <div className="portada-ancho portada-utilidades-fila">
-          <p className="portada-utilidades-lema">Hecho en Argentina para que no caigas en estafas por internet</p>
-          <nav className="portada-utilidades-enlaces" aria-label="Accesos rápidos">
-            <Link to="/personas#instalar">
-              <IconoChico nombre="extension" />
-              Extensión de Chrome
-            </Link>
-            <Link to="/empresas#precios">
-              <IconoChico nombre="precios" />
-              Precios
-            </Link>
-            <Link to="/contacto">
-              <IconoChico nombre="contacto" />
-              Contacto
-            </Link>
-          </nav>
-        </div>
-      </div>
-
       <header ref={cabecera} className={baja ? 'portada-cabecera portada-cabecera-baja' : 'portada-cabecera'}>
         <div className="portada-ancho portada-cabecera-fila">
           <Link className="portada-marca" to="/" aria-label="SafeGuard, ir al inicio" onClick={cerrar}>
@@ -150,8 +139,10 @@ function Landing() {
             id="nav-principal"
             aria-label="Secciones"
           >
-            <Link to="/personas" onClick={cerrar}>Para vos</Link>
-            <Link to="/empresas" onClick={cerrar}>Para empresas</Link>
+            <Link to="/personas" onClick={cerrar}>SafeLink</Link>
+            <Link to="/empresas" onClick={cerrar}>PhishGuard</Link>
+            <Link to="/empresas#precios" onClick={cerrar}>Precios</Link>
+            <Link to="/contacto" onClick={cerrar}>Contacto</Link>
             <Link className="portada-boton portada-boton-menu" to={destino} onClick={cerrar}>
               {etiqueta}
             </Link>
@@ -181,61 +172,115 @@ function Landing() {
       <main>
         <section className="portada-hero portada-hero-buscador">
           <div className="portada-ancho portada-hero-centro">
-            <p className="portada-hero-eti">Hecho en Argentina · Gratis para personas</p>
+            <p className="portada-hero-eti">SafeLink · Gratis · Sin registrarte</p>
             <h1>¿Te llegó algo raro? Revisalo antes de abrirlo.</h1>
             <p className="portada-hero-sub">
               Pegá el enlace que te mandaron. Te decimos con un color si parece un engaño y por qué, antes de que lo abras.
             </p>
             <BuscadorPortada />
-            <ul className="portada-confianza">
-              <li>Sin registrarte</li>
-              <li>Lo que pegás acá no se guarda</li>
-              <li>En la web, el celular y Chrome</li>
+            <ul className="portada-leyenda" aria-label="Qué significa cada color">
+              {semaforo.map(([nivel, titulo, texto]) => (
+                <li key={nivel} className={`portada-leyenda-${nivel}`}>
+                  <strong>{titulo}</strong> {texto}
+                </li>
+              ))}
             </ul>
           </div>
         </section>
 
-        <section className="portada-caminos" aria-label="Dos formas de cuidarte">
-          {caminos.map((camino) => (
-            <Link key={camino.id} id={camino.id} className={`portada-camino portada-camino-${camino.id}`} to={camino.destino}>
-              <span className="portada-camino-adentro">
-                <span className="portada-camino-eti">
-                  {camino.para} · {camino.etiqueta}
-                </span>
-                <strong>{camino.titulo}</strong>
-                <span className="portada-camino-texto">{camino.texto}</span>
-                <span className="portada-camino-boton">
-                  {camino.accion}
-                  <IconoChico nombre="flecha" className="portada-flecha" />
-                </span>
-              </span>
-            </Link>
-          ))}
-        </section>
-
         <div className="portada-ancho portada-cuerpo">
-          <section className="portada-caja portada-caja-dividida">
-            <div>
-              <h2>Un color y el motivo</h2>
-              <p>
-                No hace falta saber de computación. Te mostramos un color y te
-                explicamos en pocas palabras qué vimos.
-              </p>
+          <section aria-labelledby="portada-donde">
+            <div className="portada-titulo-fila">
+              <h2 id="portada-donde">Usalo donde estés</h2>
+              <Link className="portada-enlace" to="/personas">
+                Todo sobre SafeLink
+                <IconoChico nombre="flecha" className="portada-flecha" />
+              </Link>
             </div>
-            <ul className="portada-luces" aria-label="Los colores del semáforo">
-              {semaforo.map(([nivel, titulo, texto]) => (
-                <li key={nivel} className={`portada-luz portada-luz-${nivel}`}>
-                  <strong>{titulo}</strong>
-                  <span>{texto}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="portada-lugares">
+              <article className="portada-lugar">
+                <IconoChico nombre="web" className="portada-lugar-icono" />
+                <h3>En la web</h3>
+                <p>Lo que hiciste arriba. Con una cuenta gratis, además guardás lo que revisás y le preguntás a Faro por qué dio ese color.</p>
+                <Link className="portada-lugar-accion" to={sesion ? '/panel?app=safelink' : '/ingresar'}>
+                  {sesion ? 'Ir a SafeLink' : 'Crear mi cuenta gratis'}
+                </Link>
+              </article>
+              <article className="portada-lugar">
+                <IconoChico nombre="celular" className="portada-lugar-icono" />
+                <h3>En el celular</h3>
+                <p>La app para Android lee QR con la cámara y revisa lo que le compartís desde WhatsApp.</p>
+                <a className="portada-lugar-accion" href={apk} download>
+                  Bajar la app
+                </a>
+              </article>
+              <article className="portada-lugar">
+                <IconoChico nombre="chrome" className="portada-lugar-icono" />
+                <h3>En Chrome</h3>
+                <p>La extensión pone un color en la página que estás viendo y en los resultados de Google. Avisa, no bloquea.</p>
+                <Link className="portada-lugar-accion" to="/personas#instalar">
+                  Instalar la extensión
+                </Link>
+              </article>
+            </div>
           </section>
 
           <CarruselEstafas />
 
-          <PantallasApp />
+          <section className="portada-criterio" aria-labelledby="portada-criterio">
+            <div className="portada-criterio-texto">
+              <h2 id="portada-criterio">Cómo decidimos el color</h2>
+              <p>
+                Lo que pegás en esta página no se guarda. Ningún detector acierta siempre: si algo te pide plata o claves con
+                apuro, desconfiá aunque dé verde. <Link to="/privacidad">Qué datos guardamos</Link>.
+              </p>
+            </div>
+            <dl className="portada-criterios">
+              {criterios.map((item) => (
+                <div key={item.titulo} className="portada-criterio-item">
+                  <dt>
+                    <span className="portada-cifra">{item.cifra}</span>
+                    {item.titulo}
+                  </dt>
+                  <dd>{item.texto}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         </div>
+
+        <section className="portada-pg" aria-labelledby="portada-pg">
+          <div className="portada-ancho portada-pg-grilla">
+            <div>
+              <p className="portada-pg-eti">PhishGuard · Para empresas y escuelas · Desde {desde} por persona</p>
+              <h2 id="portada-pg">¿Tenés un equipo a cargo?</h2>
+              <p className="portada-pg-texto">
+                Le mandamos a tu equipo correos de práctica que imitan estafas reales. Si alguien cae, ve en el momento qué
+                tenía que mirar, sin retos. Vos ves en un tablero quién necesita reforzar.
+              </p>
+              <div className="portada-pg-acciones">
+                <Link className="portada-pg-boton" to="/empresas">
+                  Conocer PhishGuard
+                  <IconoChico nombre="flecha" className="portada-flecha" />
+                </Link>
+                <Link className="portada-pg-sec" to="/empresas#precios">
+                  Ver precios
+                </Link>
+              </div>
+            </div>
+            <ol className="portada-pg-pasos">
+              {pasosCampana.map((paso, i) => (
+                <li key={paso.titulo}>
+                  <span className="portada-pg-numero">{String(i + 1).padStart(2, '0')}</span>
+                  <span>
+                    <strong>{paso.titulo}</strong>
+                    {paso.texto}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
       </main>
 
       <footer className="portada-pie">

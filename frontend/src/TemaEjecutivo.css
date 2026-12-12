@@ -1,0 +1,171 @@
+html[data-tema] body {
+  font-family: var(--sg-sans);
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+html[data-tema] body :is(h1, h2, h3, h4) {
+  font-family: var(--sg-sans);
+  font-stretch: normal;
+  letter-spacing: -0.025em;
+}
+
+html[data-tema='oscuro'] {
+  --sg-bg: #0b0f19;
+  --sg-surface: #111827;
+  --sg-text: #f3f4f6;
+  --sg-muted: #9ca3af;
+  --sg-line: rgb(255 255 255 / 8%);
+  --sg-accent: #6366f1;
+  --sg-blue: #6366f1;
+  --sg-teal: #06b6d4;
+  --sg-titulo: #f3f4f6;
+  --sg-cuerpo: #9ca3af;
+  --sg-vidrio: #111827;
+  --sg-borde-suave: rgb(255 255 255 / 8%);
+  --sg-degradado: #6366f1;
+  --sg-degradado-hover: #6366f1;
+  --sg-green: #10b981;
+  --sg-yellow: #eab308;
+  --sg-red: #ef4444;
+  --sg-orange: #f97316;
+
+  background: #0b0f19;
+}
+
+html[data-tema='oscuro'] body {
+  background: #0b0f19;
+}
+
+html[data-tema='oscuro'] body .portada {
+  --h-fondo: #0b0f19;
+  --h-gris: #111827;
+  --h-linea: rgb(255 255 255 / 8%);
+  --h-tinta: #f3f4f6;
+  --h-suave: #9ca3af;
+  --h-verde: #6366f1;
+  --h-verde-hondo: #818cf8;
+  --h-verde-suave: rgb(99 102 241 / 10%);
+  --h-banda: #111827;
+  --h-banda-texto: #f3f4f6;
+  --h-banda-suave: #9ca3af;
+  --h-oscuro: #090d16;
+  --h-oscuro-texto: #f3f4f6;
+  --h-oscuro-suave: #9ca3af;
+  --h-verde-luz: #10b981;
+  --h-amarillo-luz: #eab308;
+  --h-rojo-luz: #ef4444;
+  --h-hero: #0b0f19;
+  --h-pg-fondo: #0d1620;
+  --h-pg-acento: #06b6d4;
+  --h-sl-acento: #818cf8;
+}
+
+html[data-tema='oscuro'] body .pe {
+  --pe-acento: #818cf8;
+  --pe-boton: #6366f1;
+  --pe-hero: #0b0f19;
+  --pe-verde: #10b981;
+  --pe-amarillo: #eab308;
+  --pe-rojo: #ef4444;
+}
+
+html[data-tema='oscuro'] body .em {
+  --em-acento: #06b6d4;
+  --em-boton: #06b6d4;
+  --em-hero: #0d1620;
+  --em-pista: rgb(255 255 255 / 8%);
+  --em-boton-tinta: #04161b;
+}
+
+html[data-tema='oscuro'] body .carrusel {
+  --c-papel: #111827;
+  --c-campo: #0b0f19;
+  --c-linea: rgb(255 255 255 / 8%);
+  --c-tinta: #f3f4f6;
+  --c-suave: #9ca3af;
+  --c-acento: #818cf8;
+  --c-verde: #10b981;
+  --c-amarillo: #eab308;
+  --c-rojo: #ef4444;
+  --c-gris: #9ca3af;
+  --c-wa: rgb(16 185 129 / 10%);
+  --c-sms: rgb(99 102 241 / 10%);
+}
+
+html[data-tema='oscuro'] body .carrusel-tarjeta {
+  box-shadow: none;
+}
+
+html[data-tema='oscuro'] body .ct {
+  --ct-azul: #818cf8;
+  --ct-verde: #10b981;
+  --ct-acento: #06b6d4;
+  --ct-hero: #0b0f19;
+}
+
+html[data-tema='oscuro'] body :is(.site-header, .portada-cabecera, .portada .site-header) {
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  background: rgb(11 15 25 / 72%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+html[data-tema='oscuro'] body :is(.portada-pie, .site-footer) {
+  border-top: 1px solid rgb(255 255 255 / 8%);
+  background: #090d16;
+}
+
+html[data-tema='oscuro'] body :is(
+  .portada .portada-boton,
+  .sg-landing .nav-fin .nav-cta,
+  .sg-landing .main-nav .nav-cta,
+  .sg-landing .button-primary,
+  .sg-landing .pg-banda .pg-cta,
+  .sg-landing .adquirir-precio,
+  .sg-landing .sl-boton,
+  .panel-boton,
+  .panel-plan-accion,
+  .phish-armar
+) {
+  border: 1px solid rgb(255 255 255 / 12%);
+  transition-property: border-color, filter, transform;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+html[data-tema='oscuro'] body :is(
+  .portada .portada-boton,
+  .sg-landing .nav-fin .nav-cta,
+  .sg-landing .main-nav .nav-cta,
+  .sg-landing .button-primary,
+  .sg-landing .pg-banda .pg-cta,
+  .sg-landing .adquirir-precio,
+  .sg-landing .sl-boton,
+  .panel-boton,
+  .panel-plan-accion,
+  .phish-armar
+):hover {
+  border-color: rgb(255 255 255 / 24%);
+  filter: brightness(1.12);
+}
+
+html[data-tema='oscuro'] body :is(code, kbd, samp, pre) {
+  padding: 2px 6px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 6px;
+  background: #070a12;
+  color: #e5e7eb;
+  font-family: var(--sg-mono);
+  font-size: 0.9em;
+}
+
+html[data-tema='oscuro'] body pre {
+  padding: 14px 16px;
+  overflow-x: auto;
+  border-radius: 10px;
+  line-height: 1.6;
+}
+
+html[data-tema='oscuro'] body .bp {
+  --bp-acento: #6366f1;
+}

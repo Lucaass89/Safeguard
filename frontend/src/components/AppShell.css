@@ -24,13 +24,13 @@ html[data-tema='oscuro'] .app-shell {
 }
 
 html[data-tema='claro'] .app-shell {
-  --sg-bg: #f6efe4;
+  --sg-bg: #faeee2;
   --sg-surface: #ffffff;
   --sg-text: #3a2a1c;
   --sg-muted: #6e5843;
-  --sg-line: #d8c9b3;
-  --sg-blue: #b8895f;
-  --sg-accent: #b8895f;
+  --sg-line: #dec5af;
+  --sg-blue: #406b68;
+  --sg-accent: #406b68;
   --sg-enlace: #6b5644;
   --sg-texto-2: #5a4634;
   --sg-tonal: color-mix(in srgb, #3a2a1c 6%, transparent);
@@ -116,16 +116,16 @@ html[data-tema='oscuro'] .app-nav {
 
 html[data-tema='claro'] .app-nav-activa .app-nav-icono,
 html[data-tema='claro'] .app-acceso-icono {
-  color: #b8895f;
+  color: #406b68;
 }
 
 html[data-tema='claro'] .app-shell .panel-boton {
-  background: #b8895f;
+  background: #406b68;
   color: #ffffff;
 }
 
 html[data-tema='claro'] .app-shell .panel-boton:hover:not(:disabled) {
-  background: #d8c9b3;
+  background: #dec5af;
 }
 
 .app-nav-item {

@@ -32,11 +32,11 @@ html[data-tema='oscuro'] .carrusel {
 }
 
 html[data-tema='claro'] .carrusel {
-  --c-papel: #f6efe4;
-  --c-campo: #ece2d3;
-  --c-linea: #d8c9b3;
+  --c-papel: #faeee2;
+  --c-campo: #f2e0cf;
+  --c-linea: #dec5af;
   --c-wa: #dcefd2;
-  --c-sms: #ece2d3;
+  --c-sms: #f2e0cf;
 }
 
 .carrusel-cabeza {
@@ -53,10 +53,8 @@ html[data-tema='claro'] .carrusel {
 .portada .carrusel .carrusel-ceja {
   margin: 0 0 12px;
   color: var(--c-acento);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .carrusel .carrusel-cabeza > div > p:last-child {
@@ -64,6 +62,7 @@ html[data-tema='claro'] .carrusel {
   color: var(--c-suave);
   font-size: 18px;
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .carrusel-controles {
@@ -89,12 +88,23 @@ html[data-tema='claro'] .carrusel {
   font-size: 18px;
   font-weight: 700;
   cursor: pointer;
-  transition: border-color 160ms ease, transform 160ms ease;
+  transition-property: border-color, transform;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
 }
 
 .carrusel-control:hover {
   border-color: var(--c-acento);
-  transform: translateY(-1px);
+}
+
+@media (hover: hover) {
+  .carrusel-control:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.carrusel-control:active {
+  transform: scale(0.96);
 }
 
 .carrusel-pausa {
@@ -149,7 +159,6 @@ html[data-tema='claro'] .carrusel {
   min-width: 0;
   padding: 24px;
   border: 1px solid var(--c-linea);
-  border-top: 3px solid var(--luz);
   border-radius: 18px;
   background: var(--c-papel);
   box-shadow: 0 24px 48px -36px rgb(7 13 26 / 70%);
@@ -303,6 +312,7 @@ html[data-tema='claro'] .carrusel {
   color: var(--c-tinta);
   font-size: 15px;
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .carrusel-consejo {
@@ -326,6 +336,7 @@ html[data-tema='claro'] .carrusel {
   color: var(--c-suave);
   font-size: 15px;
   line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .carrusel-pie {
@@ -427,6 +438,11 @@ html[data-tema='claro'] .carrusel {
     transition: none;
   }
 
+  .carrusel-control:hover,
+  .carrusel-control:active {
+    transform: none;
+  }
+
   .carrusel-progreso-andando {
     animation: none;
     transform: scaleX(1);
@@ -436,8 +452,8 @@ html[data-tema='claro'] .carrusel {
 html[data-tema='claro'] .carrusel {
   --c-tinta: var(--h-tinta, #3a2a1c);
   --c-suave: var(--h-suave, #6e5843);
-  --c-linea: var(--h-linea, #d8c9b3);
-  --c-campo: var(--h-gris, #f6efe4);
-  --c-acento: var(--h-verde, #b8895f);
+  --c-linea: var(--h-linea, #dec5af);
+  --c-campo: var(--h-gris, #faeee2);
+  --c-acento: var(--h-verde, #406b68);
   --c-gris: #6e5843;
 }

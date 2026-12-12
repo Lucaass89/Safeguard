@@ -7,7 +7,6 @@
   --lg-acento: #60a5fa;
   --lg-boton: #3b82f6;
   --lg-hero: #0f1424;
-  --lg-brillo: rgb(59 130 246 / 20%);
   --lg-verde: #34d399;
   --lg-rojo: #f87171;
   color: var(--sg-text);
@@ -16,8 +15,7 @@
 html[data-tema='claro'] .lg {
   --lg-acento: #2f5fc4;
   --lg-boton: #2f5fc4;
-  --lg-hero: #ece9e4;
-  --lg-brillo: rgb(70 120 220 / 18%);
+  --lg-hero: #f1e8e1;
   --lg-verde: #13795b;
   --lg-rojo: #b42318;
 }
@@ -29,7 +27,7 @@ html[data-tema='claro'] .lg {
 
 .lg-hero {
   border-bottom: 1px solid var(--sg-line);
-  background: radial-gradient(50% 90% at 90% 0%, var(--lg-brillo), transparent 70%), var(--lg-hero);
+  background: var(--lg-hero);
 }
 
 .lg-hero .lg-ancho {
@@ -39,18 +37,17 @@ html[data-tema='claro'] .lg {
 .lg .lg-eti {
   margin: 0;
   color: var(--lg-acento);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .sg-landing .lg .lg-hero h1 {
   max-width: 18ch;
   margin: 12px 0 14px;
   color: var(--sg-text);
-  font: 700 clamp(34px, 4.4vw, 54px) / 1.05 Archivo, var(--sg-sans);
-  letter-spacing: -0.04em;
+  font: 700 clamp(34px, 4.4vw, 54px) / 1.05 var(--sg-sans);
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
 }
 
 .lg .lg-sub {
@@ -71,7 +68,7 @@ html[data-tema='claro'] .lg {
   display: inline-flex;
   align-items: center;
   padding: 12px 22px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
@@ -189,7 +186,7 @@ html[data-tema='claro'] .lg {
 .sg-landing .lg h2 {
   margin: 0 0 14px;
   color: var(--sg-text);
-  font: 700 clamp(22px, 2.4vw, 26px) / 1.2 Archivo, var(--sg-sans);
+  font: 700 clamp(22px, 2.4vw, 26px) / 1.2 var(--sg-sans);
   letter-spacing: -0.02em;
 }
 
@@ -251,7 +248,7 @@ html[data-tema='claro'] .lg {
 
 .lg-numero {
   color: var(--lg-acento);
-  font: 800 22px/1.25 Archivo, var(--sg-sans);
+  font: 800 22px/1.25 var(--sg-sans);
   letter-spacing: -0.02em;
 }
 

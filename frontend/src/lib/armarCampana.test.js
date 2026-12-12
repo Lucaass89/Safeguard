@@ -3,10 +3,15 @@ import { describe, test } from 'node:test'
 import {
   alternarGrupo,
   areasDeEmpleados,
+  cuantasPersonas,
   estadoGrupo,
   etiquetaCategoria,
   etiquetaDificultad,
+  faltaEnPaso,
   nombrePorDefecto,
+  PASOS_CAMPANA,
+  primerPasoIncompleto,
+  puedeIrAlPaso,
   resumenFila,
   vistaPrevia,
 } from './armarCampana.js'
@@ -67,4 +72,33 @@ describe('nombrePorDefecto y resumenFila', () => {
     })
     assert.equal(resumenFila([{}]).conResultados, false)
   })
+})
+
+test('cada paso dice qué falta para seguir', () => {
+  assert.equal(faltaEnPaso('canal', { canal: 'email' }), null)
+  assert.match(faltaEnPaso('canal', { canal: 'fax' }), /por dónde/)
+  assert.match(faltaEnPaso('mensaje', { plantillaId: '' }), /mensaje/)
+  assert.equal(faltaEnPaso('mensaje', { plantillaId: 'p1' }), null)
+  assert.match(faltaEnPaso('personas', { elegidos: [] }), /al menos una persona/)
+  assert.equal(faltaEnPaso('personas', { elegidos: ['a'] }), null)
+  assert.equal(faltaEnPaso('revisar', {}), null)
+})
+
+test('solo se puede saltar hasta el primer paso que falta completar', () => {
+  const vacio = { canal: 'whatsapp', plantillaId: '', elegidos: [] }
+  assert.equal(primerPasoIncompleto(vacio), 1)
+  assert.equal(puedeIrAlPaso(0, vacio), true)
+  assert.equal(puedeIrAlPaso(1, vacio), true)
+  assert.equal(puedeIrAlPaso(2, vacio), false)
+  const listo = { canal: 'whatsapp', plantillaId: 'p1', elegidos: ['a', 'b'] }
+  assert.equal(primerPasoIncompleto(listo), PASOS_CAMPANA.length - 1)
+  assert.equal(puedeIrAlPaso(3, listo), true)
+  assert.equal(puedeIrAlPaso(4, listo), false)
+  assert.equal(puedeIrAlPaso(-1, listo), false)
+})
+
+test('cuenta a las personas elegidas en palabras', () => {
+  assert.equal(cuantasPersonas(0), 'Nadie todavía')
+  assert.equal(cuantasPersonas(1), '1 persona')
+  assert.equal(cuantasPersonas(7), '7 personas')
 })

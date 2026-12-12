@@ -10,16 +10,18 @@
     "dev": "vite",
     "build": "npm run eval && vite build && node scripts/paginas/armar.mjs",
     "eval": "node eval/evaluar.js",
+    "populares": "node scripts/populares/armar.mjs",
     "eval:legibilidad": "node eval/legibilidad.js",
     "eval:urls": "node eval/evaluar_urls.js",
     "eval:faro": "node eval/evaluar_faro.js",
     "extension": "vite build --config vite.extension.config.js",
-    "extension:zip": "cd ../extension && rm -f ../frontend/public/safelink.zip && zip -qrX -D ../frontend/public/safelink.zip manifest.json background.js config.js detector.js contenido.js contenido.css popup.html popup.css popup.js icons",
+    "extension:zip": "cd ../extension && rm -f ../frontend/public/safelink.zip && zip -qrX -D ../frontend/public/safelink.zip manifest.json background.js busquedas.js busquedas.css config.js detector.js contenido.js contenido.css popup.html popup.css popup.js icons",
     "recorrido": "node scripts/recorrido/grabar.js",
     "lint": "eslint .",
     "test": "node --test src/lib/*.test.js",
     "preview": "vite preview",
-    "video:extension": "node scripts/instalar-extension/grabar.js"
+    "video:extension": "node scripts/instalar-extension/grabar.js",
+    "video:phishguard": "node scripts/video-phishguard/grabar.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",

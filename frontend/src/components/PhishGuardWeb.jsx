@@ -59,7 +59,7 @@ function Anillo({ porcentaje, diferencia }) {
   )
 }
 
-function Barra({ etiqueta, valor, total, tono = 'coral' }) {
+function Barra({ etiqueta, valor, total, tono = 'acento' }) {
   const ancho = total > 0 ? Math.round((valor / total) * 100) : 0
   return (
     <div className="pgw-fila">

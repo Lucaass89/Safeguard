@@ -7,6 +7,7 @@ import {
   parecidoAMarca,
   plataformaDe,
 } from './marcas.js'
+import { esElSitioMismo, frasePopular, puestoValido } from './populares.js'
 import { nivelPorPuntaje, nuevaSenal, pesoConTope, PUNTAJE, puntajeFinal } from './puntaje.js'
 
 export { marcaEnTexto }
@@ -131,6 +132,22 @@ export function marcarSinVerificar(resultado, frase) {
     sinVerificar: true,
     nivel: nivelDesde(resultado.puntuacion, true),
     motivos: motivosLimpios([...resultado.motivos, frase]),
+  }
+}
+
+const SE_CONFIRMA_AL_ABRIR = new Set(['sin_https'])
+
+export function marcarSinAbrir(resultado, frase) {
+  const marcado = marcarSinVerificar(resultado, frase)
+  const activas = (marcado.senales ?? []).filter((senal) => senal.puntos > 0)
+  const pendientes = activas.filter((senal) => SE_CONFIRMA_AL_ABRIR.has(senal.id))
+  const puntosPendientes = pendientes.reduce((total, senal) => total + senal.puntos, 0)
+  if (pendientes.length === 0 || pendientes.length !== activas.length || marcado.puntuacion > puntosPendientes) return marcado
+  return {
+    ...marcado,
+    puntuacion: 0,
+    nivel: nivelDesde(0, true),
+    senales: marcado.senales.map((senal) => (pendientes.includes(senal) ? { ...senal, puntos: 0 } : senal)),
   }
 }
 
@@ -388,6 +405,16 @@ function sinSitio(lectura) {
   }
 }
 
+function archivoDe(camino) {
+  return decodificarSeguro(camino.split('/').filter(Boolean).pop() ?? camino)
+}
+
+export function esNotaConTitulo(camino) {
+  const nombre = archivoDe(camino).replace(/\.(html?|svg)$/i, '')
+  const palabras = nombre.split(/[-_]+/).filter((parte) => /^[a-záéíóúñü]{2,}$/i.test(parte))
+  return palabras.length >= 5 && nombre.length >= 30 && /\d/.test(nombre)
+}
+
 export function analizar(entrada) {
   const lectura = leerEnlace(entrada)
   if (!lectura) return null
@@ -431,7 +458,7 @@ export function analizar(entrada) {
   }
 
   if (lectura.tipoHost !== 'dominio') {
-    sumar('ip', 40, 'Lleva a una dirección IP, no a un nombre de sitio.', 'fuerte', 'engano')
+    sumar('ip', 40, `Lleva a ${host}, un número (dirección IP) en vez del nombre de un sitio.`, 'fuerte', 'engano')
     if (lectura.formaIp) {
       sumar(
         'ip_disfrazada',
@@ -504,7 +531,7 @@ export function analizar(entrada) {
     sumar(
       'sin_https',
       20,
-      'No tiene candado: es http, no https. Una página que pide datos no debería estar así.',
+      'No tiene candado (empieza con http, no https): no escribas claves ni datos de tarjetas ahí.',
       'debil',
       'debiles',
     )
@@ -531,7 +558,13 @@ export function analizar(entrada) {
 
   const { subdominios } = lectura
   if (!oficial && subdominios > 3) {
-    sumar('muchos_subdominios', 12, 'Tiene demasiados subdominios, un truco típico para parecer oficial.', 'debil', 'debiles')
+    sumar(
+      'muchos_subdominios',
+      12,
+      `Antes de ${base} hay ${subdominios} subdominios (${host}), un truco típico para parecer oficial.`,
+      'debil',
+      'debiles',
+    )
   }
 
   const prefijoW = subdominios > 0 ? host.match(/^(w{2}|w{4,})\./)?.[1] : null
@@ -547,7 +580,7 @@ export function analizar(entrada) {
 
   const etiqueta = decodificarEtiqueta(base.split('.')[0])
   if (!oficial && etiqueta.split('-').length - 1 >= 3) {
-    sumar('muchos_guiones', 15, 'El dominio está armado con muchos guiones, como un nombre inventado.', 'debil', 'debiles')
+    sumar('muchos_guiones', 15, `El dominio ${base} está armado con muchos guiones, como un nombre inventado.`, 'debil', 'debiles')
   }
 
   if (url.port && !['80', '443', '8080', '8443'].includes(url.port)) {
@@ -665,8 +698,14 @@ export function analizar(entrada) {
       'fuerte',
       'archivo',
     )
-  } else if (!oficial && /\.(html|htm|svg)(?=$|[?#])/i.test(url.pathname)) {
-    sumar('pagina_suelta', 16, 'Abre una página suelta, no el sitio de siempre.', 'debil', 'debiles')
+  } else if (!oficial && /\.(html|htm|svg)(?=$|[?#])/i.test(url.pathname) && !esNotaConTitulo(url.pathname)) {
+    sumar(
+      'pagina_suelta',
+      16,
+      `Abre directamente el archivo ${archivoDe(url.pathname)}, como hacen muchas páginas falsas armadas a las apuradas.`,
+      'debil',
+      'debiles',
+    )
   }
 
   if (!oficial && CMS_ESCONDIDO.test(url.pathname) && !ARCHIVO_DE_MEDIOS.test(url.pathname)) {
@@ -796,6 +835,8 @@ export function queHacer(nivel) {
   return 'No encontramos señales de riesgo. Esto no garantiza que el sitio sea seguro: antes de poner una clave, fijate que la dirección sea exactamente la del sitio oficial.'
 }
 
+export const LISTAS_EXTERNAS = { openphish: 'OpenPhish' }
+
 export function combinarConAmenaza(local, amenaza) {
   if (!amenaza) return { ...local, motivos: motivosLimpios(local.motivos) }
 
@@ -808,7 +849,10 @@ export function combinarConAmenaza(local, amenaza) {
     senales.push(nuevaSenal({ id, grupo: 'base_safelink', peso: puntuacion - local.puntuacion, texto, fuerza }))
   }
 
-  if (amenaza.nivel === 'rojo') {
+  const lista = LISTAS_EXTERNAS[amenaza.origen]
+  if (amenaza.nivel === 'rojo' && lista) {
+    anotar('en_lista_externa', `Este dominio aparece en la lista pública de phishing de ${lista}, que se actualiza todos los días.`, 'fuerte')
+  } else if (amenaza.nivel === 'rojo') {
     const veces = amenaza.veces_reportado
     anotar(
       'denunciado_en_safelink',
@@ -884,6 +928,22 @@ function pisoDelTexto(local) {
   return sinDesglose && local.enlaces ? Math.min(100, local.puntuacion ?? 0) : 0
 }
 
+const IFRAMES_COMUNES = new Set([
+  'googletagmanager.com',
+  'doubleclick.net',
+  'google.com',
+  'youtube.com',
+  'youtube-nocookie.com',
+  'facebook.com',
+  'vimeo.com',
+])
+
+export function iframeAjeno(host, dominio) {
+  if (!host) return false
+  const base = dominioBase(String(host).toLowerCase())
+  return Boolean(base) && base !== dominio && !IFRAMES_COMUNES.has(base)
+}
+
 export function combinarConEnriquecimiento(local, extra) {
   if (!extra) return local
 
@@ -904,6 +964,15 @@ export function combinarConEnriquecimiento(local, extra) {
 
   const desdeAcortador = local.plataforma?.tipo === 'acortador'
   const destino = extra.destino ? analizar(extra.destino) : null
+
+  const conCandado = destino && destino.dominio === local.dominio && hostDe(extra.destino) && /^https:/i.test(extra.destino)
+  const sinCandado = actual.senales.find((senal) => senal.id === 'sin_https' && senal.puntos > 0)
+  if (conCandado && sinCandado) {
+    puntos = Math.max(0, puntos - sinCandado.puntos)
+    actual.senales = actual.senales.map((senal) => (senal === sinCandado ? { ...senal, puntos: 0 } : senal))
+    actual.motivos = actual.motivos.filter((m) => m !== sinCandado.texto)
+    actual.motivos.push('Empieza con http, pero te lleva a la versión con candado (https) del mismo sitio.')
+  }
   const cadena = recorridoDe(extra)
   if (cadena.length > 1) actual.cadena = cadena
   if (extra.fallo) actual.falloAlSeguir = extra.fallo
@@ -1016,7 +1085,7 @@ export function combinarConEnriquecimiento(local, extra) {
     sumar('script_abre_otro_sitio', 32, `Un script de la página abre ${extra.script_otro}.`, 'media', 'pagina_script')
   }
 
-  if (!oficial && extra.iframe_otro) {
+  if (!oficial && iframeAjeno(extra.iframe_otro, dominioFinal)) {
     sumar('incrusta_otro_sitio', 18, `La página incrusta otro sitio (${extra.iframe_otro}).`, 'debil', 'debiles')
   }
 
@@ -1039,6 +1108,31 @@ export function combinarConEnriquecimiento(local, extra) {
     } else {
       sumar('pide_clave', 18, 'La página pide una clave.', 'debil', 'debiles')
     }
+  }
+
+  const puesto = puestoValido(extra.puesto_popular)
+  const mismoSitioDePuntaAPunta = cadena.every((paso) => dominioBase(hostDe(paso) ?? '') === dominioFinal)
+  const popular =
+    puesto &&
+    !oficial &&
+    !deTerceros &&
+    !local.plataforma &&
+    !local.parecido &&
+    !actual.parecido &&
+    !extra.archivo_peligroso &&
+    !esApk(extra.destino || local.url) &&
+    local.dominio === dominioFinal &&
+    mismoSitioDePuntaAPunta &&
+    esElSitioMismo(local.host, local.dominio) &&
+    esElSitioMismo(hostFinal, dominioFinal)
+  if (popular) {
+    const chicas = actual.senales.filter((senal) => senal.puntos > 0 && senal.fuerza === 'debil')
+    puntos = Math.max(0, puntos - chicas.reduce((total, senal) => total + senal.puntos, 0))
+    actual.senales = actual.senales.map((senal) => (chicas.includes(senal) ? { ...senal, puntos: 0 } : senal))
+    const textosChicos = new Set(chicas.map((senal) => senal.texto))
+    actual.motivos = actual.motivos.filter((motivo) => !textosChicos.has(motivo))
+    actual.motivos.push(frasePopular(dominioFinal, puesto))
+    actual.puestoPopular = puesto
   }
 
   if (actual.parecido && refuerzos > 0) puntos = Math.max(puntos, PISO_PARECIDO_FUERTE)

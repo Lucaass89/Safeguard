@@ -88,7 +88,7 @@ test('los motivos salen ordenados por fuerza y peso, con las frases de una seña
   const orden = motivosOrdenados(r.motivos, r.senales)
   assert.match(orden[0], /Mercado Libre/)
   assert.ok(orden.findIndex((m) => m.startsWith('El final .click')) > orden.findIndex((m) => m.includes('"pagos"')))
-  assert.ok(orden.some((m) => m.startsWith('No tiene candado') && m.includes('Una página que pide datos')))
+  assert.ok(orden.some((m) => m.startsWith('No tiene candado') && m.includes('no escribas claves')))
   assert.equal(new Set(orden).size, orden.length)
 })
 

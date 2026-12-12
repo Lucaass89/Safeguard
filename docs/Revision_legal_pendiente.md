@@ -11,6 +11,7 @@ para que quien revise sepa qué mirar.
   si abrió la página, si tocó el botón, si envió el formulario (sin el texto escrito), si terminó la lección.
 - Quien administra ve esos resultados con nombre, en el tablero y en el informe.
 - SafeLink guarda lo que revisa una persona con cuenta (enlace, color y motivo) y sus reportes.
+- SafeLink baja la lista pública de phishing de OpenPhish cada 6 horas. No manda datos de nadie para eso.
 - "Cuidar a un familiar" avisa al celular de quien cuida cuando la persona cuidada guarda un análisis rojo.
 - Las notificaciones usan Firebase Cloud Messaging (Google).
 - Al crear la cuenta o cambiar la contraseña, se consultan en Have I Been Pwned los primeros 5 caracteres de la
@@ -59,6 +60,11 @@ Eso no reemplaza la revisión: el abogado tiene que confirmar si está bien reda
    - ¿Qué tienen que decir los términos sobre precio, renovación y baja?
 8. **Plazo de conservación.** ¿Son razonables los 12 meses? ¿Debe borrarse de forma automática antes de cobrar?
 9. **Menores.** Los términos excluyen estudiantes y menores de las campañas. ¿Alcanza para una institución educativa?
+10. **Lista de OpenPhish.** Desde el 12/12/2026 SafeLink usa la lista pública de phishing de OpenPhish, cuyos términos
+    dicen "solo uso no comercial". SafeLink es gratis y es parte de un trabajo académico, pero SafeGuard cobra PhishGuard.
+    - ¿Ese uso entra en "no comercial"?
+    - Si no entra, hay que sacar la lista (`LISTAS` en `supabase/functions/safelink-listas/listas.js`) o contratar el plan
+      comercial antes de cobrar.
 
 ## Cuando esté hecha
 

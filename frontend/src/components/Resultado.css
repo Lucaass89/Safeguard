@@ -29,7 +29,7 @@
 }
 
 html[data-tema='claro'] .veredicto {
-  --v-contenedor: #ece2d3;
+  --v-contenedor: #f2e0cf;
   --v-sobre: #5a4634;
 }
 
@@ -40,7 +40,7 @@ html[data-tema='claro'] .veredicto-sin_senales {
 }
 
 html[data-tema='claro'] .veredicto-sospechoso {
-  --v-contenedor: #fdf0d2;
+  --v-contenedor: #ffefcf;
   --v-sobre: #6b4a00;
 }
 

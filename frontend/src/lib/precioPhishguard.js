@@ -1,11 +1,13 @@
 export const TRAMOS = [
-  { desde: 1, hasta: 100, centavos: 100 },
-  { desde: 101, hasta: 300, centavos: 85 },
-  { desde: 301, hasta: 600, centavos: 70 },
-  { desde: 601, hasta: Infinity, centavos: 55 },
+  { desde: 1, hasta: 100, centavos: 118 },
+  { desde: 101, hasta: 300, centavos: 100 },
+  { desde: 301, hasta: 600, centavos: 83 },
+  { desde: 601, hasta: Infinity, centavos: 65 },
 ]
 
-export const MINIMO_CENTAVOS = 2500
+export const MINIMO_CENTAVOS = 2942
+export const MINIMO_USD = MINIMO_CENTAVOS / 100
+export const COMISION_PORCENTAJE = 15
 export const PESOS_POR_DOLAR = 1500
 export const MIN_PERSONAS = 1
 export const MAX_PERSONAS = 10000
@@ -42,6 +44,14 @@ export function precioPhishguard(personas) {
 
 export function formatoUsd(valor) {
   return `USD ${valor.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
+export function formatoTarifa(centavos) {
+  return (centavos / 100).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
+export function netoDespuesDeComision(centavos) {
+  return Math.floor((centavos * (100 - COMISION_PORCENTAJE)) / 100)
 }
 
 export function formatoPesos(valor) {

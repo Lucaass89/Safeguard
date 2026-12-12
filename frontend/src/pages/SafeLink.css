@@ -14,7 +14,7 @@
 
 .slapp h1,
 .slapp h2 {
-  font-family: Archivo, var(--sg-sans);
+  font-family: var(--sg-sans);
   letter-spacing: -0.02em;
   text-wrap: balance;
   color: inherit;
@@ -161,7 +161,7 @@ html[data-tema='oscuro'] .slapp-aviso {
 
 html[data-tema='claro'] .slapp {
   --sl-secundario: #5a4634;
-  --sl-boton: #b8895f;
+  --sl-boton: #406b68;
   color: #3a2a1c;
 }
 

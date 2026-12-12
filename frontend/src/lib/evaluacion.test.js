@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { REGRESIONES, typosquats } from '../../eval/casos.js'
-import { evaluar, evaluarReal, leerUmbrales, verificarUmbrales } from '../../eval/evaluar.js'
+import {
+  escenariosDe,
+  evaluar,
+  evaluarCompleta,
+  evaluarReal,
+  leerPopulares,
+  leerUmbrales,
+  phishingQueTapaLaLista,
+  verificarUmbrales,
+} from '../../eval/evaluar.js'
 import { analizar } from './analisis.js'
 
 describe('regresiones', () => {
@@ -97,5 +106,63 @@ describe('señales nuevas del set', () => {
     const mapa = analizar('https://www.google.com/maps/place/Obelisco/@-34.6037389,-58.3815704,17z')
     assert.equal(mapa.nivel, 'verde')
     assert.ok(analizar('https://sitio-ejemplo.com/ingresar/@evil.com/').senales.some((senal) => senal.id === 'arroba_en_camino'))
+  })
+})
+
+describe('revisión completa', () => {
+  test('ningún escenario de los casos guardados sale con el color equivocado', () => {
+    const completa = evaluarCompleta()
+    assert.ok(completa.filas.length > 0)
+    assert.deepEqual(completa.errores, [])
+  })
+
+  test('cada legítimo se prueba con la respuesta guardada y sin respuesta de la función', () => {
+    const escenarios = escenariosDe({ url: 'http://www.lanacion.com.ar/', esperado: 'legitimo', respuesta: { destino: 'https://www.lanacion.com.ar/', cadena: ['http://www.lanacion.com.ar/', 'https://www.lanacion.com.ar/'], dominio: 'lanacion.com.ar' } })
+    assert.deepEqual(
+      escenarios.map(([nombre, resultado]) => [nombre, resultado.nivel]),
+      [
+        ['con la respuesta guardada', 'verde'],
+        ['sin respuesta de la función', 'gris'],
+      ],
+    )
+  })
+
+  test('un malicioso también se prueba con el sitio sin responder y sigue detectado', () => {
+    const escenarios = escenariosDe({ url: 'http://tkmallalliancea01.top/wap', esperado: 'malicioso', respuesta: null })
+    assert.deepEqual(
+      escenarios.map(([nombre, resultado]) => [nombre, resultado.nivel]),
+      [
+        ['sin respuesta de la función', 'amarillo'],
+        ['el sitio no respondió', 'amarillo'],
+      ],
+    )
+  })
+
+  test('un legítimo en Precaución hace fallar la evaluación', () => {
+    const completa = evaluarCompleta([{ url: 'http://www.lanacion.com.ar/', esperado: 'legitimo', respuesta: { fallo: 'tiempo', cadena: ['http://www.lanacion.com.ar/'] } }], [])
+    const fallas = verificarUmbrales({ ...evaluar(), completa }, leerUmbrales())
+    assert.equal(fallas.length, 1)
+    assert.match(fallas[0], /Revisión completa/)
+  })
+})
+
+describe('sitios populares en la evaluación', () => {
+  test('la lista de populares no tapa ningún phishing de la muestra real', () => {
+    assert.deepEqual(evaluarCompleta().tapadosPorLaLista, [])
+  })
+
+  test('si un phishing con señales chicas estuviera en la lista, se cuenta y hace fallar la evaluación', () => {
+    const url = 'http://tienda-ejemplo.xyz/'
+    const tapados = phishingQueTapaLaLista([url], new Map([['tienda-ejemplo.xyz', 10]]))
+    assert.deepEqual(tapados, [url])
+    const fallas = verificarUmbrales({ ...evaluar(), completa: { errores: [], tapadosPorLaLista: tapados } }, leerUmbrales())
+    assert.equal(fallas.length, 1)
+    assert.match(fallas[0], /Sitios populares/)
+  })
+
+  test('la lista que lee la evaluación es la publicada', () => {
+    const populares = leerPopulares()
+    assert.equal(populares.get('google.com'), 1)
+    assert.equal(populares.get('ole.com.ar'), 7370)
   })
 })

@@ -6,7 +6,7 @@
 
 .video-instalar-marco {
   overflow: hidden;
-  border: 1px solid var(--line, #d8c9b3);
+  border: 1px solid var(--line, #dec5af);
   border-radius: 14px;
   background: var(--sg-surface, #0d1830);
 }
@@ -53,8 +53,8 @@ html[data-tema='claro'] .video-instalar-claro {
 
 .video-instalar-paso:hover,
 .video-instalar-actual {
-  border-color: var(--line, #d8c9b3);
-  background: var(--sg-surface, #f6efe4);
+  border-color: var(--line, #dec5af);
+  background: var(--sg-surface, #faeee2);
 }
 
 .video-instalar-numero {

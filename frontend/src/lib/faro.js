@@ -276,6 +276,7 @@ function decirSenal(senal, caso) {
   if (id === 'sin_https') return 'la dirección no tiene https'
   if (id.startsWith('marca_')) return 'el nombre imita una marca conocida y el dominio es otro'
   if (id === 'nombre_senuelo') return 'el nombre parece un trámite o un pago'
+  if (id === 'en_lista_externa') return 'ese dominio aparece en una lista pública de phishing'
   if (id === 'denunciado_en_safelink' || id === 'senalado_en_safelink') return 'ese dominio ya figura en la base de SafeLink'
   if (id === 'destino_descarga') return 'el destino es una descarga'
   if (id === 'ip') return 'la dirección es un número, no un nombre de sitio'

@@ -11,10 +11,14 @@ import {
   alternarGrupo,
   areasDeEmpleados,
   CANALES_CAMPANA,
+  cuantasPersonas,
   estadoGrupo,
   etiquetaCategoria,
   etiquetaDificultad,
+  faltaEnPaso,
   nombrePorDefecto,
+  PASOS_CAMPANA,
+  puedeIrAlPaso,
   resumenFila,
   vistaPrevia,
 } from '../lib/armarCampana.js'
@@ -237,6 +241,8 @@ function PanelCampanas() {
   const [mailtoKit, setMailtoKit] = useState(null)
   const [confirmarBorrar, setConfirmarBorrar] = useState(null)
   const [borrando, setBorrando] = useState(null)
+  const [vista, setVista] = useState(() => (location.state?.abrir ? 'lista' : 'nueva'))
+  const [paso, setPaso] = useState(0)
 
   const visibles = useMemo(
     () => plantillas.filter((p) => p.canal === canal || p.canal === 'todos'),
@@ -245,6 +251,22 @@ function PanelCampanas() {
   const areas = useMemo(() => areasDeEmpleados(empleados), [empleados])
   const plantillaElegida = plantillas.find((p) => p.id === plantillaId) ?? null
   const canalElegido = CANALES.find((c) => c.id === canal)
+  const armado = { canal, plantillaId, elegidos }
+  const pasoActual = PASOS_CAMPANA[paso]
+  const falta = faltaEnPaso(pasoActual.id, armado)
+
+  function valorDelPaso(id) {
+    if (id === 'canal') return canalElegido?.etiqueta ?? 'Falta elegir'
+    if (id === 'mensaje') return plantillaElegida?.titulo ?? 'Falta elegir'
+    if (id === 'personas') return cuantasPersonas(elegidos.length)
+    return 'Último paso'
+  }
+
+  function irAlPaso(indice) {
+    if (!puedeIrAlPaso(indice, armado)) return
+    setPaso(indice)
+    setError(null)
+  }
 
   useEffect(() => {
     let activo = true
@@ -297,8 +319,12 @@ function PanelCampanas() {
     setElegidos(mezclados.slice(0, cuantos).map((e) => e.id))
   }
 
-  async function crearCampana(evento) {
+  function alEnviar(evento) {
     evento.preventDefault()
+    if (pasoActual.id !== 'revisar' && !falta) irAlPaso(paso + 1)
+  }
+
+  async function crearCampana() {
     setError(null)
     setAviso(null)
     setMailtoKit(null)
@@ -344,6 +370,9 @@ function PanelCampanas() {
     setCampanas(estado.campanas)
     setNombre('')
     setElegidos([])
+    setPlantillaId('')
+    setPaso(0)
+    setVista('lista')
     setAbierta(id)
     if (falloEventos) {
       setError(`La campaña quedó creada pero no se generaron los enlaces: ${falloEventos.message}`)
@@ -452,363 +481,485 @@ function PanelCampanas() {
         </div>
       )}
 
-      {empleados.length === 0 ? (
-        <p className="panel-vacio">
-          Para mandar una simulación primero cargá a tu equipo. <Link to={rutaEnApp('/panel/empresa')}>Cargar personas</Link>.
-        </p>
-      ) : (
-        <form className="nc" onSubmit={crearCampana}>
-          <div className="nc-pasos">
-            <section className="nc-paso" aria-labelledby="nc-canal">
-              <h2 id="nc-canal">
-                <span className="nc-numero">1</span>¿Por dónde se lo mandás?
-              </h2>
-              <div className="nc-opciones" role="radiogroup" aria-label="Canal">
-                {CANALES.map((c) => (
-                  <label key={c.id} className={canal === c.id ? 'nc-canal nc-elegido' : 'nc-canal'}>
-                    <input
-                      type="radio"
-                      name="canal"
-                      value={c.id}
-                      checked={canal === c.id}
-                      onChange={() => {
-                        setCanal(c.id)
-                        setPlantillaId('')
-                      }}
-                    />
-                    <strong>{c.etiqueta}</strong>
-                    <span>{c.detalle}</span>
-                  </label>
-                ))}
-              </div>
-            </section>
+      <div className="nc-vistas" role="tablist" aria-label="Campañas">
+        <button
+          type="button"
+          role="tab"
+          id="nc-tab-nueva"
+          aria-controls="nc-panel-nueva"
+          aria-selected={vista === 'nueva'}
+          className={vista === 'nueva' ? 'nc-vista-tab nc-vista-actual' : 'nc-vista-tab'}
+          onClick={() => setVista('nueva')}
+        >
+          Nueva campaña
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="nc-tab-lista"
+          aria-controls="nc-panel-lista"
+          aria-selected={vista === 'lista'}
+          className={vista === 'lista' ? 'nc-vista-tab nc-vista-actual' : 'nc-vista-tab'}
+          onClick={() => setVista('lista')}
+        >
+          Tus campañas <span className="nc-vista-cuenta">{campanas.length}</span>
+        </button>
+      </div>
 
-            <section className="nc-paso" aria-labelledby="nc-plantilla">
-              <h2 id="nc-plantilla">
-                <span className="nc-numero">2</span>¿Qué mensaje le llega?
-              </h2>
-              <p className="nc-ayuda">Son mensajes de prueba que imitan engaños reales. Nadie pierde nada si cae.</p>
-              <GenerarPlantillaIA canal={canal} onCreada={usarPlantillaGenerada} />
-              {visibles.length === 0 ? (
-                <p className="panel-vacio">Todavía no hay mensajes para este canal. Probá con otro.</p>
-              ) : (
-                <div className="nc-plantillas" role="radiogroup" aria-label="Mensaje">
-                  {visibles.map((p) => (
-                    <label key={p.id} className={plantillaId === p.id ? 'nc-plantilla nc-elegido' : 'nc-plantilla'}>
-                      <input
-                        type="radio"
-                        name="plantilla"
-                        value={p.id}
-                        checked={plantillaId === p.id}
-                        onChange={() => setPlantillaId(p.id)}
-                      />
-                      <span className="nc-mensaje">
-                        {p.remitente_falso || p.asunto_mail ? (
-                          <b>{[p.remitente_falso, p.asunto_mail].filter(Boolean).join(' · ')}</b>
-                        ) : null}
-                        {vistaPrevia(p)}
-                      </span>
-                      <strong>{p.titulo}</strong>
-                      <span className="nc-datos">
-                        {etiquetaCategoria(p.categoria, p.amenaza_dominio)} · {etiquetaDificultad(p.nivel_dificultad)}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </section>
-
-            <section className="nc-paso" aria-labelledby="nc-quienes">
-              <h2 id="nc-quienes">
-                <span className="nc-numero">3</span>¿A quiénes?
-              </h2>
-              <p className="nc-ayuda">Tocá un área para sumar o sacar a todas sus personas.</p>
-              <div className="nc-areas">
-                <button
-                  type="button"
-                  className={`nc-area nc-area-${estadoGrupo(empleados.map((e) => e.id), elegidos)}`}
-                  aria-pressed={estadoGrupo(empleados.map((e) => e.id), elegidos) === 'todo'}
-                  onClick={() => setElegidos(alternarGrupo(empleados.map((e) => e.id), elegidos))}
-                >
-                  Todo el equipo · {empleados.length}
-                </button>
-                {areas.map((grupo) => {
-                  const estado = estadoGrupo(grupo.ids, elegidos)
+      {vista === 'nueva' && (
+        <div className="nc-panel" id="nc-panel-nueva" role="tabpanel" aria-labelledby="nc-tab-nueva">
+          {empleados.length === 0 ? (
+            <p className="panel-vacio">
+              Para mandar una simulación primero cargá a tu equipo. <Link to={rutaEnApp('/panel/empresa')}>Cargar personas</Link>.
+            </p>
+          ) : (
+            <form className="nc" onSubmit={alEnviar}>
+              <ol className="nc-guia" aria-label="Pasos">
+                {PASOS_CAMPANA.map((p, i) => {
+                  const hecho = i < paso && !faltaEnPaso(p.id, armado)
+                  const clase = ['nc-guia-paso', i === paso && 'nc-guia-actual', hecho && 'nc-guia-hecho']
+                    .filter(Boolean)
+                    .join(' ')
                   return (
-                    <button
-                      key={grupo.area}
-                      type="button"
-                      className={`nc-area nc-area-${estado}`}
-                      aria-pressed={estado === 'todo'}
-                      onClick={() => setElegidos(alternarGrupo(grupo.ids, elegidos))}
-                    >
-                      {grupo.area} · {grupo.ids.length}
-                    </button>
+                    <li key={p.id}>
+                      <button
+                        type="button"
+                        className={clase}
+                        aria-current={i === paso ? 'step' : undefined}
+                        disabled={!puedeIrAlPaso(i, armado)}
+                        onClick={() => irAlPaso(i)}
+                      >
+                        <span className="nc-numero" aria-hidden="true">{hecho ? '✓' : i + 1}</span>
+                        <span className="nc-guia-texto">
+                          <strong>{p.titulo}</strong>
+                          <small>{valorDelPaso(p.id)}</small>
+                        </span>
+                      </button>
+                    </li>
                   )
                 })}
-              </div>
-              <div className="nc-azar">
-                <span>O elegí</span>
-                <input
-                  type="number"
-                  min="1"
-                  max={empleados.length}
-                  value={cantidadAzar}
-                  aria-label="Cuántas personas al azar"
-                  onChange={(e) => setCantidadAzar(e.target.value)}
-                />
-                <button type="button" className="nc-link" onClick={elegirAlAzar}>
-                  personas al azar
-                </button>
-                {elegidos.length > 0 ? (
-                  <button type="button" className="nc-link nc-link-suave" onClick={() => setElegidos([])}>
-                    Sacar a todos
-                  </button>
-                ) : null}
-              </div>
-              <details className="nc-una">
-                <summary>Ver y elegir personas una por una</summary>
-                <div className="nc-checks">
-                  {empleados.map((empleado) => (
-                    <label className="check-empleado" key={empleado.id}>
-                      <input
-                        type="checkbox"
-                        checked={elegidos.includes(empleado.id)}
-                        onChange={() => alternar(empleado.id)}
-                      />
-                      {empleado.nombre} · {empleado.departamento || 'General'}
-                    </label>
-                  ))}
-                </div>
-              </details>
-            </section>
-          </div>
+              </ol>
 
-          <aside className="nc-resumen" aria-label="Resumen de la campaña">
-            <h2>Resumen</h2>
-            <dl>
-              <div>
-                <dt>Por dónde</dt>
-                <dd>{canalElegido?.etiqueta}</dd>
-              </div>
-              <div>
-                <dt>Mensaje</dt>
-                <dd>{plantillaElegida?.titulo ?? 'Falta elegir'}</dd>
-              </div>
-              <div>
-                <dt>Personas</dt>
-                <dd>{elegidos.length === 0 ? 'Falta elegir' : elegidos.length}</dd>
-              </div>
-            </dl>
-            <label className="nc-nombre">
-              <span>Nombre de la campaña (opcional)</span>
-              <input
-                type="text"
-                value={nombre}
-                onChange={(e) => setNombre(e.target.value)}
-                placeholder={nombrePorDefecto(plantillaElegida)}
-              />
-            </label>
-            <p className="nc-ayuda">
-              {canal === 'email'
-                ? 'Al crearla, el correo sale enseguida a cada persona.'
-                : 'Al crearla, te mandamos a tu correo los mensajes listos para que los envíes vos.'}
-            </p>
-            <button type="submit" className="nc-crear" disabled={creando || !plantillaId || elegidos.length === 0}>
-              {creando ? 'Creando…' : 'Crear campaña'}
-            </button>
-          </aside>
-        </form>
+              <section className="nc-tarjeta" aria-labelledby={`nc-${pasoActual.id}`}>
+                {pasoActual.id === 'canal' && (
+                  <>
+                    <h2 id="nc-canal">¿Por dónde se lo mandás?</h2>
+                    <p className="nc-ayuda">Elegí el canal en el que tu equipo suele recibir engaños.</p>
+                    <div className="nc-opciones" role="radiogroup" aria-label="Canal">
+                      {CANALES.map((c) => (
+                        <label key={c.id} className={canal === c.id ? 'nc-canal nc-elegido' : 'nc-canal'}>
+                          <input
+                            type="radio"
+                            name="canal"
+                            value={c.id}
+                            checked={canal === c.id}
+                            onChange={() => {
+                              setCanal(c.id)
+                              setPlantillaId('')
+                            }}
+                          />
+                          <strong>{c.etiqueta}</strong>
+                          <span>{c.detalle}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {pasoActual.id === 'mensaje' && (
+                  <>
+                    <h2 id="nc-mensaje">¿Qué mensaje le llega?</h2>
+                    <p className="nc-ayuda">
+                      Son mensajes de prueba que imitan engaños reales por {canalElegido?.etiqueta}. Nadie pierde nada si cae.
+                    </p>
+                    {visibles.length === 0 ? (
+                      <p className="panel-vacio">Todavía no hay mensajes para este canal. Probá con otro o creá uno con Cebo.</p>
+                    ) : (
+                      <div className="nc-plantillas" role="radiogroup" aria-label="Mensaje">
+                        {visibles.map((p) => (
+                          <label key={p.id} className={plantillaId === p.id ? 'nc-plantilla nc-elegido' : 'nc-plantilla'}>
+                            <input
+                              type="radio"
+                              name="plantilla"
+                              value={p.id}
+                              checked={plantillaId === p.id}
+                              onChange={() => setPlantillaId(p.id)}
+                            />
+                            <strong>{p.titulo}</strong>
+                            <span className="nc-datos">
+                              {etiquetaCategoria(p.categoria, p.amenaza_dominio)} · {etiquetaDificultad(p.nivel_dificultad)}
+                            </span>
+                            <span className="nc-mensaje">
+                              {p.remitente_falso || p.asunto_mail ? (
+                                <b>{[p.remitente_falso, p.asunto_mail].filter(Boolean).join(' · ')}</b>
+                              ) : null}
+                              {vistaPrevia(p)}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                    <div className="nc-otra">
+                      <p className="nc-ayuda">¿No encontrás uno que sirva? Pedile a Cebo uno a medida.</p>
+                      <GenerarPlantillaIA canal={canal} onCreada={usarPlantillaGenerada} />
+                    </div>
+                  </>
+                )}
+
+                {pasoActual.id === 'personas' && (
+                  <>
+                    <h2 id="nc-personas">¿A quiénes se lo mandás?</h2>
+                    <p className="nc-ayuda">Tocá un área para sumar o sacar a todas sus personas.</p>
+                    <div className="nc-areas">
+                      <button
+                        type="button"
+                        className={`nc-area nc-area-${estadoGrupo(empleados.map((e) => e.id), elegidos)}`}
+                        aria-pressed={estadoGrupo(empleados.map((e) => e.id), elegidos) === 'todo'}
+                        onClick={() => setElegidos(alternarGrupo(empleados.map((e) => e.id), elegidos))}
+                      >
+                        Todo el equipo · {empleados.length}
+                      </button>
+                      {areas.map((grupo) => {
+                        const estado = estadoGrupo(grupo.ids, elegidos)
+                        return (
+                          <button
+                            key={grupo.area}
+                            type="button"
+                            className={`nc-area nc-area-${estado}`}
+                            aria-pressed={estado === 'todo'}
+                            onClick={() => setElegidos(alternarGrupo(grupo.ids, elegidos))}
+                          >
+                            {grupo.area} · {grupo.ids.length}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    <div className="nc-azar">
+                      <span>O elegí</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max={empleados.length}
+                        value={cantidadAzar}
+                        aria-label="Cuántas personas al azar"
+                        onChange={(e) => setCantidadAzar(e.target.value)}
+                      />
+                      <button type="button" className="nc-link" onClick={elegirAlAzar}>
+                        personas al azar
+                      </button>
+                    </div>
+                    <details className="nc-una">
+                      <summary>Ver y elegir personas una por una</summary>
+                      <div className="nc-checks">
+                        {empleados.map((empleado) => (
+                          <label className="check-empleado" key={empleado.id}>
+                            <input
+                              type="checkbox"
+                              checked={elegidos.includes(empleado.id)}
+                              onChange={() => alternar(empleado.id)}
+                            />
+                            {empleado.nombre} · {empleado.departamento || 'General'}
+                          </label>
+                        ))}
+                      </div>
+                    </details>
+                    <p className="nc-elegidas" aria-live="polite">
+                      Elegiste: <strong>{cuantasPersonas(elegidos.length)}</strong>
+                      {elegidos.length > 0 ? (
+                        <button type="button" className="nc-link nc-link-suave" onClick={() => setElegidos([])}>
+                          Sacar a todos
+                        </button>
+                      ) : null}
+                    </p>
+                  </>
+                )}
+
+                {pasoActual.id === 'revisar' && (
+                  <>
+                    <h2 id="nc-revisar">Revisá y creá la campaña</h2>
+                    <div className="nc-revision">
+                      <dl className="nc-resumen">
+                        <div>
+                          <dt>Por dónde</dt>
+                          <dd>
+                            {canalElegido?.etiqueta}
+                            <button type="button" className="nc-link" onClick={() => irAlPaso(0)}>
+                              Cambiar
+                            </button>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Mensaje</dt>
+                          <dd>
+                            {plantillaElegida?.titulo}
+                            <button type="button" className="nc-link" onClick={() => irAlPaso(1)}>
+                              Cambiar
+                            </button>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>A quiénes</dt>
+                          <dd>
+                            {cuantasPersonas(elegidos.length)}
+                            <button type="button" className="nc-link" onClick={() => irAlPaso(2)}>
+                              Cambiar
+                            </button>
+                          </dd>
+                        </div>
+                      </dl>
+                      <div className="nc-asi">
+                        <span className="nc-asi-titulo">Así le llega</span>
+                        {plantillaElegida?.remitente_falso || plantillaElegida?.asunto_mail ? (
+                          <b>{[plantillaElegida?.remitente_falso, plantillaElegida?.asunto_mail].filter(Boolean).join(' · ')}</b>
+                        ) : null}
+                        <p>{vistaPrevia(plantillaElegida, 400)}</p>
+                      </div>
+                    </div>
+                    <label className="nc-nombre">
+                      <span>Nombre de la campaña (opcional)</span>
+                      <input
+                        type="text"
+                        value={nombre}
+                        onChange={(e) => setNombre(e.target.value)}
+                        placeholder={nombrePorDefecto(plantillaElegida)}
+                      />
+                    </label>
+                    <p className="nc-ayuda nc-cuando">
+                      {canal === 'email'
+                        ? 'Al crearla, el correo sale enseguida a cada persona.'
+                        : 'Al crearla, te mandamos a tu correo los mensajes listos para que los envíes vos.'}
+                    </p>
+                  </>
+                )}
+
+                <div className="nc-pie">
+                  {paso > 0 ? (
+                    <button type="button" className="nc-atras" onClick={() => irAlPaso(paso - 1)}>
+                      ← Atrás
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                  <div className="nc-seguir">
+                    {falta ? <span className="nc-falta">{falta}</span> : null}
+                    {pasoActual.id === 'revisar' ? (
+                      <button
+                        key="crear"
+                        type="button"
+                        className="nc-crear"
+                        disabled={creando || !plantillaId || elegidos.length === 0}
+                        onClick={crearCampana}
+                      >
+                        {creando ? 'Creando…' : 'Crear campaña'}
+                      </button>
+                    ) : (
+                      <button
+                        key="siguiente"
+                        type="button"
+                        className="nc-crear"
+                        disabled={Boolean(falta)}
+                        onClick={() => irAlPaso(paso + 1)}
+                      >
+                        Siguiente: {PASOS_CAMPANA[paso + 1].titulo}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </section>
+            </form>
+          )}
+        </div>
       )}
 
-      <section className="panel-seccion">
-        <h2>Tus campañas</h2>
-        <p className="nc-ayuda">Tocá una para ver quién cayó, copiar los mensajes o borrarla.</p>
-        {campanas.length === 0 ? (
-          <p className="panel-vacio">Todavía no mandaste ninguna simulación.</p>
-        ) : (
-          <>
-            <ul className="campanas nc-lista">
-              {campanas.map((campana) => {
-                const evs = campana.eventos_simulacion ?? []
-                const m = metricas(evs)
-                const fila = resumenFila(evs)
-                const abiertaEsta = abierta === campana.id
-                return (
-                  <li className="campana" key={campana.id}>
-                    <button
-                      type="button"
-                      className="campana-cabecera"
-                      aria-expanded={abiertaEsta}
-                      onClick={() => setAbierta(abiertaEsta ? null : campana.id)}
-                    >
-                      <span className="campana-titulo">
-                        <span className="campana-nombre">
-                          {campana.nombre_campana}
-                          {campana.es_refuerzo ? ' · refuerzo' : ''}
+      {vista === 'lista' && (
+        <section className="panel-seccion nc-panel" id="nc-panel-lista" role="tabpanel" aria-labelledby="nc-tab-lista">
+          <p className="nc-ayuda">Tocá una para ver quién cayó, copiar los mensajes o borrarla.</p>
+          {campanas.length === 0 ? (
+            <p className="panel-vacio">Todavía no mandaste ninguna simulación.</p>
+          ) : (
+            <>
+              <ul className="campanas nc-lista">
+                {campanas.map((campana) => {
+                  const evs = campana.eventos_simulacion ?? []
+                  const m = metricas(evs)
+                  const fila = resumenFila(evs)
+                  const abiertaEsta = abierta === campana.id
+                  return (
+                    <li className="campana" key={campana.id}>
+                      <button
+                        type="button"
+                        className="campana-cabecera"
+                        aria-expanded={abiertaEsta}
+                        onClick={() => setAbierta(abiertaEsta ? null : campana.id)}
+                      >
+                        <span className="campana-titulo">
+                          <span className="campana-nombre">
+                            {campana.nombre_campana}
+                            {campana.es_refuerzo ? ' · refuerzo' : ''}
+                          </span>
+                          <span className="campana-meta">
+                            {fecha(campana.creado_en ?? campana.fecha_inicio).split(',')[0]} · {etiquetaCanal(campana.canal)}
+                            {campana.es_refuerzo && campana.estado === 'programada'
+                              ? ` · se lanza el ${fecha(campana.fecha_inicio)}`
+                              : ''}
+                          </span>
                         </span>
-                        <span className="campana-meta">
-                          {fecha(campana.creado_en ?? campana.fecha_inicio).split(',')[0]} · {etiquetaCanal(campana.canal)}
-                          {campana.es_refuerzo && campana.estado === 'programada'
-                            ? ` · se lanza el ${fecha(campana.fecha_inicio)}`
-                            : ''}
+                        <span className="campana-estado">
+                          <span className={claseCampana(campana.estado)}>
+                            {etiquetaEstado('campana', campana.estado)}
+                          </span>
                         </span>
-                      </span>
-                      <span className="campana-estado">
-                        <span className={claseCampana(campana.estado)}>
-                          {etiquetaEstado('campana', campana.estado)}
+                        <span className="nc-fila-dato">
+                          <span className="nc-fila-barra" aria-hidden="true">
+                            <i style={{ width: `${fila.porcentaje}%` }} />
+                          </span>
+                          <span>
+                            {fila.total === 0
+                              ? campana.es_refuerzo && campana.estado === 'programada'
+                                ? 'Les llega a quienes cayeron en la campaña anterior'
+                                : 'Sin personas'
+                              : fila.conResultados
+                                ? `${fila.porcentaje} % tocó el enlace · ${fila.clics} de ${fila.total}`
+                                : `${fila.total} ${fila.total === 1 ? 'persona' : 'personas'} · todavía sin resultados`}
+                          </span>
                         </span>
-                      </span>
-                      <span className="nc-fila-dato">
-                        <span className="nc-fila-barra" aria-hidden="true">
-                          <i style={{ width: `${fila.porcentaje}%` }} />
-                        </span>
-                        <span>
-                          {fila.total === 0
-                            ? campana.es_refuerzo && campana.estado === 'programada'
-                              ? 'Les llega a quienes cayeron en la campaña anterior'
-                              : 'Sin personas'
-                            : fila.conResultados
-                              ? `${fila.porcentaje} % tocó el enlace · ${fila.clics} de ${fila.total}`
-                              : `${fila.total} ${fila.total === 1 ? 'persona' : 'personas'} · todavía sin resultados`}
-                        </span>
-                      </span>
-                      <span className="nc-fila-ir" aria-hidden="true">{abiertaEsta ? '▴' : '▾'}</span>
-                    </button>
+                        <span className="nc-fila-ir" aria-hidden="true">{abiertaEsta ? '▴' : '▾'}</span>
+                      </button>
 
-                    {abiertaEsta && (
-                      <div className="campana-cuerpo">
-                        {campana.es_refuerzo && campana.estado === 'programada' && (
-                          <button
-                            type="button"
-                            className="panel-boton panel-boton-borde"
-                            onClick={() => lanzarRefuerzo(campana.id)}
-                          >
-                            Lanzar refuerzo ahora
-                          </button>
-                        )}
+                      {abiertaEsta && (
+                        <div className="campana-cuerpo">
+                          {campana.es_refuerzo && campana.estado === 'programada' && (
+                            <button
+                              type="button"
+                              className="panel-boton panel-boton-borde"
+                              onClick={() => lanzarRefuerzo(campana.id)}
+                            >
+                              Lanzar refuerzo ahora
+                            </button>
+                          )}
 
-                        {evs.length === 0 ? (
-                          <p className="panel-vacio">
-                            {campana.estado === 'programada'
-                              ? 'Todavía no se envió. Cuando se lance, aparecen los enlaces.'
-                              : 'Sin destinatarios.'}
-                          </p>
-                        ) : (
-                          <>
-                            <h3 className="campana-bloque-titulo">Cómo le fue</h3>
-                            <ul className="metricas-franja campana-metricas">
-                              <li>
-                                <strong>{m.total}</strong>
-                                <span>Personas</span>
-                              </li>
-                              <li>
-                                <strong>{m.pctClic}%</strong>
-                                <span>Tocaron el enlace · {m.clic}</span>
-                              </li>
-                              <li>
-                                <strong>{m.pctDatos}%</strong>
-                                <span>Cargaron datos · {m.datos}</span>
-                              </li>
-                              <li>
-                                <strong>{m.pctCap}%</strong>
-                                <span>Se capacitaron · {m.cap}</span>
-                              </li>
-                            </ul>
-                            <p className="campana-lectura">{fraseEstadistica(m, campana.canal)}</p>
-                            <p className="panel-acciones">
-                              <Link className="text-link" to={rutaEnApp('/panel/informe')}>
-                                Ver el informe del equipo
-                              </Link>
+                          {evs.length === 0 ? (
+                            <p className="panel-vacio">
+                              {campana.estado === 'programada'
+                                ? 'Todavía no se envió. Cuando se lance, aparecen los enlaces.'
+                                : 'Sin destinatarios.'}
                             </p>
+                          ) : (
+                            <>
+                              <h3 className="campana-bloque-titulo">Cómo le fue</h3>
+                              <ul className="metricas-franja campana-metricas">
+                                <li>
+                                  <strong>{m.total}</strong>
+                                  <span>Personas</span>
+                                </li>
+                                <li>
+                                  <strong>{m.pctClic}%</strong>
+                                  <span>Tocaron el enlace · {m.clic}</span>
+                                </li>
+                                <li>
+                                  <strong>{m.pctDatos}%</strong>
+                                  <span>Cargaron datos · {m.datos}</span>
+                                </li>
+                                <li>
+                                  <strong>{m.pctCap}%</strong>
+                                  <span>Se capacitaron · {m.cap}</span>
+                                </li>
+                              </ul>
+                              <p className="campana-lectura">{fraseEstadistica(m, campana.canal)}</p>
+                              <p className="panel-acciones">
+                                <Link className="text-link" to={rutaEnApp('/panel/informe')}>
+                                  Ver el informe del equipo
+                                </Link>
+                              </p>
 
-                            <h3 className="campana-bloque-titulo">Personas y mensajes</h3>
-                            <p className="nc-ayuda">
-                              {campana.canal === 'email'
-                                ? 'El correo ya salió. Si alguien no lo recibió, podés copiar el mensaje y mandárselo a mano.'
-                                : 'Copiá el mensaje de cada persona y mandáselo por ' + etiquetaCanal(campana.canal) + '. A quien no caiga, mandale después “lo hiciste bien”.'}
-                            </p>
-                            <ul className="enlaces-sim">
-                              {evs.map((ev) => (
-                                <li key={ev.id}>
-                                  <p>
-                                    {ev.empleados?.nombre ?? 'Empleado'}
-                                    {' · '}
-                                    {estadoPersona(ev)}
-                                    {ev.hizo_clic && ev.fecha_evento ? ` · ${fecha(ev.fecha_evento)}` : ''}
-                                  </p>
-                                  <p className="historial-meta">{enlace(ev.token_unico, 'sim')}</p>
-                                  <div className="panel-acciones">
-                                    <button
-                                      type="button"
-                                      className="panel-boton panel-boton-borde"
-                                      onClick={() =>
-                                        copiarYMarcar(`${ev.id}-sim`, textoSimulacion(campana, ev.token_unico))
-                                      }
-                                    >
-                                      {copiado === `${ev.id}-sim` ? 'Copiado' : 'Copiar simulación'}
-                                    </button>
-                                    {!ev.hizo_clic && (
+                              <h3 className="campana-bloque-titulo">Personas y mensajes</h3>
+                              <p className="nc-ayuda">
+                                {campana.canal === 'email'
+                                  ? 'El correo ya salió. Si alguien no lo recibió, podés copiar el mensaje y mandárselo a mano.'
+                                  : 'Copiá el mensaje de cada persona y mandáselo por ' + etiquetaCanal(campana.canal) + '. A quien no caiga, mandale después “lo hiciste bien”.'}
+                              </p>
+                              <ul className="enlaces-sim">
+                                {evs.map((ev) => (
+                                  <li key={ev.id}>
+                                    <p>
+                                      {ev.empleados?.nombre ?? 'Empleado'}
+                                      {' · '}
+                                      {estadoPersona(ev)}
+                                      {ev.hizo_clic && ev.fecha_evento ? ` · ${fecha(ev.fecha_evento)}` : ''}
+                                    </p>
+                                    <p className="historial-meta">{enlace(ev.token_unico, 'sim')}</p>
+                                    <div className="panel-acciones">
                                       <button
                                         type="button"
                                         className="panel-boton panel-boton-borde"
-                                        onClick={() => copiarYMarcar(`${ev.id}-bien`, textoBien(ev))}
+                                        onClick={() =>
+                                          copiarYMarcar(`${ev.id}-sim`, textoSimulacion(campana, ev.token_unico))
+                                        }
                                       >
-                                        {copiado === `${ev.id}-bien`
-                                          ? 'Copiado'
-                                          : 'Copiar “lo hiciste bien”'}
+                                        {copiado === `${ev.id}-sim` ? 'Copiado' : 'Copiar simulación'}
                                       </button>
-                                    )}
-                                  </div>
-                                </li>
-                              ))}
-                            </ul>
-                          </>
-                        )}
+                                      {!ev.hizo_clic && (
+                                        <button
+                                          type="button"
+                                          className="panel-boton panel-boton-borde"
+                                          onClick={() => copiarYMarcar(`${ev.id}-bien`, textoBien(ev))}
+                                        >
+                                          {copiado === `${ev.id}-bien`
+                                            ? 'Copiado'
+                                            : 'Copiar “lo hiciste bien”'}
+                                        </button>
+                                      )}
+                                    </div>
+                                  </li>
+                                ))}
+                              </ul>
+                            </>
+                          )}
 
-                        {confirmarBorrar === campana.id ? (
-                          <div className="campana-borrar">
-                            <p>
-                              Se borra «{campana.nombre_campana}» y los clics de esta ronda. El
-                              informe deja de contarlos. Esta acción no se deshace.
-                            </p>
-                            <div className="panel-acciones">
-                              <button
-                                type="button"
-                                className="perfil-borrar"
-                                disabled={borrando === campana.id}
-                                onClick={() => borrarCampana(campana.id)}
-                              >
-                                {borrando === campana.id ? 'Borrando…' : 'Sí, borrar'}
-                              </button>
-                              <button
-                                type="button"
-                                className="panel-boton panel-boton-borde"
-                                disabled={borrando === campana.id}
-                                onClick={() => setConfirmarBorrar(null)}
-                              >
-                                Cancelar
-                              </button>
+                          {confirmarBorrar === campana.id ? (
+                            <div className="campana-borrar">
+                              <p>
+                                Se borra «{campana.nombre_campana}» y los clics de esta ronda. El
+                                informe deja de contarlos. Esta acción no se deshace.
+                              </p>
+                              <div className="panel-acciones">
+                                <button
+                                  type="button"
+                                  className="perfil-borrar"
+                                  disabled={borrando === campana.id}
+                                  onClick={() => borrarCampana(campana.id)}
+                                >
+                                  {borrando === campana.id ? 'Borrando…' : 'Sí, borrar'}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="panel-boton panel-boton-borde"
+                                  disabled={borrando === campana.id}
+                                  onClick={() => setConfirmarBorrar(null)}
+                                >
+                                  Cancelar
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            className="panel-boton panel-boton-borde"
-                            onClick={() => setConfirmarBorrar(campana.id)}
-                          >
-                            Eliminar campaña
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          </>
-        )}
-      </section>
+                          ) : (
+                            <button
+                              type="button"
+                              className="panel-boton panel-boton-borde"
+                              onClick={() => setConfirmarBorrar(campana.id)}
+                            >
+                              Eliminar campaña
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
     </div>
   )
 }

@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import BuscadorPortada from '../components/BuscadorPortada.jsx'
 import Marco from '../components/Marco.jsx'
+import PantallasApp from '../components/PantallasApp.jsx'
 import VideoInstalar from '../components/VideoInstalar.jsx'
+import { useApk } from '../lib/useApk.js'
 import { useSesion } from '../lib/useSesion.js'
 import './Personas.css'
 
@@ -30,32 +30,20 @@ const semaforo = [
 ]
 
 const TRAZOS = {
-  web: ['M4 5.5h16v11H4z', 'M9 20h6', 'M12 16.5V20'],
-  chrome: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z', 'M12 8.5h8.2', 'M9 13.8 4.9 6.8', 'M15 13.8l-4 7.1'],
-  celular: ['M8 3.5h8a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5Z', 'M11 17.5h2'],
+  familia: ['M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z', 'M3.5 20a5.5 5.5 0 0 1 11 0', 'M16.5 11.5a3 3 0 1 0 0-6', 'M17.5 20H20.5a4.5 4.5 0 0 0-3-4.2'],
   faro: ['M6 5.5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H10l-4 3v-3a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z', 'M9 11h.01M12 11h.01M15 11h.01'],
 }
 
-const donde = [
-  {
-    icono: 'web',
-    titulo: 'En la web',
-    texto: 'Pegás lo que te llegó y te decimos el color al instante. Sin instalar nada.',
-  },
-  {
-    icono: 'celular',
-    titulo: 'En el celular',
-    texto: 'La app para Android lee códigos QR con la cámara, revisa lo que te comparten por WhatsApp y te avisa si copiás un enlace peligroso.',
-  },
-  {
-    icono: 'chrome',
-    titulo: 'En Chrome',
-    texto: 'La extensión revisa la página que estás viendo y pone un color en el ícono. Avisa, no bloquea.',
-  },
+const ademas = [
   {
     icono: 'faro',
-    titulo: 'Con Faro',
-    texto: 'Un chat que te explica cada resultado con palabras simples: por qué dio ese color y qué hacer.',
+    titulo: 'Faro te explica el resultado',
+    texto: 'Un chat que te dice con palabras simples por qué dio ese color y qué conviene hacer. Está en la web y en la app, con tu cuenta.',
+  },
+  {
+    icono: 'familia',
+    titulo: 'Cuidá a un familiar',
+    texto: 'Desde el perfil, la persona que querés cuidar te pasa un código. Si revisa algo con su cuenta y da rojo, te llega un aviso al celular.',
   },
 ]
 
@@ -69,23 +57,6 @@ function Icono({ nombre }) {
   )
 }
 
-function useApk() {
-  const [apk, setApk] = useState('/app/safeguard-1.7.apk')
-  useEffect(() => {
-    let activo = true
-    fetch('/app/version.json', { cache: 'no-store' })
-      .then((respuesta) => (respuesta.ok ? respuesta.json() : null))
-      .then((datos) => {
-        if (activo && typeof datos?.archivo === 'string' && datos.archivo.startsWith('/app/')) setApk(datos.archivo)
-      })
-      .catch(() => {})
-    return () => {
-      activo = false
-    }
-  }, [])
-  return apk
-}
-
 function Personas() {
   const { sesion } = useSesion()
   const apk = useApk()
@@ -96,11 +67,22 @@ function Personas() {
         <section className="pe-hero" aria-labelledby="pe-titulo">
           <div className="pe-ancho pe-hero-centro">
             <p className="pe-eti">SafeLink · Para vos · Gratis</p>
-            <h1 id="pe-titulo">Antes del clic, un color y el motivo.</h1>
+            <h1 id="pe-titulo">Llevalo en el celular y en Chrome.</h1>
             <p className="pe-sub">
-              SafeLink revisa lo que te llegó y te dice si conviene abrirlo. Es gratis y no necesitás cuenta.
+              El mismo detector de la página de inicio, donde te llegan las cosas: la app lee QR y lo que te comparten por
+              WhatsApp, y la extensión te avisa antes de hacer clic.
             </p>
-            <BuscadorPortada />
+            <div className="pe-acciones pe-hero-acciones">
+              <a className="pe-boton" href={apk} download>
+                Bajar la app para Android
+              </a>
+              <a className="pe-boton-sec" href="#instalar">
+                Instalar la extensión de Chrome
+              </a>
+              <Link className="pe-boton-sec" to="/">
+                Revisar algo ahora
+              </Link>
+            </div>
             <ul className="pe-revisa" aria-label="Qué podés revisar">
               {QUE_REVISA.map((item) => (
                 <li key={item}>{item}</li>
@@ -125,40 +107,17 @@ function Personas() {
             </div>
           </section>
 
-          <section aria-labelledby="pe-donde">
-            <h2 id="pe-donde">Usalo donde te quede cómodo</h2>
-            <div className="pe-donde">
-              {donde.map((item) => (
-                <article key={item.titulo} className="pe-lugar">
-                  <span className="pe-lugar-icono">
-                    <Icono nombre={item.icono} />
-                  </span>
-                  <h3>{item.titulo}</h3>
-                  <p>{item.texto}</p>
-                </article>
-              ))}
-            </div>
-            <div className="pe-acciones">
-              <a className="pe-boton" href={apk} download>
-                Bajar la app para Android
-              </a>
-              <a className="pe-boton-sec" href="#instalar">
-                Instalar la extensión de Chrome
-              </a>
-              {sesion ? (
-                <Link className="pe-boton-sec" to="/panel/historial">
-                  Ver lo que revisé
-                </Link>
-              ) : null}
-            </div>
-          </section>
+          <div className="portada pe-recorrido">
+            <PantallasApp conBoton={false} />
+          </div>
 
           <section id="instalar" className="pe-extension" aria-labelledby="pe-extension-titulo">
             <div className="pe-extension-texto">
               <p className="pe-eti">Extensión de Chrome</p>
               <h2 id="pe-extension-titulo">Que SafeLink te avise solo</h2>
               <p>
-                Revisa la página que estás viendo y pone un color en el ícono de la barra. No bloquea nada y no guarda
+                Revisa la página que estás viendo y pone un color en el ícono de la barra. En Google, Bing y DuckDuckGo
+                pone un círculo de color al lado de cada resultado, antes de que hagas clic. No bloquea nada y no guarda
                 tu historial.
               </p>
               <p>
@@ -171,6 +130,21 @@ function Personas() {
             </div>
             <div className="pe-extension-video">
               <VideoInstalar />
+            </div>
+          </section>
+
+          <section aria-labelledby="pe-ademas">
+            <h2 id="pe-ademas">Además, con tu cuenta</h2>
+            <div className="pe-donde pe-ademas">
+              {ademas.map((item) => (
+                <article key={item.titulo} className="pe-lugar">
+                  <span className="pe-lugar-icono">
+                    <Icono nombre={item.icono} />
+                  </span>
+                  <h3>{item.titulo}</h3>
+                  <p>{item.texto}</p>
+                </article>
+              ))}
             </div>
           </section>
 

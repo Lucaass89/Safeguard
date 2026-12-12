@@ -13,7 +13,7 @@ html[data-tema='oscuro'] .prog {
 
 html[data-tema='claro'] .prog {
   --prog-secundario: #5a4634;
-  --prog-boton: #b8895f;
+  --prog-boton: #406b68;
 }
 
 .prog-caja {

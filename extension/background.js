@@ -13,6 +13,7 @@ import {
   indiceDeAmenazas,
   listaVigente,
   marcaDeEnlace,
+  marcasDeResultados,
   recordar,
   textoAviso,
   textoRevision,
@@ -180,7 +181,7 @@ function abrirAnalisis(idAviso) {
 
 async function bajarLista() {
   const consulta = new URL('/rest/v1/amenazas', SUPABASE_URL)
-  consulta.searchParams.set('select', 'dominio,nivel,motivo,veces_reportado')
+  consulta.searchParams.set('select', 'dominio,nivel,motivo,veces_reportado,origen')
   consulta.searchParams.set('limit', '20000')
   const respuesta = await fetch(consulta, { headers: encabezados() })
   if (!respuesta.ok) throw new Error(`amenazas ${respuesta.status}`)
@@ -281,6 +282,15 @@ chrome.tabs.onActivated.addListener(({ tabId }) => {
 chrome.notifications.onClicked.addListener(abrirAnalisis)
 
 chrome.notifications.onButtonClicked.addListener((idAviso) => abrirAnalisis(idAviso))
+
+chrome.runtime.onMessage.addListener((mensaje, emisor, responder) => {
+  if (mensaje?.tipo !== 'marcar-resultados' || !emisor.tab) return
+  const pagina = typeof mensaje.pagina === 'string' ? mensaje.pagina : emisor.tab.url ?? ''
+  listaDeAmenazas()
+    .catch(() => null)
+    .then((lista) => responder({ marcas: marcasDeResultados(mensaje.enlaces, pagina, lista) }))
+  return true
+})
 
 chrome.runtime.onMessage.addListener((mensaje, _emisor, responder) => {
   if (mensaje?.tipo !== 'marcar-enlaces') return

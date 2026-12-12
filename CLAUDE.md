@@ -7,9 +7,11 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   kit de texto para WhatsApp/SMS (no se envía), página de enseñanza en el momento (`/simulacion/:token`,
   `/bien/:token`), tablero, informe, alta/baja de empleados por planilla y cobro con Mercado Pago
   (función `phishguard-mercadopago`). La organización elige cuántas personas cubre el plan y paga en un pago
-  único el primer mes según los tramos: USD 1 por persona de 1 a 100, USD 0,85 de 101 a 300, USD 0,70 de 301 a
-  600 y USD 0,55 desde 601, con un mínimo de USD 25 por mes, pasado a pesos con USD 1 = ARS 1.500
-  (`src/lib/precioPhishguard.js` y `precio.ts` de la función tienen que coincidir). La cantidad queda en
+  único el primer mes según los tramos: USD 1,18 por persona de 1 a 100, USD 1,00 de 101 a 300, USD 0,83 de 301 a
+  600 y USD 0,65 desde 601, con un mínimo de USD 29,42 por mes, pasado a pesos con USD 1 = ARS 1.500
+  (`src/lib/precioPhishguard.js` y `precio.ts` de la función tienen que coincidir). Desde el 11/12/2026 los tramos cubren
+  el 15 % que se descuenta de cada cobro (`COMISION_PORCENTAJE`): son los anteriores (1 / 0,85 / 0,70 / 0,55 y mínimo 25)
+  divididos por 0,85 y redondeados hacia arriba. Los precios de las páginas salen de `precioPhishguard.js`. La cantidad queda en
   `organizaciones.usuarios_contratados` y el panel de la empresa la muestra contra las personas activas (RF-07).
   Límite: hasta un 10 % más de personas activas que las contratadas, redondeado hacia arriba (sin cantidad guardada
   cuentan 25). Lo hace cumplir el disparador `empleados_respetar_limite` en la base (error `SG001`), y
@@ -19,7 +21,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `phishguard_solicitudes` y los aplica al aprobarse el pago; el panel los edita con `phishguard_guardar_empresa`.
   La validación del navegador (`datosEmpresa.js`) tiene que coincidir con la de la base. `organizaciones` no se
   escribe desde el navegador.
-  Los pagos de ARS 37.500 hechos antes cuentan como 25 personas, y los viejos de prueba de ARS 500 siguen valiendo.
+  Los pagos de ARS 37.500 hechos antes cuentan como 25 personas, los viejos de prueba de ARS 500 siguen valiendo y
+  `montosAceptados` también acepta un pago hecho con los tramos anteriores.
   Los cobros van a la cuenta de Mercado Pago de SafeGuard (saafeguardd@gmail.com, desde el 29/11/2026): la función lee el
   Access Token del Vault (`mercado_pago_access_token`) y solo si no está usa el secreto `MERCADO_PAGO_ACCESS_TOKEN`.
   Si la vuelta de Mercado Pago no llega, `PhishGuardAcceso` recupera el acceso consultando el pago. No hay
@@ -33,16 +36,34 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   APK: un enlace a un `.apk` da rojo, salvo desde el sitio oficial de una marca de `marcas.json` o de `descargaConfiable`
   (F-Droid y el sitio de SafeGuard), que da amarillo; nunca verde. En un WhatsApp o un correo, un APK (enlace, adjunto o
   nombre de archivo) siempre da rojo. No se analiza el contenido del archivo.
-- **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`): arriba el buscador `components/BuscadorPortada.jsx`, que da el color
-  al pegar un enlace sin entrar a la cuenta ("Revisar" lleva a `/panel/enlaces?url=…`), y abajo los dos caminos partidos al
-  medio: SafeLink en azul y PhishGuard en coral.
-- **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): franja azul con el mismo buscador y lo que se puede revisar,
-  qué significa cada color, dónde usarlo (web, celular, Chrome y Faro) con los botones de la app y la extensión, la tarjeta de
-  la extensión con su video (`#instalar`) y la invitación a crear la cuenta. El botón de la app baja el archivo que dice
-  `public/app/version.json`, así que no hay que tocar la página al publicar una versión.
-- **Empresas** (`/empresas`, `pages/Empresas.jsx`, `Empresas.css`): franja coral con un ejemplo del tablero (datos ficticios),
-  los pasos de una campaña (`pasosCampana.js`), lo que trae el panel, los tramos al lado de la calculadora `ElegirPersonas`
-  (el botón lleva a `/adquirir?personas=…`), preguntas frecuentes y un cierre con "Escribinos". Si cambian los precios o las
+  Sitios populares: `public/datos/populares.txt` tiene los primeros 50.000 dominios de Tranco (lista `POPULARES` en
+  `src/lib/populares.js`, se rearma con `npm run populares`). `safelink-enriquecer` la lee del sitio publicado y devuelve
+  `puesto_popular`; en el dominio mismo o con `www.`, sin plataformas, imitación de marca, APK ni redirección a otro dominio,
+  las señales débiles dejan de sumar (las medias y fuertes siguen). La evaluación falla si la lista tapa algún phishing real.
+  Listas externas: `safelink-listas` baja cada 6 horas la lista pública de OpenPhish (solo uso no comercial, ver
+  `docs/Revision_legal_pendiente.md`), la filtra con `listas.js` (nunca un sitio de los 50.000 populares, una plataforma entera ni
+  un acortador; sí la página de alguien dentro de una plataforma) y la carga en `amenazas` con origen `openphish` y `visto_en`.
+  Lo que deja de aparecer por 3 días se borra, salvo que alguien lo haya reportado. La llama `pg_cron` con la clave
+  `safelink_listas_clave` del Vault (migración `20261212120000_safelink_listas_externas.sql`); se publica con `verify_jwt` apagado.
+  `plataformas.json` de la función es copia de `src/data/plataformas.json` (la prueba falla si difieren). Los dominios de listas
+  externas no generan plantillas de PhishGuard. El motivo dice de qué lista sale y la búsqueda prueba con y sin `www.`.
+- **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`): un solo menú (SafeLink, PhishGuard, Precios, Contacto e Ingresar, igual
+  que en `Marco.jsx`). Arriba el buscador `components/BuscadorPortada.jsx`, que da el color al pegar un enlace sin entrar a la
+  cuenta ("Revisar" lleva a `/panel/enlaces?url=…`), con los tres colores en una línea; después "Usalo donde estés" (web, app
+  y Chrome, el archivo de la app sale de `version.json` con `useApk`), las estafas que circulan hoy, "Cómo decidimos el color"
+  (detector propio, la cantidad de marcas de `marcas.json`, los 50.000 sitios de Tranco y OpenPhish cada 6 horas) y la franja
+  de PhishGuard a todo el ancho con los pasos de `pasosCampana.js`. SafeLink en azul y PhishGuard con acento verde gris. El tema oscuro de las páginas públicas y el panel web es el "ejecutivo" de `src/TemaEjecutivo.css` (se carga último en `main.jsx`): fondo `#0B0F19`, superficies `#111827` con borde `rgb(255 255 255 / 8%)`, texto `#F3F4F6` y `#9CA3AF`, SafeLink en índigo `#6366F1` (`#818CF8` en textos), PhishGuard en cian `#06B6D4` sobre `#0D1620`, semáforo `#10B981`, `#EAB308` y `#EF4444`, cabecera con `backdrop-filter: blur(12px)`, botones con transición de 150 ms en borde y brillo, sin sombras pesadas. La letra de todo el sitio es Inter (`--sg-sans` en `index.css`) y los datos técnicos van en JetBrains Mono; la app Android (`AppShell.css`) no usa este tema. En el claro son beige (`#DEC5AF` con brillo `#F0DFCC`) con acento `#2F5552`, y el resto de la página usa `#406B68`. El fondo del tema claro es `#F0DFCC` y los bordes `#DEC5AF`; los botones y acentos del tema claro son verde gris `#406B68` (`#2F5552` al pasar el mouse), sin marrón; la franja de arriba de la app (Inicio y Perfil) es un degradado verde gris de `#1F3A38` a `#406B68`.
+- **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): la página de cómo usar SafeLink a fondo, sin repetir el
+  buscador de la portada. Franja azul con los botones de la app, la extensión y "Revisar algo ahora", qué significa cada color,
+  el recorrido de la app (`PantallasApp` con `conBoton={false}`), la tarjeta de la extensión con su video (`#instalar`), Faro y
+  cuidar a un familiar, y la invitación a crear la cuenta. El botón de la app baja el archivo que dice
+  `public/app/version.json` (`useApk`, `lib/apk.js`), así que no hay que tocar la página al publicar una versión.
+- **Empresas** (`/empresas`, `pages/Empresas.jsx`, `Empresas.css`): franja de PhishGuard con un ejemplo del tablero (datos ficticios),
+  los pasos de una campaña (`pasosCampana.js`), los tramos al lado de la calculadora `ElegirPersonas`
+  (el botón lleva a `/adquirir?personas=…`), el video "Mirá cómo se usa" (`components/VideoPhishGuard.jsx`,
+  `public/capturas/phishguard-{claro,oscuro}.mp4`, capítulos en `lib/videoPhishguard.js` y segundos en `data/videoPhishguard.json`;
+  se graba con `npm run video:phishguard`, ver `scripts/video-phishguard/README.md`, con datos inventados y sin tocar la base;
+  si cambian esas pantallas del panel hay que volver a grabarlo), lo que trae el panel, preguntas frecuentes y un cierre con "Escribinos". Si cambian los precios o las
   reglas del plan, revisar también los textos de esta página.
 - **Contacto** (`/contacto`, `pages/Contacto.jsx`, `Contacto.css`): tarjetas de correo y WhatsApp, tres motivos con el mensaje
   ya escrito y el aviso de que nunca se piden claves. El correo y el número salen de `CONTACTO` en `lib/contacto.js`: se
@@ -64,17 +85,19 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     En la web, `/panel` abre según el rol (`fasePanel` en `lib/inicioPanel.js`): quien administra entra directo a PhishGuard
     y quien no, directo a SafeLink a pantalla completa, con un enlace chico abajo a `/empresas` ("¿Sos de sistemas en tu
     empresa?"). Quien administra puede pasar a la pantalla partida de `components/ElegirApp.jsx` con "Elegir otra aplicación": oscura con
-    un brillo azul (SafeLink) y coral (PhishGuard), y en el tema claro beige con los mismos brillos, a todo el ancho, con un dato real de cada una (`lib/elegirApp.js`). PhishGuard abre `components/PhishGuardWeb.jsx`: franja con el nombre de la organización, la frase de la última
+    un brillo azul (SafeLink) y verde gris sobre petróleo (PhishGuard), y en el tema claro SafeLink en gris claro y PhishGuard en beige, a todo el ancho, con un dato real de cada una (`lib/elegirApp.js`). PhishGuard abre `components/PhishGuardWeb.jsx`: franja con el nombre de la organización, la frase de la última
     campaña, el anillo con el % que tocó el enlace contra la anterior, "Para hacer hoy" (hasta tres pendientes de
     `pendientesPhishguard`: cargar el equipo, la primera campaña, quienes cayeron y no terminaron la explicación, un mes sin
     simulaciones y los lugares del plan), los cuatro pasos del plan, la última campaña en barras,
     las áreas para reforzar y los accesos (`lib/resumenPhishguard.js`, con los datos de `phishguard_tablero`). Tu empresa, Campañas, Tablero e Informe
-    usan `components/CabeceraPhishGuard.jsx` (franja coral con "← Volver a PhishGuard"; dentro de la app, la cabecera de siempre) y sus
+    usan `components/CabeceraPhishGuard.jsx` (franja de PhishGuard con "← Volver a PhishGuard"; dentro de la app, la cabecera de siempre) y sus
     estilos de tarjetas, tablas, campos y botones; al imprimir el informe se ve sobre blanco, sin la franja de color ni los botones.
     Tablero e Informe usan `components/AnalisisEquipo.jsx` y `lib/analisisEquipo.js`: cifras con %, "Qué hacer ahora" (recomendaciones
     armadas con los datos), evolución por campaña, barras por área y la tabla por persona con filtros y búsqueda (el informe, sin filtros).
-    Campañas (`lib/armarCampana.js`, `pages/Campanas.css`) se arma en tres pasos: canal, mensaje (tarjetas con vista previa) y a quiénes
-    (por área, al azar o de a una), con un resumen al costado; el nombre es opcional. Tu empresa (`pages/Empresa.css`) muestra el plan y los
+    Campañas (`lib/armarCampana.js`, `pages/Campanas.css`) tiene dos pestañas: "Nueva campaña" y "Tus campañas". La nueva se arma de a
+    un paso por pantalla (`PASOS_CAMPANA`): canal, mensaje (tarjetas con vista previa y Cebo abajo), a quiénes (por área, al azar o de a
+    una) y revisar y crear (resumen con "Cambiar", cómo le llega y el nombre opcional). Arriba, la guía de pasos solo deja saltar hasta el
+    primero que falta (`puedeIrAlPaso`). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Tu empresa (`pages/Empresa.css`) muestra el plan y los
     datos de la empresa como resumen con "Editar", "Sumar personas" con pestañas y la lista con búsqueda y áreas. SafeLink abre
     directo el diseño propio de compu (`components/SafeLinkWeb.jsx`, también con `?app=safelink` o `?url=`): una franja a todo
     el ancho con brillo azul, "¿Qué te llegó?" y una barra tipo buscador (Enter revisa, Shift+Enter agrega una línea, se puede
@@ -123,7 +146,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   la función `familia-avisar` manda un aviso al celular de quien la cuida (como mucho uno cada 10 minutos). Migración
   `20261118120000_perfil_familia.sql`.
 - `android/` — contenedor WebView en Java (`com.safeguard.app`) que carga el sitio publicado; usa la cámara para QR.
-  La portada muestra `public/capturas/recorrido-{claro,oscuro}.mp4`, una grabación real de la app con capítulos
+  `/personas` muestra `public/capturas/recorrido-{claro,oscuro}.mp4`, una grabación real de la app con capítulos
   (textos en `src/lib/recorridoApp.js`, segundos de inicio en `src/data/recorridoApp.json`). Se graba con
   `npm run recorrido` (`scripts/recorrido/`, ver su README) y la cuenta de prueba `cuenta.demo@example.com`
   ("Ana Prueba"); si cambian esas pantallas hay que volver a grabarla.
@@ -136,7 +159,11 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `extension/detector.js` no se edita a mano: lo genera `npm run extension` desde `src/lib/extension.js` (mismo detector
   que la web) y la CI falla si quedó atrasado. La lista de `amenazas` se baja cada 6 horas y se busca en la compu; solo
   las páginas que no dan verde se mandan a `safelink-enriquecer`, sin la parte después de `#`.
-  Cuando da rojo avisa con una notificación (una vez por dominio, se puede apagar). "Ver el análisis completo" abre
+  Cuando da rojo avisa con una notificación (una vez por dominio, se puede apagar).
+  En los resultados de Google (`.com` y `.com.ar`), Bing y DuckDuckGo, `busquedas.js` pone un círculo de color antes de cada título
+  (`busquedas.css`). El servicio en segundo plano lo calcula con `marcasDeResultados` (detector y lista de `amenazas`, sin
+  consultar al servidor) y `destinoDeResultado` saca la dirección real de los enlaces que pasan por el buscador. El verde dice
+  "no vemos señales en la dirección", no que sea seguro. Se apaga con el interruptor de la ventanita (`circulos` en `storage.sync`). "Ver el análisis completo" abre
   `/panel/enlaces?url=…`, que lleva a `/panel` y solo completa la caja; si no hay sesión, el ingreso vuelve ahí (`volverTrasIngreso.js`).
 - `backend/` — solo un `package.json` de Express, sin uso real.
 - `docs/` — entregables del TFC (propuesta, ERS, casos de prueba, benchmark, competencia, diagramas, evidencia).
@@ -151,6 +178,7 @@ npm run eval       # evaluación del detector con eval/
 npm run build      # corre eval y después vite build
 npm run extension  # regenera extension/detector.js
 npm run recorrido  # vuelve a grabar el video de la app (ver scripts/recorrido/README.md)
+npm run video:phishguard  # vuelve a grabar el video de /empresas (ver scripts/video-phishguard/README.md)
 npm run lint
 ```
 
@@ -220,5 +248,5 @@ lleva su estado: "Implementada", "Implementada en el repositorio, falta aplicarl
 el ERS y los casos de prueba sigan coincidiendo, incluidos los conteos de pruebas y commits que cita el anexo
 (tag `entrega-tfc`). La revisión de un abogado sobre los términos y el convenio está pendiente
 (`docs/Revision_legal_pendiente.md`), y el dominio propio de envío con SPF, DKIM y DMARC es requisito antes del primer
-cliente pago (`docs/Dominio_de_envio.md`). Al 2/12/2026 todas las migraciones del repo están aplicadas en la base publicada; las nuevas se
+cliente pago (`docs/Dominio_de_envio.md`). Al 12/12/2026 todas las migraciones del repo están aplicadas en la base publicada; las nuevas se
 aplican a mano o con el MCP de Supabase (la integración de Supabase apunta a otro repositorio).

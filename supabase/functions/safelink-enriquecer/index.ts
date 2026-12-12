@@ -15,6 +15,39 @@ const MAX_RDAP = 200_000
 const MAX_CRT = 200_000
 const AGENTE = 'SafeGuard-SafeLink/1.0 (+https://safeguard-ar.vercel.app)'
 
+const LISTA_POPULARES = 'https://safeguard-ar.vercel.app/datos/populares.txt'
+const REINTENTO_POPULARES_MS = 10 * 60 * 1000
+
+let populares: Promise<Map<string, number> | null> | null = null
+let fallaPopulares = 0
+
+async function bajarPopulares(): Promise<Map<string, number> | null> {
+  try {
+    const res = await fetch(LISTA_POPULARES, { signal: AbortSignal.timeout(TIEMPO_SALTO_MS) })
+    const tipo = res.headers.get('content-type') ?? ''
+    if (!res.ok || !tipo.startsWith('text/plain')) throw new Error('lista no disponible')
+    const mapa = new Map<string, number>()
+    for (const [indice, linea] of (await res.text()).split('\n').entries()) {
+      const dominio = linea.trim().toLowerCase()
+      if (dominio && !mapa.has(dominio)) mapa.set(dominio, indice + 1)
+    }
+    if (mapa.size < 1000) throw new Error('lista incompleta')
+    return mapa
+  } catch {
+    populares = null
+    fallaPopulares = Date.now()
+    return null
+  }
+}
+
+async function puestoPopular(dominio: string): Promise<number | null> {
+  if (!populares) {
+    if (Date.now() - fallaPopulares < REINTENTO_POPULARES_MS) return null
+    populares = bajarPopulares()
+  }
+  return (await populares)?.get(dominio) ?? null
+}
+
 type Fallo = 'no_resuelve' | 'dns' | 'bloqueado' | 'protocolo' | 'tls' | 'tiempo' | 'conexion' | 'saltos'
 
 const ERRORES: Record<Fallo, string> = {
@@ -474,10 +507,11 @@ Deno.serve(conCors(async (req) => {
     }
 
     const juzgable = !esIpv4(dominio) && !dominio.includes(':')
-    const [rdap, cert, pagina] = await Promise.all([
+    const [rdap, cert, pagina, puesto] = await Promise.all([
       juzgable ? edadDominio(dominio) : { edad_dias: null, registrado_en: null },
       juzgable ? edadCertificado(dominio) : { cert_dias: null },
       mirarPagina(res, destino),
+      juzgable ? puestoPopular(dominio) : null,
     ])
 
     return json({
@@ -498,6 +532,7 @@ Deno.serve(conCors(async (req) => {
       script_otro: pagina.script_otro,
       iframe_otro: pagina.iframe_otro,
       pide_datos: pagina.pide_datos,
+      puesto_popular: puesto,
     })
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : 'No se pudo enriquecer' }, 400)

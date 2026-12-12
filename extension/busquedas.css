@@ -1,0 +1,29 @@
+.sl-circulo {
+  display: inline-block !important;
+  width: 0.62em !important;
+  height: 0.62em !important;
+  min-width: 8px !important;
+  min-height: 8px !important;
+  margin: 0 0.42em 0.08em 0 !important;
+  border-radius: 50% !important;
+  vertical-align: middle !important;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85) !important;
+  flex: none !important;
+}
+
+.sl-circulo-verde {
+  background: #16a34a !important;
+  opacity: 0.8 !important;
+}
+
+.sl-circulo-amarillo {
+  background: #d97706 !important;
+}
+
+.sl-circulo-rojo {
+  background: #dc2626 !important;
+}
+
+.sl-circulo-gris {
+  background: #64748b !important;
+}
