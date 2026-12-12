@@ -36,27 +36,22 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   APK: un enlace a un `.apk` da rojo, salvo desde el sitio oficial de una marca de `marcas.json` o de `descargaConfiable`
   (F-Droid y el sitio de SafeGuard), que da amarillo; nunca verde. En un WhatsApp o un correo, un APK (enlace, adjunto o
   nombre de archivo) siempre da rojo. No se analiza el contenido del archivo.
-- **Páginas públicas** (Portada, Personas, Empresas, Contacto, Términos, Privacidad, Ingresar, Adquirir con su vuelta de Mercado Pago y `/funcion/:id`): usan `components/Publico.jsx` (`CabeceraPublica` con SafeLink,
-  PhishGuard, Precios y Contacto, y `PiePublico`) y los estilos de `Publico.css` (prefijo `pub-`: títulos con la serifa Newsreader,
-  texto en Archivo, secciones separadas por una línea fina, listas con líneas en vez de tarjetas, sin chips ni puntitos de
-  rótulo). Los textos van en un tono cercano y concreto, sin frases de marketing. `components/Marco.jsx` queda solo para el panel (`PanelShell`).
-  Adquirir (`Adquirir.css`, prefijo `aq-`) pone el plan y los datos de la empresa a la izquierda y el resumen con el pago a la derecha.
 - **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`): arriba el buscador `components/BuscadorPortada.jsx`, que da el color
-  al pegar un enlace sin entrar a la cuenta ("Revisar" lleva a `/panel/enlaces?url=…`), con cómo leer cada color al costado; después
-  las estafas que circulan, los dos caminos partidos al medio (SafeLink y PhishGuard), el video de la app y "Quiénes estamos detrás". En el tema oscuro las franjas de PhishGuard son petróleo (`#003142`) con acento `#8CBCB6`; en el claro son beige (`#DEC5AF` con brillo `#F0DFCC`) con acento `#2F5552`, y el resto de la página usa `#406B68`. El fondo del tema claro es `#F0DFCC` y los bordes `#DEC5AF`; los botones y acentos del tema claro son verde gris `#406B68` (`#2F5552` al pasar el mouse), sin marrón; la franja de arriba de la app (Inicio y Perfil) es un degradado verde gris de `#1F3A38` a `#406B68`.
-- **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): franja de SafeLink con el mismo buscador y lo que se puede
-  revisar, qué significa cada color (y el gris), dónde usarlo (web, celular, Chrome y Faro) con los botones de la app y la
-  extensión, la extensión con su video (`#instalar`) y la invitación a crear la cuenta. El botón de la app baja el archivo que dice
+  al pegar un enlace sin entrar a la cuenta ("Revisar" lleva a `/panel/enlaces?url=…`), y abajo los dos caminos partidos al
+  medio: SafeLink en azul y PhishGuard con acento verde gris. En el tema oscuro las franjas de PhishGuard son petróleo (`#003142`) con acento `#8CBCB6`; en el claro son beige (`#DEC5AF` con brillo `#F0DFCC`) con acento `#2F5552`, y el resto de la página usa `#406B68`. El fondo del tema claro es `#F0DFCC` y los bordes `#DEC5AF`; los botones y acentos del tema claro son verde gris `#406B68` (`#2F5552` al pasar el mouse), sin marrón; la franja de arriba de la app (Inicio y Perfil) es un degradado verde gris de `#1F3A38` a `#406B68`.
+- **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): franja azul con el mismo buscador y lo que se puede revisar,
+  qué significa cada color, dónde usarlo (web, celular, Chrome y Faro) con los botones de la app y la extensión, la tarjeta de
+  la extensión con su video (`#instalar`) y la invitación a crear la cuenta. El botón de la app baja el archivo que dice
   `public/app/version.json`, así que no hay que tocar la página al publicar una versión.
-- **Empresas** (`/empresas`, `pages/Empresas.jsx`, `Empresas.css`): franja de PhishGuard (petróleo en oscuro, beige en claro) con un ejemplo del tablero (datos ficticios),
+- **Empresas** (`/empresas`, `pages/Empresas.jsx`, `Empresas.css`): franja de PhishGuard con un ejemplo del tablero (datos ficticios),
   los pasos de una campaña (`pasosCampana.js`), el video "Mirá cómo se usa" (`components/VideoPhishGuard.jsx`,
   `public/capturas/phishguard-{claro,oscuro}.mp4`, capítulos en `lib/videoPhishguard.js` y segundos en `data/videoPhishguard.json`;
   se graba con `npm run video:phishguard`, ver `scripts/video-phishguard/README.md`, con datos inventados y sin tocar la base;
-  si cambian esas pantallas del panel hay que volver a grabarlo), lo que trae el panel, la tabla de tramos al lado de la calculadora `ElegirPersonas`
+  si cambian esas pantallas del panel hay que volver a grabarlo), lo que trae el panel, los tramos al lado de la calculadora `ElegirPersonas`
   (el botón lleva a `/adquirir?personas=…`), preguntas frecuentes y un cierre con "Escribinos". Si cambian los precios o las
   reglas del plan, revisar también los textos de esta página.
-- **Contacto** (`/contacto`, `pages/Contacto.jsx`, `Contacto.css`): el correo y los números de WhatsApp en una lista, tres motivos
-  con el mensaje ya escrito y el aviso de que nunca se piden claves. El correo y el número salen de `CONTACTO` en `lib/contacto.js`: se
+- **Contacto** (`/contacto`, `pages/Contacto.jsx`, `Contacto.css`): tarjetas de correo y WhatsApp, tres motivos con el mensaje
+  ya escrito y el aviso de que nunca se piden claves. El correo y el número salen de `CONTACTO` en `lib/contacto.js`: se
   cambian solo ahí. El correo es saafeguardd@gmail.com y `whatsapp` es la lista de los tres números del equipo (el primero es el de los botones de cada motivo); con la lista vacía la página no muestra nada de WhatsApp (`hayWhatsapp`).
 - **Términos** (`/terminos`, `pages/Terminos.jsx`, `Legal.css`): franja con la descarga del convenio
   (`public/convenio-piloto-safeguard.pdf`), índice fijo al costado, "En corto" con tildes y las secciones numeradas.
