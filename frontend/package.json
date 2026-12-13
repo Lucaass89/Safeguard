@@ -24,6 +24,7 @@
     "video:phishguard": "node scripts/video-phishguard/grabar.js"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "@supabase/supabase-js": "^2.116.0",
     "pdfjs-dist": "^6.3.289",
     "react": "^19.2.8",

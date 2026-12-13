@@ -53,7 +53,7 @@ html[data-tema] body .sg-landing .acceso-lado h2 {
   max-width: 420px;
   margin: var(--sg-esp-6) 0 0;
   color: var(--sg-tinta);
-  font: 650 var(--sg-titulo-2) / 1.1 var(--sg-sans);
+  font: 650 var(--sg-titulo-2) / 1.1 var(--sg-titulos);
   letter-spacing: -0.03em;
 }
 
@@ -110,7 +110,7 @@ html[data-tema='claro'] body .sg-landing .acceso-caja {
 html[data-tema] body .sg-landing .acceso-caja h1 {
   margin: 0;
   color: var(--sg-tinta);
-  font: 650 1.75rem / 1.2 var(--sg-sans);
+  font: 650 1.75rem / 1.2 var(--sg-titulos);
   letter-spacing: -0.025em;
 }
 

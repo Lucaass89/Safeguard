@@ -1,5 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
+import { CheckCircle } from '@phosphor-icons/react/dist/csr/CheckCircle'
+import { LockKey } from '@phosphor-icons/react/dist/csr/LockKey'
+import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
+import IconoDuo from '../components/IconoDuo.jsx'
+import {
+  ConsejosProxima,
+  MarcoLeccion,
+  MensajeConPistas,
+  NotasAMano,
+  PistaDelCaso,
+} from '../components/LeccionSimulacion.jsx'
+import { pistasDelMensaje, textoDeLeccion } from '../lib/pistasMensaje.js'
 import { armarRegistro } from '../lib/registroSimulacion.js'
 import { supabase } from '../lib/supabase.js'
 import './Simulacion.css'
@@ -197,30 +209,71 @@ function Simulacion() {
     )
   }
 
-  const leccion = ficha.leccion ?? {}
-
   if (paso === 'leccion') {
+    const marcas = pistasDelMensaje(ficha)
+    const leccion = textoDeLeccion(ficha.leccion)
     return (
-      <main className="sim-pagina sim-leccion">
-        <p className="sim-marca">SafeGuard · PhishGuard</p>
-        <h1>Esto era una simulación</h1>
-        <p>Era una simulación. El mensaje apuraba y pedía un clic.</p>
-        {esTienda(ficha.categoria) && (
-          <p>
-            La tienda y la billetera de esta página eran inventadas. Una tienda real no te pide crear una
-            cuenta ni pagar desde un aviso que llegó por mail.
-          </p>
-        )}
-        {leccion.cuerpo && !/era una simulaci[oó]n/i.test(leccion.cuerpo) && <p>{leccion.cuerpo}</p>}
-        {ficha.refuerzo && (
-          <p className="sim-nota">Esta era una segunda ronda, un poco más difícil a propósito.</p>
-        )}
-        {!ficha.capacitado && (
-          <button type="button" className="sim-boton" onClick={() => registrar('capacitacion', 'leccion')}>
-            Entendido
-          </button>
-        )}
-      </main>
+      <MarcoLeccion
+        portada={
+          <section className="lec-portada">
+            <IconoDuo icono={ShieldCheck} tono="pg" tamano="grande" />
+            <h1>Tranqui: era un ejercicio de tu organización.</h1>
+            <p className="lec-bajada">
+              Esto era una simulación de phishing. Nadie te va a retar: sirve para que la próxima la veas venir.
+              Mirá las pistas que tenía el mensaje.
+            </p>
+            {ficha.ingreso_datos && (
+              <p className="lec-tranqui">
+                <LockKey weight="duotone" aria-hidden="true" />
+                Lo que escribiste no se guardó ni se envió.
+              </p>
+            )}
+          </section>
+        }
+      >
+        <section aria-labelledby="lec-mensaje-titulo">
+          <div className="lec-seccion-cabeza">
+            <h2 id="lec-mensaje-titulo">El mensaje que te llegó</h2>
+            <p>Marcamos lo que tenía para desconfiar.</p>
+          </div>
+          <div className="lec-pistas">
+            <MensajeConPistas canal={ficha.canal} marcas={marcas} />
+            <NotasAMano titulo="Fijate:" notas={marcas.pistas} />
+          </div>
+        </section>
+        <PistaDelCaso rotulo="La pista de este caso" titulo={leccion.titulo}>
+          <p>{leccion.cuerpo}</p>
+          {esTienda(ficha.categoria) && (
+            <p>
+              La tienda y la billetera de esta página eran inventadas. Una tienda real no te pide crear una
+              cuenta ni pagar desde un aviso que llegó por mail.
+            </p>
+          )}
+          {ficha.refuerzo && (
+            <p className="lec-refuerzo">Esta era una segunda ronda, un poco más difícil a propósito.</p>
+          )}
+        </PistaDelCaso>
+        <ConsejosProxima />
+        <div className="lec-cierre">
+          {ficha.capacitado ? (
+            <p className="lec-listo" role="status">
+              <CheckCircle weight="duotone" aria-hidden="true" />
+              Listo: terminaste el entrenamiento. Ya podés cerrar esta página.
+            </p>
+          ) : (
+            <>
+              <p>¿Lo viste? Tocá «Entendido» para terminar.</p>
+              <button
+                type="button"
+                className="sg-boton sg-boton-pg"
+                onClick={() => registrar('capacitacion', 'leccion')}
+              >
+                Entendido
+              </button>
+            </>
+          )}
+        </div>
+      </MarcoLeccion>
     )
   }
 

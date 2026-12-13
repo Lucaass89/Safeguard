@@ -71,16 +71,14 @@ html[data-tema='claro'] .slw-hero::before {
 .slw-eti {
   margin: 0 0 var(--sg-esp-4);
   color: var(--slw-acento);
-  font-size: var(--sg-texto-xs);
+  font-size: var(--sg-texto-sm);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 html[data-tema] body .sg-landing .slw-hero h1 {
   margin: 0;
   color: var(--sg-tinta);
-  font: 650 var(--sg-titulo-1) / 1.02 var(--sg-sans);
+  font: 650 var(--sg-titulo-1) / 1.02 var(--sg-titulos);
   letter-spacing: -0.035em;
 }
 
@@ -250,7 +248,7 @@ html[data-tema='claro'] .slw-detectado {
 html[data-tema] body .sg-landing .panel-lienzo .slw-cuerpo h2 {
   margin: 0;
   color: var(--sg-tinta);
-  font: 650 var(--sg-texto-xl) / 1.3 var(--sg-sans);
+  font: 700 var(--sg-texto-xl) / 1.3 var(--sg-titulos);
   letter-spacing: -0.02em;
 }
 
@@ -373,74 +371,101 @@ html[data-tema='claro'] .slw-actividad {
   border: 1px solid var(--sg-divisor);
 }
 
-.slw-total {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sg-esp-2);
-  margin: var(--sg-esp-5) 0 0;
-  color: var(--sg-tinta-2);
-  font-size: var(--sg-texto-sm);
+.slw-anillo {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  margin: var(--sg-esp-6) auto 0;
 }
 
-.slw-total strong {
-  color: var(--sg-tinta);
-  font-size: 2.25rem;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  line-height: 1;
+.slw-anillo svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
 }
 
-.slw-contadores {
-  display: grid;
-  gap: var(--sg-esp-3);
-  margin: var(--sg-esp-6) 0 0;
-  padding: 0;
-  list-style: none;
+.slw-anillo circle {
+  fill: none;
+  stroke-width: 12;
 }
 
-.slw-contador {
+.slw-anillo-pista {
+  stroke: var(--sg-canvas-2);
+}
+
+.slw-anillo-tramo {
+  stroke: var(--slw-luz);
+  stroke-linecap: butt;
+}
+
+.slw-nivel-verde {
   --slw-luz: var(--sg-seguro);
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr) 32px;
-  align-items: center;
-  gap: var(--sg-esp-3);
-  font-size: var(--sg-texto-sm);
 }
 
-.slw-contador.slw-nivel-amarillo {
+.slw-nivel-amarillo {
   --slw-luz: var(--sg-precaucion);
 }
 
-.slw-contador.slw-nivel-rojo {
+.slw-nivel-rojo {
   --slw-luz: var(--sg-peligro);
 }
 
-.slw-contador-barra {
-  height: 6px;
-  overflow: hidden;
-  border-radius: var(--sg-radio-pill);
-  background: var(--sg-canvas-2);
+.slw-anillo-centro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  color: var(--sg-tinta-2);
+  font-size: var(--sg-texto-xs);
+  text-align: center;
 }
 
-.slw-contador-barra span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
+.slw-anillo-centro strong {
+  color: var(--sg-tinta);
+  font-size: 2.75rem;
+}
+
+.slw-titular {
+  margin: var(--sg-esp-6) 0 0;
+  color: var(--sg-tinta);
+  font-family: var(--sg-titulos);
+  font-size: var(--sg-texto-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.slw-leyenda {
+  display: grid;
+  gap: var(--sg-esp-2);
+  margin: var(--sg-esp-5) 0 0;
+  padding: var(--sg-esp-5) 0 0;
+  border-top: 1px solid var(--sg-divisor);
+  list-style: none;
+  font-size: var(--sg-texto-sm);
+}
+
+.slw-leyenda li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sg-esp-3);
+}
+
+.slw-leyenda-punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   background: var(--slw-luz);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slw-luz) 22%, transparent);
 }
 
-.slw-contador strong {
+.slw-leyenda strong {
   color: var(--sg-tinta);
   font-weight: 600;
-  text-align: right;
-}
-
-.slw-frase {
-  margin: var(--sg-esp-5) 0 0;
-  padding-top: var(--sg-esp-4);
-  border-top: 1px solid var(--sg-divisor);
-  color: var(--sg-tinta-2);
-  font-size: var(--sg-texto-sm);
 }
 
 .slw-pie-phish {
@@ -458,6 +483,10 @@ html[data-tema='claro'] .slw-actividad {
 
 .slw-resultado {
   max-width: 640px;
+}
+
+.slw-resultado:has(> .vweb) {
+  max-width: none;
 }
 
 .slw-resultado .slapp {
@@ -828,7 +857,7 @@ html[data-tema] body .sg-landing .panel-lienzo .slh-dia h2 {
 html[data-tema] body .sg-landing .panel-lienzo :is(.slh-vacio, .slh-reportes) h2 {
   margin: 0 0 var(--sg-esp-2);
   color: var(--sg-tinta);
-  font: 700 var(--sg-texto-lg) / 1.3 var(--sg-sans);
+  font: 700 var(--sg-texto-lg) / 1.3 var(--sg-titulos);
 }
 
 .slh-vacio p {

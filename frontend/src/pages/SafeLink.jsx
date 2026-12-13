@@ -142,9 +142,22 @@ export function Pasos({ tipo }) {
   )
 }
 
-export function PantallaResultado({ resultado, onCerrar }) {
+export function PantallaResultado({ resultado, onCerrar, web = false }) {
   const contenedor = useRef(null)
   const { clave, titulo } = veredictoDe(resultado.caso)
+
+  if (web) {
+    return (
+      <Resultado
+        variante="web"
+        casoId={resultado.id}
+        resultado={resultado.caso}
+        canal={resultado.canal}
+        subtitulo={resultado.subtitulo}
+        onNoAbrir={onCerrar}
+      />
+    )
+  }
 
   function abrirFaro() {
     const raiz = contenedor.current

@@ -1,6 +1,19 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { Buildings } from '@phosphor-icons/react/dist/csr/Buildings'
+import { ChalkboardTeacher } from '@phosphor-icons/react/dist/csr/ChalkboardTeacher'
+import { ChartBar } from '@phosphor-icons/react/dist/csr/ChartBar'
+import { ChartLineUp } from '@phosphor-icons/react/dist/csr/ChartLineUp'
+import { BellRinging } from '@phosphor-icons/react/dist/csr/BellRinging'
+import { ChatsCircle } from '@phosphor-icons/react/dist/csr/ChatsCircle'
+import { FileText } from '@phosphor-icons/react/dist/csr/FileText'
+import { Headset } from '@phosphor-icons/react/dist/csr/Headset'
+import { MagicWand } from '@phosphor-icons/react/dist/csr/MagicWand'
+import { PaperPlaneTilt } from '@phosphor-icons/react/dist/csr/PaperPlaneTilt'
+import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import ElegirPersonas from '../components/ElegirPersonas.jsx'
+import IconoDuo from '../components/IconoDuo.jsx'
+import Logo from '../components/Logo.jsx'
 import Marco from '../components/Marco.jsx'
 import VideoPhishGuard from '../components/VideoPhishGuard.jsx'
 import { formatoTarifa, formatoUsd, MINIMO_USD, PERSONAS_POR_DEFECTO, precioPhishguard, TRAMOS } from '../lib/precioPhishguard.js'
@@ -15,22 +28,15 @@ const AREAS_EJEMPLO = [
   ['Depósito', 12],
 ]
 
-const TRAZOS = {
-  tablero: ['M4 19.5h16', 'M7 16v-5', 'M12 16V7', 'M17 16v-8'],
-  aviso: ['M4 6.5h16v11H4z', 'm4.5 7 7.5 6 7.5-6'],
-  informe: ['M7 3.5h7l4 4v13H7z', 'M14 3.5v4h4', 'M10 12h5', 'M10 15.5h5'],
-  personas: ['M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'M3.5 19.5a5.5 5.5 0 0 1 11 0', 'M16 5.5a3 3 0 0 1 0 5.5', 'M17.5 14.5a5.5 5.5 0 0 1 3 5'],
-  plantillas: ['M4 4.5h7v7H4z', 'M13 4.5h7v7h-7z', 'M4 13.5h7v7H4z', 'M13 13.5h7v7h-7z'],
-  soporte: ['M6 5.5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H10l-4 3v-3a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z', 'M9 11h.01M12 11h.01M15 11h.01'],
-}
+const ICONOS_PASOS = [MagicWand, PaperPlaneTilt, ChartLineUp, ChalkboardTeacher]
 
 const incluye = [
-  ['tablero', 'Tablero', 'Qué porcentaje tocó el enlace, cómo cambia de una campaña a otra y qué áreas reforzar.'],
-  ['aviso', 'Aviso en el momento', 'Te llega un correo corto cuando alguien toca el enlace.'],
-  ['informe', 'Informe', 'Quién tocó el enlace, quién se capacitó y quién mejoró. Se guarda o se imprime.'],
-  ['personas', 'Tu equipo', 'Sumás o sacás personas de a una o con una planilla de Excel, separadas por área.'],
-  ['plantillas', 'Mensajes listos', 'Bancos, organismos, colegios, envíos y tiendas, escritos como llegan en Argentina y con marcas ficticias.'],
-  ['soporte', 'Soporte en español', 'Por WhatsApp y correo, para que no te trabes en ningún paso.'],
+  [ChartBar, 'Tablero', 'Qué porcentaje tocó el enlace, cómo cambia de una campaña a otra y qué áreas reforzar.'],
+  [BellRinging, 'Aviso en el momento', 'Te llega un correo corto cuando alguien toca el enlace.'],
+  [FileText, 'Informe', 'Quién tocó el enlace, quién se capacitó y quién mejoró. Se guarda o se imprime.'],
+  [UsersThree, 'Tu equipo', 'Sumás o sacás personas de a una o con una planilla de Excel, separadas por área.'],
+  [ChatsCircle, 'Mensajes listos', 'Bancos, organismos, colegios, envíos y tiendas, escritos como llegan en Argentina y con marcas ficticias.'],
+  [Headset, 'Soporte en español', 'Por WhatsApp y correo, para que no te trabes en ningún paso.'],
 ]
 
 const RANGOS = ['1 a 100', '101 a 300', '301 a 600', 'Más de 600']
@@ -53,16 +59,6 @@ const preguntas = [
     'El plan tiene un margen del 10 % sobre las personas que elegiste, para sumar a alguien de último momento sin cambiar nada.',
   ],
 ]
-
-function Icono({ nombre }) {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {TRAZOS[nombre].map((d) => (
-        <path key={d} d={d} />
-      ))}
-    </svg>
-  )
-}
 
 function Ejemplo() {
   const porcentaje = 24
@@ -118,7 +114,10 @@ function Empresas() {
           <div className="em-hero-brillo" aria-hidden="true" />
           <div className="em-ancho em-hero-cuerpo">
             <div>
-              <p className="em-eti">PhishGuard · Para empresas e instituciones</p>
+              <p className="em-eti sg-chip sg-chip-pg">
+                <Buildings weight="duotone" aria-hidden="true" />
+                PhishGuard · Para empresas e instituciones
+              </p>
               <h1 id="em-titulo">Que tu equipo reconozca la estafa antes de que llegue la de verdad.</h1>
               <p className="em-sub">
                 Le mandás a tu equipo un mensaje de phishing simulado. Si alguien cae, ve en el momento por qué era
@@ -144,14 +143,13 @@ function Empresas() {
 
         <section className="em-seccion" aria-labelledby="em-pasos">
           <div className="em-ancho">
-            <p className="em-eti">Cómo funciona</p>
             <h2 id="em-pasos" className="em-titulo">
               Una campaña, cuatro pasos
             </h2>
             <ol className="em-pasos">
               {pasosCampana.map((paso, i) => (
                 <li key={paso.titulo}>
-                  <span className="em-paso-numero">{String(i + 1).padStart(2, '0')}</span>
+                  <IconoDuo icono={ICONOS_PASOS[i]} tono="pg" tamano="grande" />
                   <h3>{paso.titulo}</h3>
                   <p>{paso.texto}</p>
                 </li>
@@ -163,7 +161,6 @@ function Empresas() {
         <section id="precios" className="em-seccion em-seccion-alterna" aria-labelledby="em-precios-titulo">
           <div className="em-ancho em-precios">
             <div className="em-precios-texto">
-              <p className="em-eti">Precio</p>
               <h2 id="em-precios-titulo" className="em-titulo">
                 Pagás por persona, por mes
               </h2>
@@ -200,7 +197,6 @@ function Empresas() {
 
         <section className="em-seccion" aria-labelledby="em-video">
           <div className="em-ancho">
-            <p className="em-eti">Recorrido</p>
             <h2 id="em-video" className="em-titulo">
               Mirá cómo se usa
             </h2>
@@ -208,22 +204,19 @@ function Empresas() {
               Un recorrido por el panel con una empresa y datos de ejemplo: armás una campaña, ves lo que le aparece a
               quien toca el enlace y cómo queda el tablero.
             </p>
-            <VideoPhishGuard />
+            <VideoPhishGuard notebook />
           </div>
         </section>
 
-        <section className="em-seccion em-seccion-alterna" aria-labelledby="em-incluye">
+        <section className="em-seccion sg-invertida" aria-labelledby="em-incluye">
           <div className="em-ancho">
-            <p className="em-eti">Incluido</p>
             <h2 id="em-incluye" className="em-titulo">
               Qué tenés en el panel
             </h2>
             <div className="em-incluye">
               {incluye.map(([icono, titulo, texto]) => (
                 <article key={titulo} className="em-item">
-                  <span className="em-item-icono">
-                    <Icono nombre={icono} />
-                  </span>
+                  <IconoDuo icono={icono} tono="pg" />
                   <h3>{titulo}</h3>
                   <p>{texto}</p>
                 </article>
@@ -235,7 +228,6 @@ function Empresas() {
         <section className="em-seccion" aria-labelledby="em-preguntas">
           <div className="em-ancho em-faq">
             <div>
-              <p className="em-eti">Preguntas</p>
               <h2 id="em-preguntas" className="em-titulo">
                 Preguntas frecuentes
               </h2>
@@ -251,15 +243,16 @@ function Empresas() {
           </div>
         </section>
 
-        <section className="em-cierre" aria-labelledby="em-cierre-titulo">
+        <section className="sg-banda sg-banda-cian em-cierre" aria-labelledby="em-cierre-titulo">
+          <Logo className="sg-banda-logo" />
           <div className="em-ancho em-cierre-centro">
             <h2 id="em-cierre-titulo">¿Tenés dudas antes de empezar?</h2>
             <p>Contanos cuántas personas son y cómo se comunican, y te ayudamos a armar la primera campaña.</p>
             <div className="em-acciones">
-              <Link className="sg-boton sg-boton-pg" to={destino}>
+              <Link className="sg-boton sg-boton-blanco" to={destino}>
                 Adquirir PhishGuard
               </Link>
-              <Link className="sg-boton-sec" to="/contacto">
+              <Link className="sg-boton-sec sg-boton-vidrio" to="/contacto">
                 Escribinos
               </Link>
             </div>

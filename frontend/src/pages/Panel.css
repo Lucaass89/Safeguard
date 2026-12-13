@@ -1313,7 +1313,7 @@ table.persona-tabla td:first-child,
 
 .sg-landing .panel-lienzo .panel-header h1,
 .sg-landing .panel-lienzo h2 {
-  font-family: var(--sg-sans);
+  font-family: var(--sg-titulos);
   font-weight: 700;
   letter-spacing: -0.03em;
   color: #0f172a;
@@ -1950,7 +1950,7 @@ table.persona-tabla td:first-child,
 .elegir h1 {
   margin: 0;
   color: var(--sg-text);
-  font: 700 30px/1.25 var(--sg-sans);
+  font: 700 30px/1.25 var(--sg-titulos);
   letter-spacing: -0.03em;
   text-wrap: balance;
 }

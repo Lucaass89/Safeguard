@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { motivosLimpios, queHacer } from '../lib/analisis.js'
+import { pistasDominio } from '../lib/pistasDominio.js'
 import { claveReporte } from '../lib/reporteError.js'
 import { motivosCortos, notaSinContenido, porQueSinVerificar, textoAlerta, veredictoDe } from '../lib/veredicto.js'
 import CadenaEnlace from './CadenaEnlace.jsx'
@@ -7,6 +8,15 @@ import DiferenciaDominio, { DominioMarcado } from './DiferenciaDominio.jsx'
 import Faro from './Faro.jsx'
 import ReportarError from './ReportarError.jsx'
 import './Resultado.css'
+import './ResultadoWeb.css'
+
+const SELLO = {
+  peligroso: 'Rojo',
+  sospechoso: 'Amarillo',
+  seguro: 'Verde',
+  sin_senales: 'Verde',
+  sin_verificar: 'Gris',
+}
 
 const TRAZO = {
   viewBox: '0 0 24 24',
@@ -61,7 +71,26 @@ function IconoVeredicto({ clave }) {
   )
 }
 
-function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbrir, children }) {
+function DireccionMarcada({ dominio, motivos }) {
+  return (
+    <p className="vweb-url">
+      <span className="visualmente-oculto">{dominio}</span>
+      <span aria-hidden="true">
+        {pistasDominio(dominio, motivos).map((tramo, indice) =>
+          tramo.numero ? (
+            <mark key={indice} data-numero={tramo.numero}>
+              {tramo.texto}
+            </mark>
+          ) : (
+            <Fragment key={indice}>{tramo.texto}</Fragment>
+          ),
+        )}
+      </span>
+    </p>
+  )
+}
+
+function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbrir, variante, children }) {
   const tituloId = useId()
   const titulo = useRef(null)
   const [verTodos, setVerTodos] = useState(false)
@@ -107,6 +136,120 @@ function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbr
     }
   }
 
+  const faro = conFaro ? (
+    <Faro
+      casoId={casoId ?? claveReporte(caso)}
+      nivel={nivel}
+      motivos={todos}
+      caso={{
+        url: resultado.url || '',
+        dominio: caso.dominio || '',
+        puntuacion: typeof resultado.puntuacion === 'number' ? resultado.puntuacion : null,
+        canal: canal || '',
+        titulo: veredicto.titulo,
+        senales: resultado.senales ?? [],
+        virusTotal: resultado.virusTotal ?? null,
+        sinContenido: Boolean(nota),
+        registradoEn: resultado.registradoEn ?? null,
+        edadDias: Number.isFinite(resultado.edadDias) ? resultado.edadDias : null,
+        destino: resultado.destino ?? null,
+        falloAlSeguir: resultado.falloAlSeguir ?? null,
+        contenidoRevisado: resultado.contenidoRevisado === true,
+      }}
+    />
+  ) : null
+
+  const verMas =
+    ocultos > 0 ? (
+      <button type="button" className={variante === 'web' ? 'vweb-ver' : 'veredicto-ver'} aria-expanded={verTodos} onClick={() => setVerTodos(!verTodos)}>
+        {verTodos ? 'Ver menos motivos' : `Ver ${ocultos === 1 ? 'otro motivo' : `${ocultos} motivos más`}`}
+      </button>
+    ) : null
+
+  const reporte = reportando ? (
+    <ReportarError
+      caso={caso}
+      onCancelar={() => setReportando(false)}
+      onEnviado={() => {
+        setReportando(false)
+        setReportado(true)
+        setAviso('Gracias. Una persona lo va a revisar; el resultado no cambia solo.')
+      }}
+    />
+  ) : null
+
+  if (variante === 'web') {
+    return (
+      <article className={`vweb vweb-${veredicto.clave}`} aria-labelledby={tituloId}>
+        <div className="vweb-campo">
+          <span className="vweb-sello">
+            <IconoVeredicto clave={veredicto.clave} />
+            {SELLO[veredicto.clave]}
+          </span>
+          <h2 id={tituloId} ref={titulo} tabIndex={-1} className="vweb-titulo">
+            {veredicto.titulo}
+          </h2>
+          {causa && veredicto.clave === 'sin_verificar' ? <p className="vweb-causa">{causa}</p> : null}
+          <p className="vweb-consejo">{queHacer(nivel)}</p>
+          <div className="vweb-acciones">
+            <button type="button" className="vweb-boton vweb-boton-claro" onClick={onNoAbrir}>
+              Revisar otra cosa
+            </button>
+            <button type="button" className="vweb-boton" onClick={compartir}>
+              Compartir alerta
+            </button>
+            <button
+              type="button"
+              className="vweb-boton"
+              aria-expanded={reportando}
+              disabled={reportado}
+              onClick={() => setReportando(!reportando)}
+            >
+              {reportado ? 'Reportado' : 'Reportar'}
+            </button>
+          </div>
+        </div>
+
+        <div className="vweb-detalle">
+          {reporte}
+          {aviso ? (
+            <p className="vweb-aviso" role="status">
+              {aviso}
+            </p>
+          ) : null}
+          {linea ? (
+            <div>
+              <p className="vweb-rotulo">{subtitulo ? 'Lo que revisaste' : 'La dirección'}</p>
+              {subtitulo ? <p className="vweb-resumen">{linea}</p> : <DireccionMarcada dominio={linea} motivos={visibles} />}
+            </div>
+          ) : null}
+          {diferencia ? <DiferenciaDominio diferencia={diferencia} /> : null}
+          {visibles.length > 0 ? (
+            <div>
+              <p className="vweb-rotulo">{nivel === 'verde' ? 'Qué miramos' : 'Por qué'}</p>
+              <ol className="vweb-motivos">
+                {visibles.map((motivo) => (
+                  <li key={motivo}>{motivo}</li>
+                ))}
+              </ol>
+              {verMas}
+            </div>
+          ) : null}
+          {causa && veredicto.clave !== 'sin_verificar' ? <p className="vweb-nota">{causa}</p> : null}
+          {nota ? <p className="vweb-nota">{nota}</p> : null}
+          <CadenaEnlace cadena={resultado.cadena} cortada={Boolean(resultado.falloAlSeguir)} />
+          {children}
+          {faro ? (
+            <div className="vweb-faro">
+              <p>¿Te quedó una duda o ya entraste? Faro te explica este caso y qué conviene hacer.</p>
+              {faro}
+            </div>
+          ) : null}
+        </div>
+      </article>
+    )
+  }
+
   return (
     <article className={`veredicto veredicto-${veredicto.clave}`} aria-labelledby={tituloId}>
       <div className="veredicto-cabeza">
@@ -121,28 +264,7 @@ function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbr
             <p className="veredicto-dominio">{diferencia ? <DominioMarcado tramos={diferencia.visto} /> : linea}</p>
           )}
         </div>
-        {conFaro && (
-          <Faro
-            casoId={casoId ?? claveReporte(caso)}
-            nivel={nivel}
-            motivos={todos}
-            caso={{
-              url: resultado.url || '',
-              dominio: caso.dominio || '',
-              puntuacion: typeof resultado.puntuacion === 'number' ? resultado.puntuacion : null,
-              canal: canal || '',
-              titulo: veredicto.titulo,
-              senales: resultado.senales ?? [],
-              virusTotal: resultado.virusTotal ?? null,
-              sinContenido: Boolean(nota),
-              registradoEn: resultado.registradoEn ?? null,
-              edadDias: Number.isFinite(resultado.edadDias) ? resultado.edadDias : null,
-              destino: resultado.destino ?? null,
-              falloAlSeguir: resultado.falloAlSeguir ?? null,
-              contenidoRevisado: resultado.contenidoRevisado === true,
-            }}
-          />
-        )}
+        {faro}
       </div>
 
       {causa && veredicto.clave === 'sin_verificar' && <p className="veredicto-causa">{causa}</p>}
@@ -156,11 +278,7 @@ function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbr
           ))}
         </ul>
       )}
-      {ocultos > 0 && (
-        <button type="button" className="veredicto-ver" aria-expanded={verTodos} onClick={() => setVerTodos(!verTodos)}>
-          {verTodos ? 'Ver menos motivos' : `Ver ${ocultos === 1 ? 'otro motivo' : `${ocultos} motivos más`}`}
-        </button>
-      )}
+      {verMas}
 
       {causa && veredicto.clave !== 'sin_verificar' && <p className="veredicto-nota">{causa}</p>}
       {nota && <p className="veredicto-nota">{nota}</p>}
@@ -186,17 +304,7 @@ function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbr
         </button>
       </div>
 
-      {reportando && (
-        <ReportarError
-          caso={caso}
-          onCancelar={() => setReportando(false)}
-          onEnviado={() => {
-            setReportando(false)
-            setReportado(true)
-            setAviso('Gracias. Una persona lo va a revisar; el resultado no cambia solo.')
-          }}
-        />
-      )}
+      {reporte}
       {aviso && (
         <p className="veredicto-aviso" role="status">
           {aviso}

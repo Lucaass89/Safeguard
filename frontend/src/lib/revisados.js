@@ -63,6 +63,23 @@ export function partesDeTotales({ seguros = 0, dudosos = 0, peligrosos = 0 } = {
   ].map((parte) => ({ ...parte, porcentaje: Math.round((parte.cantidad / total) * 1000) / 10 }))
 }
 
+const redondear = (valor) => Math.round(valor * 100) / 100
+
+export function tramosDelAnillo(partes = [], separacion = 2) {
+  const visibles = partes.filter((parte) => parte.cantidad > 0)
+  const total = visibles.reduce((suma, parte) => suma + parte.cantidad, 0)
+  if (!total) return []
+  const hueco = visibles.length > 1 ? separacion : 0
+  const disponible = 100 - hueco * visibles.length
+  let desde = 0
+  return visibles.map((parte) => {
+    const largo = (parte.cantidad / total) * disponible
+    const tramo = { id: parte.id, desde: redondear(desde), largo: redondear(largo) }
+    desde += largo + hueco
+    return tramo
+  })
+}
+
 export function fechaDeTabla(fecha, hoy = new Date()) {
   const d = new Date(fecha)
   const hora = d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })

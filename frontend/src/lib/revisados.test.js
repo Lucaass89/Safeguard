@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { buscarEnRevisados, casoDeRevisado, conteoPorNivel, fechaDeTabla, motivoCorto, partesDeTotales, resumenDe } from './revisados.js'
+import { buscarEnRevisados, casoDeRevisado, conteoPorNivel, fechaDeTabla, motivoCorto, partesDeTotales, resumenDe, tramosDelAnillo } from './revisados.js'
 
 const enlace = {
   id: 'a1',
@@ -101,5 +101,29 @@ describe('motivoCorto', () => {
 
   test('recorta lo largo', () => {
     assert.ok(motivoCorto({ motivos: ['x'.repeat(300)] }, 20).endsWith('…'))
+  })
+})
+
+describe('el anillo de tu actividad', () => {
+  test('reparte la vuelta entre los colores con un hueco entre cada uno', () => {
+    const tramos = tramosDelAnillo(partesDeTotales({ seguros: 8, dudosos: 2, peligrosos: 2 }))
+    assert.deepEqual(tramos, [
+      { id: 'verde', desde: 0, largo: 62.67 },
+      { id: 'amarillo', desde: 64.67, largo: 15.67 },
+      { id: 'rojo', desde: 82.33, largo: 15.67 },
+    ])
+  })
+
+  test('saltea los colores sin revisiones y con uno solo da la vuelta entera', () => {
+    assert.deepEqual(tramosDelAnillo(partesDeTotales({ seguros: 0, dudosos: 0, peligrosos: 3 })), [{ id: 'rojo', desde: 0, largo: 100 }])
+    assert.deepEqual(
+      tramosDelAnillo(partesDeTotales({ seguros: 1, dudosos: 0, peligrosos: 1 })).map((tramo) => tramo.id),
+      ['verde', 'rojo'],
+    )
+  })
+
+  test('sin revisiones no hay anillo', () => {
+    assert.deepEqual(tramosDelAnillo(partesDeTotales({})), [])
+    assert.deepEqual(tramosDelAnillo(), [])
   })
 })
