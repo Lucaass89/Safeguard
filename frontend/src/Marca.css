@@ -1,7 +1,9 @@
 :root {
   --sg-sans: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
   --sg-serif: var(--sg-sans);
+  --sg-titulos: 'Plus Jakarta Sans', var(--sg-sans);
   --sg-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --sg-mano: Caveat, 'Segoe Print', 'Bradley Hand', cursive;
 
   --sg-texto-xs: 0.8125rem;
   --sg-texto-sm: 0.9375rem;
@@ -37,6 +39,7 @@
   --sg-radius: var(--sg-radio-md);
   --sg-radius-sm: var(--sg-radio-sm);
   --sg-radio-boton: 10px;
+  --sg-radio-boton-chico: var(--sg-radio-sm);
   --sg-radio-caja: var(--sg-radio-lg);
 
   --sg-rapido: 150ms;
@@ -44,7 +47,8 @@
   --sg-ease: var(--sg-rapido) var(--sg-curva);
 }
 
-html[data-tema='oscuro'] {
+html[data-tema='oscuro'],
+html[data-tema='claro'] .sg-invertida {
   --sg-canvas: #071120;
   --sg-canvas-2: #0b192e;
   --sg-elevado: #10233f;
@@ -110,7 +114,8 @@ html[data-tema='oscuro'] {
   background: var(--sg-canvas);
 }
 
-html[data-tema='claro'] {
+html[data-tema='claro'],
+html[data-tema='oscuro'] .sg-invertida {
   --sg-canvas: #f8fafc;
   --sg-canvas-2: #f1f5f9;
   --sg-elevado: #ffffff;
@@ -186,13 +191,33 @@ html[data-tema] body :is(h1, h2, h3, h4) {
   color: var(--sg-titulo);
 }
 
+html[data-tema] body :is(h1, h2, h3) {
+  font-family: var(--sg-titulos);
+  letter-spacing: -0.02em;
+}
+
 html[data-tema] body :is(.app-shell, .sg-landing, .portada) {
   font-family: var(--sg-sans);
 }
 
 html[data-tema] body :is(.app-shell, .sg-landing, .portada, .pe, .em, .ct) :is(h1, h2) {
   font-stretch: normal;
-  font-weight: 650;
+  font-weight: 700;
+}
+
+html[data-tema] body :is(.sgp, .sg-landing) {
+  --sg-radio-boton: var(--sg-radio-pill);
+  --sg-radio-boton-chico: var(--sg-radio-pill);
+}
+
+html[data-tema] body .sg-landing .panel-lienzo {
+  --sg-radio-boton: var(--sg-radio-md);
+  --sg-radio-boton-chico: var(--sg-radio-sm);
+}
+
+html[data-tema] body .sg-invertida {
+  background: var(--sg-canvas);
+  color: var(--sg-cuerpo);
 }
 
 html[data-tema='oscuro'] body .pe {
@@ -393,7 +418,7 @@ html[data-tema] body .sg-boton.sg-boton-pg.sg-boton-pg.sg-boton-pg:hover:not(:di
 html[data-tema] body .sg-boton.sg-boton-chico.sg-boton-chico.sg-boton-chico {
   min-height: 36px;
   padding: 0 14px;
-  border-radius: var(--sg-radio-sm);
+  border-radius: var(--sg-radio-boton-chico);
   font-size: var(--sg-texto-sm);
 }
 
@@ -436,6 +461,174 @@ html[data-tema] body pre {
 
 html[data-tema] body :is(.sg-cifra, td, .tabular) {
   font-variant-numeric: tabular-nums;
+}
+
+html[data-tema] body .sg-cifra-grande {
+  font-family: var(--sg-titulos);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+html[data-tema] body .sg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  border-radius: var(--sg-radio-pill);
+  background: var(--sg-primario-tinte);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-primario) 24%, transparent) inset;
+  color: var(--sg-safelink-texto);
+  font-size: var(--sg-texto-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-transform: none;
+}
+
+html[data-tema] body .sg-chip svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+html[data-tema] body .sg-chip.sg-chip-pg {
+  background: var(--sg-phishguard-tinte);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-phishguard) 28%, transparent) inset;
+  color: var(--sg-phishguard-texto);
+}
+
+html[data-tema] body .sg-chip.sg-chip-verde {
+  background: color-mix(in srgb, var(--sg-seguro) 14%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-seguro) 30%, transparent) inset;
+  color: var(--sg-seguro-texto);
+}
+
+html[data-tema] body .sg-icono-duo {
+  --duo: var(--sg-safelink-texto);
+  --duo-fondo: color-mix(in srgb, var(--sg-primario) 14%, transparent);
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--duo-fondo);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--duo) 14%, transparent) inset;
+  color: var(--duo);
+}
+
+html[data-tema] body .sg-icono-duo svg {
+  width: 26px;
+  height: 26px;
+}
+
+html[data-tema] body .sg-icono-duo.sg-icono-pg {
+  --duo: var(--sg-phishguard-texto);
+  --duo-fondo: var(--sg-phishguard-tinte);
+}
+
+html[data-tema] body .sg-icono-duo.sg-icono-verde {
+  --duo: var(--sg-seguro-texto);
+  --duo-fondo: color-mix(in srgb, var(--sg-seguro) 14%, transparent);
+}
+
+html[data-tema] body .sg-icono-duo.sg-icono-amarillo {
+  --duo: var(--sg-precaucion-texto);
+  --duo-fondo: color-mix(in srgb, var(--sg-precaucion) 16%, transparent);
+}
+
+html[data-tema] body .sg-icono-duo.sg-icono-rojo {
+  --duo: var(--sg-peligro-texto);
+  --duo-fondo: color-mix(in srgb, var(--sg-peligro) 14%, transparent);
+}
+
+html[data-tema] body .sg-icono-duo.sg-icono-grande {
+  width: 64px;
+  height: 64px;
+}
+
+html[data-tema] body .sg-icono-duo.sg-icono-grande svg {
+  width: 34px;
+  height: 34px;
+}
+
+html[data-tema] body .sg-icono-duo.sg-icono-chico {
+  width: 36px;
+  height: 36px;
+}
+
+html[data-tema] body .sg-icono-duo.sg-icono-chico svg {
+  width: 20px;
+  height: 20px;
+}
+
+html[data-tema] body .sg-banda {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--sg-seccion) 0;
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgb(96 165 250 / 55%), transparent 60%),
+    radial-gradient(80% 110% at 100% 100%, rgb(8 145 178 / 60%), transparent 62%),
+    #1d4ed8;
+  color: rgb(255 255 255 / 88%);
+}
+
+html[data-tema] body .sg-banda.sg-banda-cian {
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgb(34 211 238 / 45%), transparent 60%),
+    radial-gradient(80% 110% at 100% 100%, rgb(29 78 216 / 55%), transparent 62%),
+    #0e7490;
+  color: rgb(255 255 255 / 92%);
+}
+
+html[data-tema] body .sg-banda :is(h2, h3) {
+  color: #ffffff;
+}
+
+html[data-tema] body .sg-banda-logo {
+  --sg-logo-0: rgb(255 255 255 / 34%);
+  --sg-logo-1: rgb(255 255 255 / 22%);
+  --sg-logo-2: rgb(255 255 255 / 12%);
+  --sg-logo-3: rgb(255 255 255 / 4%);
+  position: absolute;
+  z-index: -1;
+  right: max(-80px, -6vw);
+  bottom: -18%;
+  width: clamp(260px, 34vw, 460px);
+  height: auto;
+  pointer-events: none;
+}
+
+html[data-tema] body .sg-banda .sg-boton.sg-boton-blanco {
+  background: #ffffff;
+  box-shadow: 0 12px 30px -14px rgb(2 6 23 / 55%);
+  color: #1d4ed8;
+}
+
+html[data-tema] body .sg-banda.sg-banda-cian .sg-boton.sg-boton-blanco {
+  color: #0e7490;
+}
+
+html[data-tema] body .sg-banda .sg-boton.sg-boton-blanco:hover:not(:disabled) {
+  background: #eff6ff;
+  box-shadow: 0 16px 36px -14px rgb(2 6 23 / 60%);
+}
+
+html[data-tema] body .sg-banda .sg-boton-sec.sg-boton-vidrio {
+  background: rgb(255 255 255 / 14%);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 34%) inset;
+  color: #ffffff;
+}
+
+html[data-tema] body .sg-banda .sg-boton-sec.sg-boton-vidrio:hover:not(:disabled) {
+  background: rgb(255 255 255 / 22%);
+}
+
+html[data-tema] body .sg-banda :is(.sg-boton, .sg-boton-sec):focus-visible {
+  outline-color: #ffffff;
 }
 
 html[data-tema] body .sg-tarjeta {

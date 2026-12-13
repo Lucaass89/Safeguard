@@ -6,7 +6,12 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
 - **PhishGuard** (puerta Empresas, `/empresas`): campañas de phishing simulado por correo (SMTP de Gmail),
   kit de texto para WhatsApp/SMS (no se envía), página de enseñanza en el momento (`/simulacion/:token`,
   `/bien/:token`), tablero, informe, alta/baja de empleados por planilla y cobro con Mercado Pago
-  (función `phishguard-mercadopago`). La organización elige cuántas personas cubre el plan y paga en un pago
+  (función `phishguard-mercadopago`). La enseñanza (paso `leccion` de `pages/Simulacion.jsx` y `/bien/:token` en
+  `pages/Reconocimiento.jsx`) usa `components/LeccionSimulacion.jsx` (prefijo `lec-`): "Tranqui: era un ejercicio de tu
+  organización", el mensaje que llegó con las pistas marcadas a mano y numeradas (`lib/pistasMensaje.js`: quién lo manda, el
+  apuro, el pedido de plata o datos y el enlace; en WhatsApp y SMS no hay asunto), la pista del caso (`textoDeLeccion`), tres
+  consejos y "Entendido"; quien no tocó el enlace ve un festejo en verde con una medalla y las mismas señales.
+  La organización elige cuántas personas cubre el plan y paga en un pago
   único el primer mes según los tramos: USD 1,18 por persona de 1 a 100, USD 1,00 de 101 a 300, USD 0,83 de 301 a
   600 y USD 0,65 desde 601, con un mínimo de USD 29,42 por mes, pasado a pesos con USD 1 = ARS 1.500
   (`src/lib/precioPhishguard.js` y `precio.ts` de la función tienen que coincidir). Desde el 11/12/2026 los tramos cubren
@@ -52,11 +57,15 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `Marco.jsx` en todas las demás páginas: Enfoque (`/#enfoque`), SafeLink, PhishGuard, Precios y Contacto al centro, el tema e
   Ingresar a la derecha; con sesión, en `Marco` muestra "Panel" y el menú de la cuenta, y en la portada "Mi panel". El pie de
   `Marco` (`.pie`) está en el mismo CSS. Bloques: hero institucional en dos columnas (a la izquierda el título y los botones "Conocer SafeLink" → `/personas` y "Conocer PhishGuard" → `/empresas`; a la derecha una escena ilustrativa, sin funciones, con un WhatsApp que da rojo y una tarjeta de simulación de PhishGuard, sobre una grilla de puntos y el brillo azul y cian), "Para
-  quién es" (dos bloques abiertos y asimétricos), "Nuestro enfoque" (`#enfoque`: tres pilares, las cifras de `marcas.json`, Tranco y
-  OpenPhish, y la nota de qué datos se guardan), "Dos productos" con una vista de ejemplo de cada uno (datos ficticios) y el pie.
+  quién es" (dos bloques abiertos y asimétricos), "Nuestro enfoque" (`#enfoque`: tres pilares con íconos), "Lo que hay detrás de
+  cada color" (banda invertida con las cifras grandes de `marcas.json`, Tranco y OpenPhish, y la nota de qué datos se guardan),
+  "Dos productos" con una vista de ejemplo de cada uno (datos ficticios), el cierre en banda azul con las luces del semáforo
+  ("Revisar algo ahora" → `/personas#revisar` y "Entrenar a mi equipo") y el pie, que empieza con "Nunca te vamos a pedir claves
+  ni códigos".
   El buscador sin cuenta (`components/BuscadorPortada.jsx`) y las estafas que circulan hoy (`CarruselEstafas`) están en `/personas`.
 - **Sistema de diseño** (`src/Marca.css`, se carga último en `main.jsx`; desde el 12/12/2026 reemplaza al tema "ejecutivo" y al beige):
-  tokens de tipografía (Inter, JetBrains Mono para datos, cifras con `tabular-nums`), espaciado (`--sg-esp-*`, `--sg-seccion` de 64 a
+  tokens de tipografía (Inter para el texto, Plus Jakarta Sans para títulos y cifras grandes con `--sg-titulos` y `.sg-cifra-grande`,
+  Caveat para las notas a mano con `--sg-mano`, JetBrains Mono para datos, cifras con `tabular-nums`), espaciado (`--sg-esp-*`, `--sg-seccion` de 64 a
   128 px), contenedor de 1200 px, radios (`--sg-radio-sm` 8, `md` 12, `lg` 16, `xl` 24) y la paleta de cada tema, que alimenta las
   variables viejas (`--sg-bg`, `--sg-surface`, `--pe-*`, `--em-*`, `--c-*`, `--ct-*`). Oscuro: fondo `#071120`, secciones `#0B192E`,
   superficies `#10233F` (`#152D50` al pasar), divisores `rgb(56 189 248 / 12%)`, texto `#F1F5F9` y `#94A3B8`, primario `#2563EB`
@@ -64,27 +73,32 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   con sombra suave y borde `#E2E8F0`, texto `#0F172A` y `#475569`, primario `#1D4ED8`, PhishGuard `#0E7490` (el `#0891B2` no llega
   a AA con letra blanca). Semáforo `#10B981`, `#F59E0B`, `#EF4444` para puntos y rellenos; en textos del claro, `#047857`, `#B45309`
   y `#B91C1C`. Botones: `.sg-boton` (sólido), `.sg-boton-sec` (fondo tintado, sin borde), `.sg-boton-pg` (PhishGuard),
-  `.sg-boton-chico` (filas y listas) y `.sg-enlace`; `.sg-tarjeta` para el único nivel de elevación. La app Android (`AppShell.css`)
+  `.sg-boton-chico` (filas y listas) y `.sg-enlace`; en las páginas públicas (`.sgp`, `.sg-landing`) son píldoras y dentro del
+  panel (`.panel-lienzo`) tienen 12 px (`--sg-radio-boton`). `.sg-tarjeta` para el único nivel de elevación. Rótulos: `.sg-chip`
+  (`-pg`, `-verde`), sin mayúsculas espaciadas ni numeración 01–04. Íconos: Phosphor en duotono (`@phosphor-icons/react`, cada uno
+  importado desde `dist/csr/`) en un círculo tintado con `components/IconoDuo.jsx` (`.sg-icono-duo`, tonos `pg`, `verde`,
+  `amarillo` y `rojo`, tamaños `grande` y `chico`). Cierres: `.sg-banda` (azul) y `.sg-banda-cian`, con `.sg-boton-blanco` y
+  `.sg-boton-vidrio`; `.sg-invertida` usa la paleta del otro tema para alternar bandas claras y oscuras. La app Android (`AppShell.css`)
   usa la misma paleta y la misma letra; los colores nativos de `android/app/src/main/res` (pantalla de arranque) siguen siendo los
   anteriores hasta la próxima versión.
 - **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): la página de cómo usar SafeLink a fondo, en secciones abiertas
   a todo el ancho (`pe-seccion`, alternando fondo). Hero con los botones de la app y la extensión y, al lado, el buscador sin cuenta
-  (`#revisar`), qué significa cada color, las estafas que circulan hoy,
+  (`#revisar`), qué significa cada color (tres paneles llenos de color y la nota del gris), las estafas que circulan hoy,
   el recorrido de la app (`PantallasApp` con `conBoton={false}`), la tarjeta de la extensión con su video (`#instalar`), Faro y
-  cuidar a un familiar, y la invitación a crear la cuenta. El botón de la app baja el archivo que dice
+  cuidar a un familiar (banda invertida), y el cierre en banda azul para crear la cuenta. El botón de la app baja el archivo que dice
   `public/app/version.json` (`useApk`, `lib/apk.js`), así que no hay que tocar la página al publicar una versión.
 - **Empresas** (`/empresas`, `pages/Empresas.jsx`, `Empresas.css`): secciones abiertas a todo el ancho (`em-seccion`), con botones
   `sg-boton-pg`. Hero de PhishGuard con un ejemplo del tablero (datos ficticios),
-  los pasos de una campaña (`pasosCampana.js`), los tramos al lado de la calculadora `ElegirPersonas`
-  (el botón lleva a `/adquirir?personas=…`), el video "Mirá cómo se usa" (`components/VideoPhishGuard.jsx`,
+  los pasos de una campaña (`pasosCampana.js`, con íconos unidos por una línea), los tramos al lado de la calculadora `ElegirPersonas`
+  (el botón lleva a `/adquirir?personas=…`), el video "Mirá cómo se usa" dentro de una notebook (`components/VideoPhishGuard.jsx` con `notebook`,
   `public/capturas/phishguard-{claro,oscuro}.mp4`, capítulos en `lib/videoPhishguard.js` y segundos en `data/videoPhishguard.json`;
   se graba con `npm run video:phishguard`, ver `scripts/video-phishguard/README.md`, con datos inventados y sin tocar la base;
-  si cambian esas pantallas del panel hay que volver a grabarlo), lo que trae el panel, preguntas frecuentes y un cierre con "Escribinos". Si cambian los precios o las
+  si cambian esas pantallas del panel hay que volver a grabarlo), lo que trae el panel (banda invertida), preguntas frecuentes y un cierre en banda cian con "Escribinos". Si cambian los precios o las
   reglas del plan, revisar también los textos de esta página.
 - **Ingresar** (`/ingresar`, `pages/Ingresar.jsx`, `Ingresar.css`): a la izquierda qué da la cuenta en SafeLink y PhishGuard
   (se oculta en el celular) y a la derecha la tarjeta con Google, las pestañas y el formulario.
 - **Contacto** (`/contacto`, `pages/Contacto.jsx`, `Contacto.css`): hero con las tarjetas de correo y WhatsApp al lado, tres motivos con el mensaje
-  ya escrito y el aviso de que nunca se piden claves. El correo y el número salen de `CONTACTO` en `lib/contacto.js`: se
+  ya escrito y el aviso de que nunca se piden claves, en una franja roja. El correo y el número salen de `CONTACTO` en `lib/contacto.js`: se
   cambian solo ahí. El correo es saafeguardd@gmail.com y `whatsapp` es la lista de los tres números del equipo (el primero es el de los botones de cada motivo); con la lista vacía la página no muestra nada de WhatsApp (`hayWhatsapp`).
 - **Términos** (`/terminos`, `pages/Terminos.jsx`, `Legal.css`): franja con la descarga del convenio
   (`public/convenio-piloto-safeguard.pdf`), índice fijo al costado, "En corto" con tildes y las secciones numeradas.
@@ -123,7 +137,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     directo el diseño propio de compu (`components/SafeLinkWeb.jsx`, también con `?app=safelink` o `?url=`): una franja a todo
     el ancho con brillo azul, "¿Qué te llegó?" y una barra tipo buscador (Enter revisa, Shift+Enter agrega una línea, se puede
     soltar un PDF) con Pegar lo copiado, Subir un PDF y Foto de un QR dentro de la misma caja; abajo, lo último que revisaste
-    como tabla (resultado, qué, tipo y cuándo) y tu actividad con el total y una barra por color. El panel no tiene barra lateral: se navega con las tarjetas, los "Volver" de cada pantalla y el menú de la cuenta
+    como tabla (resultado, qué, tipo y cuándo) y tu actividad en un anillo de tres colores con el total y "Frenaste N engaños"
+    (`tramosDelAnillo`, `titularActividad`). El resultado usa `Resultado` con `variante="web"` (`ResultadoWeb.css`, prefijo `vweb-`):
+    a todo el ancho, un campo del color con el veredicto y qué hacer, y al lado la dirección con las partes sospechosas marcadas y
+    numeradas (`pistasDominio.js`), los motivos con los mismos números y Faro una sola vez. El panel no tiene barra lateral: se navega con las tarjetas, los "Volver" de cada pantalla y el menú de la cuenta
     (Inicio del panel, Historial de SafeLink, Perfil). `/panel/historial` tiene la franja azul con contadores por color que filtran, búsqueda, lo
     revisado agrupado por día (ícono del tipo, el motivo corto, revisar de nuevo y borrar) y tus reportes (`MisReportes`). La lógica de revisar es la misma que la app (`revisarSafeLink.js`, `revisados.js`). `/panel/enlaces`, `/whatsapp`, `/pdf` y `/correo` llevan a `/panel` y conservan `?url=`
     (`destinoPanel`), que solo completa la caja.

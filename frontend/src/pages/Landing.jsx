@@ -1,5 +1,12 @@
+import { Buildings } from '@phosphor-icons/react/dist/csr/Buildings'
+import { Eye } from '@phosphor-icons/react/dist/csr/Eye'
+import { LockKey } from '@phosphor-icons/react/dist/csr/LockKey'
+import { MapPin } from '@phosphor-icons/react/dist/csr/MapPin'
+import { ShieldWarning } from '@phosphor-icons/react/dist/csr/ShieldWarning'
+import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
+import IconoDuo from '../components/IconoDuo.jsx'
 import Logo from '../components/Logo.jsx'
 import Cabecera from '../components/Cabecera.jsx'
 import { useSesion } from '../lib/useSesion.js'
@@ -9,9 +16,6 @@ import './Portada.css'
 
 const TRAZOS = {
   flecha: ['M5 12h14', 'm13 6 6 6-6 6'],
-  claridad: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z', 'm8.5 12.2 2.4 2.4 4.6-5'],
-  privacidad: ['M12 3.5 5 6.5v5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9v-5z', 'M9.5 12.5h5v3.5h-5z', 'M10.5 12.5v-1.3a1.5 1.5 0 0 1 3 0v1.3'],
-  region: ['M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z', 'M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z'],
 }
 
 function Icono({ nombre, className = 'sgp-icono' }) {
@@ -28,26 +32,26 @@ const desde = formatoUsd(TRAMOS[TRAMOS.length - 1].centavos / 100)
 
 const PILARES = [
   {
-    icono: 'claridad',
+    icono: Eye,
     titulo: 'Claridad inmediata',
     texto: 'Un color y una frase que se entiende: verde, amarillo o rojo, con el motivo en palabras simples. Nada de reportes técnicos.',
   },
   {
-    icono: 'privacidad',
+    icono: LockKey,
     titulo: 'Privacidad por diseño',
     texto: 'El primer chequeo de un enlace no se guarda. Con tu cuenta, lo que revisás es solo tuyo y lo borrás cuando quieras. En las simulaciones no hay retos ni escraches.',
   },
   {
-    icono: 'region',
+    icono: MapPin,
     titulo: 'Hecho para nuestra realidad',
     texto: `Conocemos los engaños de acá: ${marcas.marcas.length} marcas vigiladas entre bancos, billeteras, correos, ARCA y ANSES, y estafas que circulan hoy en Argentina.`,
   },
 ]
 
 const DATOS = [
-  [String(marcas.marcas.length), 'marcas vigiladas'],
-  ['50.000', 'sitios conocidos que no te asustan de más'],
-  ['6 h', 'cada cuánto sumamos listas públicas de estafas'],
+  [String(marcas.marcas.length), 'marcas vigiladas', 'Bancos, billeteras, correos, ARCA y ANSES: si alguien las imita, lo marcamos.'],
+  ['50.000', 'sitios conocidos', 'Los más visitados del mundo, según Tranco, para no asustarte de más.'],
+  ['6 h', 'entre cada actualización', 'Cada seis horas sumamos la lista pública de estafas de OpenPhish.'],
 ]
 
 const EJEMPLO_SAFELINK = [
@@ -111,7 +115,10 @@ function Landing() {
           <div className="sgp-hero-puntos" aria-hidden="true" />
           <div className="sgp-ancho sgp-hero-grilla">
             <div className="sgp-hero-texto">
-              <p className="sgp-eti">Prevención de estafas digitales · Hecho en Argentina</p>
+              <p className="sgp-eti sg-chip">
+                <MapPin weight="duotone" aria-hidden="true" />
+                Prevención de estafas digitales · Hecho en Argentina
+              </p>
               <h1 id="sgp-titulo">Frenamos la estafa antes del clic.</h1>
               <p className="sgp-hero-sub">
                 SafeGuard ayuda a personas y organizaciones a reconocer los engaños que llegan por WhatsApp, correo, SMS o
@@ -172,6 +179,7 @@ function Landing() {
             </h2>
             <div className="sgp-publicos">
               <article className="sgp-publico">
+                <IconoDuo icono={UsersThree} tamano="grande" className="sgp-publico-icono" />
                 <p className="sgp-eti sgp-eti-sl">Personas y familias</p>
                 <h3>Prevención de todos los días, sin configurar nada.</h3>
                 <p>
@@ -184,6 +192,7 @@ function Landing() {
                 </Link>
               </article>
               <article className="sgp-publico sgp-publico-pg">
+                <IconoDuo icono={Buildings} tono="pg" tamano="grande" className="sgp-publico-icono" />
                 <p className="sgp-eti sgp-eti-pg">Empresas, PyMEs y colegios</p>
                 <h3>Entrenamiento práctico y medición real del equipo.</h3>
                 <p>
@@ -201,7 +210,6 @@ function Landing() {
         <section className="sgp-seccion sgp-enfoque" id="enfoque" aria-labelledby="sgp-enfoque">
           <div className="sgp-ancho">
             <div className="sgp-enfoque-cabeza">
-              <p className="sgp-eti">Nuestro enfoque</p>
               <h2 id="sgp-enfoque" className="sgp-titulo-seccion">
                 La seguridad tiene que entenderse para funcionar.
               </h2>
@@ -209,17 +217,28 @@ function Landing() {
             <ul className="sgp-pilares">
               {PILARES.map((pilar) => (
                 <li key={pilar.titulo}>
-                  <Icono nombre={pilar.icono} className="sgp-pilar-icono" />
+                  <IconoDuo icono={pilar.icono} tamano="grande" className="sgp-pilar-icono" />
                   <h3>{pilar.titulo}</h3>
                   <p>{pilar.texto}</p>
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        <section className="sgp-cifras sg-invertida" aria-labelledby="sgp-cifras-titulo">
+          <div className="sgp-ancho">
+            <h2 id="sgp-cifras-titulo" className="sgp-cifras-titulo">
+              Lo que hay detrás de cada color
+            </h2>
             <dl className="sgp-datos">
-              {DATOS.map(([cifra, texto]) => (
-                <div key={texto}>
-                  <dt className="sg-cifra">{cifra}</dt>
-                  <dd>{texto}</dd>
+              {DATOS.map(([cifra, rotulo, detalle]) => (
+                <div key={rotulo}>
+                  <dt>
+                    <span className="sg-cifra-grande">{cifra}</span>
+                    <span className="sgp-dato-rotulo">{rotulo}</span>
+                  </dt>
+                  <dd>{detalle}</dd>
                 </div>
               ))}
             </dl>
@@ -239,7 +258,7 @@ function Landing() {
 
             <div className="sgp-producto">
               <div className="sgp-producto-texto">
-                <p className="sgp-eti sgp-eti-sl">SafeLink · Gratis</p>
+                <p className="sgp-eti sg-chip">SafeLink · Gratis</p>
                 <h3>Revisá antes de abrir.</h3>
                 <p>
                   Enlaces, códigos QR, PDF, correos y mensajes de WhatsApp. Devuelve un semáforo con el motivo, y Faro te
@@ -276,7 +295,7 @@ function Landing() {
 
             <div className="sgp-producto sgp-producto-pg">
               <div className="sgp-producto-texto">
-                <p className="sgp-eti sgp-eti-pg">PhishGuard · Desde {desde} por persona</p>
+                <p className="sgp-eti sg-chip sg-chip-pg">PhishGuard · Desde {desde} por persona</p>
                 <h3>Entrená al equipo con práctica real.</h3>
                 <p>
                   Armás una campaña en cuatro pasos, la mandás por correo y seguís en el tablero quién tocó el enlace, por
@@ -316,9 +335,39 @@ function Landing() {
             </div>
           </div>
         </section>
+
+        <section className="sg-banda sgp-cierre" aria-labelledby="sgp-cierre-titulo">
+          <Logo className="sg-banda-logo" />
+          <div className="sgp-ancho sgp-cierre-centro">
+            <div className="sgp-luces" aria-hidden="true">
+              <span className="sgp-luz sgp-luz-verde" />
+              <span className="sgp-luz sgp-luz-amarilla" />
+              <span className="sgp-luz sgp-luz-roja" />
+            </div>
+            <h2 id="sgp-cierre-titulo">Antes de abrirlo, fijate el color.</h2>
+            <p>Pegá lo que te llegó y en segundos sabés si conviene abrirlo. Gratis y sin crear una cuenta.</p>
+            <div className="sgp-cierre-botones">
+              <Link className="sg-boton sg-boton-blanco" to="/personas#revisar">
+                Revisar algo ahora
+              </Link>
+              <Link className="sg-boton-sec sg-boton-vidrio" to="/empresas">
+                Entrenar a mi equipo
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer className="sgp-pie">
+        <div className="sgp-ancho">
+          <p className="sgp-pie-aviso">
+            <ShieldWarning weight="duotone" aria-hidden="true" />
+            <span>
+              <strong>Nunca te vamos a pedir claves ni códigos.</strong> Ni por correo, ni por WhatsApp, ni por teléfono. Si
+              alguien te los pide en nombre de SafeGuard, es un engaño.
+            </span>
+          </p>
+        </div>
         <div className="sgp-ancho sgp-pie-grilla">
           <div className="sgp-pie-marca">
             <Link className="cab-marca" to="/" aria-label="SafeGuard, ir al inicio">
@@ -348,7 +397,7 @@ function Landing() {
         </div>
         <div className="sgp-ancho sgp-pie-final">
           <small>© 2026 SafeGuard</small>
-          <p>Nunca te vamos a pedir claves ni códigos por mensaje.</p>
+          <p>Hecho en Argentina.</p>
         </div>
       </footer>
     </div>

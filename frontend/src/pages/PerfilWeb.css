@@ -53,16 +53,14 @@ html[data-tema='claro'] .sg-landing .panel-lienzo .perfil-web {
 .pw-eti {
   margin: 0;
   color: var(--pw-acento);
-  font-size: 13px;
+  font-size: var(--sg-texto-sm);
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .sg-landing .panel-lienzo .pw-hero h1 {
   margin: 6px 0 4px;
   color: var(--sg-text);
-  font: 700 clamp(32px, 4vw, 46px) / 1.05 var(--sg-sans);
+  font: 700 clamp(32px, 4vw, 46px) / 1.05 var(--sg-titulos);
   letter-spacing: -0.04em;
 }
 
@@ -126,7 +124,7 @@ html[data-tema] body .sg-landing .panel-lienzo .perfil-web .ajuste {
 html[data-tema] body .sg-landing .panel-lienzo .perfil-web .ajuste-cabeza h2 {
   margin: 0 0 12px;
   color: var(--sg-text);
-  font: 700 18px/1.3 var(--sg-sans);
+  font: 700 18px/1.3 var(--sg-titulos);
 }
 
 html[data-tema] body .sg-landing .panel-lienzo .perfil-web .perfil-peligro {

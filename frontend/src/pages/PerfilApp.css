@@ -74,6 +74,10 @@ html[data-tema='claro'] .pa {
   white-space: nowrap;
 }
 
+html[data-tema] body .pa-cuenta h1 {
+  color: inherit;
+}
+
 .pa-cuenta p {
   overflow: hidden;
   margin: 2px 0 0;

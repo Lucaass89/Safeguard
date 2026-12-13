@@ -80,6 +80,12 @@ export function textoProtegido({ total, peligrosos }) {
   return `Revisaste ${cosas} y frenaste ${engano}.`
 }
 
+export function titularActividad({ total = 0, peligrosos = 0 } = {}) {
+  if (!total) return ''
+  if (!peligrosos) return 'Ningún engaño a la vista'
+  return peligrosos === 1 ? 'Frenaste 1 engaño' : `Frenaste ${peligrosos} engaños`
+}
+
 const FRASES = {
   peligroso: 'No lo abras',
   sospechoso: 'Mirá bien antes de seguir',

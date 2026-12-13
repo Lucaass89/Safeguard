@@ -8,7 +8,7 @@ const TEMAS = ['claro', 'oscuro']
 const DESCRIPCION =
   'Recorrido por el panel de PhishGuard con datos de ejemplo: el resumen del equipo, cómo se arma una campaña, lo que ve la persona que toca el enlace, el tablero y el informe.'
 
-function VideoPhishGuard() {
+function VideoPhishGuard({ notebook = false }) {
   const videos = useRef({})
   const [tiempo, setTiempo] = useState(0)
   const actual = capituloEn(tiempo, CAPITULOS_PHISHGUARD)
@@ -23,7 +23,7 @@ function VideoPhishGuard() {
   }
 
   return (
-    <div className="video-instalar video-phishguard">
+    <div className={notebook ? 'video-instalar video-phishguard video-notebook' : 'video-instalar video-phishguard'}>
       <div className="video-instalar-marco">
         {TEMAS.map((tema) => (
           <video
@@ -45,6 +45,7 @@ function VideoPhishGuard() {
           />
         ))}
       </div>
+      {notebook ? <div className="video-notebook-base" aria-hidden="true" /> : null}
       <ol
         className="video-instalar-pasos video-phishguard-capitulos"
         aria-label={`Capítulos del video, ${Math.round(DURACION)} segundos`}

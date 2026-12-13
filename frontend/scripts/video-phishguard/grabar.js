@@ -246,7 +246,9 @@ async function grabar(navegador, tema) {
   await espera(400)
   await tocar(p.getByRole('button', { name: 'Ingresar' }))
   await espera(600)
-  await cartel('…ve en el momento que era una simulación y por qué. Sin sanciones.', 4200)
+  await cartel('…ve en el momento que era una simulación. Sin sanciones.', 2600)
+  await deslizar(470, 1400)
+  await cartel('Con las pistas del mensaje marcadas, para que la próxima la vea venir.', 3400)
 
   await cartel('')
   await ir('/panel/tablero')

@@ -91,7 +91,7 @@
 html[data-tema] body .sg-landing .panel-lienzo .ae-bloque .ae-tarjeta h2 {
   margin: 0 0 var(--sg-esp-6);
   color: var(--sg-tinta);
-  font: 700 var(--sg-texto-xl) / 1.3 var(--sg-sans);
+  font: 700 var(--sg-texto-xl) / 1.3 var(--sg-titulos);
   letter-spacing: -0.02em;
 }
 
