@@ -12,8 +12,6 @@ const TRAZOS = {
   claridad: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z', 'm8.5 12.2 2.4 2.4 4.6-5'],
   privacidad: ['M12 3.5 5 6.5v5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9v-5z', 'M9.5 12.5h5v3.5h-5z', 'M10.5 12.5v-1.3a1.5 1.5 0 0 1 3 0v1.3'],
   region: ['M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z', 'M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z'],
-  persona: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', 'M4.5 20.5a7.5 7.5 0 0 1 15 0'],
-  equipo: ['M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z', 'M2.5 20a6.5 6.5 0 0 1 13 0', 'M16 4.3a3.5 3.5 0 0 1 0 6.4', 'M18.5 14a6.5 6.5 0 0 1 3 6'],
 }
 
 function Icono({ nombre, className = 'sgp-icono' }) {
@@ -110,7 +108,7 @@ function Landing() {
 
       <main>
         <section className="sgp-hero" aria-labelledby="sgp-titulo">
-          <div className="sgp-hero-brillo" aria-hidden="true" />
+          <div className="sgp-hero-puntos" aria-hidden="true" />
           <div className="sgp-ancho sgp-hero-grilla">
             <div className="sgp-hero-texto">
               <p className="sgp-eti">Prevención de estafas digitales · Hecho en Argentina</p>
@@ -119,26 +117,50 @@ function Landing() {
                 SafeGuard ayuda a personas y organizaciones a reconocer los engaños que llegan por WhatsApp, correo, SMS o
                 la web. Te decimos con un color si algo es peligroso y por qué, en palabras simples.
               </p>
+              <div className="sgp-hero-botones">
+                <Link className="sg-boton sgp-boton-grande" to="/personas">
+                  Conocer SafeLink <Icono nombre="flecha" className="sgp-flecha" />
+                </Link>
+                <Link className="sg-boton-sec sgp-boton-grande sgp-boton-cian" to="/empresas">
+                  Conocer PhishGuard <Icono nombre="flecha" className="sgp-flecha" />
+                </Link>
+              </div>
+              <p className="sgp-hero-nota">SafeLink es gratis para personas · PhishGuard es para empresas y escuelas</p>
             </div>
-            <div className="sgp-caminos">
-              <Link className="sgp-camino sgp-camino-sl" to="/personas">
-                <span className="sgp-camino-para">
-                  <Icono nombre="persona" />
-                  Para personas
+            <div className="sgp-escena" aria-hidden="true">
+              <div className="sgp-escena-brillo" />
+              <div className="sgp-cristal">
+                <div className="sgp-cristal-cabeza">
+                  <span className="sgp-cristal-avatar">+54</span>
+                  <span className="sgp-cristal-quien">
+                    <strong>Número desconocido</strong>
+                    <span>WhatsApp · hace 2 min</span>
+                  </span>
+                  <span className="sgp-cristal-chip">SafeLink</span>
+                </div>
+                <p className="sgp-cristal-globo">
+                  ¡Hola! Tu envío quedó retenido en la aduana. Para liberarlo pagá el arancel de $2.350 acá:
+                  <span className="sgp-cristal-link">envios-retenidos-ar.top/pago</span>
+                </p>
+                <div className="sgp-cristal-veredicto">
+                  <span className="sgp-estado-rojo">
+                    <span className="sgp-estado-punto" />
+                    Peligroso · No lo abras
+                  </span>
+                  <p>Dominio creado hace 3 días que te pide pagar por un envío.</p>
+                </div>
+              </div>
+              <div className="sgp-mini">
+                <svg className="sgp-mini-anillo" viewBox="0 0 48 48">
+                  <circle cx="24" cy="24" r="20" className="sgp-mini-pista" />
+                  <circle cx="24" cy="24" r="20" className="sgp-mini-valor" pathLength="100" strokeDasharray="92 100" />
+                </svg>
+                <span className="sgp-mini-texto">
+                  <span className="sgp-mini-eti">PhishGuard</span>
+                  <strong>Simulación de equipo</strong>
+                  <span className="sgp-mini-cifra">92 % detectado</span>
                 </span>
-                <strong>Conocer SafeLink</strong>
-                <span className="sgp-camino-texto">Revisá enlaces, QR, PDF y mensajes. Gratis.</span>
-                <Icono nombre="flecha" className="sgp-camino-flecha" />
-              </Link>
-              <Link className="sgp-camino sgp-camino-pg" to="/empresas">
-                <span className="sgp-camino-para">
-                  <Icono nombre="equipo" />
-                  Para organizaciones
-                </span>
-                <strong>Conocer PhishGuard</strong>
-                <span className="sgp-camino-texto">Entrená a tu equipo con simulaciones reales.</span>
-                <Icono nombre="flecha" className="sgp-camino-flecha" />
-              </Link>
+              </div>
             </div>
           </div>
         </section>
