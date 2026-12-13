@@ -485,6 +485,11 @@ html[data-tema] body .sg-chip {
   letter-spacing: 0;
   line-height: 1.3;
   text-transform: none;
+  white-space: normal;
+}
+
+html[data-tema] body .sg-chip.sg-chip-estado {
+  white-space: nowrap;
 }
 
 html[data-tema] body .sg-chip svg {

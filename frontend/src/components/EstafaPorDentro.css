@@ -1,0 +1,226 @@
+.epd {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: var(--sg-esp-16);
+}
+
+.epd-telefono {
+  justify-self: center;
+  width: min(100%, 380px);
+  margin: 0;
+  transform: rotate(-2deg);
+}
+
+.epd-pantalla {
+  display: grid;
+  gap: var(--sg-esp-4);
+  padding: var(--sg-esp-6) var(--sg-esp-5) var(--sg-esp-5);
+  border: 10px solid #020617;
+  border-radius: 40px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(148 163 184 / 20%), 0 40px 80px -36px rgb(2 6 23 / 70%);
+  color: #0f172a;
+}
+
+.epd-canal {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 6px;
+  margin: 0;
+  color: #475569;
+  font-size: var(--sg-texto-xs);
+  font-weight: 600;
+}
+
+.epd-canal svg {
+  width: 16px;
+  height: 16px;
+  color: #1d4ed8;
+}
+
+.epd-de {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: var(--sg-esp-3);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.epd-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.epd-de-texto {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.epd-de-texto .epd-marca {
+  font-weight: 650;
+}
+
+.epd-hora {
+  color: #64748b;
+  font-size: var(--sg-texto-xs);
+}
+
+.epd-globo {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 4px 18px 18px;
+  background: #eef2f6;
+  font-size: var(--sg-texto-base);
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.epd-marca {
+  padding: 1px 2px;
+  border-radius: 6px;
+  text-decoration: underline wavy #dc2626;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.epd-marca:hover,
+.epd-marca-activa {
+  background: rgb(220 38 38 / 12%);
+}
+
+.epd-junto {
+  white-space: nowrap;
+}
+
+.epd-marca:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.epd-numero {
+  display: inline-grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: #dc2626;
+  color: #fff;
+  font: 700 11px / 1 var(--sg-sans);
+  vertical-align: 2px;
+  text-decoration: none;
+}
+
+.epd-marca-activa .epd-numero {
+  box-shadow: 0 0 0 4px rgb(220 38 38 / 22%);
+}
+
+.epd-mano {
+  justify-self: end;
+  margin: calc(var(--sg-esp-1) * -1) var(--sg-esp-2) 0 0;
+  color: #b91c1c;
+  font: 700 22px / 1.1 var(--sg-mano);
+  transform: rotate(-3deg);
+}
+
+.epd-pie {
+  margin-top: var(--sg-esp-4);
+  color: var(--sg-tinta-3);
+  font-size: var(--sg-texto-xs);
+  text-align: center;
+}
+
+.epd-pistas {
+  display: grid;
+  gap: var(--sg-esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.epd-pista {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sg-esp-4);
+  padding: var(--sg-esp-4) var(--sg-esp-5);
+  border-radius: var(--sg-radio-lg);
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.epd-pista-activa {
+  background: var(--sg-elevado);
+  box-shadow: var(--sg-sombra), 0 0 0 1px var(--sg-divisor);
+}
+
+.epd-pista-numero {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sg-peligro) 14%, transparent);
+  color: var(--sg-peligro-texto);
+  font: 800 var(--sg-texto-base) / 1 var(--sg-titulos);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.epd-pista-activa .epd-pista-numero {
+  background: #dc2626;
+  color: #fff;
+}
+
+.epd-pista-texto {
+  display: grid;
+  gap: 2px;
+  padding-top: 5px;
+}
+
+.epd-pista-texto strong {
+  color: var(--sg-tinta);
+  font: 700 var(--sg-texto-lg) / 1.3 var(--sg-titulos);
+  letter-spacing: -0.01em;
+}
+
+.epd-pista-texto span {
+  color: var(--sg-tinta-2);
+  font-size: var(--sg-texto-sm);
+}
+
+@media (max-width: 960px) {
+  .epd {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sg-esp-10);
+  }
+
+  .epd-telefono {
+    transform: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .epd-pantalla {
+    border-width: 8px;
+    border-radius: 32px;
+  }
+
+  .epd-pista {
+    padding: var(--sg-esp-3) var(--sg-esp-3);
+  }
+}

@@ -1,9 +1,11 @@
 import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import ChipEstado from './ChipEstado.jsx'
+import FaroPersonaje from './FaroPersonaje.jsx'
 import MisReportes from './MisReportes.jsx'
 import { agruparActividad, detalleDe } from '../lib/agruparActividad.js'
+import { ejemploEnMomento } from '../lib/ejemplosEscritos.js'
 import { guardarAnalisis } from '../lib/enriquecer.js'
 import { buscarEnRevisados, conteoPorNivel, FILTROS_HISTORIAL, horaDe, motivoCorto, partesDeTotales, tramosDelAnillo } from '../lib/revisados.js'
 import { CANAL_DE, casoDeRevisado, ENTRADA_DE, resumenDe, revisarTipo } from '../lib/revisarSafeLink.js'
@@ -80,11 +82,31 @@ function crecer(campo) {
   campo.style.height = `${Math.min(campo.scrollHeight, 220)}px`
 }
 
+function EjemploEscrito() {
+  const [quieto] = useState(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches))
+  const [transcurrido, setTranscurrido] = useState(0)
+
+  useEffect(() => {
+    if (quieto) return undefined
+    const inicio = performance.now()
+    const reloj = window.setInterval(() => setTranscurrido(performance.now() - inicio), 50)
+    return () => window.clearInterval(reloj)
+  }, [quieto])
+
+  if (quieto) return null
+  return (
+    <span className="slw-ejemplo" aria-hidden="true">
+      Pegá <span className="slw-ejemplo-texto">{ejemploEnMomento(transcurrido).texto}</span>
+    </span>
+  )
+}
+
 function Buscador({ revision }) {
   const archivoRef = useRef(null)
   const campoRef = useRef(null)
   const [entrada, setEntrada] = useState(() => enlaceTraido(window.location.search))
   const [arrastrando, setArrastrando] = useState(false)
+  const [enfocado, setEnfocado] = useState(false)
   const { ejecutar, revisando, aviso, setAviso } = revision
   const detectado = tipoDeEntrada(entrada)
 
@@ -156,11 +178,14 @@ function Buscador({ revision }) {
                 revisarTexto(entrada)
               }
             }}
+            onFocus={() => setEnfocado(true)}
+            onBlur={() => setEnfocado(false)}
             placeholder="Pegá un enlace, un mensaje o un correo…"
             autoComplete="off"
             spellCheck="false"
             disabled={Boolean(revisando)}
           />
+          {!entrada && !enfocado && !revisando ? <EjemploEscrito /> : null}
           <button type="submit" className="slw-boton" disabled={Boolean(revisando)}>
             {revisando ? 'Revisando…' : 'Revisar'}
           </button>
@@ -217,7 +242,7 @@ function Actividad({ totales }) {
       {totales.cargando ? (
         <p className="slw-nota">Contando tus revisiones…</p>
       ) : partes.length === 0 ? (
-        <p className="slw-nota">Todavía no revisaste nada.</p>
+        <p className="slw-nota">Acá vas a ver cuántas cosas revisaste y de qué color dieron.</p>
       ) : (
         <>
           <div className="slw-anillo">
@@ -273,7 +298,13 @@ function Ultimos({ items, cargando, onAbrir }) {
       {cargando ? (
         <p className="slw-nota">Buscando tus revisiones…</p>
       ) : items.length === 0 ? (
-        <p className="slw-nota">Cuando revises algo, aparece acá.</p>
+        <div className="slw-vacio">
+          <FaroPersonaje className="slw-vacio-faro" />
+          <div>
+            <p className="slw-vacio-titulo">Todavía no revisaste nada.</p>
+            <p className="slw-nota">Pegá arriba lo que te llegó. Cuando revises algo, aparece acá y te lo guardo.</p>
+          </div>
+        </div>
       ) : (
         <div className="slw-tabla-lista">
           <div className="slw-fila slw-fila-cabeza" aria-hidden="true">
@@ -455,16 +486,22 @@ export function HistorialWeb() {
             <p className="slw-nota">No se pudieron leer tus revisiones. Probá de nuevo en un rato.</p>
           ) : agrupados.length === 0 ? (
             <section className="slh-vacio">
-              <h2>Todavía no revisaste nada</h2>
-              <p>Cuando revises un enlace, un mensaje, un correo o un PDF, va a aparecer acá.</p>
-              <Link className="slh-boton" to="/panel?app=safelink">
-                Revisar algo
-              </Link>
+              <FaroPersonaje className="slh-vacio-faro" />
+              <div>
+                <h2>Todavía no revisaste nada</h2>
+                <p>Cuando revises un enlace, un mensaje, un correo o un PDF, va a aparecer acá, ordenado por día.</p>
+                <Link className="slh-boton" to="/panel?app=safelink">
+                  Revisar algo
+                </Link>
+              </div>
             </section>
           ) : visibles.length === 0 ? (
-            <section className="slh-vacio">
-              <h2>No hay nada con ese filtro</h2>
-              <p>Probá con otro color o con otra palabra.</p>
+            <section className="slh-vacio slh-vacio-chico">
+              <FaroPersonaje className="slh-vacio-faro" />
+              <div>
+                <h2>No hay nada con ese filtro</h2>
+                <p>Probá con otro color o con otra palabra.</p>
+              </div>
             </section>
           ) : (
             dias.map((dia) => (

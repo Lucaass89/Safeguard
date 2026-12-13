@@ -1,36 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { consultarFaro } from '../lib/consultarFaro.js'
 import { MODOS, PREGUNTAS_LISTAS, SALUDO, bloquesRespuesta, modoValido, partesTexto, plano, recortarTexto, textoTokens } from '../lib/faro.js'
+import FaroPersonaje from './FaroPersonaje.jsx'
 import './Faro.css'
-
-function Robot({ pensando, grande }) {
-  return (
-    <svg
-      className={pensando ? 'faro-robot faro-pensando' : 'faro-robot'}
-      data-grande={grande ? 'si' : 'no'}
-      viewBox="0 0 72 90"
-      aria-hidden="true"
-    >
-      <line x1="36" y1="16" x2="36" y2="8" stroke="#2a9a96" strokeWidth="2" />
-      <circle cx="36" cy="6" r="3" fill="#2a9a96" />
-      <circle cx="36" cy="34" r="20" fill="#e7eef4" stroke="#b7c9d4" strokeWidth="1.5" />
-      <g className="faro-visor">
-        <rect x="20" y="30" width="32" height="12" rx="6" fill="#2f9e6b" />
-        <rect x="24" y="33" width="10" height="3" rx="1.5" fill="#fff" opacity="0.45" />
-      </g>
-      <rect x="22" y="50" width="28" height="32" rx="12" fill="#1a3044" />
-      <path d="M36 58 L45 61.5 V70 C45 75 36 79 36 79 C36 79 27 75 27 70 V61.5 Z" fill="#2a9a96" />
-      <path
-        d="M32.2 68.8 L35 71.6 L40.8 65.2"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
 
 function Texto({ texto }) {
   return partesTexto(texto).map((parte, indice) =>
@@ -111,8 +83,10 @@ function Faro({ casoId, nivel, motivos, caso }) {
   if (!abierto) {
     return (
       <button type="button" className="faro-abrir" onClick={abrir}>
-        <Robot />
-        <span>¿Preguntale a Faro?</span>
+        <span className="faro-avatar">
+          <FaroPersonaje cara />
+        </span>
+        <span>Preguntale a Faro</span>
       </button>
     )
   }
@@ -125,7 +99,7 @@ function Faro({ casoId, nivel, motivos, caso }) {
           {textoTokens(uso) ? ` Usaste ${textoTokens(uso)}.` : ''}
         </p>
         <div className="faro-cuerpo">
-          <Robot pensando={pensando} grande />
+          <FaroPersonaje className="faro-robot" pensando={pensando} />
           <div className="faro-dialogo" aria-busy={pensando}>
           <ol className="faro-mensajes">
             {mensajes.map((mensaje, indice) => (
