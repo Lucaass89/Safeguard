@@ -51,7 +51,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   SafeLink. Menú: `components/Cabecera.jsx` (`Cabecera.css`, prefijo `cab-`), la misma que usa
   `Marco.jsx` en todas las demás páginas: Enfoque (`/#enfoque`), SafeLink, PhishGuard, Precios y Contacto al centro, el tema e
   Ingresar a la derecha; con sesión, en `Marco` muestra "Panel" y el menú de la cuenta, y en la portada "Mi panel". El pie de
-  `Marco` (`.pie`) está en el mismo CSS. Bloques: hero institucional con dos caminos (Para personas → `/personas`, Para organizaciones → `/empresas`), "Para
+  `Marco` (`.pie`) está en el mismo CSS. Bloques: hero institucional en dos columnas (a la izquierda el título y los botones "Conocer SafeLink" → `/personas` y "Conocer PhishGuard" → `/empresas`; a la derecha una escena ilustrativa, sin funciones, con un WhatsApp que da rojo y una tarjeta de simulación de PhishGuard, sobre una grilla de puntos y el brillo azul y cian), "Para
   quién es" (dos bloques abiertos y asimétricos), "Nuestro enfoque" (`#enfoque`: tres pilares, las cifras de `marcas.json`, Tranco y
   OpenPhish, y la nota de qué datos se guardan), "Dos productos" con una vista de ejemplo de cada uno (datos ficticios) y el pie.
   El buscador sin cuenta (`components/BuscadorPortada.jsx`) y las estafas que circulan hoy (`CarruselEstafas`) están en `/personas`.
