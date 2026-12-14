@@ -163,7 +163,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     Campañas (`lib/armarCampana.js`, `pages/Campanas.css`) tiene dos pestañas: "Nueva campaña" y "Tus campañas". La nueva se arma de a
     un paso por pantalla (`PASOS_CAMPANA`): canal, mensaje (tarjetas con vista previa, filtros por categoría arriba con `categoriasDePlantillas` y `filtrarPorCategoria`, y Cebo abajo), a quiénes (por área, al azar o de a
     una) y revisar y crear (resumen con "Cambiar", cómo le llega y el nombre opcional). Arriba, la guía de pasos (círculos numerados unidos por una línea) solo deja saltar hasta el
-    primero que falta (`puedeIrAlPaso`). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Tu empresa (`pages/Empresa.css`) muestra el plan y los
+    primero que falta (`puedeIrAlPaso`). Las plantillas que guarda Cebo llevan `organizacion_id`: solo las ve y las usa esa organización y solo las guarda quien administra; las comunes y las de dominios reportados quedan con `null` (migración `20261214120000_plantillas_de_la_organizacion.sql`, que también hace que el refuerzo no tome plantillas ajenas). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Tu empresa (`pages/Empresa.css`) muestra el plan y los
     datos de la empresa como resumen con "Editar", "Sumar personas" con pestañas y la lista con búsqueda y áreas. SafeLink abre
     directo el diseño propio de compu (`components/SafeLinkWeb.jsx`, también con `?app=safelink` o `?url=`): una franja a todo
     el ancho con brillo azul, "¿Qué te llegó?" y una barra tipo buscador (Enter revisa, Shift+Enter agrega una línea, se puede
