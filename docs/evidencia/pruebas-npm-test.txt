@@ -1,18 +1,18 @@
 SafeGuard, pruebas automáticas del frontend
-Fecha: 13 de diciembre de 2026
+Fecha: 14 de diciembre de 2026
 Comando: npm test (node --test src/lib/*.test.js), Node 22.23
-Resultado: 695 pruebas en 120 grupos, 0 fallas
-Rama: main, commit 62b2769 (con la lista de OpenPhish, los sitios populares de Tranco y los círculos de la extensión en los buscadores).
+Resultado: 776 pruebas en 127 grupos, 0 fallas
+Rama: main, commit 315e749 (con la fase 2 del diseño: la bienvenida, elegir aplicación, «Para hacer hoy», Ingresar y el pago en tres pasos).
 
 Resumen de la salida:
-1..341
-# tests 695
-# suites 120
-# pass 695
+1..397
+# tests 776
+# suites 127
+# pass 776
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 14044.698079
+# duration_ms 21485.371803
 
-Corridas anteriores: 2 de diciembre de 2026, 570 pruebas en 104 grupos, 0 fallas (rama claude/loving-faraday-m7kby9); 7 de noviembre de 2026, 294 pruebas, 0 fallas (commit 8035859).
+Corridas anteriores: 13 de diciembre de 2026, 695 pruebas en 120 grupos, 0 fallas (commit 62b2769); 2 de diciembre de 2026, 570 pruebas en 104 grupos, 0 fallas (rama claude/loving-faraday-m7kby9); 7 de noviembre de 2026, 294 pruebas, 0 fallas (commit 8035859).
