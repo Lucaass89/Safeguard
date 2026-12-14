@@ -339,3 +339,43 @@ test('nunca dice "es seguro", "garantizado" ni que no abre el archivo', () => {
   assert.equal(respuestaContradice('verde', 'Esto no garantiza que el sitio sea seguro.'), false)
   assert.equal(respuestaContradice('amarillo', 'Está garantizado.'), true)
 })
+
+test('«¿a dónde me lleva?» y «¿qué era ese enlace?» se responden con lo que SafeLink ya sabe', () => {
+  assert.equal(pideResumen('¿A dónde me lleva ese enlace?'), 'destino')
+  assert.equal(pideResumen('¿Adónde va este link?'), 'destino')
+  assert.equal(pideResumen('¿Este enlace a dónde me lleva?'), 'destino')
+  assert.equal(pideResumen('¿Qué era ese enlace?'), 'queEra')
+  assert.equal(pideResumen('¿De qué es este link?'), 'queEra')
+  assert.equal(pideResumen('¿A dónde tengo que denunciarlo?'), '')
+  assert.equal(pideResumen('¿A dónde me lleva y qué hago?'), '')
+  assert.equal(pideResumen('¿Qué es un dominio .click?'), '')
+
+  const { r, caso } = casoDe('https://mercadolibre-pagos.click/login')
+  const destino = cerrarConsulta(r.nivel, r.motivos, '¿A dónde me lleva ese enlace?', '', 'simple', caso, true)
+  assert.match(destino, /https:\/\/mercadolibre-pagos\.click\/login/)
+  assert.match(destino, /Solo revisamos la dirección/)
+  assert.match(destino, /Peligroso/)
+  assert.notEqual(destino, FALLO_FARO)
+
+  const queEra = cerrarConsulta(r.nivel, r.motivos, '¿Qué era ese enlace?', '', 'simple', caso, true)
+  assert.match(queEra, /^Era un enlace a mercadolibre-pagos\.click, y quedó en Peligroso\./)
+  assert.ok(!respuestaContradice(r.nivel, queEra))
+})
+
+test('si el enlace redirige, Faro dice a qué sitio termina mandando', () => {
+  const { r, caso } = casoDe('https://bit.ly/abc')
+  const conDestino = { ...caso, contenidoRevisado: true, destino: 'https://pagos-correo.click/x' }
+  const texto = cerrarConsulta(r.nivel, r.motivos, '¿A dónde me lleva?', '', 'simple', conDestino, false)
+  assert.match(texto, /abre https:\/\/bit\.ly\/abc, pero después te manda a https:\/\/pagos-correo\.click\/x\./)
+
+  const sinRedireccion = { ...caso, contenidoRevisado: true }
+  assert.match(cerrarConsulta(r.nivel, r.motivos, '¿A dónde me lleva?', '', 'simple', sinRedireccion, false), /no vimos que te mande a otro sitio/)
+
+  const caido = { ...caso, falloAlSeguir: 'tiempo' }
+  assert.match(cerrarConsulta(r.nivel, r.motivos, '¿A dónde me lleva?', '', 'simple', caido, false), /porque el sitio tardó demasiado en responder/)
+
+  assert.match(
+    cerrarConsulta('rojo', [], '¿A dónde me lleva?', '', 'simple', { canal: 'whatsapp', titulo: 'Peligroso' }, false),
+    /no hay una dirección web guardada/,
+  )
+})

@@ -7,7 +7,6 @@ import { LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple'
 import { Printer } from '@phosphor-icons/react/dist/csr/Printer'
 import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
 import { User } from '@phosphor-icons/react/dist/csr/User'
-import { WhatsappLogo } from '@phosphor-icons/react/dist/csr/WhatsappLogo'
 import { PASOS_CAMPANA } from '../lib/armarCampana.js'
 import {
   areasDeEjemplo,
@@ -483,8 +482,8 @@ export function BentoSoporte() {
     <div className="de de-soporte">
       <p className="de-soporte-yo">¿Cómo sumo a alguien que entró esta semana?</p>
       <p className="de-soporte-equipo">
-        <WhatsappLogo weight="fill" />
-        Desde Tu empresa, con «Sumar personas». Te paso los pasos por acá.
+        <EnvelopeSimple weight="fill" />
+        Desde Tu empresa, con «Sumar personas». Te mandé por correo la guía con los pasos.
       </p>
     </div>
   )

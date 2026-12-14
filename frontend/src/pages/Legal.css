@@ -414,3 +414,7 @@ html[data-tema] body .lg-corto .sg-icono-duo svg {
 .lg .lg-texto .lg-lista li::marker {
   color: var(--lg-acento);
 }
+
+.lg .lg-texto .lg-seccion-cuerpo > :is(p, ol) + :is(p, ol) {
+  margin-top: 12px;
+}

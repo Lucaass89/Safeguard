@@ -1238,7 +1238,7 @@ html[data-tema='oscuro'] .sg-invertida .de {
 
 .de-soporte-equipo svg {
   flex: none;
-  color: #22c55e;
+  color: var(--sg-phishguard);
   font-size: 17px;
 }
 

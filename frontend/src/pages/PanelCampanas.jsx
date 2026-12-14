@@ -664,7 +664,7 @@ function PanelCampanas() {
                       )}
                       <div className="nc-otra">
                         <p className="nc-ayuda">¿No encontrás uno que sirva? Pedile a Cebo uno a medida.</p>
-                        <GenerarPlantillaIA canal={canal} onCreada={usarPlantillaGenerada} />
+                        <GenerarPlantillaIA canal={canal} organizacionId={organizacion.id} onCreada={usarPlantillaGenerada} />
                       </div>
                     </>
                   )}

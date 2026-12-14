@@ -37,7 +37,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   Los factores TOTP que alguien ya había creado quedan en `auth.mfa_factors` pero la app no los pide.
 - **SafeLink** (puerta Personas, `/personas`, gratis): detector propio que devuelve un semáforo
   (verde, amarillo, rojo, gris) con el motivo, para URL, QR, PDF, correo y WhatsApp. **Faro** es el chat que
-  explica cada resultado (función `safelink-faro`), en la web y en la app; su personaje es un faro con cara
+  explica cada resultado (función `safelink-faro`), en la web y en la app; las preguntas listas y las escritas «¿a dónde me lleva?» y «¿qué era ese enlace?» (`pideResumen` en `lib/faro.js`) se contestan en el navegador con los datos del caso, sin la IA; su personaje es un faro con cara
   (`components/FaroPersonaje.jsx`: `cara` para el avatar del chat, `sinLuz` y `pensando`), que también aparece en las pantallas vacías
   del panel, la bienvenida, `/personas` e `/ingresar`. No consulta VirusTotal ni Google Safe Browsing en el veredicto.
   APK: un enlace a un `.apk` da rojo, salvo desde el sitio oficial de una marca de `marcas.json` o de `descargaConfiable`
@@ -117,7 +117,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   equipo, informe, mensajes listos y soporte, cada uno con un pedacito de pantalla); la banda de colegios e institutos con las dos plantillas
   de colegio; los precios con `components/CalculadoraPrecio.jsx` (precio grande en vivo, "Pago único · sin suscripción", los tramos como
   escalones y un deslizador cuyos cuartos son los tramos, hasta 2.000 personas, `lib/deslizadorPrecio.js`; el campo acepta hasta 10.000 y el
-  botón lleva a `/adquirir?personas=…`); preguntas frecuentes y un cierre en banda cian con "Escribinos". Si cambian los precios o las
+  botón lleva a `/adquirir?personas=…`); preguntas frecuentes y un cierre en banda cian con "Escribinos". El soporte de los planes de hasta 100 personas es solo por correo (respuesta en 2 días hábiles y una guía escrita); desde 101 personas suma WhatsApp y la primera campaña juntos. Sale de `docs/Costos_y_equilibrio_PhishGuard.xlsx`: si cambia, revisar la tarjeta de soporte, la pregunta "¿Cómo es el soporte?" y esa planilla. Si cambian los precios o las
   reglas del plan, revisar también los textos de esta página.
 - **Ingresar** (`/ingresar`, `pages/Ingresar.jsx`, `Ingresar.css`): a la izquierda qué da la cuenta en SafeLink y PhishGuard con una
   escena (`components/EscenaIngresar.jsx`, prefijo `ei-`): un celular con lo último revisado en SafeLink (los colores salen del detector,
@@ -130,6 +130,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
 - **Contacto** (`/contacto`, `pages/Contacto.jsx`, `Contacto.css`): hero con las tarjetas de correo y WhatsApp al lado, tres motivos con el mensaje
   ya escrito y el aviso de que nunca se piden claves, en una franja roja. El correo y el número salen de `CONTACTO` en `lib/contacto.js`: se
   cambian solo ahí. El correo es saafeguardd@gmail.com y `whatsapp` es la lista de los tres números del equipo (el primero es el de los botones de cada motivo); con la lista vacía la página no muestra nada de WhatsApp (`hayWhatsapp`).
+- **Guía de PhishGuard** (`/guia`, `pages/Guia.jsx`, usa `Legal.css` y `components/Legal.jsx`): la guía escrita que promete el soporte
+  por correo, paso a paso desde contratar hasta el informe. El texto está en `lib/guiaPhishguard.js`; la prueba falla si un botón que
+  nombra (`botones`) ya no existe en las pantallas o si el soporte que promete deja de coincidir con Empresas. Si cambian esas pantallas,
+  actualizar la guía. Enlazada desde las preguntas de `/empresas` y el pie.
 - **Términos** (`/terminos`, `pages/Terminos.jsx`, `Legal.css`): franja con la descarga del convenio
   (`public/convenio-piloto-safeguard.pdf`), índice fijo al costado, "En corto" con un ícono grande en duotono por cada punto (`EnCorto`
   recibe `{ icono, texto }`) y las secciones numeradas, separadas por una línea y sin caja.
@@ -178,7 +182,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     una) y revisar y crear (resumen con "Cambiar" y el nombre opcional). Al lado de cada paso, "Así le llega" (`components/AsiLeLlega.jsx`, prefijo `all-`,
     `lib/asiLeLlega.js`) muestra el mensaje como le llega a cada persona, en un celular (WhatsApp o SMS) o una bandeja (correo), y a quiénes
     va, y cambia mientras elegís; si se llega con `state.area` (el refuerzo del tablero o del inicio), esa área ya viene elegida. Arriba, la guía de pasos (círculos numerados unidos por una línea) solo deja saltar hasta el
-    primero que falta (`puedeIrAlPaso`). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Tu empresa (`pages/Empresa.css`) muestra el plan como
+    primero que falta (`puedeIrAlPaso`). Las plantillas que guarda Cebo llevan `organizacion_id`: solo las ve y las usa esa organización y solo las guarda quien administra; las comunes y las de dominios reportados quedan con `null` (migración `20261214120000_plantillas_de_la_organizacion.sql`, que también hace que el refuerzo no tome plantillas ajenas). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Tu empresa (`pages/Empresa.css`) muestra el plan como
     lugares (`lib/lugaresPlan.js`: un punto por persona, o por grupo si el límite del plan pasa de 120, lleno si está ocupado y el margen del 10 % punteado), los
     datos de la empresa como resumen con "Editar", "Sumar personas" con pestañas (la planilla de Excel o CSV se suelta en una zona grande) y la lista con
     búsqueda, avatares y el tono de cada área. SafeLink abre

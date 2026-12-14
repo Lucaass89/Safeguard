@@ -141,6 +141,12 @@ function cerradas(texto: string, modo: Modo) {
   return lineas.join('\n')
 }
 
+function conCierre(texto: string) {
+  const limpio = texto.trim()
+  if (!limpio || /[.!?:]$/.test(limpio)) return limpio
+  return `${limpio}.`
+}
+
 function afirma(frase: string, patron: RegExp) {
   const re = new RegExp(patron.source, 'g')
   let hallazgo = re.exec(frase)
@@ -536,9 +542,13 @@ async function pedirGemini(c: Consulta): Promise<{ texto: string | null; gasto: 
           .map((parte: { text?: string }) => parte.text ?? '')
           .join(' '),
       )
-      const corta = cerradas(texto, modo).replace(/\b(Dudoso|Sospechoso)\b/g, c.titulo)
       const cortada = data?.candidates?.[0]?.finishReason === 'MAX_TOKENS'
-      if (!corta || cortada || contradice(nivel, corta) || revelaInstrucciones(corta)) continue
+      const corta = cerradas(cortada ? texto : conCierre(texto), modo).replace(/\b(Dudoso|Sospechoso)\b/g, c.titulo)
+      const descarte = cortada ? 'cortada' : !corta ? 'vacia' : contradice(nivel, corta) ? 'contradice' : revelaInstrucciones(corta) ? 'instrucciones' : ''
+      if (descarte) {
+        console.log('faro-descartada', modelo, descarte)
+        continue
+      }
       return { texto: corta, gasto }
     }
   }
