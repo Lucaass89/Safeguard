@@ -10,6 +10,10 @@ import {
   EJEMPLOS,
   MAXIMO_MOTIVOS,
   indiceVisible,
+  marcarTexto,
+  marcasDeEjemplo,
+  partirRemitente,
+  direccionDeBarra,
   motivosEnteros, siguienteIndice, veredictoEjemplo } from './carruselEstafas.js'
 
 test('cada ejemplo del carrusel da el color que muestra la portada', () => {
@@ -90,4 +94,70 @@ test('solo avanza solo si se ve y nadie lo está usando', () => {
 
 test('el intervalo deja tiempo para leer una tarjeta', () => {
   assert.ok(INTERVALO_MS >= 5000 && INTERVALO_MS <= 8000)
+})
+
+test('marcarTexto parte el texto sin perder nada y numera en orden de lectura', () => {
+  const partes = marcarTexto('Pagá $500 hoy en pago.top', [
+    { texto: 'pago.top', nota: 'no es la web' },
+    { texto: '$500', nota: 'te pide plata' },
+  ])
+  assert.equal(partes.map((parte) => parte.texto).join(''), 'Pagá $500 hoy en pago.top')
+  assert.deepEqual(
+    partes.filter((parte) => parte.numero).map((parte) => [parte.texto, parte.numero, parte.tono]),
+    [
+      ['$500', 1, 'rojo'],
+      ['pago.top', 2, 'rojo'],
+    ],
+  )
+})
+
+test('marcarTexto ignora las marcas que no están o que se pisan', () => {
+  const partes = marcarTexto('Hola ma', [{ texto: 'chau' }, { texto: 'Hola' }, { texto: 'ola m' }, { nota: 'sin texto' }], 3)
+  assert.deepEqual(partes, [{ texto: 'Hola', numero: 3, nota: undefined, tono: 'rojo' }, { texto: ' ma' }])
+  assert.deepEqual(marcarTexto('', []), [])
+})
+
+test('cada marca del carrusel aparece en su campo y las notas siguen la lectura', () => {
+  for (const ejemplo of EJEMPLOS) {
+    const { notas, nombre, remitente, asunto, mensaje } = marcasDeEjemplo(ejemplo)
+    assert.equal(notas.length, ejemplo.marcas.length, ejemplo.id)
+    assert.deepEqual(notas.map((nota) => nota.numero), ejemplo.marcas.map((_, indice) => indice + 1), ejemplo.id)
+    const direccion = remitente.map((parte) => parte.texto).join('')
+    assert.equal(nombre ? `${nombre} <${direccion}>` : direccion, ejemplo.remitente ?? '', ejemplo.id)
+    assert.equal(asunto.map((parte) => parte.texto).join(''), ejemplo.asunto ?? '', ejemplo.id)
+    assert.equal(mensaje.map((parte) => parte.texto).join(''), ejemplo.mensaje, ejemplo.id)
+    for (const nota of notas) assert.ok(nota.nota.length > 3, ejemplo.id)
+  }
+})
+
+test('las estafas marcan trampas en rojo y el sitio real se marca en verde', () => {
+  for (const ejemplo of EJEMPLOS) {
+    const tonos = new Set(marcasDeEjemplo(ejemplo).notas.map((nota) => nota.tono))
+    assert.deepEqual([...tonos], [ejemplo.esperado === 'verde' ? 'verde' : 'rojo'], ejemplo.id)
+  }
+})
+
+test('el remitente marcado va primero en la numeración', () => {
+  const arca = EJEMPLOS.find((ejemplo) => ejemplo.id === 'arca-deuda')
+  const { remitente, notas } = marcasDeEjemplo(arca)
+  assert.equal(remitente.find((parte) => parte.numero)?.numero, 1)
+  assert.equal(notas[0].nota, 'no es arca.gob.ar')
+})
+
+test('partirRemitente separa el nombre de la dirección de un correo', () => {
+  assert.deepEqual(partirRemitente('ARCA Fiscalizacion <avisos@arca-notificaciones.com>'), {
+    nombre: 'ARCA Fiscalizacion',
+    direccion: 'avisos@arca-notificaciones.com',
+  })
+  assert.deepEqual(partirRemitente('+54 9 11 2345-6789'), { nombre: '', direccion: '+54 9 11 2345-6789' })
+  assert.deepEqual(partirRemitente(undefined), { nombre: '', direccion: '' })
+})
+
+test('direccionDeBarra saca el https:// y el www. como los esconde el navegador', () => {
+  assert.deepEqual(direccionDeBarra([{ texto: 'https://' }, { texto: 'bna-acceso.com', numero: 1 }]), [{ texto: 'bna-acceso.com', numero: 1 }])
+  assert.deepEqual(direccionDeBarra([{ texto: 'https://www.' }, { texto: 'x.com', numero: 1 }]), [{ texto: 'x.com', numero: 1 }])
+  assert.deepEqual(direccionDeBarra([{ texto: 'http://sitio.com/a' }]), [{ texto: 'sitio.com/a' }])
+  const marcada = [{ texto: 'https://a.com', numero: 1 }]
+  assert.equal(direccionDeBarra(marcada), marcada)
+  assert.deepEqual(direccionDeBarra([]), [])
 })

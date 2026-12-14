@@ -1,15 +1,21 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { ChatText } from '@phosphor-icons/react/dist/csr/ChatText'
+import { LockSimple } from '@phosphor-icons/react/dist/csr/LockSimple'
+import { User } from '@phosphor-icons/react/dist/csr/User'
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   anteriorCircular,
   debeAvanzarSolo,
   EJEMPLOS,
   indiceVisible,
   INTERVALO_MS,
+  marcasDeEjemplo,
   siguienteCircular,
+  direccionDeBarra,
   tarjetasVisibles,
   ultimaPosicion,
   veredictoEjemplo,
 } from '../lib/carruselEstafas.js'
+import { partirUltimaPalabra } from '../lib/estafaPorDentro.js'
 import './CarruselEstafas.css'
 
 const NIVELES = {
@@ -23,33 +29,148 @@ function quieto() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-function Mensaje({ ejemplo }) {
+function Marcado({ partes }) {
+  return partes.map((parte, indice) => {
+    if (!parte.numero) return <Fragment key={indice}>{parte.texto}</Fragment>
+    const [inicio, ultima] = partirUltimaPalabra(parte.texto)
+    return (
+      <span key={indice} className={`carrusel-marca carrusel-marca-${parte.tono}`}>
+        {inicio}
+        <span className="carrusel-junto">
+          {ultima}
+          <span className="carrusel-numero" aria-hidden="true">
+            {parte.numero}
+          </span>
+        </span>
+      </span>
+    )
+  })
+}
+
+function Mensaje({ ejemplo, marcas }) {
   if (ejemplo.tipo === 'enlace') {
     return (
-      <div className="carrusel-mensaje carrusel-barra-url">
-        <span className="carrusel-candado" aria-hidden="true" />
-        <span>{ejemplo.mensaje}</span>
+      <div className="carrusel-mensaje carrusel-navegador">
+        <div className="carrusel-navegador-barra">
+          <span className="carrusel-ventana" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <p className="carrusel-url">
+            <LockSimple className="carrusel-url-candado" weight="bold" aria-hidden="true" />
+            <span>
+              <Marcado partes={direccionDeBarra(marcas.mensaje)} />
+            </span>
+          </p>
+        </div>
+        <div className="carrusel-navegador-pagina" aria-hidden="true">
+          <span className="carrusel-esqueleto carrusel-esqueleto-logo" />
+          <span className="carrusel-esqueleto carrusel-esqueleto-titulo" />
+          <span className="carrusel-esqueleto carrusel-esqueleto-campo" />
+          <span className="carrusel-esqueleto carrusel-esqueleto-boton" />
+        </div>
       </div>
     )
   }
 
   if (ejemplo.tipo === 'correo') {
     return (
-      <div className="carrusel-mensaje carrusel-correo">
-        <p className="carrusel-correo-de">
-          <span>De:</span> {ejemplo.remitente}
+      <div className="carrusel-mensaje carrusel-mail">
+        <div className="carrusel-mail-cabeza">
+          <span className="carrusel-avatar" aria-hidden="true">
+            {(marcas.nombre || ejemplo.remitente).trim().charAt(0).toUpperCase()}
+          </span>
+          <p className="carrusel-mail-de">
+            <span className="visualmente-oculto">De: </span>
+            <span className="carrusel-mail-nombre">
+              {marcas.nombre ? <strong>{marcas.nombre}</strong> : null}
+              <span className="carrusel-hora" aria-hidden="true">
+                10:42
+              </span>
+            </span>
+            <span className="carrusel-mail-direccion">
+              <Marcado partes={marcas.remitente} />
+            </span>
+          </p>
+        </div>
+        <p className="carrusel-mail-asunto">
+          <Marcado partes={marcas.asunto} />
         </p>
-        <p className="carrusel-correo-asunto">{ejemplo.asunto}</p>
-        <p>{ejemplo.mensaje}</p>
+        <p className="carrusel-mail-texto">
+          <Marcado partes={marcas.mensaje} />
+        </p>
+      </div>
+    )
+  }
+
+  if (ejemplo.canal === 'SMS') {
+    return (
+      <div className="carrusel-mensaje carrusel-bloqueo">
+        <p className="carrusel-bloqueo-hora" aria-hidden="true">
+          10:42
+        </p>
+        <div className="carrusel-notif">
+          <p className="carrusel-notif-app" aria-hidden="true">
+            <span className="carrusel-notif-icono">
+              <ChatText weight="fill" />
+            </span>
+            Mensajes
+            <span className="carrusel-notif-cuando">ahora</span>
+          </p>
+          <p className="carrusel-notif-de">
+            <span className="visualmente-oculto">De: </span>
+            <Marcado partes={marcas.remitente} />
+          </p>
+          <p className="carrusel-notif-texto">
+            <Marcado partes={marcas.mensaje} />
+          </p>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className={`carrusel-mensaje carrusel-chat carrusel-chat-${ejemplo.canal === 'SMS' ? 'sms' : 'wa'}`}>
-      <p className="carrusel-chat-de">{ejemplo.remitente}</p>
-      <p className="carrusel-burbuja">{ejemplo.mensaje}</p>
+    <div className="carrusel-mensaje carrusel-wa">
+      <div className="carrusel-wa-barra">
+        <span className="carrusel-avatar carrusel-avatar-persona" aria-hidden="true">
+          <User weight="fill" />
+        </span>
+        <p>
+          <span className="visualmente-oculto">De: </span>
+          <strong>
+            <Marcado partes={marcas.remitente} />
+          </strong>
+          <span className="carrusel-wa-estado" aria-hidden="true">
+            en línea
+          </span>
+        </p>
+      </div>
+      <div className="carrusel-wa-fondo">
+        <p className="carrusel-burbuja">
+          <Marcado partes={marcas.mensaje} />
+          <span className="carrusel-hora" aria-hidden="true">
+            10:42
+          </span>
+        </p>
+      </div>
     </div>
+  )
+}
+
+function Notas({ notas }) {
+  if (notas.length === 0) return null
+  return (
+    <ol className="carrusel-notas" aria-label="Lo que marcamos">
+      {notas.map((nota) => (
+        <li key={nota.numero} className={`carrusel-nota carrusel-nota-${nota.tono}`}>
+          <span className="carrusel-nota-numero" aria-hidden="true">
+            {nota.numero}
+          </span>
+          {nota.nota}
+        </li>
+      ))}
+    </ol>
   )
 }
 
@@ -66,7 +187,7 @@ function CarruselEstafas() {
   const [enPantalla, setEnPantalla] = useState(false)
   const [pestanaVisible, setPestanaVisible] = useState(true)
   const ejemplos = useMemo(
-    () => EJEMPLOS.map((ejemplo) => ({ ...ejemplo, veredicto: veredictoEjemplo(ejemplo) })),
+    () => EJEMPLOS.map((ejemplo) => ({ ...ejemplo, veredicto: veredictoEjemplo(ejemplo), marcado: marcasDeEjemplo(ejemplo) })),
     [],
   )
   const total = ejemplos.length
@@ -231,7 +352,8 @@ function CarruselEstafas() {
                 <span className="carrusel-canal">{ejemplo.canal}</span>
                 <span className="carrusel-quien">{ejemplo.quien}</span>
               </div>
-              <Mensaje ejemplo={ejemplo} />
+              <Mensaje ejemplo={ejemplo} marcas={ejemplo.marcado} />
+              <Notas notas={ejemplo.marcado.notas} />
               <div className="carrusel-veredicto">
                 <p className="carrusel-nivel">
                   <span className="carrusel-luz" aria-hidden="true" />

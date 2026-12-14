@@ -5,6 +5,7 @@
   --bp-verde: #13795b;
   --bp-gris: #475569;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   width: min(780px, 100%);
   margin: 0 auto;
