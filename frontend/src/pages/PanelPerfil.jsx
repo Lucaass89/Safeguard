@@ -18,6 +18,14 @@ import './Panel.css'
 import { etiquetaRol, fotoDe, metodosDe, ROLES, textoMetodo } from '../lib/cuentaUsuario.js'
 import './PerfilWeb.css'
 import { LARGO_MINIMO, problemaDeClave } from '../lib/claveSegura.js'
+import { CuidadosCuenta, Logros } from '../components/MiProgreso.jsx'
+import { alternarEnLista } from '../lib/guardadoLocal.js'
+import { leerVistas } from '../lib/lecciones.js'
+import { estadoLista, guardarHechas, leerHechas } from '../lib/listaSeguridad.js'
+import { calcularLogros } from '../lib/logros.js'
+import { nivelProteccion, tonoProteccion } from '../lib/proteccion.js'
+import { leerRacha, textoRacha } from '../lib/racha.js'
+import { useTotalesPropios } from '../lib/useAnalisisPropios.js'
 
 const AVISO_UNICO_ADMIN =
   'Sos el único administrador de tu empresa. Asigná a otra persona como administrador antes de eliminar tu cuenta.'
@@ -532,31 +540,152 @@ function nombreInicial(usuario) {
   return nombre
 }
 
-function CabeceraPerfilWeb({ usuario, nombre, correo, rol }) {
+function AnilloProteccion({ porcentaje }) {
+  const radio = 52
+  const largo = 2 * Math.PI * radio
+  return (
+    <span className={`pw-anillo pw-anillo-${tonoProteccion(porcentaje)}`} aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r={radio} className="pw-anillo-fondo" />
+        {porcentaje > 0 ? (
+          <circle
+            cx="60"
+            cy="60"
+            r={radio}
+            className="pw-anillo-avance"
+            strokeDasharray={largo}
+            strokeDashoffset={largo * (1 - porcentaje / 100)}
+          />
+        ) : null}
+      </svg>
+      <strong>
+        {porcentaje}
+        <small>%</small>
+      </strong>
+    </span>
+  )
+}
+
+function abrirLista() {
+  const lista = document.getElementById('prog-lista')
+  if (!lista) return
+  lista.open = true
+  const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  lista.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' })
+  lista.querySelector('summary')?.focus({ preventScroll: true })
+}
+
+function ProteccionWeb({ nivel }) {
+  return (
+    <section className="pw-proteccion" aria-labelledby="pw-proteccion-titulo">
+      <AnilloProteccion porcentaje={nivel.porcentaje} />
+      <div className="pw-proteccion-texto">
+        <p className="pw-eti">Tu protección</p>
+        <h2 id="pw-proteccion-titulo">{nivel.frase}</h2>
+        <p className="visualmente-oculto">Nivel de protección: {nivel.porcentaje} por ciento.</p>
+        {nivel.proximo?.id === 'lista' ? (
+          <>
+            <p>Lo que más suma ahora: {nivel.proximo.consejo}</p>
+            <button type="button" className="pw-proteccion-boton" onClick={abrirLista}>
+              {nivel.proximo.accion}
+            </button>
+          </>
+        ) : (
+          <p>Tenés todo lo importante hecho.</p>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function CabeceraPerfilWeb({ usuario, nombre, correo, rol, nivel }) {
   const foto = fotoDe(usuario)
   const etiqueta = etiquetaRol(rol)
   const metodo = textoMetodo(metodosDe(usuario))
   return (
     <header className="pw-hero">
       <div className="pw-hero-adentro">
-        {foto ? (
-          <img className="pw-foto" src={foto} alt="" referrerPolicy="no-referrer" />
-        ) : (
-          <span className="pw-foto pw-foto-iniciales" aria-hidden="true">
-            {iniciales(nombre, correo)}
-          </span>
-        )}
-        <div className="pw-quien">
-          <p className="pw-eti">Tu perfil</p>
-          <h1>{nombre || 'Tu cuenta'}</h1>
-          {correo ? <p className="pw-correo">{correo}</p> : null}
-          <ul className="pw-chips">
-            {etiqueta ? <li>{etiqueta}</li> : null}
-            {metodo ? <li>{metodo.replace(/\.$/, '')}</li> : null}
-          </ul>
+        <div className="pw-persona">
+          {foto ? (
+            <img className="pw-foto" src={foto} alt="" referrerPolicy="no-referrer" />
+          ) : (
+            <span className="pw-foto pw-foto-iniciales" aria-hidden="true">
+              {iniciales(nombre, correo)}
+            </span>
+          )}
+          <div className="pw-quien">
+            <p className="pw-eti">Tu perfil</p>
+            <h1>{nombre || 'Tu cuenta'}</h1>
+            {correo ? <p className="pw-correo">{correo}</p> : null}
+            <ul className="pw-chips">
+              {etiqueta ? <li>{etiqueta}</li> : null}
+              {metodo ? <li>{metodo.replace(/\.$/, '')}</li> : null}
+            </ul>
+          </div>
         </div>
+        <ProteccionWeb nivel={nivel} />
       </div>
     </header>
+  )
+}
+
+function useCantidadReportes(usuarioId) {
+  const [cantidad, setCantidad] = useState(null)
+  useEffect(() => {
+    let activo = true
+    supabase
+      .from('safelink_reportes')
+      .select('id', { count: 'exact', head: true })
+      .eq('usuario_id', usuarioId)
+      .then(({ count, error }) => {
+        if (activo) setCantidad(error ? null : count ?? 0)
+      })
+    return () => {
+      activo = false
+    }
+  }, [usuarioId])
+  return cantidad
+}
+
+function ProgresoWeb({ usuarioId, listaCompleta }) {
+  const totales = useTotalesPropios()
+  const reportes = useCantidadReportes(usuarioId)
+  const [racha] = useState(() => leerRacha())
+  const [vistas] = useState(() => leerVistas())
+  const logros = calcularLogros(
+    { peligrosos: totales.peligrosos, total: totales.total, mejorRacha: racha.mejor, listaCompleta, lecciones: vistas.length },
+    { enWeb: true },
+  )
+  const pie = [textoRacha(racha), reportes ? `${reportes} ${reportes === 1 ? 'reporte enviado' : 'reportes enviados'}` : '']
+    .filter(Boolean)
+    .join(' · ')
+  const valor = (numero) => (totales.cargando ? '–' : numero)
+
+  return (
+    <div className="pw-progreso">
+      <Logros logros={logros} />
+      <section className="pw-revisado" aria-labelledby="pw-revisado-titulo" aria-busy={totales.cargando}>
+        <div className="pw-revisado-cabeza">
+          <h2 id="pw-revisado-titulo">Lo que revisaste</h2>
+          <Link to="/panel/historial">Ver historial</Link>
+        </div>
+        <ul className="pw-luces">
+          <li className="pw-luz pw-luz-verde">
+            <strong>{valor(totales.seguros)}</strong>
+            <span>Seguros</span>
+          </li>
+          <li className="pw-luz pw-luz-amarillo">
+            <strong>{valor(totales.dudosos)}</strong>
+            <span>Precaución</span>
+          </li>
+          <li className="pw-luz pw-luz-rojo">
+            <strong>{valor(totales.peligrosos)}</strong>
+            <span>Peligrosos</span>
+          </li>
+        </ul>
+        {pie ? <p className="pw-revisado-pie">{pie}</p> : null}
+      </section>
+    </div>
   )
 }
 
@@ -580,6 +709,7 @@ function PanelPerfil({ variante, seccion = null }) {
   const [saliendo, setSaliendo] = useState(false)
   const [errorSalir, setErrorSalir] = useState(null)
   const [editando, setEditando] = useState(false)
+  const [hechas, setHechas] = useState(() => leerHechas())
   const dialogo = useRef(null)
   const dialogoSalir = useRef(null)
   const campoConfirmar = useRef(null)
@@ -613,6 +743,12 @@ function PanelPerfil({ variante, seccion = null }) {
       botonEditar.current?.focus()
     }
   }, [editando])
+
+  function alternarTarea(id) {
+    const nuevas = alternarEnLista(hechas, id)
+    setHechas(nuevas)
+    guardarHechas(nuevas)
+  }
 
   function alEscribir(evento) {
     setNombre(evento.target.value)
@@ -788,52 +924,42 @@ function PanelPerfil({ variante, seccion = null }) {
   const mostrar = (nombre) => !enApp || !seccion || seccion === nombre
 
   if (!enApp) {
+    const lista = estadoLista(hechas, { enWeb: true })
+    const nivel = nivelProteccion({ avisos: null, portapapeles: null, app: null, listaListas: lista.listas, listaTotal: lista.total })
     return (
       <div className="panel panel-personas perfil perfil-web">
-        <CabeceraPerfilWeb usuario={usuario} nombre={nombreVisible} correo={correo} rol={pertenece ? rol : null} />
+        <CabeceraPerfilWeb usuario={usuario} nombre={nombreVisible} correo={correo} rol={pertenece ? rol : null} nivel={nivel} />
+        <ProgresoWeb usuarioId={usuario.id} listaCompleta={lista.completa} />
         <div className="pw-grid">
-          <div className="pw-col">
-            {!enApp && (
-              <section className="ajuste perfil-cuenta" aria-labelledby="perfil-cuenta-titulo">
-                <div className="ajuste-cabeza">
-                  <h2 id="perfil-cuenta-titulo">Cuenta</h2>
+          <div className="pw-col pw-tarjeta">
+            <section className="ajuste perfil-cuenta" aria-labelledby="perfil-cuenta-titulo">
+              <div className="ajuste-cabeza">
+                <h2 id="perfil-cuenta-titulo">Cuenta</h2>
+              </div>
+              <form className="ajuste-cuerpo" onSubmit={guardar}>
+                <label className="panel-campo">
+                  <span>Nombre</span>
+                  <input type="text" value={nombre} onChange={alEscribir} autoComplete="name" required />
+                </label>
+                <label className="panel-campo">
+                  <span>Correo</span>
+                  <span className="perfil-correo">
+                    <input type="email" value={usuario.email ?? ''} readOnly aria-readonly="true" />
+                    <svg className="perfil-candado" viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                      <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                    </svg>
+                  </span>
+                </label>
+                <div aria-live="polite">
+                  {error && <p className="panel-error">{error}</p>}
+                  {aviso && <p className="panel-aviso">{aviso}</p>}
                 </div>
-                <form className="ajuste-cuerpo" onSubmit={guardar}>
-                  <label className="panel-campo">
-                    <span>Nombre</span>
-                    <input
-                      type="text"
-                      value={nombre}
-                      onChange={alEscribir}
-                      autoComplete="name"
-                      required
-                    />
-                  </label>
-                  <label className="panel-campo">
-                    <span>Correo</span>
-                    <span className="perfil-correo">
-                      <input type="email" value={usuario.email ?? ''} readOnly aria-readonly="true" />
-                      <svg className="perfil-candado" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                        <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                      </svg>
-                    </span>
-                  </label>
-                  <div aria-live="polite">
-                    {error && <p className="panel-error">{error}</p>}
-                    {aviso && <p className="panel-aviso">{aviso}</p>}
-                  </div>
-                  <button type="submit" className="panel-boton" disabled={!cambio || guardando} aria-busy={guardando}>
-                    {guardando ? 'Guardando…' : 'Guardar'}
-                  </button>
-                </form>
-              </section>
-            )}
-
-            <PerfilSeguridad usuario={usuario} />
-          </div>
-          <div className="pw-col">
-            <PerfilActividad usuarioId={usuario.id} variante={variante} />
+                <button type="submit" className="panel-boton" disabled={!cambio || guardando} aria-busy={guardando}>
+                  {guardando ? 'Guardando…' : 'Guardar'}
+                </button>
+              </form>
+            </section>
             {pertenece && <PerfilOrganizacion organizacionId={organizacionId} rol={rol} />}
             <section className="ajuste perfil-preferencias" aria-labelledby="perfil-apariencia-titulo">
               <div className="ajuste-cabeza">
@@ -843,7 +969,6 @@ function PanelPerfil({ variante, seccion = null }) {
                 <PreferenciaTema />
               </div>
             </section>
-            {mostrar('datos') && (
             <section className="ajuste perfil-datos" aria-labelledby="perfil-datos-titulo">
               <div className="ajuste-cabeza">
                 <h2 id="perfil-datos-titulo">Tus datos</h2>
@@ -856,45 +981,38 @@ function PanelPerfil({ variante, seccion = null }) {
                 <div aria-live="polite">
                   {errorExportar && <p className="panel-error">{errorExportar}</p>}
                 </div>
-                {enApp && seccion === 'datos' && (
-                  <p className="perfil-legales">
-                    <Link to="/privacidad">Política de privacidad</Link>
-                    <Link to="/terminos">Términos y condiciones</Link>
-                  </p>
-                )}
               </div>
             </section>
-            )}
-
+          </div>
+          <div className="pw-col">
+            <PerfilSeguridad usuario={usuario} />
+            <CuidadosCuenta estado={lista} onAlternar={alternarTarea} abiertaAlEmpezar />
+            <section className="ajuste perfil-peligro" aria-labelledby="perfil-peligro-titulo">
+              <div className="ajuste-cabeza">
+                <h2 id="perfil-peligro-titulo">Zona de peligro</h2>
+              </div>
+              <div className="ajuste-cuerpo">
+                <p id="perfil-borrar-ayuda" className="perfil-ayuda">
+                  {bloqueado ? AVISO_UNICO_ADMIN : [textoBorrar, 'No se puede deshacer.'].filter(Boolean).join(' ')}
+                </p>
+                {bloqueado && (
+                  <Link className="perfil-asignar" to="/contacto">
+                    Pedir que asignemos otro administrador
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  className="perfil-borrar"
+                  onClick={abrirBorrado}
+                  disabled={cargandoMembresia || bloqueado}
+                  aria-describedby="perfil-borrar-ayuda"
+                >
+                  Eliminar cuenta
+                </button>
+              </div>
+            </section>
           </div>
         </div>
-        {mostrar('cuenta') && (
-        <section className="ajuste perfil-peligro" aria-labelledby="perfil-peligro-titulo">
-          <div className="ajuste-cabeza">
-            <h2 id="perfil-peligro-titulo">Zona de peligro</h2>
-          </div>
-          <div className="ajuste-cuerpo">
-            <p id="perfil-borrar-ayuda" className="perfil-ayuda">
-              {bloqueado ? AVISO_UNICO_ADMIN : [textoBorrar, 'No se puede deshacer.'].filter(Boolean).join(' ')}
-            </p>
-            {/* TODO: falta una función para asignar otro administrador; mientras tanto se pide por Contacto. */}
-            {bloqueado && (
-              <Link className="perfil-asignar" to="/contacto">
-                Pedir que asignemos otro administrador
-              </Link>
-            )}
-            <button
-              type="button"
-              className="perfil-borrar"
-              onClick={abrirBorrado}
-              disabled={cargandoMembresia || bloqueado}
-              aria-describedby="perfil-borrar-ayuda"
-            >
-              Eliminar cuenta
-            </button>
-          </div>
-        </section>
-        )}
 
         {modalAbierto && (
           <dialog
