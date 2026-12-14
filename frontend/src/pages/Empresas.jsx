@@ -273,6 +273,9 @@ function Empresas() {
               <h2 id="em-preguntas" className="em-titulo">
                 Preguntas frecuentes
               </h2>
+              <Link className="sg-enlace" to="/guia">
+                Leé la guía de PhishGuard paso a paso
+              </Link>
             </div>
             <div className="em-preguntas">
               {preguntas.map(([pregunta, respuesta]) => (

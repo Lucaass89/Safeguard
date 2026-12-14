@@ -207,6 +207,7 @@ function Marco({ children, interior = false }) {
           <nav className="pie-enlaces" aria-label="Pie">
             <Link to="/personas">SafeLink</Link>
             <Link to="/empresas">PhishGuard</Link>
+            <Link to="/guia">Guía</Link>
             <Link to="/terminos">Términos</Link>
             <Link to="/privacidad">Privacidad</Link>
             <Link to="/contacto">Contacto</Link>
