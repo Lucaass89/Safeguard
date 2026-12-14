@@ -6,10 +6,16 @@ export function primerNombre(usuario) {
   return completo.split(/\s+/)[0]
 }
 
+export function momentoDelDia(hora) {
+  if (hora >= 5 && hora < 12) return 'dia'
+  if (hora >= 12 && hora < 20) return 'tarde'
+  return 'noche'
+}
+
+const SALUDOS = { dia: 'Buen día', tarde: 'Buenas tardes', noche: 'Buenas noches' }
+
 export function saludo(hora) {
-  if (hora >= 5 && hora < 12) return 'Buen día'
-  if (hora >= 12 && hora < 20) return 'Buenas tardes'
-  return 'Buenas noches'
+  return SALUDOS[momentoDelDia(hora)]
 }
 
 export function saludoPara(usuario, hora = new Date().getHours()) {
