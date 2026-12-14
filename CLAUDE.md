@@ -83,14 +83,22 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   (`-pg`, `-verde`, y `-amarillo`, `-rojo` y `-gris` para los estados de `ChipEstado`), sin mayúsculas espaciadas ni numeración 01–04. Íconos: Phosphor en duotono (`@phosphor-icons/react`, cada uno
   importado desde `dist/csr/`) en un círculo tintado con `components/IconoDuo.jsx` (`.sg-icono-duo`, tonos `pg`, `verde`,
   `amarillo` y `rojo`, tamaños `grande` y `chico`). Cierres: `.sg-banda` (azul) y `.sg-banda-cian`, con `.sg-boton-blanco` y
-  `.sg-boton-vidrio`; `.sg-invertida` usa la paleta del otro tema para alternar bandas claras y oscuras. La app Android (`AppShell.css`)
-  usa la misma paleta y la misma letra; los colores nativos de `android/app/src/main/res` (pantalla de arranque) siguen siendo los
-  anteriores hasta la próxima versión.
+  `.sg-boton-vidrio`; `.sg-invertida` usa la paleta del otro tema para alternar bandas claras y oscuras. Áreas de PhishGuard: cada área
+  tiene uno de cinco tonos (`.sg-tono-area-0` a `-4` y `.sg-avatar-area`), según su lugar en orden alfabético (`tonoDeArea` y
+  `areasOrdenadas` en `lib/tonoArea.js`). La app Android (`AppShell.css`) usa la misma paleta y la misma letra. Mientras la app carga
+  el sitio se ve la pantalla de arranque de `index.html` (`.sg-arranque` dentro de `#root`, solo con `SafeGuardApp` en el user agent):
+  el degradado cian, azul y añil con las barras del logo. En Android, `drawable/arranque.xml` (fondo de la ventana), la vista
+  `arranque` de `activity_main.xml` (se oculta en `onPageFinished` o si falla la carga), `windowSplashScreen*` en Android 12 o más
+  nuevo y los colores nativos nuevos de `res/values` están en el código, pero recién llegan a los celulares con el próximo APK.
 - **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): la página de cómo usar SafeLink a fondo, en secciones abiertas
   a todo el ancho (`pe-seccion`, alternando fondo). Hero con los botones de la app y la extensión, un celular dibujado (`components/Celular.jsx`) con un resultado rojo y, al
   lado, el buscador sin cuenta (`#revisar`); qué significa cada color (tres paneles llenos de color y la nota del gris); las estafas que
   circulan hoy (`CarruselEstafas` con `lib/carruselEstafas.js`: cada ejemplo dibujado como un chat, un SMS, un correo o un enlace con las
-  trampas marcadas a mano y numeradas, y el color que da el detector); el recorrido de la app (`PantallasApp` con `conBoton={false}`); la
+  trampas marcadas a mano y numeradas, y el color que da el detector); el juego "¿Estafa o real?" (`components/JuegoEstafaOReal.jsx`,
+  prefijo `eor-`, con los 13 mensajes de `lib/estafaOReal.js`: el mensaje dibujado como correo, WhatsApp o SMS con `dibujoDelMensaje`, dos
+  botones grandes y, al responder, las pistas marcadas a mano y numeradas, la lección, lo que daría SafeLink con el enlace
+  (`safelinkDelMensaje`), la racha y los aciertos; en la web no manda nada, lo visto y la racha quedan en `localStorage`, y lo dice la
+  sección 4 de Privacidad); el recorrido de la app (`PantallasApp` con `conBoton={false}`); la
   extensión en un navegador dibujado con los círculos en los resultados de búsqueda y su video (`#instalar`); Faro en una conversación de
   ejemplo y cuidar a un familiar con el aviso entre dos celulares (banda invertida), y el cierre en banda azul con Faro para crear la
   cuenta. Los dibujos están en `components/DibujosPersonas.jsx` (prefijo `dp-`) con sus datos en `lib/dibujosPersonas.js`, que usa el
@@ -123,7 +131,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   ya escrito y el aviso de que nunca se piden claves, en una franja roja. El correo y el número salen de `CONTACTO` en `lib/contacto.js`: se
   cambian solo ahí. El correo es saafeguardd@gmail.com y `whatsapp` es la lista de los tres números del equipo (el primero es el de los botones de cada motivo); con la lista vacía la página no muestra nada de WhatsApp (`hayWhatsapp`).
 - **Términos** (`/terminos`, `pages/Terminos.jsx`, `Legal.css`): franja con la descarga del convenio
-  (`public/convenio-piloto-safeguard.pdf`), índice fijo al costado, "En corto" con tildes y las secciones numeradas.
+  (`public/convenio-piloto-safeguard.pdf`), índice fijo al costado, "En corto" con un ícono grande en duotono por cada punto (`EnCorto`
+  recibe `{ icono, texto }`) y las secciones numeradas, separadas por una línea y sin caja.
   **Privacidad** (`/privacidad`, `pages/Privacidad.jsx`) usa el mismo diseño, con "En corto" armado solo con lo que dice
   el texto. Las dos comparten `Legal.css` (prefijo `lg-`) y `components/Legal.jsx` (`Seccion`, `Indice`, `EnCorto`, `Marca`).
   La sección 7 de Privacidad dice dónde están los datos (Supabase en us-west-2, Vercel, Firebase, Mercado Pago), cómo
@@ -135,7 +144,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   - `src/pages/` pantallas, `src/components/` piezas comunes, `src/lib/` lógica y pruebas, `src/data/` marcas y plataformas.
   - Rutas en `src/App.jsx`: `/panel/*` en la web; `/safelink`, `/phishguard/*` y `/perfil` solo dentro de la app Android (`esAppNativa`).
     En la app, `/safelink/enlaces`, `/whatsapp`, `/correo` y `/pdf` llevan a `/safelink` (con `?url=` pasa a revisarse solo, `destinoSafeLink`);
-    `/safelink/qr` sigue siendo el lector.
+    `/safelink/qr` sigue siendo el lector. En la app, el resultado ocupa la pantalla con el color del semáforo (`PantallaResultado` en
+    `pages/SafeLink.jsx`, `SafeLink.css`): el símbolo, el sello, la frase grande de `fraseDeNivel`, qué se revisó y el motivo principal
+    (`avisoDelResultado` en `lib/safelinkApp.js`), y al deslizar, el detalle de `Resultado`, con una barra fija para Faro y "Revisar otra cosa".
     En la web, al entrar por primera vez en la sesión se ve la bienvenida a pantalla completa (`components/Bienvenida.jsx`): el saludo
     grande ("Buen día, [nombre]") sobre un cielo según la hora (`momentoDelDia` en `lib/saludo.js`: sol de 5 a 11, atardecer de 12 a 19 y
     noche con luna y estrellas) con el mar y Faro sobre una roca; a quien administra le muestra dos tarjetas, SafeLink y PhishGuard, con un
@@ -148,19 +159,29 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     ancho, con un brillo azul (SafeLink) y cian (PhishGuard) con los colores de `Marca.css`, un dato real de cada una (`lib/elegirApp.js`) y un
     dibujo de cada producto (el celular con un resultado rojo y el correo trampa con el tablero, `CorreoYTablero`); el lado que señalás o
     enfocás se agranda y todo el lado es el botón. PhishGuard abre `components/PhishGuardWeb.jsx`: franja con el nombre de la organización, la frase de la última
-    campaña, el anillo con el % que tocó el enlace contra la anterior, "Para hacer hoy" (lista con casillas grandes, lo urgente
+    campaña, el anillo grande con el % que tocó el enlace contra la anterior, que se llena al entrar, "Para hacer hoy" (lista con casillas grandes, lo urgente
     primero con el rótulo "Urgente" y cada pendiente con su botón; hasta tres de `pendientesPhishguard`: cargar el equipo, la primera
-    campaña, quienes cayeron y no terminaron la explicación, un mes sin simulaciones y los lugares del plan), los cuatro pasos del plan, la última campaña en barras,
-    las áreas para reforzar y los accesos (`lib/resumenPhishguard.js`, con los datos de `phishguard_tablero`). Tu empresa, Campañas, Tablero e Informe
+    campaña, quienes cayeron y no terminaron la explicación, un mes sin simulaciones y los lugares del plan), los cuatro pasos del plan, la última campaña con
+    el mismo embudo del tablero, las áreas para reforzar en colores de calor y los accesos (`lib/resumenPhishguard.js`, con los datos de `phishguard_tablero`). Tu empresa, Campañas, Tablero e Informe
     usan `components/CabeceraPhishGuard.jsx` (franja de PhishGuard con un degradado azul y cian con "← Volver a PhishGuard"; dentro de la app, la cabecera de siempre) y sus
     estilos de tarjetas, tablas, campos y botones; al imprimir el informe se ve sobre blanco, sin la franja de color ni los botones.
-    Tablero e Informe usan `components/AnalisisEquipo.jsx` y `lib/analisisEquipo.js`: cifras con %, "Qué hacer ahora" (recomendaciones
-    armadas con los datos), evolución por campaña, barras por área y la tabla por persona con filtros y búsqueda (el informe, sin filtros).
+    Tablero e Informe usan `components/AnalisisEquipo.jsx` y `lib/analisisEquipo.js`: la última campaña en grande (`Protagonista`: el %
+    que cuenta hasta su valor con `components/CifraQueCuenta.jsx` y `lib/contar.js`, salvo con movimiento reducido, la tendencia, tres cifras
+    chicas y el embudo de `embudoCampana`: lo recibieron, tocaron el enlace, cargaron datos y terminaron la explicación), "Qué hacer ahora" en
+    tarjetas con ícono y su botón (recomendaciones armadas con los datos; el refuerzo abre Campañas con `state.area`), evolución por
+    campaña, "Por área" como mapa de calor (`mapaDeCalor`: el % que tocó el enlace en cada área en las últimas cuatro campañas y en total,
+    con los niveles de `NIVELES_CALOR` y el rótulo "Reforzar") y la tabla por persona con filtros y búsqueda (el informe, sin filtros).
+    El informe empieza con una portada (`PortadaInforme` en `pages/PanelInforme.jsx`, `pages/Informe.css`, textos de `lib/informe.js`): la
+    organización, el período, cuántas campañas, el % de la última y dos cifras, que al imprimir ocupa sola la primera hoja.
     Campañas (`lib/armarCampana.js`, `pages/Campanas.css`) tiene dos pestañas: "Nueva campaña" y "Tus campañas". La nueva se arma de a
-    un paso por pantalla (`PASOS_CAMPANA`): canal, mensaje (tarjetas con vista previa, filtros por categoría arriba con `categoriasDePlantillas` y `filtrarPorCategoria`, y Cebo abajo), a quiénes (por área, al azar o de a
-    una) y revisar y crear (resumen con "Cambiar", cómo le llega y el nombre opcional). Arriba, la guía de pasos (círculos numerados unidos por una línea) solo deja saltar hasta el
-    primero que falta (`puedeIrAlPaso`). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Tu empresa (`pages/Empresa.css`) muestra el plan y los
-    datos de la empresa como resumen con "Editar", "Sumar personas" con pestañas y la lista con búsqueda y áreas. SafeLink abre
+    un paso por pantalla (`PASOS_CAMPANA`): canal (tarjetas dibujadas), mensaje (tarjetas con vista previa, filtros por categoría arriba con `categoriasDePlantillas` y `filtrarPorCategoria`, y Cebo abajo), a quiénes (por área, al azar o de a
+    una) y revisar y crear (resumen con "Cambiar" y el nombre opcional). Al lado de cada paso, "Así le llega" (`components/AsiLeLlega.jsx`, prefijo `all-`,
+    `lib/asiLeLlega.js`) muestra el mensaje como le llega a cada persona, en un celular (WhatsApp o SMS) o una bandeja (correo), y a quiénes
+    va, y cambia mientras elegís; si se llega con `state.area` (el refuerzo del tablero o del inicio), esa área ya viene elegida. Arriba, la guía de pasos (círculos numerados unidos por una línea) solo deja saltar hasta el
+    primero que falta (`puedeIrAlPaso`). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Tu empresa (`pages/Empresa.css`) muestra el plan como
+    lugares (`lib/lugaresPlan.js`: un punto por persona, o por grupo si el límite del plan pasa de 120, lleno si está ocupado y el margen del 10 % punteado), los
+    datos de la empresa como resumen con "Editar", "Sumar personas" con pestañas (la planilla de Excel o CSV se suelta en una zona grande) y la lista con
+    búsqueda, avatares y el tono de cada área. SafeLink abre
     directo el diseño propio de compu (`components/SafeLinkWeb.jsx`, también con `?app=safelink` o `?url=`): una franja a todo
     el ancho con brillo azul, "¿Qué te llegó?" y una barra tipo buscador (Enter revisa, Shift+Enter agrega una línea, se puede
     soltar un PDF; vacía y sin foco escribe sola ejemplos de lo que te puede llegar, `lib/ejemplosEscritos.js`, salvo con movimiento
@@ -179,7 +200,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
 - `supabase/` — `migrations/` (SQL) y `functions/` (edge functions en TypeScript/Deno).
 - Inicio de la app (`src/pages/Inicio.jsx`) no revisa nada: lo compartido desde WhatsApp (`/?compartido=…`) y el enlace
   copiado se mandan a SafeLink. Muestra solo lo de hoy: la estafa del momento (`estafasSemana.js` o `consejoDelDia.js`),
-  "¿Te pasó algo?" (`mePaso.js`), ¿Estafa o real?, lecciones (`lecciones.js`), tu equipo y las novedades de
+  "¿Te pasó algo?" (`mePaso.js`), ¿Estafa o real? (que guarda cada respuesta con `registrarRespuesta` de `entrenamiento.js`; el mismo juego está en
+  `/personas`, sin mandar nada), lecciones (`lecciones.js`), tu equipo y las novedades de
   `src/data/novedades.json` (para avisar mantenimientos o funciones nuevas, se agrega ahí). La lista "Tu cuenta, más
   segura" (`listaSeguridad.js`) y los logros (`logros.js`) están en el Perfil (`components/MiProgreso.jsx`, prefijo `prog-`).
 - Notificaciones (app 1.3 o más nueva): Firebase Cloud Messaging, proyecto `safeguard-3b268`
@@ -221,7 +243,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `npm run recorrido` (`scripts/recorrido/`, ver su README) y la cuenta de prueba `cuenta.demo@example.com`
   ("Ana Prueba"); si cambian esas pantallas hay que volver a grabarla.
 - `extension/` — extensión de Chrome (MV3) "SafeLink": sin resultado el ícono es el logo de SafeGuard; con resultado, un escudo del color con su símbolo
-  (dibujado en `background.js` con `iconoDe`, `trazosSimbolo` y `barrasLogo`). Avisa, no bloquea. `npm run extension:zip` arma
+  (dibujado en `background.js` con `iconoDe`, `trazosSimbolo` y `barrasLogo`). Avisa, no bloquea. La ventanita (`popup.html`, `popup.css`
+  y `popup.js`; versión 0.7.0 en `manifest.json`) se pinta arriba con el color del resultado: el símbolo, el sello y la frase grande de
+  `VENTANA` y la dirección (`ventanaDe` en `src/lib/extension.js`); abajo van los motivos, qué hacer sin repetir la frase y "Ver el
+  análisis completo". Sin resultado, el campo es azul (por defecto dice "SafeLink está mirando esta pestaña"). `npm run extension:zip` arma
   `public/safelink.zip`, que es lo que baja la portada.
   La sección "Extensión de Chrome" de `/personas` muestra `public/capturas/instalar-extension-{claro,oscuro}.mp4`, una
   animación de los pasos para instalarla en el modo de desarrollador (textos en `src/lib/instalarExtension.js`). Se arma
