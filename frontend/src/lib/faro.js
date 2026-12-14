@@ -219,8 +219,16 @@ export function pideResumen(pregunta) {
   if (p === 'se puede abrir') return 'abrir'
   if (p === 'que pasa si ya hice clic') return 'clic'
   if (p === 'dame un ejemplo') return 'ejemplo'
+  if (PIDE_DESTINO.test(p)) return 'destino'
+  if (PIDE_QUE_ERA.test(p)) return 'queEra'
   return ''
 }
+
+const VERBOS_DESTINO = 'lleva|llevaba|llevan|va|iba|manda|mandaba|abre|abria|redirige|redirigia|dirige|termina|terminaba'
+const PIDE_DESTINO = new RegExp(
+  String.raw`^(?:y )?(?:(?:a ?donde|adonde|a que (?:sitio|pagina|lugar|direccion)) (?:me |te |nos )?(?:${VERBOS_DESTINO})|(?:a ?donde|adonde) (?:me |te )?(?:${VERBOS_DESTINO}) (?:este|ese|el) (?:enlace|link)|(?:este|ese|el) (?:enlace|link) (?:a ?donde|adonde) (?:me |te )?(?:${VERBOS_DESTINO}))(?: (?:este|ese|el) (?:enlace|link))?$`,
+)
+const PIDE_QUE_ERA = /^(?:y )?(?:(?:que|cual) (?:es|era|seria) (?:(?:este|ese|el|la) (?:enlace|link|sitio|pagina|direccion)|esto|eso)|de que (?:es|era) (?:este|ese|el) (?:enlace|link|sitio))$/
 
 const FUERZA = { fuerte: 'fuerte', media: 'media', debil: 'débil' }
 const ORDEN = { fuerte: 0, media: 1, debil: 2 }
@@ -360,6 +368,32 @@ function textoClic(codigo, caso) {
   return `El nivel es ${nombre}. Si igual escribiste una clave porque el enlace te lo pasó otra persona, cambiala desde el sitio oficial.`
 }
 
+function direccionWeb(valor) {
+  return /^https?:\/\//i.test(String(valor ?? '')) ? String(valor) : ''
+}
+
+function textoDestino(codigo, caso) {
+  const nombre = nombreNivel(codigo, caso?.titulo)
+  const ctx = contextoDe(caso, nombre)
+  const lugar = direccionWeb(ctx.url) || ctx.dominio_registrable
+  if (!lugar) return `En este caso no hay una dirección web guardada para seguir. Quedó en ${nombre}.`
+  if (ctx.redireccion) return `Ese enlace abre ${lugar}, pero después te manda a ${ctx.redireccion.destino}. Quedó en ${nombre}.`
+  if (ctx.contenido_analizado) return `Ese enlace va a ${lugar} y no vimos que te mande a otro sitio. Quedó en ${nombre}.`
+  if (ctx.motivo_sin_contenido === MOTIVO_POR_DEFECTO) {
+    return `Ese enlace apunta a ${lugar}. Solo revisamos la dirección: no abrimos la página, así que no sabemos si después manda a otro lado. Quedó en ${nombre}.`
+  }
+  return `Ese enlace apunta a ${lugar}. No pudimos abrirlo para ver si después manda a otro lado, porque ${ctx.motivo_sin_contenido}. Quedó en ${nombre}.`
+}
+
+function textoQueEra(codigo, caso, motivos) {
+  const nombre = nombreNivel(codigo, caso?.titulo)
+  const dominio = String(caso?.dominio ?? '').trim()
+  if (!dominio || !direccionWeb(contextoDe(caso, nombre).url)) return textoSimple(codigo, caso, motivos)
+  const partes = senalesActivas(caso).slice(0, 2).map((senal) => decirSenal(senal, caso))
+  const medio = partes.length ? `Quedó así porque ${unir(partes)}.` : sinDesglose(motivos)
+  return `Era un enlace a ${dominio}, y quedó en ${nombre}. ${medio}`
+}
+
 function textoEjemplo(codigo, caso) {
   const nombre = nombreNivel(codigo, caso?.titulo)
   return `Un caso parecido es un aviso que usa el nombre de una tienda en un dominio recién creado y pide entrar. Este quedó en ${nombre} por lo que vimos en esta dirección.`
@@ -469,7 +503,11 @@ export function respuestaLocal(nivel, motivos, pregunta, modo = 'simple', caso =
           ? textoClic(codigo, caso)
           : pedido === 'ejemplo'
             ? textoEjemplo(codigo, caso)
-            : analizarCaso(codigo, caso, tono, motivos)
+            : pedido === 'destino'
+              ? textoDestino(codigo, caso)
+              : pedido === 'queEra'
+                ? textoQueEra(codigo, caso, motivos)
+                : analizarCaso(codigo, caso, tono, motivos)
   return limitarOraciones(crudo, tope.oraciones, tope.lineas)
 }
 
@@ -521,6 +559,8 @@ function virusTotalConsulta(caso) {
   if (!vt || !Number.isFinite(vt.maliciosos) || !Number.isFinite(vt.total)) return null
   return { maliciosos: Math.max(0, Math.round(vt.maliciosos)), total: Math.max(0, Math.round(vt.total)) }
 }
+
+const MOTIVO_POR_DEFECTO = 'no se revisó el contenido de la página'
 
 const MOTIVO_SIN_CONTENIDO = {
   no_resuelve: 'el dominio no existe o no apunta a un servidor',
@@ -574,7 +614,7 @@ export function contextoDe(caso, titulo) {
     motivo_sin_contenido: contenido
       ? null
       : (MOTIVO_SIN_CONTENIDO[caso?.falloAlSeguir] ??
-        (ficha.sinContenido ? 'no se pudo abrir el sitio' : 'no se revisó el contenido de la página')),
+        (ficha.sinContenido ? 'no se pudo abrir el sitio' : MOTIVO_POR_DEFECTO)),
   }
 }
 
