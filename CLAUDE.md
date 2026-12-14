@@ -89,7 +89,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   el sitio se ve la pantalla de arranque de `index.html` (`.sg-arranque` dentro de `#root`, solo con `SafeGuardApp` en el user agent):
   el degradado cian, azul y añil con las barras del logo. En Android, `drawable/arranque.xml` (fondo de la ventana), la vista
   `arranque` de `activity_main.xml` (se oculta en `onPageFinished` o si falla la carga), `windowSplashScreen*` en Android 12 o más
-  nuevo y los colores nativos nuevos de `res/values` están en el código, pero recién llegan a los celulares con el próximo APK.
+  nuevo y los colores nativos nuevos de `res/values` están en el código de la 1.8, pero recién llegan a los celulares cuando se publique.
 - **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): la página de cómo usar SafeLink a fondo, en secciones abiertas
   a todo el ancho (`pe-seccion`, alternando fondo). Hero con los botones de la app y la extensión, un celular dibujado (`components/Celular.jsx`) con un resultado rojo y, al
   lado, el buscador sin cuenta (`#revisar`); qué significa cada color (tres paneles llenos de color y la nota del gris); las estafas que
@@ -217,7 +217,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   Para publicar una versión: subir `versionCode`/`versionName` en `android/app/build.gradle.kts` y el número de
   `SafeGuardApp/N` en `MainActivity`, compilar, copiar el APK a `public/app/` y actualizar `version.json`.
   `firmaDesde` en `version.json` (hoy 4) hace que solo a quien tiene una versión anterior a la firma propia se le pida
-  desinstalar (`hayQueDesinstalar`). En el código la última es la 1.7 (`versionCode` 8, `SafeGuardApp/7`), que deja la sesión y los datos fuera de la copia de seguridad de Android, y `version.json` ya apunta a `safeguard-1.7.apk`.
+  desinstalar (`hayQueDesinstalar`). En el código la última es la 1.8 (`versionCode` 9, `SafeGuardApp/8`), con la pantalla de arranque nueva, y todavía no
+  está publicada: `version.json`, `APK_POR_DEFECTO` (`lib/apk.js`) y el `SafeGuardApp/7` de `scripts/recorrido/grabar.js` siguen en la 1.7
+  (`safeguard-1.7.apk`, la que deja la sesión y los datos fuera de la copia de seguridad de Android). Al publicarla se cambian los tres.
   Firma: desde la 1.4 todas las versiones se firman con la clave de publicación propia (alias `safeguard`, huella SHA-256
   `26:BE:D1:08:…:44:B0:63`). La clave no está en el repo: está en los secretos de GitHub `SG_FIRMA_BASE64` (el `.jks` en
   base64) y `SG_FIRMA_CLAVE`, y la guarda el equipo. `.github/workflows/android-apk.yml` compila el APK firmado
