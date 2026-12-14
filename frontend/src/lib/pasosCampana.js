@@ -1,12 +1,11 @@
 export const pasosCampana = [
   {
     titulo: 'Armás la campaña',
-    texto: 'Elegís la plantilla, el canal y a quiénes les llega.',
+    texto: 'Elegís el canal, el mensaje y a quiénes les llega.',
   },
   {
-    titulo: 'Repartís los enlaces',
-    texto:
-      'Te llegan por correo los enlaces de cada persona y los mandás por correo, WhatsApp o SMS.',
+    titulo: 'Sale el mensaje',
+    texto: 'Por correo le llega solo a cada persona. Para WhatsApp o SMS te mandamos los mensajes listos y los mandás vos.',
   },
   {
     titulo: 'Se registra qué pasó',

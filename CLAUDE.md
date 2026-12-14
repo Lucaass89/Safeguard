@@ -88,12 +88,19 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   cuidar a un familiar (banda invertida), y el cierre en banda azul para crear la cuenta. El botón de la app baja el archivo que dice
   `public/app/version.json` (`useApk`, `lib/apk.js`), así que no hay que tocar la página al publicar una versión.
 - **Empresas** (`/empresas`, `pages/Empresas.jsx`, `Empresas.css`): secciones abiertas a todo el ancho (`em-seccion`), con botones
-  `sg-boton-pg`. Hero de PhishGuard con un ejemplo del tablero (datos ficticios),
-  los pasos de una campaña (`pasosCampana.js`, con íconos unidos por una línea), los tramos al lado de la calculadora `ElegirPersonas`
-  (el botón lleva a `/adquirir?personas=…`), el video "Mirá cómo se usa" dentro de una notebook (`components/VideoPhishGuard.jsx` con `notebook`,
+  `sg-boton-pg`. Los dibujos están en `components/DibujosEmpresas.jsx` (prefijo `de-`) y sus datos ficticios en `lib/ejemploPhishguard.js`,
+  que copia el correo, las lecciones y las plantillas de las migraciones, el aviso de `phishguard-avisar-caida` y usa las etiquetas, áreas y
+  recomendaciones de `analisisEquipo.js` (la prueba falla si dejan de coincidir). Hero con la historia de una campaña superpuesta (el correo
+  trampa de Banco Aurora con el clic, la explicación y el tablero atrás, numerados del 1 al 4 con la leyenda a mano); "Una campaña, cuatro
+  pasos" (`pasosCampana.js`) con una mini pantalla por paso (armar, bandeja, registro y explicación) unidas por una línea; el video "Mirá cómo
+  se usa" dentro de una notebook (`components/VideoPhishGuard.jsx` con `notebook`,
   `public/capturas/phishguard-{claro,oscuro}.mp4`, capítulos en `lib/videoPhishguard.js` y segundos en `data/videoPhishguard.json`;
   se graba con `npm run video:phishguard`, ver `scripts/video-phishguard/README.md`, con datos inventados y sin tocar la base;
-  si cambian esas pantallas del panel hay que volver a grabarlo), lo que trae el panel (banda invertida), preguntas frecuentes y un cierre en banda cian con "Escribinos". Si cambian los precios o las
+  si cambian esas pantallas del panel hay que volver a grabarlo); "Qué tenés en el panel" como bento en banda invertida (tablero, aviso,
+  equipo, informe, mensajes listos y soporte, cada uno con un pedacito de pantalla); la banda de colegios e institutos con las dos plantillas
+  de colegio; los precios con `components/CalculadoraPrecio.jsx` (precio grande en vivo, "Pago único · sin suscripción", los tramos como
+  escalones y un deslizador cuyos cuartos son los tramos, hasta 2.000 personas, `lib/deslizadorPrecio.js`; el campo acepta hasta 10.000 y el
+  botón lleva a `/adquirir?personas=…`); preguntas frecuentes y un cierre en banda cian con "Escribinos". Si cambian los precios o las
   reglas del plan, revisar también los textos de esta página.
 - **Ingresar** (`/ingresar`, `pages/Ingresar.jsx`, `Ingresar.css`): a la izquierda qué da la cuenta en SafeLink y PhishGuard
   (se oculta en el celular) y a la derecha la tarjeta con Google, las pestañas y el formulario.
