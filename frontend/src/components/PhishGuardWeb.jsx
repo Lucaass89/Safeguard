@@ -1,4 +1,7 @@
 import { Link } from 'react-router'
+import { Embudo } from './AnalisisEquipo.jsx'
+import CifraQueCuenta from './CifraQueCuenta.jsx'
+import { nivelDeCalor } from '../lib/analisisEquipo.js'
 import {
   areasParaReforzar,
   fraseCampana,
@@ -40,34 +43,29 @@ function Anillo({ porcentaje, diferencia }) {
     <div className="pgw-anillo">
       <div className="pgw-anillo-circulo">
         <svg viewBox="0 0 42 42" aria-hidden="true">
+          <defs>
+            <linearGradient id="pgw-anillo-degradado" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" style={{ stopColor: 'var(--pgw-anillo-0, #2ad4ee)' }} />
+              <stop offset="1" style={{ stopColor: 'var(--sg-primario)' }} />
+            </linearGradient>
+          </defs>
           <circle cx="21" cy="21" r={radio} className="pgw-anillo-fondo" />
           <circle
             cx="21"
             cy="21"
             r={radio}
             className="pgw-anillo-valor"
-            strokeDasharray={`${(largo * porcentaje) / 100} ${largo}`}
+            style={{ '--lleno': (largo * porcentaje) / 100, '--largo': largo }}
           />
         </svg>
         <div className="pgw-anillo-centro">
-          <strong>{porcentaje} %</strong>
-          <span>tocó el enlace</span>
+          <strong>
+            <CifraQueCuenta valor={porcentaje} duracion={1100} /> %
+          </strong>
+          <span>tocó el enlace en la última campaña</span>
         </div>
       </div>
       {cambio ? <p className={`pgw-cambio pgw-cambio-${cambio.tono}`}>{cambio.texto}</p> : null}
-    </div>
-  )
-}
-
-function Barra({ etiqueta, valor, total, tono = 'acento' }) {
-  const ancho = total > 0 ? Math.round((valor / total) * 100) : 0
-  return (
-    <div className="pgw-fila">
-      <span>{etiqueta}</span>
-      <div className="pgw-barra" aria-hidden="true">
-        <i className={`pgw-barra-${tono}`} style={{ width: `${ancho}%` }} />
-      </div>
-      <strong>{valor}</strong>
     </div>
   )
 }
@@ -182,32 +180,26 @@ function PhishGuardWeb({ tablero, pendientes = [] }) {
                   «{ultima.nombre}» · {FECHA.format(new Date(ultima.fecha))} · {CANALES[ultima.canal] ?? ultima.canal}
                 </small>
               </div>
-              <div className="pgw-embudo">
-                <Barra etiqueta="Recibieron la simulación" valor={ultima.recibieron} total={ultima.recibieron} />
-                <Barra etiqueta="Tocaron el enlace" valor={ultima.clics} total={ultima.recibieron} />
-                <Barra etiqueta="Cargaron datos" valor={ultima.datos} total={ultima.recibieron} />
-                <Barra etiqueta="Hicieron la capacitación" valor={ultima.capacitacion} total={ultima.recibieron} tono="verde" />
-              </div>
+              <Embudo campana={ultima} />
             </section>
             <section className="pgw-tarjeta" aria-labelledby="pgw-areas">
               <div className="pgw-cabeza">
                 <h2 id="pgw-areas">Áreas para reforzar</h2>
-                <small>% que tocó el enlace</small>
+                <small>Tocaron el enlace, en todas las campañas</small>
               </div>
-              <ul className="pgw-areas">
+              <ul className="pgw-calor">
                 {areas.map((area) => (
-                  <li key={area.area}>
-                    <span className="pgw-area-nombre">
-                      {area.area}
-                      {area.reforzar ? <span className="pgw-reforzar">Reforzar</span> : null}
-                    </span>
-                    <span className="pgw-mini" aria-hidden="true">
-                      <i style={{ width: `${area.porcentaje}%` }} />
-                    </span>
+                  <li key={area.area} className={`pgw-calor-celda ae-calor-${nivelDeCalor(area.porcentaje)}`}>
+                    <span className="pgw-calor-area">{area.area}</span>
                     <strong>{area.porcentaje} %</strong>
+                    <small>
+                      {area.cayeron} de {area.personas}
+                    </small>
+                    {area.reforzar ? <span className="pgw-calor-reforzar">Reforzar</span> : null}
                   </li>
                 ))}
               </ul>
+              <p className="pgw-calor-nota">Más rojo, más gente tocó el enlace.</p>
             </section>
           </div>
         ) : null}
