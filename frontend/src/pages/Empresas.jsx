@@ -66,7 +66,7 @@ const BENTO = [
   {
     id: 'soporte',
     titulo: 'Soporte en español',
-    texto: 'Por WhatsApp y correo, para que no te trabes en ningún paso.',
+    texto: 'Por correo, con una guía para cada paso. Desde 101 personas, también por WhatsApp.',
     Dibujo: BentoSoporte,
   },
 ]
@@ -101,6 +101,10 @@ const preguntas = [
   [
     '¿Se renueva solo?',
     'No. Pagás el primer mes en un pago único con Mercado Pago, en pesos. No hay suscripción automática ni pago anual.',
+  ],
+  [
+    '¿Cómo es el soporte?',
+    'Por correo, con respuesta en 2 días hábiles y una guía escrita para cada paso: cargar el equipo, armar la campaña y leer el tablero. Si tu plan cubre más de 100 personas, también por WhatsApp, y armamos juntos la primera campaña.',
   ],
   [
     '¿Qué pasa si se suma alguien al equipo?',
@@ -285,7 +289,7 @@ function Empresas() {
           <Logo className="sg-banda-logo" />
           <div className="em-ancho em-cierre-centro">
             <h2 id="em-cierre-titulo">¿Tenés dudas antes de empezar?</h2>
-            <p>Contanos cuántas personas son y cómo se comunican, y te ayudamos a armar la primera campaña.</p>
+            <p>Contanos cuántas personas son y cómo se comunican, y te ayudamos a elegir el plan y a arrancar.</p>
             <div className="em-acciones">
               <Link className="sg-boton sg-boton-blanco" to={destino}>
                 Adquirir PhishGuard

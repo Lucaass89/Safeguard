@@ -33,7 +33,7 @@ export const MOTIVOS_CONTACTO = [
   {
     id: 'phishguard',
     titulo: 'Quiero PhishGuard para mi organización',
-    texto: 'Contanos cuántas personas son y por dónde se comunican, y te ayudamos a armar la primera campaña.',
+    texto: 'Contanos cuántas personas son y por dónde se comunican, y te ayudamos a elegir el plan y a arrancar.',
     mensaje: 'Hola, quiero saber más sobre PhishGuard para mi organización.',
     pagina: { ruta: '/empresas', texto: 'Ver PhishGuard' },
   },
