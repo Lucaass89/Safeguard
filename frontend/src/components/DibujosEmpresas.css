@@ -199,17 +199,21 @@ html[data-tema='oscuro'] .sg-invertida .de {
   min-width: 0;
 }
 
-.de-tablero {
-  z-index: 0;
+.de-tablero,
+.de-tarjeta-tablero {
   display: grid;
   gap: 12px;
-  align-self: start;
-  justify-self: end;
-  width: min(330px, 56%);
   padding: 18px 20px 20px;
   border-radius: var(--sg-radio-lg);
   background: var(--sg-brillo-sup), var(--sg-elevado);
   box-shadow: var(--de-sombra);
+}
+
+.de-tablero {
+  z-index: 0;
+  align-self: start;
+  justify-self: end;
+  width: min(330px, 56%);
 }
 
 .de-tablero-titulo {
@@ -218,7 +222,8 @@ html[data-tema='oscuro'] .sg-invertida .de {
   letter-spacing: -0.01em;
 }
 
-.de-tablero .de-tablero-anillo {
+.de-tablero .de-tablero-anillo,
+.de-tarjeta-tablero .de-tablero-anillo {
   padding-bottom: 14px;
   border-bottom: 1px solid var(--sg-divisor);
 }

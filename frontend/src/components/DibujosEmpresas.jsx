@@ -133,27 +133,43 @@ function CorreoTrampa({ conCursor = true }) {
   )
 }
 
-export function EscenaCampana() {
+function ContenidoTablero() {
   const resumen = resumenDeEjemplo()
+  return (
+    <>
+      <p className="de-firma">
+        <Logo className="de-logo" />
+        PhishGuard · Tablero
+      </p>
+      <p className="de-tablero-titulo">Campaña «{resumen.campana}»</p>
+      <div className="de-tablero-anillo">
+        <Anillo porcentaje={resumen.porcentaje} tamano={80} />
+        <div>
+          <strong>{resumen.porcentaje} %</strong>
+          <span>tocó el enlace</span>
+          <span className="de-mejora">{resumen.comparacion}</span>
+        </div>
+      </div>
+      <Areas />
+    </>
+  )
+}
+
+export function TarjetaTablero({ className = '' }) {
+  return (
+    <div className={['de', 'de-tarjeta-tablero', className].filter(Boolean).join(' ')} aria-hidden="true">
+      <ContenidoTablero />
+    </div>
+  )
+}
+
+export function EscenaCampana() {
   return (
     <figure className="de de-escena">
       <div className="de-escena-capas" aria-hidden="true">
         <div className="de-tablero">
           <span className="de-num">4</span>
-          <p className="de-firma">
-            <Logo className="de-logo" />
-            PhishGuard · Tablero
-          </p>
-          <p className="de-tablero-titulo">Campaña «{resumen.campana}»</p>
-          <div className="de-tablero-anillo">
-            <Anillo porcentaje={resumen.porcentaje} tamano={80} />
-            <div>
-              <strong>{resumen.porcentaje} %</strong>
-              <span>tocó el enlace</span>
-              <span className="de-mejora">{resumen.comparacion}</span>
-            </div>
-          </div>
-          <Areas />
+          <ContenidoTablero />
         </div>
         <div className="de-escena-correo">
           <span className="de-num">1</span>

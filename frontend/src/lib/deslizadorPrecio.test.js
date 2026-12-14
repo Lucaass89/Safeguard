@@ -2,7 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   avanceDelDeslizador,
+  cantidadDePersonas,
   deslizadorDePersonas,
+  detalleDelPrecio,
   escalonesDePrecio,
   marcasDelDeslizador,
   MAX_DESLIZADOR,
@@ -85,4 +87,18 @@ test('el precio se parte para mostrarlo en grande', () => {
   assert.deepEqual(partesDelPrecio(precioPhishguard('10')), { moneda: 'USD', cifra: '29,42', pesos: '$ 44.130', porPersona: '1,18' })
   assert.equal(partesDelPrecio(precioPhishguard('1000')).cifra, '650,00')
   assert.equal(partesDelPrecio(null), null)
+})
+
+test('cantidadDePersonas usa singular, plural y separador de miles', () => {
+  assert.equal(cantidadDePersonas(1), '1 persona')
+  assert.equal(cantidadDePersonas(25), '25 personas')
+  assert.equal(cantidadDePersonas(2000), '2.000 personas')
+})
+
+test('detalleDelPrecio explica la cuenta o el mínimo', () => {
+  assert.equal(detalleDelPrecio(precioPhishguard('25')), '25 personas × USD 1,18.')
+  assert.equal(detalleDelPrecio(precioPhishguard('1200')), '1.200 personas × USD 0,65.')
+  assert.equal(detalleDelPrecio(precioPhishguard('1')), 'Con 1 persona se cobra el mínimo de USD 29,42 por mes.')
+  assert.equal(detalleDelPrecio(precioPhishguard('7')), 'Con 7 personas se cobra el mínimo de USD 29,42 por mes.')
+  assert.equal(detalleDelPrecio(null), '')
 })

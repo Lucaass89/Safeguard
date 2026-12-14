@@ -1,4 +1,4 @@
-import { formatoPesos, formatoTarifa, leerPersonas, MIN_PERSONAS, TRAMOS } from './precioPhishguard.js'
+import { formatoPesos, formatoTarifa, formatoUsd, leerPersonas, MIN_PERSONAS, MINIMO_USD, TRAMOS } from './precioPhishguard.js'
 
 export const TOPE_DESLIZADOR = 2000
 export const PASOS_POR_TRAMO = 100
@@ -65,4 +65,17 @@ export function partesDelPrecio(precio) {
     pesos: formatoPesos(precio.totalPesos),
     porPersona: formatoTarifa(precio.tramo.centavos),
   }
+}
+
+export function cantidadDePersonas(personas) {
+  const numero = Number(personas) || 0
+  return `${numero.toLocaleString('es-AR')} ${numero === 1 ? 'persona' : 'personas'}`
+}
+
+export function detalleDelPrecio(precio) {
+  if (!precio) return ''
+  if (precio.aplicaMinimo) {
+    return `Con ${cantidadDePersonas(precio.personas)} se cobra el mínimo de ${formatoUsd(MINIMO_USD)} por mes.`
+  }
+  return `${cantidadDePersonas(precio.personas)} × USD ${formatoTarifa(precio.tramo.centavos)}.`
 }

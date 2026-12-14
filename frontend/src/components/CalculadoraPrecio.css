@@ -375,3 +375,15 @@ html[data-tema='claro'] .calc-deslizador::-moz-range-thumb {
     white-space: normal;
   }
 }
+
+html[data-tema] .calc.calc-suelto {
+  display: block;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.calc-suelto .calc-elegir {
+  padding: 0;
+}
