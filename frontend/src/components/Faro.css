@@ -1,26 +1,44 @@
 .faro-abrir {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
+  gap: 10px;
+  min-height: 48px;
   margin-left: auto;
-  padding: 4px 14px 4px 6px;
-  border: 1px solid color-mix(in srgb, var(--sg-teal) 62%, var(--sg-line));
+  padding: 4px 18px 4px 4px;
+  border: 0;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--sg-teal) 14%, var(--sg-surface));
-  color: var(--sg-text);
+  background: color-mix(in srgb, var(--sg-phishguard, #06b6d4) 14%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-phishguard, #06b6d4) 34%, transparent) inset;
+  color: var(--sg-tinta, var(--sg-text));
   font: inherit;
-  font-weight: 600;
+  font-weight: 650;
   cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
 }
 
 .faro-abrir:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--sg-teal) 24%, var(--sg-surface));
+  background: color-mix(in srgb, var(--sg-phishguard, #06b6d4) 24%, transparent);
 }
 
-.faro-abrir .faro-robot {
-  width: 42px;
-  height: 52px;
+.faro-abrir:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.faro-avatar {
+  display: grid;
+  place-items: end center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #0b192e, #152d50);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sg-phishguard, #06b6d4) 40%, transparent);
+}
+
+.faro-avatar .faro-personaje {
+  width: 34px;
+  height: 46px;
+  margin-bottom: -4px;
 }
 
 .faro {
@@ -52,9 +70,10 @@
 }
 
 .faro-panel .faro-robot {
-  width: 76px;
-  height: 94px;
+  width: 96px;
+  height: 120px;
   flex: 0 0 auto;
+  margin-left: -8px;
 }
 
 .faro-dialogo {
@@ -220,24 +239,6 @@
   .faro-cuerpo {
     flex-direction: row;
     align-items: flex-start;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .faro-pensando .faro-visor {
-    animation: faro-parpadeo 0.9s steps(1, end) infinite;
-  }
-}
-
-@keyframes faro-parpadeo {
-  0%,
-  45% {
-    opacity: 1;
-  }
-
-  50%,
-  100% {
-    opacity: 0.2;
   }
 }
 

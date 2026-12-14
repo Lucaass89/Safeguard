@@ -1,12 +1,15 @@
-import { useRef, useState } from 'react'
+import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import ChipEstado from './ChipEstado.jsx'
+import FaroPersonaje from './FaroPersonaje.jsx'
 import MisReportes from './MisReportes.jsx'
 import { agruparActividad, detalleDe } from '../lib/agruparActividad.js'
+import { ejemploEnMomento } from '../lib/ejemplosEscritos.js'
 import { guardarAnalisis } from '../lib/enriquecer.js'
-import { buscarEnRevisados, conteoPorNivel, FILTROS_HISTORIAL, horaDe, motivoCorto, partesDeTotales } from '../lib/revisados.js'
+import { buscarEnRevisados, conteoPorNivel, FILTROS_HISTORIAL, horaDe, motivoCorto, partesDeTotales, tramosDelAnillo } from '../lib/revisados.js'
 import { CANAL_DE, casoDeRevisado, ENTRADA_DE, resumenDe, revisarTipo } from '../lib/revisarSafeLink.js'
-import { agruparPorDia, enlaceTraido, filtrarPorNivel, NOMBRE_TIPO, textoProtegido, tipoDeEntrada } from '../lib/safelinkApp.js'
+import { agruparPorDia, enlaceTraido, filtrarPorNivel, NOMBRE_TIPO, tipoDeEntrada, titularActividad } from '../lib/safelinkApp.js'
 import { borrarAnalisis, useAnalisisPropios, useTotalesPropios } from '../lib/useAnalisisPropios.js'
 import { useSesion } from '../lib/useSesion.js'
 import { PantallaResultado, Pasos } from '../pages/SafeLink.jsx'
@@ -79,11 +82,31 @@ function crecer(campo) {
   campo.style.height = `${Math.min(campo.scrollHeight, 220)}px`
 }
 
+function EjemploEscrito() {
+  const [quieto] = useState(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches))
+  const [transcurrido, setTranscurrido] = useState(0)
+
+  useEffect(() => {
+    if (quieto) return undefined
+    const inicio = performance.now()
+    const reloj = window.setInterval(() => setTranscurrido(performance.now() - inicio), 50)
+    return () => window.clearInterval(reloj)
+  }, [quieto])
+
+  if (quieto) return null
+  return (
+    <span className="slw-ejemplo" aria-hidden="true">
+      Pegá <span className="slw-ejemplo-texto">{ejemploEnMomento(transcurrido).texto}</span>
+    </span>
+  )
+}
+
 function Buscador({ revision }) {
   const archivoRef = useRef(null)
   const campoRef = useRef(null)
   const [entrada, setEntrada] = useState(() => enlaceTraido(window.location.search))
   const [arrastrando, setArrastrando] = useState(false)
+  const [enfocado, setEnfocado] = useState(false)
   const { ejecutar, revisando, aviso, setAviso } = revision
   const detectado = tipoDeEntrada(entrada)
 
@@ -155,11 +178,14 @@ function Buscador({ revision }) {
                 revisarTexto(entrada)
               }
             }}
+            onFocus={() => setEnfocado(true)}
+            onBlur={() => setEnfocado(false)}
             placeholder="Pegá un enlace, un mensaje o un correo…"
             autoComplete="off"
             spellCheck="false"
             disabled={Boolean(revisando)}
           />
+          {!entrada && !enfocado && !revisando ? <EjemploEscrito /> : null}
           <button type="submit" className="slw-boton" disabled={Boolean(revisando)}>
             {revisando ? 'Revisando…' : 'Revisar'}
           </button>
@@ -209,32 +235,47 @@ function Buscador({ revision }) {
 
 function Actividad({ totales }) {
   const partes = partesDeTotales(totales)
-  const frase = textoProtegido(totales)
+  const tramos = tramosDelAnillo(partes)
   return (
     <section className="slw-actividad" aria-labelledby="slw-actividad-titulo">
       <h2 id="slw-actividad-titulo">Tu actividad</h2>
       {totales.cargando ? (
         <p className="slw-nota">Contando tus revisiones…</p>
       ) : partes.length === 0 ? (
-        <p className="slw-nota">Todavía no revisaste nada.</p>
+        <p className="slw-nota">Acá vas a ver cuántas cosas revisaste y de qué color dieron.</p>
       ) : (
         <>
-          <p className="slw-total">
-            <strong className="sg-cifra">{totales.total}</strong>
-            <span>{totales.total === 1 ? 'revisión' : 'revisiones'} en total</span>
-          </p>
-          <ul className="slw-contadores">
+          <div className="slw-anillo">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle className="slw-anillo-pista" cx="60" cy="60" r="50" pathLength="100" />
+              {tramos.map((tramo) => (
+                <circle
+                  key={tramo.id}
+                  className={`slw-anillo-tramo slw-nivel-${tramo.id}`}
+                  cx="60"
+                  cy="60"
+                  r="50"
+                  pathLength="100"
+                  strokeDasharray={`${tramo.largo} ${100 - tramo.largo}`}
+                  strokeDashoffset={-tramo.desde}
+                />
+              ))}
+            </svg>
+            <p className="slw-anillo-centro">
+              <strong className="sg-cifra-grande">{totales.total}</strong>
+              <span>{totales.total === 1 ? 'revisión' : 'revisiones'}</span>
+            </p>
+          </div>
+          <p className="slw-titular">{titularActividad(totales)}</p>
+          <ul className="slw-leyenda">
             {partes.map((parte) => (
-              <li key={parte.id} className={`slw-contador slw-nivel-${parte.id}`}>
-                <span className="slw-contador-nombre">{parte.etiqueta}</span>
-                <span className="slw-contador-barra" aria-hidden="true">
-                  <span style={{ width: `${Math.max(4, parte.porcentaje)}%` }} />
-                </span>
+              <li key={parte.id} className={`slw-nivel-${parte.id}`}>
+                <span className="slw-leyenda-punto" aria-hidden="true" />
+                <span>{parte.etiqueta}</span>
                 <strong className="sg-cifra">{parte.cantidad}</strong>
               </li>
             ))}
           </ul>
-          {frase ? <p className="slw-frase">{frase}</p> : null}
         </>
       )}
     </section>
@@ -257,7 +298,13 @@ function Ultimos({ items, cargando, onAbrir }) {
       {cargando ? (
         <p className="slw-nota">Buscando tus revisiones…</p>
       ) : items.length === 0 ? (
-        <p className="slw-nota">Cuando revises algo, aparece acá.</p>
+        <div className="slw-vacio">
+          <FaroPersonaje className="slw-vacio-faro" />
+          <div>
+            <p className="slw-vacio-titulo">Todavía no revisaste nada.</p>
+            <p className="slw-nota">Pegá arriba lo que te llegó. Cuando revises algo, aparece acá y te lo guardo.</p>
+          </div>
+        </div>
       ) : (
         <div className="slw-tabla-lista">
           <div className="slw-fila slw-fila-cabeza" aria-hidden="true">
@@ -305,7 +352,10 @@ export function InicioSafeLinkWeb({ pie = null }) {
     <div className="slw-inicio">
       <section className="slw-hero" aria-labelledby="slw-titulo">
         <div className="slw-hero-adentro">
-          <p className="slw-eti">SafeLink</p>
+          <p className="slw-eti sg-chip">
+            <ShieldCheck weight="duotone" aria-hidden="true" />
+            SafeLink
+          </p>
           <h1 id="slw-titulo">¿Qué te llegó?</h1>
           <p className="slw-sub">Pegá un enlace, un WhatsApp o un correo. Te decimos si es seguro antes de que lo abras.</p>
           <Buscador revision={revision} />
@@ -313,7 +363,7 @@ export function InicioSafeLinkWeb({ pie = null }) {
       </section>
       {revision.resultado ? (
         <div className="slw-resultado">
-          <PantallaResultado resultado={revision.resultado} onCerrar={() => revision.setResultado(null)} />
+          <PantallaResultado web resultado={revision.resultado} onCerrar={() => revision.setResultado(null)} />
         </div>
       ) : (
         <div className="slw-cuerpo">
@@ -378,7 +428,10 @@ export function HistorialWeb() {
           <Link className="slw-volver" to="/panel?app=safelink">
             ← Volver a SafeLink
           </Link>
-          <p className="slw-eti">SafeLink · Historial</p>
+          <p className="slw-eti sg-chip">
+            <ShieldCheck weight="duotone" aria-hidden="true" />
+            SafeLink · Historial
+          </p>
           <h1 id="slh-titulo">Lo que revisaste</h1>
           <p className="slw-sub">
             Todo lo que revisaste en la web y en la app. Tocá una fila para ver por qué dio ese color y preguntarle a Faro.
@@ -405,7 +458,7 @@ export function HistorialWeb() {
           {revision.revisando ? (
             <Pasos tipo={revision.revisando} />
           ) : (
-            <PantallaResultado resultado={revision.resultado} onCerrar={() => revision.setResultado(null)} />
+            <PantallaResultado web resultado={revision.resultado} onCerrar={() => revision.setResultado(null)} />
           )}
         </div>
       ) : (
@@ -433,16 +486,22 @@ export function HistorialWeb() {
             <p className="slw-nota">No se pudieron leer tus revisiones. Probá de nuevo en un rato.</p>
           ) : agrupados.length === 0 ? (
             <section className="slh-vacio">
-              <h2>Todavía no revisaste nada</h2>
-              <p>Cuando revises un enlace, un mensaje, un correo o un PDF, va a aparecer acá.</p>
-              <Link className="slh-boton" to="/panel?app=safelink">
-                Revisar algo
-              </Link>
+              <FaroPersonaje className="slh-vacio-faro" />
+              <div>
+                <h2>Todavía no revisaste nada</h2>
+                <p>Cuando revises un enlace, un mensaje, un correo o un PDF, va a aparecer acá, ordenado por día.</p>
+                <Link className="slh-boton" to="/panel?app=safelink">
+                  Revisar algo
+                </Link>
+              </div>
             </section>
           ) : visibles.length === 0 ? (
-            <section className="slh-vacio">
-              <h2>No hay nada con ese filtro</h2>
-              <p>Probá con otro color o con otra palabra.</p>
+            <section className="slh-vacio slh-vacio-chico">
+              <FaroPersonaje className="slh-vacio-faro" />
+              <div>
+                <h2>No hay nada con ese filtro</h2>
+                <p>Probá con otro color o con otra palabra.</p>
+              </div>
             </section>
           ) : (
             dias.map((dia) => (

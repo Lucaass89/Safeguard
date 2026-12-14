@@ -11,44 +11,6 @@
   color: #f87171;
 }
 
-.sim-leccion {
-  max-width: 600px;
-  margin: 4rem auto;
-  padding: 2.5rem;
-  min-height: 0;
-  background: #10233f;
-  color: #f1f5f9;
-  border: 1px solid #1c3457;
-  border-radius: 16px;
-  box-shadow: 0 10px 25px -5px rgb(0 0 0 / 50%);
-  text-align: center;
-}
-
-.sim-leccion .sim-marca {
-  display: inline-block;
-  margin-bottom: 1.5rem;
-  padding: 0.35rem 0.85rem;
-  border: 1px solid rgb(245 158 11 / 30%);
-  border-radius: 999px;
-  background: rgb(245 158 11 / 15%);
-  color: #fbbf24;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.sim-leccion h1 {
-  font-size: 1.6rem;
-  margin-bottom: 1rem;
-}
-
-.sim-leccion p {
-  color: #94a3b8;
-}
-
-.sim-leccion .sim-nota {
-  color: #94a3b8;
-}
-
 .sim-boton {
   min-height: 44px;
   padding: 0 18px;
@@ -409,10 +371,6 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-}
-
-html[data-tema='claro'] .sim-leccion {
-  border: 1px solid #475569;
 }
 
 html[data-tema='claro'] .sim-boton {

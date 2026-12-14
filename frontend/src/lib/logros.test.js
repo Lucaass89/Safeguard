@@ -14,6 +14,15 @@ describe('logros', () => {
     assert.equal(resumenLogros(logros), '6 de 6 logros')
   })
 
+  test('en la web solo los que se pueden ganar ahí', () => {
+    const logros = calcularLogros({ peligrosos: 1, total: 12, mejorRacha: 5, listaCompleta: true, lecciones: 3 }, { enWeb: true })
+    assert.deepEqual(
+      logros.map((l) => l.id),
+      ['primera', 'freno', 'diez', 'lista'],
+    )
+    assert.equal(resumenLogros(logros), '4 de 4 logros')
+  })
+
   test('los umbrales', () => {
     const por = (estado) => Object.fromEntries(calcularLogros(estado).map((l) => [l.id, l.logrado]))
     assert.equal(por({ total: 9 }).diez, false)

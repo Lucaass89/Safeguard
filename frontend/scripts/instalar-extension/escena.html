@@ -3,42 +3,42 @@
 <head>
 <meta charset="utf-8">
 <title>Instalar SafeLink</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
   :root {
-    --fondo: #e9dfcf;
-    --ventana: #f6efe4;
-    --barra: #ece2d3;
-    --campo: #fbf7f0;
-    --linea: #d8c9b3;
-    --tinta: #3a2a1c;
-    --suave: #6e5843;
-    --acento: #b8895f;
-    --acento-hondo: #a07450;
-    --acento-suave: #ead9c2;
+    --fondo: #f1f5f9;
+    --ventana: #f8fafc;
+    --barra: #e2e8f0;
+    --campo: #ffffff;
+    --linea: #e2e8f0;
+    --tinta: #0f172a;
+    --suave: #475569;
+    --acento: #1d4ed8;
+    --acento-hondo: #1e40af;
+    --acento-suave: #dbeafe;
     --boton-texto: #ffffff;
-    --sombra: 0 30px 60px -30px rgb(58 42 28 / 45%);
-    --rotulo: #3a2a1c;
-    --rotulo-texto: #fbf5ec;
-    --rotulo-suave: #ead9c3;
+    --sombra: 0 30px 60px -30px rgb(15 23 42 / 30%);
+    --rotulo: #0f172a;
+    --rotulo-texto: #f8fafc;
+    --rotulo-suave: #cbd5e1;
   }
 
   :root[data-tema='oscuro'] {
-    --fondo: #070d1a;
-    --ventana: #0d1830;
-    --barra: #0a1428;
-    --campo: #081022;
-    --linea: #1e2f52;
-    --tinta: #e6edf7;
+    --fondo: #071120;
+    --ventana: #0b192e;
+    --barra: #10233f;
+    --campo: #071120;
+    --linea: rgb(56 189 248 / 12%);
+    --tinta: #f1f5f9;
     --suave: #94a3b8;
-    --acento: #3b82f6;
-    --acento-hondo: #8eb4ff;
-    --acento-suave: #13254a;
+    --acento: #2563eb;
+    --acento-hondo: #60a5fa;
+    --acento-suave: #152d50;
     --boton-texto: #ffffff;
     --sombra: 0 30px 60px -30px rgb(0 0 0 / 70%);
-    --rotulo: #13254a;
-    --rotulo-texto: #e6edf7;
-    --rotulo-suave: #c3d3f0;
+    --rotulo: #10233f;
+    --rotulo-texto: #f1f5f9;
+    --rotulo-suave: #94a3b8;
   }
 
   * { box-sizing: border-box; }
@@ -50,7 +50,7 @@
     overflow: hidden;
     background: var(--fondo);
     color: var(--tinta);
-    font-family: Archivo, 'Segoe UI', Roboto, system-ui, sans-serif;
+    font-family: Inter, 'Segoe UI', Roboto, system-ui, sans-serif;
   }
 
   .oculto { display: none !important; }
@@ -144,7 +144,7 @@
     padding: 0 64px;
   }
 
-  .web h1 { margin: 0; font-size: 46px; line-height: 1.08; letter-spacing: -0.02em; }
+  .web h1 { margin: 0; font-size: 46px; font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; }
   .web p { margin: 18px 0 0; color: var(--suave); font-size: 19px; line-height: 1.5; }
 
   .boton {
@@ -157,16 +157,17 @@
     border-radius: 10px;
     background: var(--acento);
     color: var(--boton-texto);
-    font: 700 17px Archivo, system-ui, sans-serif;
+    font: 600 17px Inter, system-ui, sans-serif;
   }
 
   .presionado-boton { filter: brightness(0.9); transform: scale(0.97); }
 
   .web-tarjeta {
     padding: 28px;
-    border: 1px solid var(--linea);
+    border: 0;
     border-radius: 16px;
     background: var(--campo);
+    box-shadow: 0 4px 20px -2px rgb(15 23 42 / 8%);
   }
 
   .web-tarjeta strong { display: block; font-size: 20px; }
@@ -304,7 +305,7 @@
     border-radius: 8px;
     background: var(--campo);
     color: var(--acento-hondo);
-    font: 700 15px Archivo, system-ui, sans-serif;
+    font: 700 15px Inter, system-ui, sans-serif;
   }
 
   .ext-boton.presionado { background: var(--acento-suave); }
@@ -471,15 +472,15 @@
   <div class="contenido">
     <section class="web" id="vista-web">
       <div>
-        <h1>Antes del clic, un color y el motivo.</h1>
-        <p>SafeLink revisa la página que abrís y te muestra un color en la barra.</p>
+        <h1>Que SafeLink te avise solo.</h1>
+        <p>Revisa la página que estás viendo y pone un color en el ícono de la barra. No bloquea nada.</p>
         <span class="boton" id="boton-descargar">Descargar la extensión</span>
       </div>
       <div class="web-tarjeta">
         <strong>Cómo te avisa</strong>
-        <div class="web-luz"><i style="background:#13795b"></i>Verde: no vimos nada raro</div>
-        <div class="web-luz"><i style="background:#c4922e"></i>Amarillo: mirá bien</div>
-        <div class="web-luz"><i style="background:#b42318"></i>Rojo: no la abras</div>
+        <div class="web-luz"><i style="background:#10b981"></i>Verde: no vimos nada raro</div>
+        <div class="web-luz"><i style="background:#f59e0b"></i>Amarillo: mirá bien</div>
+        <div class="web-luz"><i style="background:#ef4444"></i>Rojo: no la abras</div>
       </div>
     </section>
 

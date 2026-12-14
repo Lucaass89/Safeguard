@@ -11,6 +11,7 @@ import {
   pasosRevision,
   textoProtegido,
   tipoDeEntrada,
+  titularActividad,
   tituloDelDia,
 } from './safelinkApp.js'
 
@@ -138,5 +139,18 @@ describe('enlaceTraido', () => {
     assert.equal(enlaceTraido('?url=javascript%3Aalert(1)'), '')
     assert.equal(enlaceTraido('?url=hola%20mundo'), '')
     assert.equal(enlaceTraido(''), '')
+  })
+})
+
+describe('el titular de tu actividad', () => {
+  test('cuenta los engaños frenados en grande', () => {
+    assert.equal(titularActividad({ total: 12, peligrosos: 2 }), 'Frenaste 2 engaños')
+    assert.equal(titularActividad({ total: 3, peligrosos: 1 }), 'Frenaste 1 engaño')
+  })
+
+  test('sin peligrosos lo dice, y sin revisiones no dice nada', () => {
+    assert.equal(titularActividad({ total: 5, peligrosos: 0 }), 'Ningún engaño a la vista')
+    assert.equal(titularActividad({ total: 0, peligrosos: 0 }), '')
+    assert.equal(titularActividad(), '')
   })
 })

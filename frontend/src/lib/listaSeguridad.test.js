@@ -27,6 +27,15 @@ describe('lista de seguridad', () => {
     assert.equal(estadoLista(['portapapeles']).listas, 1)
   })
 
+  test('en la web no cuenta lo que solo existe en la app', () => {
+    const estado = estadoLista(['whatsapp', 'portapapeles'], { enWeb: true })
+    assert.equal(estado.total, TAREAS.length - 1)
+    assert.equal(estado.listas, 1)
+    assert.equal(estado.tareas.some((t) => t.id === 'portapapeles'), false)
+    const todas = TAREAS.filter((t) => !t.soloApp).map((t) => t.id)
+    assert.equal(estadoLista(todas, { enWeb: true }).completa, true)
+  })
+
   test('completa con todo', () => {
     assert.equal(estadoLista(TAREAS.map((t) => t.id)).completa, true)
   })

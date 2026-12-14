@@ -17,7 +17,7 @@
 .fn h2,
 .fn h3 {
   color: var(--fn-texto);
-  font-family: var(--sg-sans);
+  font-family: var(--sg-titulos);
   letter-spacing: -0.02em;
 }
 
@@ -128,8 +128,8 @@
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  padding: 0 20px;
-  border-radius: 8px;
+  padding: 0 22px;
+  border-radius: var(--sg-radio-boton);
   font-weight: 700;
   white-space: nowrap;
   transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;

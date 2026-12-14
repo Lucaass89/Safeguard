@@ -1,0 +1,156 @@
+.cel {
+  --cel-ancho: 280px;
+  --cel-pantalla: #071120;
+  --cel-tinta: #f1f5f9;
+  --cel-suave: #94a3b8;
+  --cel-superficie: #10233f;
+  position: relative;
+  width: var(--cel-ancho);
+  aspect-ratio: 9 / 19.3;
+  padding: 9px;
+  border-radius: 46px;
+  background: linear-gradient(150deg, #475569, #0b1220 34%, #020617);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 10%),
+    0 50px 90px -40px rgb(2 6 23 / 85%),
+    0 24px 60px -30px rgb(37 99 235 / 40%);
+  user-select: none;
+}
+
+html[data-tema='claro'] .cel {
+  --cel-pantalla: #f8fafc;
+  --cel-tinta: #0f172a;
+  --cel-suave: #475569;
+  --cel-superficie: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 10%),
+    0 50px 90px -42px rgb(15 23 42 / 55%),
+    0 24px 60px -34px rgb(29 78 216 / 35%);
+}
+
+.cel-pantalla {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 37px;
+  background: var(--cel-pantalla);
+  color: var(--cel-tinta);
+  font-family: var(--sg-sans);
+  line-height: 1.4;
+}
+
+.cel-estado {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  padding: 2px 22px 0 28px;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.cel-isla {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 84px;
+  height: 24px;
+  border-radius: 999px;
+  background: #020617;
+  translate: -50% 0;
+}
+
+.cel-iconos {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cel-senal {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 10px;
+}
+
+.cel-senal i {
+  width: 3px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.cel-senal i:nth-child(1) {
+  height: 4px;
+}
+
+.cel-senal i:nth-child(2) {
+  height: 6px;
+}
+
+.cel-senal i:nth-child(3) {
+  height: 8px;
+}
+
+.cel-senal i:nth-child(4) {
+  height: 10px;
+}
+
+.cel-bateria {
+  position: relative;
+  width: 22px;
+  height: 11px;
+  border: 1.5px solid currentColor;
+  border-radius: 3.5px;
+  opacity: 0.9;
+}
+
+.cel-bateria::before {
+  content: '';
+  position: absolute;
+  inset: 1.5px 6px 1.5px 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.cel-bateria::after {
+  content: '';
+  position: absolute;
+  top: 2.5px;
+  right: -4px;
+  width: 2px;
+  height: 4px;
+  border-radius: 0 1px 1px 0;
+  background: currentColor;
+}
+
+.cel-chico {
+  padding: 6px;
+  border-radius: 32px;
+}
+
+.cel-chico .cel-pantalla {
+  border-radius: 26px;
+}
+
+.cel-chico .cel-estado {
+  height: 26px;
+  padding: 1px 14px 0 19px;
+  font-size: 9.5px;
+}
+
+.cel-chico .cel-isla {
+  top: 7px;
+  width: 50px;
+  height: 15px;
+}
+
+.cel-chico .cel-iconos {
+  gap: 4px;
+  scale: 0.75;
+  transform-origin: right center;
+}

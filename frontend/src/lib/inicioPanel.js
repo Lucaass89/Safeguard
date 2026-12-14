@@ -107,5 +107,6 @@ export function pendientesPhishguard(tablero, plan = null, ahora = Date.now()) {
 
   const delPlan = pendienteDelPlan(plan)
   if (delPlan) lista.push(delPlan)
-  return lista.slice(0, MAX_PENDIENTES)
+  const urgencia = (item) => (item.tono === 'urgente' ? 0 : 1)
+  return lista.sort((a, b) => urgencia(a) - urgencia(b)).slice(0, MAX_PENDIENTES)
 }

@@ -1,0 +1,85 @@
+.faro-personaje {
+  display: block;
+  flex: none;
+  width: 96px;
+  height: 120px;
+  overflow: visible;
+}
+
+.faro-personaje-haz,
+.faro-personaje-ojos,
+.faro-personaje-lampara {
+  transform-box: fill-box;
+}
+
+.faro-personaje-haz {
+  transform-origin: 0% 50%;
+}
+
+.faro-personaje-ojos {
+  transform-origin: 50% 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faro-personaje-ojos {
+    animation: faro-personaje-parpadeo 6s ease-in-out infinite;
+  }
+
+  .faro-personaje-haz {
+    animation: faro-personaje-respira 5s ease-in-out infinite;
+  }
+
+  .faro-personaje-pensando .faro-personaje-haz {
+    animation: faro-personaje-barre 1.6s ease-in-out infinite;
+  }
+
+  .faro-personaje-pensando .faro-personaje-lampara {
+    animation: faro-personaje-titila 0.8s steps(1, end) infinite;
+  }
+}
+
+@keyframes faro-personaje-parpadeo {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  97% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes faro-personaje-respira {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes faro-personaje-barre {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+
+  50% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes faro-personaje-titila {
+  0%,
+  45% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0.35;
+  }
+}

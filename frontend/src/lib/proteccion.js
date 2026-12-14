@@ -26,3 +26,9 @@ export function nivelProteccion(estado) {
     porcentaje >= 90 ? 'Tu cuenta está muy bien protegida' : porcentaje >= 60 ? 'Vas bien, se puede mejorar' : 'A tu cuenta le falta protección'
   return { porcentaje, proximo, frase, pasos: aplican.map((paso) => ({ ...paso, avance: avanceDe(paso, estado) })) }
 }
+
+export function tonoProteccion(porcentaje) {
+  if (porcentaje >= 90) return 'verde'
+  if (porcentaje >= 60) return 'amarillo'
+  return 'rojo'
+}
