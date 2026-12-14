@@ -13,6 +13,10 @@
       "destination": "/contacto/index.html"
     },
     {
+      "source": "/guia",
+      "destination": "/guia/index.html"
+    },
+    {
       "source": "/terminos",
       "destination": "/terminos/index.html"
     },

@@ -1,6 +1,6 @@
 # Revisión legal pendiente
 
-Estado al 29/11/2026: **pendiente**. Ningún abogado revisó todavía los Términos (`/terminos`), la Privacidad
+Estado al 14/12/2026: **pendiente**. Ningún abogado revisó todavía los Términos (`/terminos`), la Privacidad
 (`/privacidad`) ni el convenio de piloto (`frontend/public/convenio-piloto-safeguard.pdf`). La revisión es
 requisito antes de cobrar a una organización. Esta lista no es asesoramiento legal: junta lo que hace el producto
 para que quien revise sepa qué mirar.
@@ -45,9 +45,15 @@ Eso no reemplaza la revisión: el abogado tiene que confirmar si está bien reda
    - ¿Alcanza con que la organización avise "por un medio interno" que hace simulaciones?
    - ¿Hace falta un consentimiento de cada persona, o una cláusula en el reglamento interno?
    - ¿Qué límites marca la Ley de Contrato de Trabajo para estos controles?
-3. **Uso de marcas en las plantillas.** Las plantillas muestran ARCA, bancos, Mercado Libre, OCA y Correo Argentino.
-   - ¿El aviso de ejercicio y no usar sus dominios alcanzan?
-   - ¿Conviene cambiar a marcas genéricas?
+3. **Uso de marcas en las plantillas.** Desde el 29/11/2026 las plantillas usan marcas ficticias o genéricas (Banco
+   Ceibo, Agencia de Recaudación, Rutamax, Vitrina), y Cebo también inventa las marcas.
+   - ¿Alcanza con eso y con la cláusula 5.2 del convenio?
+   - A futuro pensamos un plan en el que una organización use su propia marca en las simulaciones (por ejemplo, una
+     empresa entre sus sucursales). ¿Quién de la organización tiene que firmar el permiso de uso de la marca y qué
+     tiene que decir esa cláusula (solo simulaciones internas, solo sus empleados, por el plazo del contrato, borrado
+     al terminar)?
+   - Las marcas de terceros (bancos, organismos públicos, tiendas) no se usan. ¿Hay algún caso en que se pudieran
+     usar con una licencia, o conviene descartarlo?
 4. **Ley 26.388.** ¿El convenio firmado con la organización cubre bien la autorización para mandar mensajes que imitan
    un engaño?
 5. **Defensa del Consumidor.** SafeLink es gratis para personas y PhishGuard se vende a organizaciones.

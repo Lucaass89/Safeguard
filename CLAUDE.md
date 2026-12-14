@@ -109,7 +109,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   equipo, informe, mensajes listos y soporte, cada uno con un pedacito de pantalla); la banda de colegios e institutos con las dos plantillas
   de colegio; los precios con `components/CalculadoraPrecio.jsx` (precio grande en vivo, "Pago único · sin suscripción", los tramos como
   escalones y un deslizador cuyos cuartos son los tramos, hasta 2.000 personas, `lib/deslizadorPrecio.js`; el campo acepta hasta 10.000 y el
-  botón lleva a `/adquirir?personas=…`); preguntas frecuentes y un cierre en banda cian con "Escribinos". Si cambian los precios o las
+  botón lleva a `/adquirir?personas=…`); preguntas frecuentes y un cierre en banda cian con "Escribinos". El soporte de los planes de hasta 100 personas es solo por correo (respuesta en 2 días hábiles y una guía escrita); desde 101 personas suma WhatsApp y la primera campaña juntos. Sale de `docs/Costos_y_equilibrio_PhishGuard.xlsx`: si cambia, revisar la tarjeta de soporte, la pregunta "¿Cómo es el soporte?" y esa planilla. Si cambian los precios o las
   reglas del plan, revisar también los textos de esta página.
 - **Ingresar** (`/ingresar`, `pages/Ingresar.jsx`, `Ingresar.css`): a la izquierda qué da la cuenta en SafeLink y PhishGuard con una
   escena (`components/EscenaIngresar.jsx`, prefijo `ei-`): un celular con lo último revisado en SafeLink (los colores salen del detector,
@@ -122,6 +122,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
 - **Contacto** (`/contacto`, `pages/Contacto.jsx`, `Contacto.css`): hero con las tarjetas de correo y WhatsApp al lado, tres motivos con el mensaje
   ya escrito y el aviso de que nunca se piden claves, en una franja roja. El correo y el número salen de `CONTACTO` en `lib/contacto.js`: se
   cambian solo ahí. El correo es saafeguardd@gmail.com y `whatsapp` es la lista de los tres números del equipo (el primero es el de los botones de cada motivo); con la lista vacía la página no muestra nada de WhatsApp (`hayWhatsapp`).
+- **Guía de PhishGuard** (`/guia`, `pages/Guia.jsx`, usa `Legal.css` y `components/Legal.jsx`): la guía escrita que promete el soporte
+  por correo, paso a paso desde contratar hasta el informe. El texto está en `lib/guiaPhishguard.js`; la prueba falla si un botón que
+  nombra (`botones`) ya no existe en las pantallas o si el soporte que promete deja de coincidir con Empresas. Si cambian esas pantallas,
+  actualizar la guía. Enlazada desde las preguntas de `/empresas` y el pie.
 - **Términos** (`/terminos`, `pages/Terminos.jsx`, `Legal.css`): franja con la descarga del convenio
   (`public/convenio-piloto-safeguard.pdf`), índice fijo al costado, "En corto" con tildes y las secciones numeradas.
   **Privacidad** (`/privacidad`, `pages/Privacidad.jsx`) usa el mismo diseño, con "En corto" armado solo con lo que dice

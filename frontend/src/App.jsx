@@ -17,6 +17,7 @@ import Adquirir from './pages/Adquirir.jsx'
 import AdquirirVuelta from './pages/AdquirirVuelta.jsx'
 import Personas from './pages/Personas.jsx'
 import Privacidad from './pages/Privacidad.jsx'
+import Guia from './pages/Guia.jsx'
 import Terminos from './pages/Terminos.jsx'
 import Funcion from './pages/Funcion.jsx'
 import Contacto from './pages/Contacto.jsx'
@@ -91,6 +92,7 @@ function App() {
       <Route path="adquirir/vuelta" element={<AdquirirVuelta />} />
       <Route path="personas" element={<Personas />} />
       <Route path="privacidad" element={<Privacidad />} />
+      <Route path="guia" element={<Guia />} />
       <Route path="terminos" element={<Terminos />} />
       <Route path="funcion/:id" element={<Funcion />} />
       <Route path="contacto" element={<Contacto />} />

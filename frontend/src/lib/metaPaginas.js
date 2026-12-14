@@ -22,6 +22,11 @@ export const PAGINAS = {
     titulo: 'Contacto — SafeGuard',
     descripcion: 'Escribinos por correo o WhatsApp sobre PhishGuard, SafeLink o algo sospechoso que te llegó.',
   },
+  '/guia': {
+    titulo: 'Guía de PhishGuard: cómo usarlo paso a paso — SafeGuard',
+    descripcion:
+      'Cómo contratar PhishGuard, cargar a tu equipo, armar una campaña, leer el tablero y guardar el informe, paso a paso.',
+  },
   '/terminos': {
     titulo: 'Términos y condiciones — SafeGuard',
     descripcion: 'Las condiciones de uso de SafeLink y PhishGuard contadas en palabras de todos los días.',
