@@ -126,21 +126,32 @@ function PhishGuardWeb({ tablero, pendientes = [] }) {
           <section className="pgw-tarjeta pgw-pendientes" aria-labelledby="pgw-pendientes">
             <div className="pgw-cabeza">
               <h2 id="pgw-pendientes">Para hacer hoy</h2>
-              {pendientes.length === 0 ? <small>Nada pendiente: tu equipo está al día.</small> : null}
+              {pendientes.length > 1 ? <small>Lo más urgente, primero</small> : null}
             </div>
             {pendientes.length > 0 ? (
               <ul className="pgw-pendientes-lista">
                 {pendientes.map((item) => (
                   <li key={item.id} className={item.tono === 'urgente' ? 'pgw-pendiente pgw-pendiente-urgente' : 'pgw-pendiente'}>
-                    <span>{item.texto}</span>
-                    <Link to={item.to}>
+                    <span className="pgw-casilla" aria-hidden="true" />
+                    <p className="pgw-pendiente-texto">
+                      {item.tono === 'urgente' ? <span className="pgw-urgente">Urgente</span> : null}
+                      {item.texto}
+                    </p>
+                    <Link className="pgw-pendiente-boton" to={item.to}>
                       {item.accion}
                       <Icono nombre="ir" tam={16} />
                     </Link>
                   </li>
                 ))}
               </ul>
-            ) : null}
+            ) : (
+              <p className="pgw-al-dia">
+                <span className="pgw-casilla pgw-casilla-hecha" aria-hidden="true">
+                  <Icono nombre="tilde" tam={18} />
+                </span>
+                Nada pendiente: tu equipo está al día.
+              </p>
+            )}
           </section>
         ) : null}
 
