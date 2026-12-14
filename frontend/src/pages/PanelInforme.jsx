@@ -2,13 +2,16 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { rutaEnApp } from '../lib/esAppNativa.js'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
+import Logo from '../components/Logo.jsx'
+import { cantidadCampanas, periodoDelInforme, resumenDelInforme } from '../lib/informe.js'
 import { nombreEmpresa } from '../lib/formato.js'
 import { historialCaidas, resumirEquipo } from '../lib/tableroEquipo.js'
 import { supabase } from '../lib/supabase.js'
-import { Areas, Cifras, Recomendaciones, TablaPersonas } from '../components/AnalisisEquipo.jsx'
-import { areasConPorcentaje, cifrasEquipo, evolucionCampanas, recomendaciones } from '../lib/analisisEquipo.js'
+import { MapaCalor, Protagonista, Recomendaciones, TablaPersonas } from '../components/AnalisisEquipo.jsx'
+import { areasConPorcentaje, cifrasEquipo, evolucionCampanas, mapaDeCalor, recomendaciones } from '../lib/analisisEquipo.js'
 import { ultimaCampana } from '../lib/resumenPhishguard.js'
 import './Panel.css'
+import './Informe.css'
 
 const CANAL_ETIQUETA = { email: 'Mail', whatsapp: 'WhatsApp', sms: 'SMS' }
 
@@ -25,6 +28,44 @@ function fechaHora(valor) {
     hour: '2-digit',
     minute: '2-digit',
   })
+}
+
+function PortadaInforme({ organizacion, fecha, cifras, ultima, evolucion }) {
+  return (
+    <section className="inf-portada" aria-labelledby="inf-portada-org">
+      <Logo className="inf-portada-barras" />
+      <p className="inf-portada-marca">
+        <Logo className="inf-portada-logo" />
+        <span>SafeGuard</span>
+        <span className="inf-portada-producto">PhishGuard</span>
+      </p>
+      <div className="inf-portada-titulo">
+        <p className="inf-portada-tipo">Informe de simulaciones de phishing</p>
+        <h2 id="inf-portada-org">{organizacion}</h2>
+        <p className="inf-portada-periodo">
+          {periodoDelInforme(evolucion)} · {cantidadCampanas(evolucion)}
+        </p>
+      </div>
+      <dl className="inf-portada-cifras">
+        <div className="inf-portada-cifra-grande">
+          <dt>tocó el enlace en la última campaña</dt>
+          <dd>{ultima ? `${ultima.porcentaje} %` : '—'}</dd>
+        </div>
+        <div>
+          <dt>personas recibieron al menos una simulación</dt>
+          <dd>{cifras.evaluadas}</dd>
+        </div>
+        <div>
+          <dt>de quienes cayeron terminó la explicación</dt>
+          <dd>{cifras.pctCapacitados} %</dd>
+        </div>
+      </dl>
+      <p className="inf-portada-resumen">{resumenDelInforme(evolucion)}</p>
+      <p className="inf-portada-pie">
+        Preparado el {fecha}. Es para la organización: sirve para acompañar al equipo, no para sancionar.
+      </p>
+    </section>
+  )
 }
 
 function PanelInforme() {
@@ -86,6 +127,7 @@ function PanelInforme() {
   const evolucion = evolucionCampanas(campanas, eventos)
   const ultima = ultimaCampana({ campanas, eventos })
   const consejos = recomendaciones({ areas, porPersona, evolucion })
+  const mapa = mapaDeCalor({ areas, empleados, eventos, campanas })
   const sinEquipo = porPersona.length === 0
   const sinResultados = !porPersona.some((p) => p.participo)
 
@@ -145,10 +187,17 @@ function PanelInforme() {
         </section>
       ) : (
         <>
-          <div className="ae-bloque">
-            <Cifras cifras={cifras} ultima={ultima} />
+          <PortadaInforme
+            organizacion={nombreEmpresa(organizacion.nombre_empresa)}
+            fecha={fecha}
+            cifras={cifras}
+            ultima={ultima}
+            evolucion={evolucion}
+          />
+          <div className="ae-bloque inf-cuerpo">
+            <Protagonista ultima={ultima} cifras={cifras} animar={false} />
             <Recomendaciones lista={consejos} />
-            <Areas areas={areas} />
+            <MapaCalor mapa={mapa} />
             <TablaPersonas porPersona={porPersona} conFiltros={false} />
           </div>
 

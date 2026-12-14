@@ -3,6 +3,7 @@ import { describe, test } from 'node:test'
 import {
   areasParaReforzar,
   campanasConDatos,
+  embudoCampana,
   fraseCampana,
   pasoActual,
   pasosPhishguard,
@@ -99,5 +100,32 @@ describe('fraseCampana y textoDiferencia', () => {
     assert.deepEqual(textoDiferencia(1), { texto: '1 punto más que la anterior', tono: 'peor' })
     assert.deepEqual(textoDiferencia(0), { texto: 'Igual que la anterior', tono: 'igual' })
     assert.equal(textoDiferencia(null), null)
+  })
+})
+
+describe('embudoCampana', () => {
+  test('cuenta qué pasó con el mensaje, paso por paso', () => {
+    const filas = embudoCampana({ recibieron: 24, clics: 3, datos: 1, capacitacion: 2 })
+    assert.deepEqual(
+      filas.map((fila) => [fila.id, fila.valor, fila.ancho, fila.tono]),
+      [
+        ['recibieron', 24, 100, 'base'],
+        ['clics', 3, 13, 'rojo'],
+        ['datos', 1, 4, 'rojo'],
+        ['explicacion', 2, 8, 'verde'],
+      ],
+    )
+    assert.equal(filas[1].detalle, '13 % de quienes lo recibieron')
+    assert.equal(filas[3].detalle, '2 de 3 que tocaron el enlace')
+  })
+
+  test('si nadie tocó el enlace no hace falta la explicación', () => {
+    const filas = embudoCampana({ recibieron: 1, clics: 0, datos: 0, capacitacion: 0 })
+    assert.equal(filas[0].detalle, '1 persona')
+    assert.equal(filas[3].detalle, 'Nadie tuvo que verla')
+  })
+
+  test('sin campaña no hay embudo', () => {
+    assert.deepEqual(embudoCampana(null), [])
   })
 })

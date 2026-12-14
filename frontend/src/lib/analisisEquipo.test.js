@@ -7,6 +7,9 @@ import {
   evolucionCampanas,
   filtrarPersonas,
   iniciales,
+  mapaDeCalor,
+  nivelDeCalor,
+  NIVELES_CALOR,
   recomendaciones,
   resultadoPersona,
 } from './analisisEquipo.js'
@@ -86,6 +89,82 @@ describe('recomendaciones', () => {
   test('si nadie cayó en la última, sugiere algo más difícil', () => {
     const lista = recomendaciones({ areas: [], porPersona: [], evolucion: [{ porcentaje: 0 }] })
     assert.deepEqual(lista.map((item) => item.id), ['dificil'])
+  })
+
+  test('cada una trae su botón y su color', () => {
+    const lista = recomendaciones({
+      areas: areasConPorcentaje(porArea),
+      porPersona,
+      evolucion: [{ porcentaje: 25 }, { porcentaje: 50 }],
+    })
+    assert.deepEqual(
+      lista.map((item) => [item.id, item.tono, item.accion.destino, item.accion.texto]),
+      [
+        ['refuerzo', 'amarillo', 'campanas', 'Armar el refuerzo'],
+        ['capacitacion', 'rojo', 'falta', 'Ver quién es'],
+        ['evolucion', 'amarillo', 'campanas', 'Armar otra campaña'],
+      ],
+    )
+    assert.equal(lista[0].accion.area, 'Administración')
+  })
+})
+
+describe('mapaDeCalor', () => {
+  const empleados = [
+    { id: 'a', departamento: 'Ventas' },
+    { id: 'b', departamento: 'Ventas' },
+    { id: 'c', departamento: 'Depósito' },
+    { id: 'd', departamento: '' },
+  ]
+  const campanas = [
+    { id: 'c1', nombre_campana: 'Primera', creado_en: '2026-09-01T00:00:00Z' },
+    { id: 'c2', nombre_campana: 'Segunda', creado_en: '2026-10-01T00:00:00Z', es_refuerzo: true },
+  ]
+  const eventos = [
+    { campana_id: 'c1', empleado_id: 'a', hizo_clic: true },
+    { campana_id: 'c1', empleado_id: 'b', hizo_clic: false },
+    { campana_id: 'c1', empleado_id: 'c', hizo_clic: false },
+    { campana_id: 'c1', empleado_id: 'd', ingreso_datos: true },
+    { campana_id: 'c2', empleado_id: 'a', hizo_clic: false },
+  ]
+  const areas = [
+    { area: 'Ventas', cayo: 1, evaluadas: 2, porcentaje: 50, reforzar: false },
+    { area: 'General', cayo: 1, evaluadas: 1, porcentaje: 100, reforzar: true },
+    { area: 'Depósito', cayo: 0, evaluadas: 1, porcentaje: 0, reforzar: false },
+  ]
+
+  test('una columna por campaña, de la más vieja a la más nueva', () => {
+    const mapa = mapaDeCalor({ areas, empleados, eventos, campanas })
+    assert.deepEqual(
+      mapa.columnas.map((columna) => [columna.nombre, columna.esRefuerzo]),
+      [
+        ['Primera', false],
+        ['Segunda', true],
+      ],
+    )
+  })
+
+  test('cada celda cuenta a quienes tocaron el enlace o cargaron datos en esa campaña', () => {
+    const mapa = mapaDeCalor({ areas, empleados, eventos, campanas })
+    assert.deepEqual(
+      mapa.filas.map((fila) => [fila.area, fila.reforzar, fila.celdas.map((celda) => celda && celda.porcentaje), fila.total.porcentaje]),
+      [
+        ['Ventas', false, [50, 0], 50],
+        ['General', true, [100, null], 100],
+        ['Depósito', false, [0, null], 0],
+      ],
+    )
+    assert.deepEqual(mapa.filas[0].celdas[0], { porcentaje: 50, cayeron: 1, recibieron: 2, nivel: 3 })
+  })
+
+  test('muestra como mucho las últimas campañas', () => {
+    const mapa = mapaDeCalor({ areas, empleados, eventos, campanas }, 1)
+    assert.deepEqual(mapa.columnas.map((columna) => columna.id), ['c2'])
+  })
+
+  test('el color va por escalones', () => {
+    assert.deepEqual([0, 1, 24, 25, 49, 50, 100].map(nivelDeCalor), [0, 1, 1, 2, 2, 3, 3])
+    assert.deepEqual(NIVELES_CALOR.map((item) => item.nivel), [0, 1, 2, 3])
   })
 })
 

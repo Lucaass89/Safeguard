@@ -55,19 +55,23 @@ export function recomendaciones({ areas, porPersona, evolucion }) {
   if (peor) {
     lista.push({
       id: 'refuerzo',
+      tono: 'amarillo',
       titulo: `Mandá un refuerzo a ${peor.area}.`,
       texto: `Es el área donde más gente cayó: ${peor.cayo} de ${peor.evaluadas} (${peor.porcentaje} %).`,
+      accion: { texto: 'Armar el refuerzo', destino: 'campanas', area: peor.area },
     })
   }
   const sinCapacitar = porPersona.filter((persona) => persona.cayo && !persona.capacitado).length
   if (sinCapacitar > 0) {
     lista.push({
       id: 'capacitacion',
+      tono: 'rojo',
       titulo:
         sinCapacitar === 1
           ? '1 persona cayó y no terminó la explicación.'
           : `${sinCapacitar} personas cayeron y no terminaron la explicación.`,
       texto: 'Hablá con ellas en persona o incluilas en la próxima campaña: así aprenden a reconocer el engaño.',
+      accion: { texto: sinCapacitar === 1 ? 'Ver quién es' : 'Ver quiénes son', destino: 'falta' },
     })
   }
   if (evolucion.length >= 2) {
@@ -77,25 +81,73 @@ export function recomendaciones({ areas, porPersona, evolucion }) {
     if (ultima.porcentaje < primera.porcentaje) {
       lista.push({
         id: 'evolucion',
+        tono: 'verde',
         titulo: 'Vas bien.',
         texto: `Pasaron de ${primera.porcentaje} % a ${ultima.porcentaje} % en ${campanas}. Repetí una simulación en un mes para que no se olviden.`,
+        accion: { texto: 'Programar la próxima', destino: 'campanas' },
       })
     } else if (ultima.porcentaje > primera.porcentaje) {
       lista.push({
         id: 'evolucion',
+        tono: 'amarillo',
         titulo: 'Subió la cantidad de gente que cae.',
         texto: `Pasaron de ${primera.porcentaje} % a ${ultima.porcentaje} % en ${campanas}. Charlalo con el equipo y probá con una plantilla más conocida.`,
+        accion: { texto: 'Armar otra campaña', destino: 'campanas' },
       })
     }
   }
   if (evolucion.length > 0 && evolucion[evolucion.length - 1].porcentaje === 0) {
     lista.push({
       id: 'dificil',
+      tono: 'verde',
       titulo: 'Nadie cayó en la última campaña.',
       texto: 'Probá con una plantilla más difícil para seguir entrenando al equipo.',
+      accion: { texto: 'Elegir una más difícil', destino: 'campanas' },
     })
   }
   return lista
+}
+
+export const NIVELES_CALOR = [
+  { nivel: 0, texto: 'Nadie' },
+  { nivel: 1, texto: 'Menos de 25 %' },
+  { nivel: 2, texto: 'De 25 a 49 %' },
+  { nivel: 3, texto: '50 % o más' },
+]
+
+export function nivelDeCalor(valor) {
+  if (!(valor > 0)) return 0
+  if (valor < 25) return 1
+  if (valor < 50) return 2
+  return 3
+}
+
+export function mapaDeCalor({ areas, empleados, eventos, campanas }, maximo = 4) {
+  const columnas = evolucionCampanas(campanas, eventos).slice(-maximo)
+  const areaDe = new Map(empleados.map((persona) => [persona.id, persona.departamento || 'General']))
+  const filas = areas.map((area) => ({
+    area: area.area,
+    reforzar: area.reforzar,
+    total: {
+      porcentaje: area.porcentaje,
+      cayeron: area.cayo,
+      evaluadas: area.evaluadas,
+      nivel: nivelDeCalor(area.porcentaje),
+    },
+    celdas: columnas.map((columna) => {
+      const propios = eventos.filter(
+        (evento) => evento.campana_id === columna.id && areaDe.get(evento.empleado_id) === area.area,
+      )
+      if (propios.length === 0) return null
+      const cayeron = propios.filter((evento) => evento.hizo_clic || evento.ingreso_datos).length
+      const valor = porcentaje(cayeron, propios.length)
+      return { porcentaje: valor, cayeron, recibieron: propios.length, nivel: nivelDeCalor(valor) }
+    }),
+  }))
+  return {
+    columnas: columnas.map(({ id, nombre, fecha, esRefuerzo }) => ({ id, nombre, fecha, esRefuerzo })),
+    filas,
+  }
 }
 
 export const FILTROS_PERSONAS = [
