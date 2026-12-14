@@ -587,6 +587,36 @@ html[data-tema] body .sg-icono-duo.sg-icono-chico svg {
   height: 20px;
 }
 
+.sg-tono-area-0 {
+  --sg-tono-area: #3b82f6;
+}
+
+.sg-tono-area-1 {
+  --sg-tono-area: #8b5cf6;
+}
+
+.sg-tono-area-2 {
+  --sg-tono-area: #d946ef;
+}
+
+.sg-tono-area-3 {
+  --sg-tono-area: #06b6d4;
+}
+
+.sg-tono-area-4 {
+  --sg-tono-area: #a8a29e;
+}
+
+html[data-tema] body .sg-avatar-area {
+  background: color-mix(in srgb, var(--sg-tono-area, #3b82f6) 30%, #10233f);
+  color: color-mix(in srgb, var(--sg-tono-area, #3b82f6) 45%, #ffffff);
+}
+
+html[data-tema='claro'] body .sg-avatar-area {
+  background: color-mix(in srgb, var(--sg-tono-area, #3b82f6) 16%, #ffffff);
+  color: color-mix(in srgb, var(--sg-tono-area, #3b82f6) 58%, #000000);
+}
+
 html[data-tema] body .sg-banda {
   position: relative;
   isolation: isolate;

@@ -157,7 +157,7 @@ function PhishGuardWeb({ tablero, pendientes = [] }) {
           <ol className="pgw-pasos" aria-label="Tu plan de entrenamiento">
             {pasos.map((paso, indice) => (
               <li key={paso.id} className={paso.hecho ? 'pgw-paso pgw-paso-hecho' : indice === actual ? 'pgw-paso pgw-paso-actual' : 'pgw-paso'}>
-                <Link to={paso.to}>
+                <Link to={paso.to} state={paso.estado}>
                   <span className="pgw-paso-marca" aria-hidden="true">
                     {paso.hecho ? <Icono nombre="tilde" tam={16} /> : indice + 1}
                   </span>

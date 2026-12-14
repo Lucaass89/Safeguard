@@ -75,6 +75,7 @@ describe('pasosPhishguard', () => {
     const pasos = pasosPhishguard(tablero)
     assert.deepEqual(pasos.map((paso) => paso.hecho), [true, true, true, false])
     assert.equal(pasos[3].detalle, 'Para Administración')
+    assert.deepEqual(pasos[3].estado, { area: 'Administración' })
     assert.equal(pasoActual(pasos), 3)
   })
 

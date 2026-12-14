@@ -89,6 +89,7 @@ export function pasosPhishguard(tablero) {
       detalle: peor ? `Para ${peor.area}` : 'En unas semanas, para ver si mejoran',
       hecho: false,
       to: '/panel/campanas',
+      estado: peor ? { area: peor.area } : undefined,
     },
   ]
 }
