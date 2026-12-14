@@ -1,3 +1,5 @@
+import IconoDuo from './IconoDuo.jsx'
+
 export function Marca({ tipo }) {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -10,7 +12,7 @@ export function Seccion({ id, numero, titulo, children }) {
   return (
     <section id={id} className="lg-seccion" aria-labelledby={`${id}-titulo`}>
       <span className="lg-numero" aria-hidden="true">
-        {String(numero).padStart(2, '0')}
+        {numero}
       </span>
       <div className="lg-seccion-cuerpo">
         <h2 id={`${id}-titulo`}>{titulo}</h2>
@@ -40,12 +42,10 @@ export function EnCorto({ items }) {
     <section id="en-corto" className="lg-corto" aria-labelledby="en-corto-titulo">
       <h2 id="en-corto-titulo">En corto</h2>
       <ul>
-        {items.map((item) => (
-          <li key={item}>
-            <span className="lg-marca lg-marca-si">
-              <Marca tipo="si" />
-            </span>
-            {item}
+        {items.map(({ icono, texto }) => (
+          <li key={texto}>
+            <IconoDuo icono={icono} />
+            <span>{texto}</span>
           </li>
         ))}
       </ul>

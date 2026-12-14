@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { analizar } from './analisis.js'
+import { analizar, queHacer } from './analisis.js'
 import {
   barrasLogo,
   LOGO,
@@ -26,6 +26,9 @@ import {
   TITULOS_REVISION,
   marcaDeEnlace,
   NIVELES_MARCA,
+  MIRANDO,
+  VENTANA,
+  ventanaDe,
 } from './extension.js'
 import { SIN_ABRIR, SIN_BASE } from './veredicto.js'
 
@@ -262,4 +265,35 @@ test('un dominio de una lista pública de phishing sale rojo con o sin www', () 
   assert.equal(estado.nivel, 'rojo')
   assert.ok(estado.motivos[0].includes('lista pública de phishing de OpenPhish'))
   assert.equal(peorAmenaza(indice, ['banco-clave.example']).origen, 'openphish')
+})
+
+test('la ventanita pinta el color con una frase grande y deja el qué hacer abajo', () => {
+  const rojo = ventanaDe(estadoDe(analizar('https://mercadolibre-pagos-verificar.com/login'), { indice: indiceDeAmenazas([]) }))
+  assert.equal(rojo.nivel, 'rojo')
+  assert.equal(rojo.sello, 'Rojo')
+  assert.equal(rojo.frase, 'No lo abras')
+  assert.equal(rojo.hacer, 'No escribas claves, códigos, un CBU ni datos de una tarjeta. Si ya entraste, cerrá la página y no completes nada.')
+  for (const [nivel, { sello, frase }] of Object.entries(VENTANA)) {
+    const hacer = queHacer(nivel)
+    const ventana = ventanaDe({ nivel, hacer })
+    assert.equal(ventana.sello, sello)
+    assert.equal(ventana.frase, frase)
+    assert.ok(ventana.hacer.length > 20, nivel)
+    assert.ok(hacer.endsWith(ventana.hacer), nivel)
+    assert.ok(!ventana.hacer.startsWith(frase), nivel)
+    assert.doesNotMatch(ventana.hacer, /abajo te contamos/, nivel)
+  }
+  assert.equal(ventanaDe({ nivel: 'gris', hacer: 'Una sola frase' }).hacer, 'Una sola frase')
+  assert.deepEqual(Object.keys(VENTANA).sort(), Object.keys(TITULOS_REVISION).sort())
+})
+
+test('sin un color, la ventanita muestra lo que pasa como frase y no repite el qué hacer', () => {
+  assert.deepEqual(ventanaDe({ nivel: 'neutro', hacer: 'Esta pestaña no es una página web.' }), {
+    nivel: 'neutro',
+    sello: '',
+    frase: 'Esta pestaña no es una página web.',
+    hacer: '',
+  })
+  assert.equal(ventanaDe(undefined).frase, MIRANDO)
+  assert.equal(ventanaDe({ nivel: 'otro' }).nivel, 'neutro')
 })

@@ -214,6 +214,26 @@ export function textoRevision(estado) {
   }
 }
 
+export const VENTANA = {
+  rojo: { sello: 'Rojo', frase: 'No lo abras' },
+  amarillo: { sello: 'Amarillo', frase: 'Mirá bien antes de seguir' },
+  verde: { sello: 'Verde', frase: 'No vimos señales de riesgo' },
+  gris: { sello: 'Gris', frase: 'No lo abras hasta confirmarlo' },
+}
+
+export const MIRANDO = 'SafeLink está mirando esta pestaña.'
+
+function sinLaPrimeraFrase(texto) {
+  const corte = texto.indexOf('. ')
+  return corte < 0 ? texto : texto.slice(corte + 2)
+}
+
+export function ventanaDe(estado) {
+  const datos = VENTANA[estado?.nivel]
+  if (!datos) return { nivel: 'neutro', sello: '', frase: estado?.hacer || MIRANDO, hacer: '' }
+  return { nivel: estado.nivel, ...datos, hacer: sinLaPrimeraFrase(estado.hacer ?? '') }
+}
+
 export function enlaceDeContexto({ linkUrl = '', selectionText = '' } = {}) {
   const enlace = String(linkUrl ?? '').trim()
   if (enlace && esPagina(enlace)) return enlace

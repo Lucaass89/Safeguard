@@ -108,11 +108,9 @@ html[data-tema='claro'] .lg {
 
 .lg .lg-indice p {
   margin: 0 0 12px;
-  color: var(--sg-muted);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  color: var(--sg-tinta-3);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .lg-indice ol {
@@ -142,7 +140,6 @@ html[data-tema='claro'] .lg {
 
 .lg-texto {
   display: grid;
-  gap: 18px;
   max-width: 760px;
 }
 
@@ -167,7 +164,7 @@ html[data-tema='claro'] .lg {
 }
 
 .lg .lg-texto .lg-intro {
-  margin-bottom: 8px;
+  margin: 0 0 var(--sg-esp-10);
   color: var(--sg-text);
   font-size: 18px;
 }
@@ -177,10 +174,7 @@ html[data-tema='claro'] .lg {
 }
 
 .lg-corto {
-  padding: 26px 28px;
-  border: 1px solid color-mix(in srgb, var(--lg-verde) 35%, var(--sg-line));
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--lg-verde) 6%, var(--sg-surface));
+  padding-bottom: var(--sg-esp-12);
 }
 
 .sg-landing .lg h2 {
@@ -201,7 +195,8 @@ html[data-tema='claro'] .lg {
 
 .lg .lg-corto ul {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 24px;
+  gap: 28px 40px;
+  margin-top: var(--sg-esp-6);
 }
 
 .lg .lg-texto :is(.lg-corto, .lg-lista-no) li {
@@ -211,6 +206,25 @@ html[data-tema='claro'] .lg {
   color: var(--sg-text);
   font-size: 15px;
   line-height: 1.55;
+}
+
+.lg .lg-texto .lg-corto li {
+  gap: 16px;
+  font-size: 15.5px;
+}
+
+.lg-corto li > span:last-child {
+  padding-top: 3px;
+}
+
+html[data-tema] body .lg-corto .sg-icono-duo {
+  width: 56px;
+  height: 56px;
+}
+
+html[data-tema] body .lg-corto .sg-icono-duo svg {
+  width: 30px;
+  height: 30px;
 }
 
 .lg .lg-lista-no {
@@ -240,16 +254,15 @@ html[data-tema='claro'] .lg {
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr);
   gap: 16px;
-  padding: 26px 28px;
-  border: 1px solid var(--sg-line);
-  border-radius: 20px;
-  background: var(--sg-surface);
+  padding-block: var(--sg-esp-10);
+  border-top: 1px solid var(--sg-divisor);
 }
 
 .lg-numero {
   color: var(--lg-acento);
-  font: 800 22px/1.25 var(--sg-sans);
+  font: 700 clamp(22px, 2.4vw, 26px) / 1.2 var(--sg-titulos);
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .lg-seccion-cuerpo {
@@ -296,7 +309,9 @@ html[data-tema='claro'] .lg {
 }
 
 .lg .lg-texto .lg-pie {
-  margin-top: 12px;
+  margin-top: var(--sg-esp-6);
+  padding-top: var(--sg-esp-8);
+  border-top: 1px solid var(--sg-divisor);
   text-align: center;
 }
 
@@ -309,10 +324,8 @@ html[data-tema='claro'] .lg {
 
   .lg-indice {
     position: static;
-    padding: 18px 20px;
-    border: 1px solid var(--sg-line);
-    border-radius: 16px;
-    background: var(--sg-surface);
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--sg-divisor);
   }
 
   .lg-indice ol {
@@ -336,14 +349,24 @@ html[data-tema='claro'] .lg {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .lg-corto,
-  .lg-seccion {
-    padding: 20px;
+  .lg .lg-corto ul {
+    gap: 20px;
+  }
+
+  html[data-tema] body .lg-corto .sg-icono-duo {
+    width: 48px;
+    height: 48px;
+  }
+
+  html[data-tema] body .lg-corto .sg-icono-duo svg {
+    width: 26px;
+    height: 26px;
   }
 
   .lg-seccion {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
+    padding-block: var(--sg-esp-8);
   }
 }
 
