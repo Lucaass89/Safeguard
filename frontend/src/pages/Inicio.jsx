@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
-import { veredictoDe } from '../lib/veredicto.js'
-import { analizar, motivosLimpios } from '../lib/analisis.js'
 import { consejoDelDia } from '../lib/consejoDelDia.js'
 import { registrarRespuesta } from '../lib/entrenamiento.js'
 import { versionApp } from '../lib/esAppNativa.js'
-import { CANALES, elegirMensaje, marcarVisto } from '../lib/estafaOReal.js'
+import { CANALES, elegirMensaje, fraseDelResultado, marcarVisto, safelinkDelMensaje } from '../lib/estafaOReal.js'
 import { edicionVigente, fechaLegible } from '../lib/estafasSemana.js'
 import { leerVistas, marcarVista, ordenarLecciones } from '../lib/lecciones.js'
 import { SITUACIONES } from '../lib/mePaso.js'
@@ -334,7 +332,7 @@ function EstafaOReal({ racha, onRacha }) {
   const explicacion = useRef(null)
   const primerBoton = useRef(null)
   const respondio = acerto !== null
-  const safelink = respondio && mensaje.enlace ? analizar(mensaje.enlace) : null
+  const safelink = respondio ? safelinkDelMensaje(mensaje) : null
 
   useEffect(() => {
     if (foco === 'explicacion') {
@@ -364,13 +362,7 @@ function EstafaOReal({ racha, onRacha }) {
     setFoco('pregunta')
   }
 
-  const resultado = mensaje.estafa
-    ? acerto
-      ? 'Bien visto: era una estafa.'
-      : 'Era una estafa.'
-    : acerto
-      ? 'Bien visto: era real.'
-      : 'Era real.'
+  const resultado = fraseDelResultado(mensaje.estafa, acerto)
 
   return (
     <section className="inicio-juego" aria-labelledby="inicio-juego-titulo">
@@ -403,7 +395,7 @@ function EstafaOReal({ racha, onRacha }) {
           {safelink ? (
             <p className="inicio-juego-safelink">
               SafeLink marca <span className="inicio-juego-enlace">{mensaje.enlace}</span> como{' '}
-              <strong>{veredictoDe(safelink).titulo}</strong>. {motivosLimpios(safelink.motivos)[0]}
+              <strong>{safelink.titulo}</strong>. {safelink.motivo}
             </p>
           ) : null}
           <button type="button" className="inicio-juego-otro" onClick={otro}>

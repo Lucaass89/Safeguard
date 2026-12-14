@@ -47,7 +47,7 @@ function Marcado({ partes }) {
   })
 }
 
-function Mensaje({ ejemplo, marcas }) {
+export function Mensaje({ ejemplo, marcas }) {
   if (ejemplo.tipo === 'enlace') {
     return (
       <div className="carrusel-mensaje carrusel-navegador">
@@ -158,7 +158,7 @@ function Mensaje({ ejemplo, marcas }) {
   )
 }
 
-function Notas({ notas }) {
+export function Notas({ notas }) {
   if (notas.length === 0) return null
   return (
     <ol className="carrusel-notas" aria-label="Lo que marcamos">

@@ -152,6 +152,10 @@ function Privacidad() {
               la cuenta, el nombre ni el texto del mensaje. Sirve para saber si alguien
               vuelve a jugar.
             </p>
+            <p>
+              En la página Personas el mismo juego no manda nada: los mensajes que ya
+              viste y tu racha quedan solo en tu navegador, en <code>localStorage</code>.
+            </p>
             </Seccion>
 
             <Seccion id="phishguard" numero={5} titulo="PhishGuard: qué se registra">
