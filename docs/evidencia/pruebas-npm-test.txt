@@ -1,18 +1,18 @@
 SafeGuard, pruebas automáticas del frontend
 Fecha: 14 de diciembre de 2026
 Comando: npm test (node --test src/lib/*.test.js), Node 22.23
-Resultado: 780 pruebas en 128 grupos, 0 fallas
-Rama: main, commit 9a9e81f (con la guía de PhishGuard en /guia y el soporte según el tamaño del plan).
+Resultado: 782 pruebas en 128 grupos, 0 fallas
+Rama: claude/nifty-noether-b5439n, commit 75f39f1 (Faro contesta a dónde lleva un enlace y qué era).
 
 Resumen de la salida:
-1..398
-# tests 780
+1..400
+# tests 782
 # suites 128
-# pass 780
+# pass 782
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 19257.126102
+# duration_ms 20724.535984
 
-Corridas anteriores: 14 de diciembre de 2026, más temprano, 776 pruebas en 127 grupos, 0 fallas (commit 315e749); 13 de diciembre de 2026, 695 pruebas en 120 grupos, 0 fallas (commit 62b2769); 2 de diciembre de 2026, 570 pruebas en 104 grupos, 0 fallas (rama claude/loving-faraday-m7kby9); 7 de noviembre de 2026, 294 pruebas, 0 fallas (commit 8035859).
+Corridas anteriores: 14 de diciembre de 2026, más temprano, 780 pruebas en 128 grupos, 0 fallas (commit 9a9e81f), y antes 776 pruebas en 127 grupos, 0 fallas (commit 315e749); 13 de diciembre de 2026, 695 pruebas en 120 grupos, 0 fallas (commit 62b2769); 2 de diciembre de 2026, 570 pruebas en 104 grupos, 0 fallas (rama claude/loving-faraday-m7kby9); 7 de noviembre de 2026, 294 pruebas, 0 fallas (commit 8035859).
