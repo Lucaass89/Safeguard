@@ -6,9 +6,11 @@ import { ShieldWarning } from '@phosphor-icons/react/dist/csr/ShieldWarning'
 import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
+import EstafaPorDentro from '../components/EstafaPorDentro.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
 import Logo from '../components/Logo.jsx'
 import Cabecera from '../components/Cabecera.jsx'
+import { HISTORIA_EQUIPO, hayEquipo, iniciales, nombresEnFrase, personasDelEquipo } from '../lib/equipo.js'
 import { useSesion } from '../lib/useSesion.js'
 import { formatoUsd, TRAMOS } from '../lib/precioPhishguard.js'
 import marcas from '../data/marcas.json'
@@ -117,7 +119,7 @@ function Landing() {
             <div className="sgp-hero-texto">
               <p className="sgp-eti sg-chip">
                 <MapPin weight="duotone" aria-hidden="true" />
-                Prevención de estafas digitales · Hecho en Argentina
+                Prevención de estafas digitales<span className="sgp-eti-extra"> · Hecho en Argentina</span>
               </p>
               <h1 id="sgp-titulo">Frenamos la estafa antes del clic.</h1>
               <p className="sgp-hero-sub">
@@ -136,7 +138,9 @@ function Landing() {
             </div>
             <div className="sgp-escena" aria-hidden="true">
               <div className="sgp-escena-brillo" />
+              <Logo className="sgp-escena-barras" />
               <div className="sgp-cristal">
+                <div className="sgp-haz" />
                 <div className="sgp-cristal-cabeza">
                   <span className="sgp-cristal-avatar">+54</span>
                   <span className="sgp-cristal-quien">
@@ -146,16 +150,31 @@ function Landing() {
                   <span className="sgp-cristal-chip">SafeLink</span>
                 </div>
                 <p className="sgp-cristal-globo">
-                  ¡Hola! Tu envío quedó retenido en la aduana. Para liberarlo pagá el arancel de $2.350 acá:
-                  <span className="sgp-cristal-link">envios-retenidos-ar.top/pago</span>
-                </p>
-                <div className="sgp-cristal-veredicto">
-                  <span className="sgp-estado-rojo">
-                    <span className="sgp-estado-punto" />
-                    Peligroso · No lo abras
+                  ¡Hola! Tu envío quedó retenido en la aduana.{' '}
+                  <span className="sgp-trampa" style={{ '--orden': 0 }}>
+                    Si no pagás hoy, se{' '}
+                    <span className="sgp-trampa-junta" data-numero="1">
+                      devuelve.
+                    </span>
+                  </span>{' '}
+                  El arancel es de{' '}
+                  <span className="sgp-trampa sgp-trampa-junta" data-numero="2" style={{ '--orden': 1 }}>
+                    $2.350
+                  </span>{' '}
+                  y se paga acá:{' '}
+                  <span className="sgp-trampa sgp-trampa-enlace sgp-trampa-junta" data-numero="3" style={{ '--orden': 2 }}>
+                    envios-retenidos-ar.top/pago
                   </span>
-                  <p>Dominio creado hace 3 días que te pide pagar por un envío.</p>
-                </div>
+                </p>
+                <ol className="sgp-notas">
+                  <li>te apura</li>
+                  <li>te pide plata</li>
+                  <li>no es la web del correo</li>
+                </ol>
+                <p className="sgp-veredicto">
+                  <span className="sgp-veredicto-luz" />
+                  Rojo · No lo abras
+                </p>
               </div>
               <div className="sgp-mini">
                 <svg className="sgp-mini-anillo" viewBox="0 0 48 48">
@@ -165,7 +184,7 @@ function Landing() {
                 <span className="sgp-mini-texto">
                   <span className="sgp-mini-eti">PhishGuard</span>
                   <strong>Simulación de equipo</strong>
-                  <span className="sgp-mini-cifra">92 % detectado</span>
+                  <span className="sgp-mini-cifra">92 % no tocó el enlace</span>
                 </span>
               </div>
             </div>
@@ -178,31 +197,135 @@ function Landing() {
               Para quién es
             </h2>
             <div className="sgp-publicos">
-              <article className="sgp-publico">
-                <IconoDuo icono={UsersThree} tamano="grande" className="sgp-publico-icono" />
-                <p className="sgp-eti sgp-eti-sl">Personas y familias</p>
-                <h3>Prevención de todos los días, sin configurar nada.</h3>
-                <p>
-                  Para lo que te llega por WhatsApp, correo o SMS y para lo que abrís navegando. Pegás, compartís o
-                  escaneás, y en segundos sabés si conviene abrirlo. Gratis, en la web, en Android y en Chrome. También
-                  podés cuidar a un familiar y recibir un aviso si guarda algo que da rojo.
-                </p>
-                <Link className="sg-enlace" to="/personas">
-                  Ver cómo funciona SafeLink <Icono nombre="flecha" className="sgp-flecha" />
-                </Link>
+              <article className="sgp-publico sgp-publico-sl">
+                <div className="sgp-publico-vista" aria-hidden="true">
+                  <div className="sgp-familia">
+                    <div className="sgp-familia-cabeza">
+                      <span className="sgp-familia-caras">
+                        <span className="sgp-cara sgp-cara-a">M</span>
+                        <span className="sgp-cara sgp-cara-b">L</span>
+                        <span className="sgp-cara sgp-cara-c">J</span>
+                      </span>
+                      <span>
+                        <strong>Familia</strong>
+                        <small>Abu Marta, Lucía, Juan</small>
+                      </span>
+                    </div>
+                    <div className="sgp-familia-chat">
+                      <p className="sgp-burbuja">
+                        <span className="sgp-burbuja-quien">Abu Marta</span>
+                        <span className="sgp-reenviado">Reenviado</span>
+                        ANSES te regala $85.000 por el aguinaldo. Anotate hoy acá: anses-aguinaldo.top
+                      </p>
+                      <p className="sgp-burbuja">¿Esto es verdad, chicos?</p>
+                      <p className="sgp-burbuja sgp-burbuja-vos">
+                        ¡No lo abras, abu! Lo revisé con SafeLink:
+                        <span className="sgp-burbuja-veredicto">
+                          <span className="sgp-veredicto-luz" />
+                          Rojo · No es la web de ANSES
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="sgp-publico-texto">
+                  <p className="sgp-eti sgp-eti-sl">
+                    <UsersThree weight="duotone" aria-hidden="true" />
+                    Personas y familias
+                  </p>
+                  <h3>Prevención de todos los días, sin configurar nada.</h3>
+                  <p>
+                    Para lo que te llega por WhatsApp, correo o SMS y para lo que abrís navegando. Pegás, compartís o
+                    escaneás, y en segundos sabés si conviene abrirlo. Gratis, en la web, en Android y en Chrome. También
+                    podés cuidar a un familiar y recibir un aviso si guarda algo que da rojo.
+                  </p>
+                  <Link className="sg-enlace" to="/personas">
+                    Ver cómo funciona SafeLink <Icono nombre="flecha" className="sgp-flecha" />
+                  </Link>
+                </div>
               </article>
               <article className="sgp-publico sgp-publico-pg">
-                <IconoDuo icono={Buildings} tono="pg" tamano="grande" className="sgp-publico-icono" />
-                <p className="sgp-eti sgp-eti-pg">Empresas, PyMEs y colegios</p>
-                <h3>Entrenamiento práctico y medición real del equipo.</h3>
-                <p>
-                  Correos de práctica que imitan estafas reales. Quien cae ve en el momento qué tenía que mirar, sin
-                  sanciones. Vos ves quién necesita reforzar, sin instalar nada en las compus del equipo.
-                </p>
-                <Link className="sg-enlace sgp-enlace-pg" to="/empresas">
-                  Ver cómo funciona PhishGuard <Icono nombre="flecha" className="sgp-flecha" />
-                </Link>
+                <div className="sgp-publico-vista" aria-hidden="true">
+                  <div className="sgp-bandeja">
+                    <div className="sgp-bandeja-barra">
+                      <span />
+                      <span />
+                      <span />
+                      <strong>Bandeja de entrada</strong>
+                    </div>
+                    <ul className="sgp-bandeja-lista">
+                      <li className="sgp-bandeja-sim">
+                        <span className="sgp-cara sgp-cara-pg">RH</span>
+                        <span className="sgp-bandeja-texto">
+                          <strong>Recursos Humanos</strong>
+                          <span>Tu recibo de sueldo ya está disponible</span>
+                        </span>
+                        <span className="sgp-bandeja-chip">Simulación</span>
+                      </li>
+                      <li>
+                        <span className="sgp-cara sgp-cara-b">PV</span>
+                        <span className="sgp-bandeja-texto">
+                          <strong>Proveedores</strong>
+                          <span>Factura de noviembre</span>
+                        </span>
+                      </li>
+                      <li>
+                        <span className="sgp-cara sgp-cara-c">DI</span>
+                        <span className="sgp-bandeja-texto">
+                          <strong>Dirección</strong>
+                          <span>Reunión del lunes a las 10</span>
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                  <div className="sgp-equipo-flota">
+                    <span className="sgp-equipo-caras">
+                      <span className="sgp-cara sgp-cara-pg">A</span>
+                      <span className="sgp-cara sgp-cara-a">C</span>
+                      <span className="sgp-cara sgp-cara-cayo">M</span>
+                      <span className="sgp-cara sgp-cara-mas">+21</span>
+                    </span>
+                    <span>
+                      <strong>21 de 24 no tocaron el enlace</strong>
+                      <small>Los otros 3 ya vieron la explicación</small>
+                    </span>
+                  </div>
+                </div>
+                <div className="sgp-publico-texto">
+                  <p className="sgp-eti sgp-eti-pg">
+                    <Buildings weight="duotone" aria-hidden="true" />
+                    Empresas, PyMEs y colegios
+                  </p>
+                  <h3>Entrenamiento práctico y medición real del equipo.</h3>
+                  <p>
+                    Correos de práctica que imitan estafas reales. Quien cae ve en el momento qué tenía que mirar, sin
+                    sanciones. Vos ves quién necesita reforzar, sin instalar nada en las compus del equipo.
+                  </p>
+                  <Link className="sg-enlace sgp-enlace-pg" to="/empresas">
+                    Ver cómo funciona PhishGuard <Icono nombre="flecha" className="sgp-flecha" />
+                  </Link>
+                </div>
               </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="sgp-seccion sgp-por-dentro" aria-labelledby="sgp-por-dentro-titulo">
+          <div className="sgp-ancho">
+            <div className="sgp-por-dentro-cabeza">
+              <h2 id="sgp-por-dentro-titulo" className="sgp-titulo-seccion">
+                Una estafa por dentro
+              </h2>
+              <p>
+                Así llegan los engaños de hoy. Pasá el mouse o tocá cada parte marcada: es lo mismo que SafeLink mira por vos
+                en segundos.
+              </p>
+            </div>
+            <EstafaPorDentro />
+            <div className="sgp-por-dentro-accion">
+              <Link className="sg-boton" to="/personas#revisar">
+                Revisar lo que me llegó
+              </Link>
             </div>
           </div>
         </section>
@@ -273,22 +396,36 @@ function Landing() {
                   </Link>
                 </div>
               </div>
-              <figure className="sgp-vista sgp-vista-sl" aria-label="Ejemplo de resultados de SafeLink">
-                <div className="sgp-vista-barra">
-                  <span className="sgp-vista-campo">Pegá lo que te llegó</span>
-                  <span className="sgp-vista-boton">Revisar</span>
+              <figure className="sgp-capas sgp-capas-sl" aria-label="Ejemplo de SafeLink en la compu y en el celular">
+                <div className="sgp-notebook" aria-hidden="true">
+                  <div className="sgp-notebook-pantalla">
+                    <p className="sgp-notebook-titulo">¿Qué te llegó?</p>
+                    <div className="sgp-vista-barra">
+                      <span className="sgp-vista-campo">Pegá lo que te llegó</span>
+                      <span className="sgp-vista-boton">Revisar</span>
+                    </div>
+                    <ul className="sgp-vista-lista">
+                      {EJEMPLO_SAFELINK.map(([nivel, direccion, motivo]) => (
+                        <li key={direccion} className={`sgp-nivel-${nivel}`}>
+                          <span className="sgp-punto" />
+                          <span>
+                            <code>{direccion}</code>
+                            <small>{motivo}</small>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="sgp-notebook-base" />
                 </div>
-                <ul className="sgp-vista-lista">
-                  {EJEMPLO_SAFELINK.map(([nivel, direccion, motivo]) => (
-                    <li key={direccion} className={`sgp-nivel-${nivel}`}>
-                      <span className="sgp-punto" aria-hidden="true" />
-                      <span>
-                        <code>{direccion}</code>
-                        <small>{motivo}</small>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="sgp-celular sgp-celular-rojo" aria-hidden="true">
+                  <div className="sgp-celular-pantalla">
+                    <span className="sgp-celular-simbolo">!</span>
+                    <strong>Peligroso</strong>
+                    <span>No lo abras ni pongas datos.</span>
+                    <code>mercadolibre-pagos-verificar.com</code>
+                  </div>
+                </div>
                 <figcaption>Ejemplos ilustrativos.</figcaption>
               </figure>
             </div>
@@ -310,31 +447,77 @@ function Landing() {
                   </Link>
                 </div>
               </div>
-              <figure className="sgp-vista sgp-vista-pg" aria-label="Ejemplo del tablero de PhishGuard">
-                <div className="sgp-vista-kpis">
-                  <div>
-                    <span className="sg-cifra">24 %</span>
-                    <small>tocó el enlace</small>
+              <figure className="sgp-capas sgp-capas-pg" aria-label="Ejemplo del tablero de PhishGuard y de la explicación en el celular">
+                <div className="sgp-notebook" aria-hidden="true">
+                  <div className="sgp-notebook-pantalla">
+                    <div className="sgp-vista-kpis">
+                      <div>
+                        <span className="sg-cifra">24 %</span>
+                        <small>tocó el enlace</small>
+                      </div>
+                      <div>
+                        <span className="sg-cifra sgp-baja">−11 pts</span>
+                        <small>contra la campaña anterior</small>
+                      </div>
+                    </div>
+                    <ul className="sgp-barras">
+                      {EJEMPLO_AREAS.map(([area, valor]) => (
+                        <li key={area}>
+                          <span>{area}</span>
+                          <span className="sgp-barra" style={{ '--valor': `${valor}%` }} />
+                          <span className="sg-cifra">{valor} %</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <div>
-                    <span className="sg-cifra sgp-baja">−11 pts</span>
-                    <small>contra la campaña anterior</small>
+                  <div className="sgp-notebook-base" />
+                </div>
+                <div className="sgp-celular sgp-celular-leccion" aria-hidden="true">
+                  <div className="sgp-celular-pantalla">
+                    <span className="sgp-celular-chip">PhishGuard</span>
+                    <strong>Tranqui: era un ejercicio.</strong>
+                    <span className="sgp-celular-mensaje">
+                      Tu recibo{' '}
+                      <span className="sgp-trampa sgp-trampa-junta" data-numero="1">
+                        vence hoy
+                      </span>
+                    </span>
+                    <span className="sgp-celular-nota">te apuraba</span>
                   </div>
                 </div>
-                <ul className="sgp-barras">
-                  {EJEMPLO_AREAS.map(([area, valor]) => (
-                    <li key={area}>
-                      <span>{area}</span>
-                      <span className="sgp-barra" style={{ '--valor': `${valor}%` }} />
-                      <span className="sg-cifra">{valor} %</span>
-                    </li>
-                  ))}
-                </ul>
                 <figcaption>Datos ficticios.</figcaption>
               </figure>
             </div>
           </div>
         </section>
+
+        {hayEquipo() ? (
+          <section className="sgp-seccion sgp-equipo" aria-labelledby="sgp-equipo-titulo">
+            <div className="sgp-ancho sgp-equipo-grilla">
+              <div className="sgp-equipo-texto">
+                <h2 id="sgp-equipo-titulo" className="sgp-titulo-seccion">
+                  Quiénes estamos
+                </h2>
+                <p>
+                  Somos {nombresEnFrase()}. {HISTORIA_EQUIPO}
+                </p>
+                <Link className="sg-enlace" to="/contacto">
+                  Escribinos <Icono nombre="flecha" className="sgp-flecha" />
+                </Link>
+              </div>
+              <ul className="sgp-equipo-lista">
+                {personasDelEquipo().map((persona) => (
+                  <li key={persona.nombre}>
+                    <span className="sgp-equipo-avatar" aria-hidden="true">
+                      {iniciales(persona.nombre)}
+                    </span>
+                    <strong>{persona.nombre}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ) : null}
 
         <section className="sg-banda sgp-cierre" aria-labelledby="sgp-cierre-titulo">
           <Logo className="sg-banda-logo" />

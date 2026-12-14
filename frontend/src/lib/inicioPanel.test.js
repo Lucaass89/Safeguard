@@ -109,6 +109,20 @@ describe('pendientesPhishguard', () => {
     assert.ok(!ids(lista).includes('plan'))
   })
 
+  test('lo más urgente va primero', () => {
+    const viejo = {
+      ...tablero,
+      campanas: [{ ...tablero.campanas[0], creado_en: '2026-10-01T10:00:00Z' }],
+      eventos: tablero.eventos.map((evento) => ({ ...evento, completo_capacitacion: true })),
+    }
+    const lista = pendientesPhishguard(viejo, { porDefecto: false, contratados: 25, activos: 27, excede: true }, AHORA)
+    assert.deepEqual(ids(lista), ['plan', 'otra'])
+    assert.deepEqual(
+      lista.map((item) => item.tono),
+      ['urgente', 'normal'],
+    )
+  })
+
   test('nunca muestra más de tres', () => {
     const viejo = { ...tablero, campanas: [{ ...tablero.campanas[0], creado_en: '2026-10-01T10:00:00Z' }] }
     const lista = pendientesPhishguard(viejo, { porDefecto: false, contratados: 3, activos: 3, excede: false }, AHORA)

@@ -55,7 +55,7 @@ function IconoChip({ nombre }) {
 
 export function Chip({ tono = 'gris', icono = 'duda', children }) {
   return (
-    <span className={`sg-chip sg-chip-${tono}`}>
+    <span className={`sg-chip sg-chip-estado sg-chip-${tono}`}>
       <IconoChip nombre={icono} />
       {children}
     </span>

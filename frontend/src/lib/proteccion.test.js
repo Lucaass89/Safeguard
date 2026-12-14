@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { nivelProteccion, PASOS_PROTECCION } from './proteccion.js'
+import { nivelProteccion, PASOS_PROTECCION, tonoProteccion } from './proteccion.js'
 
 const todo = { avisos: true, portapapeles: true, app: true, listaListas: 5, listaTotal: 5 }
 
@@ -28,6 +28,16 @@ describe('nivel de protección', () => {
     assert.equal(nivel.proximo.id, 'lista')
     assert.match(nivel.proximo.consejo, /^Completá la lista/)
     assert.equal(nivel.proximo.to, '/perfil#prog-lista')
+  })
+
+  test('el color del anillo acompaña a la frase', () => {
+    for (const porcentaje of [0, 30, 59, 60, 89, 90, 100]) {
+      const frase = nivelProteccion({ avisos: null, portapapeles: null, app: null, listaListas: porcentaje, listaTotal: 100 }).frase
+      const tono = tonoProteccion(porcentaje)
+      if (tono === 'verde') assert.match(frase, /muy bien/)
+      if (tono === 'amarillo') assert.match(frase, /Vas bien/)
+      if (tono === 'rojo') assert.match(frase, /le falta/)
+    }
   })
 
   test('lo que no aplica no cuenta', () => {

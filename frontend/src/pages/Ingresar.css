@@ -12,7 +12,7 @@ html[data-tema] body .sg-landing .acceso {
   max-width: calc(1080px + 2 * var(--sg-margen));
   min-height: calc(100svh - 72px - 120px);
   margin: 0 auto;
-  padding: clamp(40px, 6vw, 96px) var(--sg-margen);
+  padding: clamp(32px, 4vw, 64px) var(--sg-margen);
   font-family: var(--sg-sans);
 }
 
@@ -27,13 +27,16 @@ html[data-tema] body .sg-landing .acceso-estado {
 
 .acceso-lado {
   position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--sg-esp-7);
   color: var(--sg-tinta-2);
 }
 
 .acceso-lado::before {
   content: '';
   position: absolute;
-  inset: -40% -20% -40% -40%;
+  inset: -20% -20% -20% -40%;
   z-index: -1;
   background: radial-gradient(closest-side, rgb(37 99 235 / 18%), transparent 70%);
   filter: blur(24px);
@@ -44,48 +47,59 @@ html[data-tema='claro'] .acceso-lado::before {
   opacity: 0.45;
 }
 
-.acceso-logo {
-  width: 44px;
-  height: 44px;
-}
-
 html[data-tema] body .sg-landing .acceso-lado h2 {
-  max-width: 420px;
-  margin: var(--sg-esp-6) 0 0;
+  max-width: 440px;
+  margin: 0;
   color: var(--sg-tinta);
-  font: 650 var(--sg-titulo-2) / 1.1 var(--sg-titulos);
+  font: 650 clamp(1.75rem, 1.1rem + 1.3vw, 2.25rem) / 1.12 var(--sg-titulos);
   letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
-.acceso-lado ul {
+.acceso-lado > ul {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sg-esp-6);
-  margin: var(--sg-esp-10) 0 0;
+  width: min(100%, 440px);
+  margin: 0;
   padding: 0;
   list-style: none;
+  font-size: var(--sg-texto-sm);
+  line-height: 1.5;
 }
 
-.acceso-lado li {
+.acceso-lado > ul > li {
   display: grid;
+  align-content: start;
   gap: var(--sg-esp-1);
-  max-width: 400px;
-  padding-left: var(--sg-esp-5);
+  padding-left: var(--sg-esp-4);
   border-left: 2px solid var(--sg-safelink);
 }
 
-.acceso-lado li + li {
+.acceso-lado > ul > li + li {
   border-left-color: var(--sg-phishguard);
 }
 
-.acceso-lado strong {
+.acceso-lado > ul strong {
   color: var(--sg-tinta);
+  font-size: var(--sg-texto-base);
   font-weight: 600;
 }
 
 .acceso-lado > p {
-  margin: var(--sg-esp-10) 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sg-esp-2);
+  margin: 0;
   color: var(--sg-tinta-3);
   font-size: var(--sg-texto-sm);
+}
+
+.acceso-lado > p svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--sg-seguro-texto);
 }
 
 html[data-tema='claro'] .acceso-lado > p {

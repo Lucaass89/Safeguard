@@ -11,9 +11,9 @@ function Tilde() {
   )
 }
 
-export function CuidadosCuenta({ estado, onAlternar }) {
+export function CuidadosCuenta({ estado, onAlternar, abiertaAlEmpezar = false }) {
   const avance = Math.round((estado.listas / estado.total) * 100)
-  const [abierta, setAbierta] = useState(false)
+  const [abierta, setAbierta] = useState(abiertaAlEmpezar)
 
   return (
     <details id="prog-lista" className="prog prog-caja prog-plegable" open={abierta} onToggle={(evento) => setAbierta(evento.currentTarget.open)}>

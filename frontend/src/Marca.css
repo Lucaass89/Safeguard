@@ -485,6 +485,11 @@ html[data-tema] body .sg-chip {
   letter-spacing: 0;
   line-height: 1.3;
   text-transform: none;
+  white-space: normal;
+}
+
+html[data-tema] body .sg-chip.sg-chip-estado {
+  white-space: nowrap;
 }
 
 html[data-tema] body .sg-chip svg {
@@ -503,6 +508,24 @@ html[data-tema] body .sg-chip.sg-chip-verde {
   background: color-mix(in srgb, var(--sg-seguro) 14%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-seguro) 30%, transparent) inset;
   color: var(--sg-seguro-texto);
+}
+
+html[data-tema] body .sg-chip.sg-chip-amarillo {
+  background: color-mix(in srgb, var(--sg-precaucion) 16%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-precaucion) 32%, transparent) inset;
+  color: var(--sg-precaucion-texto);
+}
+
+html[data-tema] body .sg-chip.sg-chip-rojo {
+  background: color-mix(in srgb, var(--sg-peligro) 14%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-peligro) 30%, transparent) inset;
+  color: var(--sg-peligro-texto);
+}
+
+html[data-tema] body .sg-chip.sg-chip-gris {
+  background: color-mix(in srgb, var(--sg-tinta-3) 14%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-tinta-3) 26%, transparent) inset;
+  color: var(--sg-tinta-2);
 }
 
 html[data-tema] body .sg-icono-duo {

@@ -28,6 +28,7 @@ export const TAREAS = [
     titulo: 'Aviso de enlaces copiados en SafeGuard',
     como: 'Te ofrecemos revisar lo que copiás al abrir la app. Se activa en Perfil.',
     automatica: true,
+    soloApp: true,
   },
 ]
 
@@ -39,10 +40,10 @@ export function guardarHechas(hechas, almacen) {
   return guardarJson(CLAVE, hechas, almacen)
 }
 
-export function estadoLista(hechas, { portapapeles = false } = {}) {
+export function estadoLista(hechas, { portapapeles = false, enWeb = false } = {}) {
   const marcadas = new Set(hechas)
   if (portapapeles) marcadas.add('portapapeles')
-  const tareas = TAREAS.map((tarea) => ({ ...tarea, hecha: marcadas.has(tarea.id) }))
+  const tareas = TAREAS.filter((tarea) => !enWeb || !tarea.soloApp).map((tarea) => ({ ...tarea, hecha: marcadas.has(tarea.id) }))
   const listas = tareas.filter((tarea) => tarea.hecha).length
-  return { tareas, listas, total: TAREAS.length, completa: listas === TAREAS.length }
+  return { tareas, listas, total: tareas.length, completa: listas === tareas.length }
 }

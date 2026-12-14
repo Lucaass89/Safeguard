@@ -1,13 +1,12 @@
 import { CheckCircle } from '@phosphor-icons/react/dist/csr/CheckCircle'
-import { HandHeart } from '@phosphor-icons/react/dist/csr/HandHeart'
-import { Lighthouse } from '@phosphor-icons/react/dist/csr/Lighthouse'
 import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
 import { WarningCircle } from '@phosphor-icons/react/dist/csr/WarningCircle'
 import { XCircle } from '@phosphor-icons/react/dist/csr/XCircle'
 import { Link } from 'react-router'
 import BuscadorPortada from '../components/BuscadorPortada.jsx'
 import CarruselEstafas from '../components/CarruselEstafas.jsx'
-import IconoDuo from '../components/IconoDuo.jsx'
+import { CelularResultado, ChatFaro, FamiliaConAviso, NavegadorConCirculos } from '../components/DibujosPersonas.jsx'
+import FaroPersonaje from '../components/FaroPersonaje.jsx'
 import Logo from '../components/Logo.jsx'
 import Marco from '../components/Marco.jsx'
 import PantallasApp from '../components/PantallasApp.jsx'
@@ -41,12 +40,12 @@ const semaforo = [
 
 const ademas = [
   {
-    icono: Lighthouse,
+    dibujo: ChatFaro,
     titulo: 'Faro te explica el resultado',
     texto: 'Un chat que te dice con palabras simples por qué dio ese color y qué conviene hacer. Está en la web y en la app, con tu cuenta.',
   },
   {
-    icono: HandHeart,
+    dibujo: FamiliaConAviso,
     titulo: 'Cuidá a un familiar',
     texto: 'Desde el perfil, la persona que querés cuidar te pasa un código. Si revisa algo con su cuenta y da rojo, te llega un aviso al celular.',
   },
@@ -87,9 +86,19 @@ function Personas() {
                 ))}
               </ul>
             </div>
-            <div id="revisar" className="pe-probar" aria-labelledby="pe-revisar-titulo">
-              <h2 id="pe-revisar-titulo">Probalo ahora, sin cuenta</h2>
-              <BuscadorPortada />
+            <div className="pe-escena">
+              <CelularResultado className="pe-celular" />
+              <p className="pe-escena-nota" aria-hidden="true">
+                así te avisa la app
+                <svg viewBox="0 0 60 34" className="pe-escena-flecha">
+                  <path d="M2 6c18 -6 38 2 50 20" />
+                  <path d="M41 22l11 4l1 -12" />
+                </svg>
+              </p>
+              <div id="revisar" className="pe-probar" aria-labelledby="pe-revisar-titulo">
+                <h2 id="pe-revisar-titulo">Probalo ahora, sin cuenta</h2>
+                <BuscadorPortada />
+              </div>
             </div>
           </div>
         </section>
@@ -131,27 +140,35 @@ function Personas() {
         </section>
 
         <section id="instalar" className="pe-seccion pe-seccion-alterna" aria-labelledby="pe-extension-titulo">
-          <div className="pe-ancho pe-extension">
-            <div className="pe-extension-texto">
-              <p className="pe-eti">Extensión de Chrome</p>
-              <h2 id="pe-extension-titulo" className="pe-titulo">
-                Que SafeLink te avise solo
-              </h2>
-              <p>
-                Revisa la página que estás viendo y pone un color en el ícono de la barra. En Google, Bing y DuckDuckGo
-                pone un círculo de color al lado de cada resultado, antes de que hagas clic. No bloquea nada y no guarda
-                tu historial.
-              </p>
-              <p>
-                Todavía no está en la tienda de Chrome, así que se instala a mano en el modo de desarrollador. Mirá el
-                video: son seis pasos.
-              </p>
-              <a className="pe-boton" href="/safelink.zip" download="safelink.zip">
-                Descargar la extensión
-              </a>
+          <div className="pe-ancho">
+            <div className="pe-extension">
+              <div className="pe-extension-texto">
+                <p className="pe-eti">Extensión de Chrome</p>
+                <h2 id="pe-extension-titulo" className="pe-titulo">
+                  Que SafeLink te avise solo
+                </h2>
+                <p>
+                  Revisa la página que estás viendo y pone un color en el ícono de la barra. En Google, Bing y DuckDuckGo
+                  pone un círculo de color al lado de cada resultado, antes de que hagas clic. No bloquea nada y no guarda
+                  tu historial.
+                </p>
+                <a className="pe-boton" href="/safelink.zip" download="safelink.zip">
+                  Descargar la extensión
+                </a>
+              </div>
+              <NavegadorConCirculos />
             </div>
-            <div className="pe-extension-video">
-              <VideoInstalar />
+            <div className="pe-instalar">
+              <div className="pe-instalar-texto">
+                <h3>Instalala en seis pasos</h3>
+                <p>
+                  Todavía no está en la tienda de Chrome, así que se instala a mano en el modo de desarrollador. Mirá el
+                  video o tocá cada paso.
+                </p>
+              </div>
+              <div className="pe-extension-video">
+                <VideoInstalar />
+              </div>
             </div>
           </div>
         </section>
@@ -162,11 +179,13 @@ function Personas() {
               Además, con tu cuenta
             </h2>
             <div className="pe-ademas">
-              {ademas.map((item) => (
-                <article key={item.titulo} className="pe-lugar">
-                  <IconoDuo icono={item.icono} tamano="grande" />
-                  <h3>{item.titulo}</h3>
-                  <p>{item.texto}</p>
+              {ademas.map(({ dibujo: Dibujo, titulo, texto }) => (
+                <article key={titulo} className="pe-lugar">
+                  <div className="pe-lugar-dibujo">
+                    <Dibujo />
+                  </div>
+                  <h3>{titulo}</h3>
+                  <p>{texto}</p>
                 </article>
               ))}
             </div>
@@ -175,6 +194,7 @@ function Personas() {
 
         <section className="sg-banda pe-cierre" aria-labelledby="pe-cierre-titulo">
           <Logo className="sg-banda-logo" />
+          <FaroPersonaje className="pe-cierre-faro" />
           <div className="pe-ancho pe-cierre-centro">
             <h2 id="pe-cierre-titulo">¿Querés guardar lo que revisás?</h2>
             <p>La cuenta es opcional. Solo guarda tu historial y tus reportes, para que los veas en la web y en la app.</p>

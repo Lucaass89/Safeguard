@@ -600,40 +600,6 @@ html[data-tema='oscuro'] .pg-precio-pago {
   opacity: 0.7;
 }
 
-.adquirir-monto {
-  margin: 8px 0 0;
-  font-size: 40px;
-  font-weight: 700;
-}
-
-.adquirir-error {
-  margin: 16px 0 0;
-  color: #b42318;
-  font-weight: 700;
-}
-
-.adquirir-acepto {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 20px 0 0;
-  max-width: 46ch;
-  color: #4a6278;
-  font-size: 16px;
-  line-height: 1.5;
-  cursor: pointer;
-}
-
-.adquirir-acepto input {
-  margin-top: 4px;
-  flex: 0 0 auto;
-}
-
-.adquirir-acepto a {
-  font-weight: 700;
-  color: #1c63cc;
-}
-
 html[data-tema='claro'] .sg-landing .pg-banda {
   border: 1px solid #e2e8f0;
   background: #ffffff;
@@ -1031,14 +997,6 @@ html[data-tema='claro'] .nota a {
 
 html[data-tema='claro'] .sl-secundario {
   color: #0f172a !important;
-}
-
-html[data-tema='claro'] .adquirir-acepto {
-  color: #475569;
-}
-
-html[data-tema='claro'] .adquirir-acepto a {
-  color: #64748b;
 }
 
 html[data-tema='claro'] .sg-landing .pg-banda .pg-cta,
