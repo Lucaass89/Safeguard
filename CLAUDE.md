@@ -37,7 +37,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   Los factores TOTP que alguien ya había creado quedan en `auth.mfa_factors` pero la app no los pide.
 - **SafeLink** (puerta Personas, `/personas`, gratis): detector propio que devuelve un semáforo
   (verde, amarillo, rojo, gris) con el motivo, para URL, QR, PDF, correo y WhatsApp. **Faro** es el chat que
-  explica cada resultado (función `safelink-faro`), en la web y en la app; su personaje es un faro con cara
+  explica cada resultado (función `safelink-faro`), en la web y en la app; las preguntas listas y las escritas «¿a dónde me lleva?» y «¿qué era ese enlace?» (`pideResumen` en `lib/faro.js`) se contestan en el navegador con los datos del caso, sin la IA; su personaje es un faro con cara
   (`components/FaroPersonaje.jsx`: `cara` para el avatar del chat, `sinLuz` y `pensando`), que también aparece en las pantallas vacías
   del panel, la bienvenida, `/personas` e `/ingresar`. No consulta VirusTotal ni Google Safe Browsing en el veredicto.
   APK: un enlace a un `.apk` da rojo, salvo desde el sitio oficial de una marca de `marcas.json` o de `descargaConfiable`
