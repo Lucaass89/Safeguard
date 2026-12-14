@@ -10,7 +10,7 @@ import {
 } from '../lib/generarPlantilla.js'
 import { etiquetaDificultad, vistaPrevia } from '../lib/armarCampana.js'
 
-function GenerarPlantillaIA({ canal, onCreada }) {
+function GenerarPlantillaIA({ canal, organizacionId, onCreada }) {
   const [abierto, setAbierto] = useState(false)
   const [tema, setTema] = useState('BANCO')
   const [dificultad, setDificultad] = useState('medio')
@@ -53,7 +53,7 @@ function GenerarPlantillaIA({ canal, onCreada }) {
     if (!borrador) return
     setError(null)
     setGuardando(true)
-    const fila = { id: crypto.randomUUID(), ...borradorAPlantilla(borrador, canal) }
+    const fila = { id: crypto.randomUUID(), ...borradorAPlantilla(borrador, canal, organizacionId) }
     const { error: fallo } = await supabase.from('plantillas_phishing').insert(fila)
     setGuardando(false)
     if (fallo) {

@@ -86,7 +86,8 @@ describe('borradorAPlantilla', () => {
       categoria: 'PAQUETE',
       lesson: { titulo: 'Ojo', cuerpo: 'Fijate el remitente.' },
     })
-    const fila = borradorAPlantilla(borrador, 'whatsapp')
+    const fila = borradorAPlantilla(borrador, 'whatsapp', 'org-1')
+    assert.equal(fila.organizacion_id, 'org-1')
     assert.equal(fila.canal, 'whatsapp')
     assert.equal(fila.metadata.generada_por_ia, true)
     assert.deepEqual(fila.metadata.lesson, { titulo: 'Ojo', cuerpo: 'Fijate el remitente.' })
@@ -100,5 +101,6 @@ describe('borradorAPlantilla', () => {
     )
     assert.equal(fila.canal, 'email')
     assert.equal(fila.metadata.lesson, undefined)
+    assert.equal(fila.organizacion_id, null)
   })
 })

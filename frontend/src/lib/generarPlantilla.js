@@ -100,7 +100,7 @@ export function normalizarBorrador(crudo) {
   }
 }
 
-export function borradorAPlantilla(borrador, canal) {
+export function borradorAPlantilla(borrador, canal, organizacionId = null) {
   if (!borrador) return null
   const metadata = { generada_por_ia: true }
   if (borrador.lesson) metadata.lesson = borrador.lesson
@@ -113,5 +113,6 @@ export function borradorAPlantilla(borrador, canal) {
     categoria: borrador.categoria,
     canal: CANALES_GENERADOR.includes(canal) ? canal : 'email',
     metadata,
+    organizacion_id: organizacionId || null,
   }
 }
