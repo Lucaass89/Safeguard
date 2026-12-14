@@ -163,6 +163,19 @@ export function TarjetaTablero({ className = '' }) {
   )
 }
 
+export function CorreoYTablero({ className = '' }) {
+  return (
+    <div className={['de', 'de-pila', className].filter(Boolean).join(' ')} aria-hidden="true">
+      <div className="de-pila-correo">
+        <CorreoTrampa conCursor={false} />
+      </div>
+      <div className="de-tarjeta-tablero de-pila-tablero">
+        <ContenidoTablero />
+      </div>
+    </div>
+  )
+}
+
 export function EscenaCampana() {
   return (
     <figure className="de de-escena">

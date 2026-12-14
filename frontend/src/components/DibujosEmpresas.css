@@ -228,6 +228,35 @@ html[data-tema='oscuro'] .sg-invertida .de {
   border-bottom: 1px solid var(--sg-divisor);
 }
 
+.de-pila {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 470px;
+  padding: 8px 0 0 8px;
+}
+
+.de-pila > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.de-pila-correo {
+  z-index: 0;
+  justify-self: start;
+  width: 330px;
+  margin-top: 64px;
+  rotate: -3deg;
+}
+
+.de-pila-tablero {
+  z-index: 1;
+  align-self: start;
+  justify-self: end;
+  width: 236px;
+  rotate: 2.5deg;
+}
+
 .de-escena-correo {
   z-index: 1;
   align-self: start;
