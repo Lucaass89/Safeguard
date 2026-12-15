@@ -274,8 +274,14 @@ html[data-tema] body .sg-landing .panel-lienzo .perfil-web :is(.pw-progreso .pro
   font-size: 13px;
 }
 
-.pw-progreso .prog-logro-icono {
-  font-size: 30px;
+html[data-tema] body .pw-progreso .prog-logro-icono {
+  width: 48px;
+  height: 48px;
+}
+
+html[data-tema] body .pw-progreso .prog-logro-icono svg {
+  width: 26px;
+  height: 26px;
 }
 
 .pw-revisado {

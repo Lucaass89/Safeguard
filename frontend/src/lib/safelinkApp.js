@@ -1,4 +1,6 @@
-import { analizar } from './analisis.js'
+import { analizar, dominioBase, motivosLimpios } from './analisis.js'
+import { marcaOficialDe } from './marcas.js'
+import { motivosOrdenados, porQueSinVerificar, veredictoDe } from './veredicto.js'
 
 const CABECERA_CORREO =
   /^(from|de|to|para|subject|asunto|return-path|received|reply-to|responder a|authentication-results|delivered-to|message-id|dkim-signature):/im
@@ -91,11 +93,44 @@ const FRASES = {
   sospechoso: 'Mirá bien antes de seguir',
   seguro: 'Podés seguir',
   sin_senales: 'No vimos señales de riesgo',
-  sin_verificar: 'No lo pudimos revisar del todo',
+  sin_verificar: 'No lo abras hasta confirmarlo',
 }
 
 export function fraseDeNivel(clave) {
   return FRASES[clave] ?? FRASES.sin_verificar
+}
+
+const SELLOS = {
+  peligroso: 'Rojo',
+  sospechoso: 'Amarillo',
+  seguro: 'Verde',
+  sin_senales: 'Verde',
+  sin_verificar: 'Gris',
+}
+
+function porqueSinMotivos(clave, dominio) {
+  if (clave === 'seguro') {
+    const marca = marcaOficialDe(dominioBase(dominio))
+    return marca ? `Es la dirección oficial de ${marca.nombre}.` : 'Es una dirección oficial.'
+  }
+  if (clave === 'sin_senales') return 'Igual, fijate que sea el sitio que buscabas.'
+  return ''
+}
+
+export function avisoDelResultado(caso, subtitulo = '') {
+  const { clave, titulo } = veredictoDe(caso)
+  const dominio = caso?.dominioDestino ?? caso?.dominio ?? ''
+  const que = subtitulo || (dominio && dominio !== 'whatsapp' ? dominio : '')
+  const causa = clave === 'sin_verificar' ? porQueSinVerificar(caso) : null
+  const primero = motivosOrdenados(motivosLimpios(caso?.motivos), caso?.senales)[0]
+  return {
+    clave,
+    titulo,
+    sello: SELLOS[clave],
+    frase: fraseDeNivel(clave),
+    que,
+    porque: causa ?? primero ?? porqueSinMotivos(clave, dominio),
+  }
 }
 
 export function destinoSafeLink(busqueda = '') {

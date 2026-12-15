@@ -7,6 +7,7 @@ import BuscadorPortada from '../components/BuscadorPortada.jsx'
 import CarruselEstafas from '../components/CarruselEstafas.jsx'
 import { CelularResultado, ChatFaro, FamiliaConAviso, NavegadorConCirculos } from '../components/DibujosPersonas.jsx'
 import FaroPersonaje from '../components/FaroPersonaje.jsx'
+import JuegoEstafaOReal from '../components/JuegoEstafaOReal.jsx'
 import Logo from '../components/Logo.jsx'
 import Marco from '../components/Marco.jsx'
 import PantallasApp from '../components/PantallasApp.jsx'
@@ -133,13 +134,26 @@ function Personas() {
           </div>
         </section>
 
-        <section className="pe-seccion" aria-label="Cómo funciona la app">
+        <section className="pe-seccion" aria-labelledby="pe-juego-titulo">
+          <div className="pe-ancho">
+            <p className="pe-eti">Para practicar</p>
+            <h2 id="pe-juego-titulo" className="pe-titulo">
+              ¿Estafa o real?
+            </h2>
+            <p className="pe-juego-bajada">
+              Te mostramos un mensaje como los que llegan todos los días. Decidí vos y después te marcamos en qué fijarte.
+            </p>
+            <JuegoEstafaOReal />
+          </div>
+        </section>
+
+        <section className="pe-seccion pe-seccion-alterna" aria-label="Cómo funciona la app">
           <div className="pe-ancho portada pe-recorrido">
             <PantallasApp conBoton={false} />
           </div>
         </section>
 
-        <section id="instalar" className="pe-seccion pe-seccion-alterna" aria-labelledby="pe-extension-titulo">
+        <section id="instalar" className="pe-seccion" aria-labelledby="pe-extension-titulo">
           <div className="pe-ancho">
             <div className="pe-extension">
               <div className="pe-extension-texto">

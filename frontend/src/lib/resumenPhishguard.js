@@ -89,6 +89,7 @@ export function pasosPhishguard(tablero) {
       detalle: peor ? `Para ${peor.area}` : 'En unas semanas, para ver si mejoran',
       hecho: false,
       to: '/panel/campanas',
+      estado: peor ? { area: peor.area } : undefined,
     },
   ]
 }
@@ -104,6 +105,46 @@ export function fraseCampana(ultima) {
   const datos = ultima.datos === 0 ? 'nadie cargó datos' : ultima.datos === 1 ? '1 cargó datos' : `${ultima.datos} cargaron datos`
   const cierre = ultima.clics > 0 ? ' Quienes tocaron el enlace vieron la explicación en el momento.' : ''
   return `En «${ultima.nombre}», ${ultima.clics} de ${personas} ${clic} el enlace y ${datos}.${cierre}`
+}
+
+export function embudoCampana(campana) {
+  if (!campana) return []
+  const { recibieron, clics, datos, capacitacion } = campana
+  const de = (valor) => porcentaje(valor, recibieron)
+  return [
+    {
+      id: 'recibieron',
+      etiqueta: 'Lo recibieron',
+      valor: recibieron,
+      ancho: recibieron > 0 ? 100 : 0,
+      tono: 'base',
+      detalle: recibieron === 1 ? '1 persona' : `${recibieron} personas`,
+    },
+    {
+      id: 'clics',
+      etiqueta: 'Tocaron el enlace',
+      valor: clics,
+      ancho: de(clics),
+      tono: 'rojo',
+      detalle: `${de(clics)} % de quienes lo recibieron`,
+    },
+    {
+      id: 'datos',
+      etiqueta: 'Cargaron datos',
+      valor: datos,
+      ancho: de(datos),
+      tono: 'rojo',
+      detalle: `${de(datos)} % de quienes lo recibieron`,
+    },
+    {
+      id: 'explicacion',
+      etiqueta: 'Terminaron la explicación',
+      valor: capacitacion,
+      ancho: de(capacitacion),
+      tono: 'verde',
+      detalle: clics === 0 ? 'Nadie tuvo que verla' : `${capacitacion} de ${clics} que ${clics === 1 ? 'tocó' : 'tocaron'} el enlace`,
+    },
+  ]
 }
 
 export function textoDiferencia(diferencia) {

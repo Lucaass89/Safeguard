@@ -1,3 +1,10 @@
+import { Browser } from '@phosphor-icons/react/dist/csr/Browser'
+import { ChatCircleText } from '@phosphor-icons/react/dist/csr/ChatCircleText'
+import { ClockCounterClockwise } from '@phosphor-icons/react/dist/csr/ClockCounterClockwise'
+import { Database } from '@phosphor-icons/react/dist/csr/Database'
+import { Flag } from '@phosphor-icons/react/dist/csr/Flag'
+import { LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple'
+import { ListChecks } from '@phosphor-icons/react/dist/csr/ListChecks'
 import { Link } from 'react-router'
 import { EnCorto, Indice, Seccion } from '../components/Legal.jsx'
 import Marco from '../components/Marco.jsx'
@@ -5,13 +12,28 @@ import { CONTACTO } from '../lib/contacto.js'
 import './Legal.css'
 
 const EN_CORTO = [
-  'Los PDF, los mensajes y los QR se leen en tu navegador. El archivo, el mensaje completo y la imagen no se suben.',
-  'Para revisar un enlace, el servidor lo abre por vos, sin cookies y sin ejecutar su código.',
-  'Faro recibe el resultado del análisis, no el mensaje, el correo ni el PDF.',
-  'Reportar un error manda datos solo si lo tocás y elegís qué está mal.',
-  'Con cuenta se guarda el resultado de cada revisión; el texto de un WhatsApp queda solo en tu dispositivo.',
-  'En PhishGuard se registra qué pasó en la simulación, nunca lo que la persona escribió.',
-  'Los datos se guardan en servidores de Estados Unidos. Podés pedir verlos, corregirlos o borrarlos.',
+  {
+    icono: Browser,
+    texto: 'Los PDF, los mensajes y los QR se leen en tu navegador. El archivo, el mensaje completo y la imagen no se suben.',
+  },
+  {
+    icono: LinkSimple,
+    texto: 'Para revisar un enlace, el servidor lo abre por vos, sin cookies y sin ejecutar su código.',
+  },
+  { icono: ChatCircleText, texto: 'Faro recibe el resultado del análisis, no el mensaje, el correo ni el PDF.' },
+  { icono: Flag, texto: 'Reportar un error manda datos solo si lo tocás y elegís qué está mal.' },
+  {
+    icono: ClockCounterClockwise,
+    texto: 'Con cuenta se guarda el resultado de cada revisión; el texto de un WhatsApp queda solo en tu dispositivo.',
+  },
+  {
+    icono: ListChecks,
+    texto: 'En PhishGuard se registra qué pasó en la simulación, nunca lo que la persona escribió.',
+  },
+  {
+    icono: Database,
+    texto: 'Los datos se guardan en servidores de Estados Unidos. Podés pedir verlos, corregirlos o borrarlos.',
+  },
 ]
 
 const INDICE = [
@@ -151,6 +173,10 @@ function Privacidad() {
               qué mensaje se mostró, si la respuesta fue correcta y la fecha. No guarda
               la cuenta, el nombre ni el texto del mensaje. Sirve para saber si alguien
               vuelve a jugar.
+            </p>
+            <p>
+              En la página Personas el mismo juego no manda nada: los mensajes que ya
+              viste y tu racha quedan solo en tu navegador, en <code>localStorage</code>.
             </p>
             </Seccion>
 

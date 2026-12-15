@@ -8,7 +8,9 @@
         <item name="colorOnSecondary">@color/white</item>
         <item name="android:statusBarColor">@color/papel</item>
         <item name="android:navigationBarColor">@color/papel_abajo</item>
-        <item name="android:windowBackground">@color/papel</item>
+        <item name="android:windowBackground">@drawable/arranque</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/arranque</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/logo_arranque</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>

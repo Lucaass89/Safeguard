@@ -7,9 +7,9 @@ import { guardarAnalisis } from '../lib/enriquecer.js'
 import { usePortapapeles } from '../lib/portapapeles.js'
 import {
   agruparPorDia,
+  avisoDelResultado,
   FILTROS,
   filtrarPorNivel,
-  fraseDeNivel,
   NOMBRE_TIPO,
   pasoEn,
   pasosRevision,
@@ -18,7 +18,6 @@ import {
 } from '../lib/safelinkApp.js'
 import { borrarAnalisis, useAnalisisPropios, useTotalesPropios } from '../lib/useAnalisisPropios.js'
 import { useSesion } from '../lib/useSesion.js'
-import { veredictoDe } from '../lib/veredicto.js'
 import { CANAL_DE, casoDeRevisado, ENTRADA_DE, resumenDe, revisarTipo } from '../lib/revisarSafeLink.js'
 import './SafeLink.css'
 
@@ -144,7 +143,7 @@ export function Pasos({ tipo }) {
 
 export function PantallaResultado({ resultado, onCerrar, web = false }) {
   const contenedor = useRef(null)
-  const { clave, titulo } = veredictoDe(resultado.caso)
+  const aviso = avisoDelResultado(resultado.caso, resultado.subtitulo)
 
   if (web) {
     return (
@@ -166,13 +165,25 @@ export function PantallaResultado({ resultado, onCerrar, web = false }) {
   }
 
   return (
-    <div ref={contenedor} className={`slapp slapp-resultado slapp-resultado-${clave}`}>
+    <div ref={contenedor} className={`slapp slapp-resultado slapp-resultado-${aviso.clave}`}>
       <div className="slapp-resultado-hero" aria-hidden="true">
         <span className="slapp-resultado-simbolo">
-          <SimboloNivel clave={clave} />
+          <SimboloNivel clave={aviso.clave} />
         </span>
-        <p className="slapp-resultado-nivel">{titulo}</p>
-        <p className="slapp-resultado-frase">{fraseDeNivel(clave)}</p>
+        <p className="slapp-resultado-sello">{aviso.sello}</p>
+        <p className="slapp-resultado-frase">{aviso.frase}</p>
+        {aviso.que ? (
+          <p className={resultado.subtitulo ? 'slapp-resultado-que' : 'slapp-resultado-que slapp-resultado-direccion'}>
+            {aviso.que}
+          </p>
+        ) : null}
+        {aviso.porque ? <p className="slapp-resultado-porque">{aviso.porque}</p> : null}
+        <span className="slapp-resultado-mas">
+          Deslizá para ver más
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
       </div>
       <Resultado
         casoId={resultado.id}

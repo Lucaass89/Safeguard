@@ -12,6 +12,8 @@ import { supabase } from '../lib/supabase.js'
 import { useMembresia } from '../lib/useMembresia.js'
 import { useSesion } from '../lib/useSesion.js'
 import { iniciales } from '../lib/analisisEquipo.js'
+import { lugaresDelPlan, titularDelPlan } from '../lib/lugaresPlan.js'
+import { areasOrdenadas, tonoDeArea } from '../lib/tonoArea.js'
 import './Panel.css'
 import './Empresa.css'
 
@@ -22,44 +24,64 @@ function mensajeLleno(plan) {
 function PlanContratado({ plan }) {
   const destino = `/adquirir?personas=${plan.lleno || plan.excede ? plan.activos + 1 : plan.sugerido}`
   const clase = plan.lleno ? 'panel-plan panel-plan-lleno' : plan.excede ? 'panel-plan panel-plan-excede' : 'panel-plan'
+  const lugares = lugaresDelPlan(plan)
+  const titular = titularDelPlan(plan)
 
   return (
-    <section className={clase} aria-labelledby="panel-plan-titulo">
-      <h2 id="panel-plan-titulo">Tu plan</h2>
-      <p className="te-plan-numero">
-        <strong>{plan.activos}</strong> de {plan.limite} lugares ocupados
-      </p>
-      <p className="te-plan-detalle">
-        PhishGuard para <strong>{plan.contratados} {plan.contratados === 1 ? 'persona' : 'personas'}</strong>
-        {plan.porDefecto ? `, el mínimo de ${formatoUsd(MINIMO_USD)} por mes` : `, ${formatoUsd(plan.precio.totalUsd)} por mes`}.
-        {' '}Podés tener hasta <strong>{plan.limite} activas</strong> (lo contratado más un 10 %).
-      </p>
-      <p className="panel-plan-cuenta">
-        {plan.activos} de {plan.limite} {plan.activos === 1 ? 'persona activa' : 'personas activas'}
-        {plan.lleno ? '. No quedan lugares.' : `. ${plan.lugares === 1 ? 'Queda 1 lugar' : `Quedan ${plan.lugares} lugares`}.`}
-      </p>
-      <div
-        className="panel-plan-barra"
-        role="progressbar"
-        aria-label="Personas activas del plan"
-        aria-valuemin={0}
-        aria-valuemax={plan.limite}
-        aria-valuenow={Math.min(plan.activos, plan.limite)}
-      >
-        <span style={{ width: `${Math.min(100, (plan.activos / plan.limite) * 100)}%` }} />
+    <section className={`${clase} te-plan`} aria-labelledby="panel-plan-titulo">
+      <div className="te-plan-texto">
+        <h2 id="panel-plan-titulo">Tu plan</h2>
+        <p className="te-plan-numero">
+          <strong>{titular.numero}</strong> {titular.texto}
+        </p>
+        <p className="te-plan-detalle">
+          PhishGuard para <strong>{plan.contratados} {plan.contratados === 1 ? 'persona' : 'personas'}</strong>
+          {plan.porDefecto ? `, el mínimo de ${formatoUsd(MINIMO_USD)} por mes` : `, ${formatoUsd(plan.precio.totalUsd)} por mes`}.
+          {' '}Podés tener hasta <strong>{plan.limite} activas</strong> (lo contratado más un 10 %).
+        </p>
+        {plan.lleno ? (
+          <p className="panel-plan-aviso" role="status">
+            Llegaste al límite. Para activar a alguien más, ampliá el plan.
+          </p>
+        ) : plan.excede ? (
+          <p className="panel-plan-aviso" role="status">
+            Estás usando el margen del 10 %. Ampliá el plan a {plan.sugerido} personas para cubrirlas a todas.
+          </p>
+        ) : null}
+        <Link className="panel-plan-accion" to={destino}>
+          {plan.lleno || plan.excede ? 'Ampliar el plan' : 'Cambiar la cantidad'}
+        </Link>
       </div>
-      {plan.lleno ? (
-        <p className="panel-plan-aviso" role="status">
-          Llegaste al límite. Para activar a alguien más, ampliá el plan.
-        </p>
-      ) : plan.excede ? (
-        <p className="panel-plan-aviso" role="status">
-          Estás usando el margen del 10 %. Ampliá el plan a {plan.sugerido} personas para cubrirlas a todas.
-        </p>
-      ) : null}
-      <Link className="panel-plan-accion" to={destino}>
-        {plan.lleno || plan.excede ? 'Ampliar el plan' : 'Cambiar la cantidad'}
-      </Link>
+      <div className="te-plan-lugares">
+        <div
+          className="te-lugares"
+          role="img"
+          aria-label={`${plan.activos} de ${plan.limite} lugares ocupados, contando el margen del 10 %`}
+        >
+          {lugares.puntos.map((punto, indice) => (
+            <span
+              key={indice}
+              className={['te-lugar', punto.ocupado && 'te-lugar-ocupado', punto.margen && 'te-lugar-margen'].filter(Boolean).join(' ')}
+              style={{ '--i': Math.min(indice, 60) }}
+            />
+          ))}
+        </div>
+        <ul className="te-plan-leyenda">
+          <li>
+            <span className="te-lugar te-lugar-ocupado" aria-hidden="true" />
+            Ocupados <strong>{lugares.ocupados}</strong>
+          </li>
+          <li>
+            <span className="te-lugar" aria-hidden="true" />
+            Libres <strong>{lugares.libres}</strong>
+          </li>
+          <li>
+            <span className="te-lugar te-lugar-margen" aria-hidden="true" />
+            Margen del 10 % <strong>{lugares.margenUsado > 0 ? `${lugares.margenUsado} de ${lugares.margen}` : lugares.margen}</strong>
+          </li>
+        </ul>
+        {lugares.porPunto > 1 ? <p className="te-plan-escala">Cada círculo son {lugares.porPunto} personas.</p> : null}
+      </div>
     </section>
   )
 }
@@ -250,9 +272,27 @@ function claseEstado(estado) {
   return 'persona-badge'
 }
 
+function HojaDibujada() {
+  return (
+    <span className="te-hoja" aria-hidden="true">
+      <span className="te-hoja-fila te-hoja-cabeza">
+        <i>nombre</i>
+        <i>correo</i>
+        <i>area</i>
+      </span>
+      {[0, 1, 2].map((fila) => (
+        <span key={fila} className="te-hoja-fila">
+          <i />
+          <i />
+          <i />
+        </span>
+      ))}
+    </span>
+  )
+}
+
 function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
   const archivoRef = useRef(null)
-  const [abierto, setAbierto] = useState(false)
   const [arrastrando, setArrastrando] = useState(false)
   const [leyendo, setLeyendo] = useState(false)
   const [importando, setImportando] = useState(false)
@@ -261,13 +301,6 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
   const [autoriza, setAutoriza] = useState(false)
   const [creaAreas, setCreaAreas] = useState(false)
   const [resultado, setResultado] = useState(null)
-
-  function limpiarVista() {
-    setVista(null)
-    setAutoriza(false)
-    setCreaAreas(false)
-    setResultado(null)
-  }
 
   async function leerArchivo(archivo) {
     setError(null)
@@ -353,14 +386,6 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
     await alTerminar()
   }
 
-  if (!abierto) {
-    return (
-      <button type="button" className="panel-boton-borde" onClick={() => setAbierto(true)}>
-        Importar desde Excel o CSV
-      </button>
-    )
-  }
-
   const primeras = vista?.filas.slice(0, 8) ?? []
   const puedeConfirmar = Boolean(
     vista && autoriza && vista.validas.length > 0 && (vista.areasNuevas.length === 0 || creaAreas) && !importando,
@@ -368,36 +393,42 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
 
   return (
     <div className="csv-panel">
-      <div className="panel-acciones">
-        <a className="panel-boton" href="/plantilla-importacion.xlsx" download="plantilla-importacion.xlsx">
-          Descargar plantilla (Excel)
-        </a>
-        <button type="button" className="panel-boton-borde" onClick={() => descargarTexto('plantilla-personas.csv', plantillaCsv())}>
-          Descargar plantilla (CSV)
-        </button>
-        <button type="button" className="panel-boton-borde" onClick={() => { setAbierto(false); limpiarVista(); setError(null) }}>
-          Cerrar
-        </button>
-      </div>
-      <p className="csv-ayuda">Columnas: nombre, correo y area. Area es opcional. En el CSV podés separar con coma o con punto y coma. Hasta 1000 filas y 2 MB.</p>
-
       <div
-        className={arrastrando ? 'csv-zona csv-zona-activa' : 'csv-zona'}
+        className={arrastrando ? 'csv-zona te-soltar csv-zona-activa' : 'csv-zona te-soltar'}
         onDragOver={(evento) => {
           evento.preventDefault()
           setArrastrando(true)
         }}
-        onDragLeave={() => setArrastrando(false)}
+        onDragLeave={(evento) => {
+          if (!evento.currentTarget.contains(evento.relatedTarget)) setArrastrando(false)
+        }}
         onDrop={(evento) => {
           evento.preventDefault()
           setArrastrando(false)
           leerArchivo(evento.dataTransfer.files?.[0])
         }}
       >
-        <p>{leyendo ? 'Leyendo el archivo…' : 'Arrastrá tu archivo Excel (.xlsx) o CSV acá.'}</p>
-        <button type="button" className="panel-boton-borde" onClick={() => archivoRef.current?.click()} disabled={leyendo || importando}>
-          Elegir archivo
+        <HojaDibujada />
+        <p className="te-soltar-titulo">
+          {leyendo ? 'Leyendo la planilla…' : arrastrando ? 'Soltala para leerla' : 'Soltá tu planilla acá'}
+        </p>
+        <p className="te-soltar-ayuda">
+          Excel (.xlsx) o CSV con las columnas nombre, correo y area. El área es opcional. Hasta 1000 filas y 2 MB.
+        </p>
+        <button type="button" className="panel-boton" onClick={() => archivoRef.current?.click()} disabled={leyendo || importando}>
+          Elegir el archivo
         </button>
+        <p className="te-soltar-plantillas">
+          ¿No tenés una? Bajá la plantilla en{' '}
+          <a href="/plantilla-importacion.xlsx" download="plantilla-importacion.xlsx">
+            Excel
+          </a>{' '}
+          o en{' '}
+          <button type="button" className="te-link" onClick={() => descargarTexto('plantilla-personas.csv', plantillaCsv())}>
+            CSV
+          </button>
+          .
+        </p>
         <input
           ref={archivoRef}
           className="csv-input"
@@ -602,6 +633,7 @@ function PanelEmpresa() {
     const nombres = empleados.map((persona) => persona.departamento || 'General')
     return [...new Set(nombres)].sort((a, b) => a.localeCompare(b, 'es'))
   }, [empleados])
+  const areasTono = useMemo(() => areasOrdenadas(empleados), [empleados])
 
   const pendientes = empleados.filter((persona) => persona.estado === 'pendiente_aprobacion')
   const vistaPendientes = filtroEstado === 'pendiente_aprobacion' && filtroOrigen === 'todos' && filtroArea === 'todas'
@@ -724,7 +756,7 @@ function PanelEmpresa() {
             ) : null}
             {modoAgregar === 'planilla' && esAdministrador(rol) && !cargandoMembresia ? (
               <>
-                <p className="te-ayuda">Subí un Excel o un CSV con nombre, correo y área. Antes de cargar te mostramos qué va a entrar.</p>
+                <p className="te-ayuda">Antes de cargar te mostramos qué va a entrar, persona por persona.</p>
                 <ImportarCsv
                 empleados={empleados}
                 plan={plan}
@@ -841,6 +873,9 @@ function PanelEmpresa() {
                           setElegidos([])
                         }}
                       >
+                        {nombreArea === 'todas' ? null : (
+                          <span className={`te-area-punto sg-tono-area-${tonoDeArea(nombreArea, areasTono)}`} aria-hidden="true" />
+                        )}
                         {nombreArea === 'todas' ? 'Todas' : nombreArea} · {cantidad}
                       </button>
                     )
@@ -919,14 +954,27 @@ function PanelEmpresa() {
                               )}
                               <td>
                                 <span className="te-persona">
-                                  <span className="te-iniciales" aria-hidden="true">{iniciales(empleado.nombre)}</span>
+                                  <span
+                                    className={`te-iniciales sg-avatar-area sg-tono-area-${tonoDeArea(empleado.departamento, areasTono)}`}
+                                    aria-hidden="true"
+                                  >
+                                    {iniciales(empleado.nombre)}
+                                  </span>
                                   <span>
                                     {empleado.nombre}
                                     <small>{empleado.email}</small>
                                   </span>
                                 </span>
                               </td>
-                              <td>{empleado.departamento || 'General'}</td>
+                              <td>
+                                <span className="te-area-celda">
+                                  <span
+                                    className={`te-area-punto sg-tono-area-${tonoDeArea(empleado.departamento, areasTono)}`}
+                                    aria-hidden="true"
+                                  />
+                                  {empleado.departamento || 'General'}
+                                </span>
+                              </td>
                               <td>
                                 <span className="persona-badge persona-badge-origen">
                                   {etiqueta(ORIGENES, empleado.origen || 'manual')}

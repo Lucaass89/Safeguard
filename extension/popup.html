@@ -8,21 +8,35 @@
   </head>
   <body>
     <main id="resultado" class="neutro">
-      <header class="cabeza">
-        <img src="icons/icon48.png" alt="" width="24" height="24" />
-        <span>SafeLink</span>
-      </header>
+      <section class="campo" aria-live="polite">
+        <header class="cabeza">
+          <svg class="logo" viewBox="0 0 267 269" aria-hidden="true">
+            <polygon points="4,154 5,188 137,262 142,263 142,231" />
+            <polygon points="4,89 6,123 201,227 227,193 195,190" />
+            <polygon points="4,8 12,8 67,37 46,37 47,40 257,154 233,186 214,177 208,173 214,165 212,163 6,52" />
+            <polygon points="30,8 118,8 238,74 240,59 266,73 266,124 109,37 84,37" />
+          </svg>
+          <span>SafeLink</span>
+        </header>
 
-      <section class="veredicto" aria-live="polite">
-        <h1 id="nivel"><span class="luz" aria-hidden="true"></span><span id="nivel-texto">Mirando la pestaña</span></h1>
+        <span class="simbolo" aria-hidden="true">
+          <svg class="simbolo-verde" viewBox="0 0 24 24"><path d="m6.5 12.6 3.6 3.6 7.4-7.6" /></svg>
+          <svg class="simbolo-amarillo" viewBox="0 0 24 24"><path d="M12 6.6v6.6" /><path d="M12 17.3h.01" /></svg>
+          <svg class="simbolo-rojo" viewBox="0 0 24 24"><path d="m7.6 7.6 8.8 8.8" /><path d="m16.4 7.6-8.8 8.8" /></svg>
+          <svg class="simbolo-gris" viewBox="0 0 24 24"><path d="M9.2 9.4a2.9 2.9 0 0 1 5.6.9c0 1.9-2.8 2.3-2.8 4.1" /><path d="M12 17.4h.01" /></svg>
+        </span>
+
+        <p id="sello" class="sello" hidden></p>
+        <h1 id="frase">Mirando la pestaña</h1>
         <p id="dominio" hidden></p>
       </section>
 
-      <ul id="motivos" hidden></ul>
-      <p id="hacer"></p>
-      <p id="aviso" hidden></p>
-
-      <a id="completo" class="boton" href="#" target="_blank" rel="noopener" hidden>Ver el análisis completo</a>
+      <div class="detalle">
+        <ul id="motivos" hidden></ul>
+        <p id="hacer" hidden></p>
+        <p id="aviso" hidden></p>
+        <a id="completo" class="boton" href="#" target="_blank" rel="noopener" hidden>Ver el análisis completo</a>
+      </div>
 
       <footer class="pie">
         <label class="interruptor">

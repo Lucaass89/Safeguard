@@ -1,15 +1,8 @@
-import { enlaceAlPanel } from './detector.js'
-
-const NOMBRES = {
-  verde: 'Verde: no aparecen señales de riesgo',
-  amarillo: 'Amarillo: hay algo raro',
-  rojo: 'Rojo: no lo abras',
-  gris: 'Gris: no lo podemos revisar',
-  neutro: 'Sin revisión',
-}
+import { enlaceAlPanel, ventanaDe } from './detector.js'
 
 const caja = document.querySelector('#resultado')
-const nivelTexto = document.querySelector('#nivel-texto')
+const sello = document.querySelector('#sello')
+const frase = document.querySelector('#frase')
 const dominio = document.querySelector('#dominio')
 const motivos = document.querySelector('#motivos')
 const hacer = document.querySelector('#hacer')
@@ -20,23 +13,26 @@ const marcar = document.querySelector('#marcar')
 const circulos = document.querySelector('#circulos')
 
 function mostrar(estado) {
-  const nivel = estado?.nivel && NOMBRES[estado.nivel] ? estado.nivel : 'neutro'
-  caja.className = nivel
-  nivelTexto.textContent = NOMBRES[nivel]
+  const ventana = ventanaDe(estado)
+  caja.className = ventana.nivel
+  sello.hidden = !ventana.sello
+  sello.textContent = ventana.sello
+  frase.textContent = ventana.frase
   dominio.hidden = !estado?.dominio
   dominio.textContent = estado?.dominio ?? ''
   motivos.replaceChildren()
-  const frases = estado?.motivos ?? []
+  const frases = ventana.nivel === 'neutro' ? [] : (estado?.motivos ?? [])
   motivos.hidden = frases.length === 0
-  for (const frase of frases) {
+  for (const texto of frases) {
     const item = document.createElement('li')
-    item.textContent = frase
+    item.textContent = texto
     motivos.append(item)
   }
-  hacer.textContent = estado?.hacer ?? 'SafeLink está mirando esta pestaña.'
+  hacer.hidden = !ventana.hacer
+  hacer.textContent = ventana.hacer
   aviso.hidden = !estado?.aviso
   aviso.textContent = estado?.aviso ?? ''
-  completo.hidden = nivel === 'neutro' || !estado?.url
+  completo.hidden = ventana.nivel === 'neutro' || !estado?.url
   if (!completo.hidden) completo.href = enlaceAlPanel(estado.url)
 }
 

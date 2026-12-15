@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
+import { analizar } from './analisis.js'
 import {
+  avisoDelResultado,
   agruparPorDia,
   destinoPanel,
   destinoSafeLink,
@@ -99,7 +101,47 @@ describe('textos', () => {
   test('la frase grande del resultado', () => {
     assert.equal(fraseDeNivel('peligroso'), 'No lo abras')
     assert.equal(fraseDeNivel('seguro'), 'Podés seguir')
-    assert.equal(fraseDeNivel('cualquiera'), 'No lo pudimos revisar del todo')
+    assert.equal(fraseDeNivel('cualquiera'), 'No lo abras hasta confirmarlo')
+  })
+})
+
+describe('avisoDelResultado', () => {
+  test('rojo: la frase grande, la dirección y el primer motivo', () => {
+    const aviso = avisoDelResultado(analizar('https://mercadolibre-pagos-verificar.com/login'))
+    assert.equal(aviso.clave, 'peligroso')
+    assert.equal(aviso.sello, 'Rojo')
+    assert.equal(aviso.frase, 'No lo abras')
+    assert.equal(aviso.que, 'mercadolibre-pagos-verificar.com')
+    assert.match(aviso.porque, /^Usa el nombre de Mercado Libre/)
+  })
+
+  test('amarillo con su motivo', () => {
+    const aviso = avisoDelResultado(analizar('https://envios-retenidos-ar.top/pago'))
+    assert.equal(aviso.sello, 'Amarillo')
+    assert.equal(aviso.porque, 'El final .top se usa mucho en sitios truchos.')
+  })
+
+  test('gris: la causa va primero', () => {
+    const aviso = avisoDelResultado(analizar('https://bit.ly/3xYz'))
+    assert.equal(aviso.clave, 'sin_verificar')
+    assert.equal(aviso.sello, 'Gris')
+    assert.equal(aviso.frase, 'No lo abras hasta confirmarlo')
+    assert.equal(aviso.porque, 'Es un acortador y no pudimos ver a dónde lleva.')
+  })
+
+  test('verde sin motivos: nombra la marca oficial o pide fijarse', () => {
+    assert.equal(avisoDelResultado(analizar('https://www.google.com')).porque, 'Es la dirección oficial de Google.')
+    const comun = avisoDelResultado(analizar('https://www.argentina.gob.ar/'))
+    assert.equal(comun.sello, 'Verde')
+    assert.equal(comun.frase, 'No vimos señales de riesgo')
+    assert.equal(comun.porque, 'Igual, fijate que sea el sitio que buscabas.')
+  })
+
+  test('un mensaje muestra lo que pegaste y nunca la palabra whatsapp', () => {
+    const caso = { nivel: 'rojo', dominio: 'whatsapp', motivos: ['Pide plata con apuro.'] }
+    assert.equal(avisoDelResultado(caso).que, '')
+    assert.equal(avisoDelResultado(caso, 'Hola ma, cambié de número').que, 'Hola ma, cambié de número')
+    assert.equal(avisoDelResultado(caso).porque, 'Pide plata con apuro.')
   })
 })
 

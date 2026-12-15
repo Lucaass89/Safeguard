@@ -22,10 +22,58 @@
           if (guardado === 'sistema' && !window.matchMedia('(prefers-color-scheme: dark)').matches) tema = 'claro'
         } catch (e) {}
         document.documentElement.dataset.tema = tema
+        if (navigator.userAgent.indexOf('SafeGuardApp') !== -1) document.documentElement.classList.add('sg-app')
         var meta = document.querySelector('meta[name="theme-color"]')
         if (meta) meta.setAttribute('content', tema === 'oscuro' ? '#071120' : '#f8fafc')
       })()
     </script>
+    <style>
+      .sg-arranque {
+        display: none;
+      }
+      .sg-app .sg-arranque {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483000;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background:
+          radial-gradient(circle 60vw at 50% 46%, rgb(255 255 255 / 18%), transparent),
+          linear-gradient(180deg, #2ad4ee 0%, #2563eb 50%, #1a1c8c 100%);
+        color: #ffffff;
+      }
+      .sg-arranque-logo {
+        width: 104px;
+        height: 105px;
+        filter: drop-shadow(0 14px 30px rgb(15 23 90 / 35%));
+      }
+      .sg-arranque-fondo {
+        position: absolute;
+        top: 61vh;
+        left: -62vw;
+        width: 190vw;
+        height: auto;
+        opacity: 0.1;
+      }
+      .sg-arranque-nombre {
+        position: absolute;
+        top: calc(50% + 76px);
+        font: 800 26px/1.1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        letter-spacing: -0.02em;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .sg-arranque-logo {
+          animation: sg-arranque-latir 1.6s ease-in-out infinite;
+        }
+        @keyframes sg-arranque-latir {
+          50% {
+            opacity: 0.75;
+            transform: scale(0.96);
+          }
+        }
+      }
+    </style>
     <meta
       name="description"
       content="SafeGuard protege a las personas frente a enlaces y códigos QR, y entrena a los equipos con simulaciones de phishing reales de la región."
@@ -98,7 +146,13 @@
     <title>SafeGuard — Protegé el clic. Enseñá en el momento.</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="sg-arranque" aria-hidden="true">
+        <svg class="sg-arranque-fondo" viewBox="0 0 267 269" fill="#ffffff"><polygon points="4,154 5,188 137,262 142,263 142,231" /><polygon points="4,89 6,123 201,227 227,193 195,190" /><polygon points="4,8 12,8 67,37 46,37 47,40 257,154 233,186 214,177 208,173 214,165 212,163 6,52" /><polygon points="30,8 118,8 238,74 240,59 266,73 266,124 109,37 84,37" /></svg>
+        <svg class="sg-arranque-logo" viewBox="0 0 267 269" fill="#ffffff"><polygon points="4,154 5,188 137,262 142,263 142,231" /><polygon points="4,89 6,123 201,227 227,193 195,190" /><polygon points="4,8 12,8 67,37 46,37 47,40 257,154 233,186 214,177 208,173 214,165 212,163 6,52" /><polygon points="30,8 118,8 238,74 240,59 266,73 266,124 109,37 84,37" /></svg>
+        <span class="sg-arranque-nombre">SafeGuard</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

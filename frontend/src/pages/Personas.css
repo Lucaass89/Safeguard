@@ -202,6 +202,11 @@ html[data-tema='claro'] .pe-probar {
   background: var(--sg-canvas-2);
 }
 
+.pe .pe-juego-bajada {
+  max-width: 620px;
+  margin: var(--sg-esp-4) 0 0;
+}
+
 .pe-colores {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

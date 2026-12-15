@@ -1,4 +1,11 @@
 import { useState } from 'react'
+import { BookOpen } from '@phosphor-icons/react/dist/csr/BookOpen'
+import { Compass } from '@phosphor-icons/react/dist/csr/Compass'
+import { Flame } from '@phosphor-icons/react/dist/csr/Flame'
+import { HandPalm } from '@phosphor-icons/react/dist/csr/HandPalm'
+import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
+import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
+import IconoDuo from './IconoDuo.jsx'
 import { resumenLogros } from '../lib/logros.js'
 import { elegirPortapapeles } from '../lib/portapapeles.js'
 import './MiProgreso.css'
@@ -66,6 +73,15 @@ export function CuidadosCuenta({ estado, onAlternar, abiertaAlEmpezar = false })
   )
 }
 
+const ICONOS_LOGRO = {
+  primera: MagnifyingGlass,
+  freno: HandPalm,
+  diez: Compass,
+  racha: Flame,
+  lecciones: BookOpen,
+  lista: ShieldCheck,
+}
+
 export function Logros({ logros }) {
   return (
     <section className="prog prog-caja" aria-labelledby="prog-logros-titulo">
@@ -76,9 +92,12 @@ export function Logros({ logros }) {
       <ul className="prog-logros">
         {logros.map((logro) => (
           <li key={logro.id} className={logro.logrado ? 'prog-logro prog-logro-hecho' : 'prog-logro'}>
-            <span className="prog-logro-icono" aria-hidden="true">
-              {logro.icono}
-            </span>
+            <IconoDuo
+              icono={ICONOS_LOGRO[logro.id] ?? ShieldCheck}
+              tono={logro.tono}
+              tamano="chico"
+              className="prog-logro-icono"
+            />
             <span>{logro.titulo}</span>
             <span className="visualmente-oculto">{logro.logrado ? ' (logrado)' : ' (pendiente)'}</span>
           </li>

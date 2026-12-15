@@ -1,8 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { ChatText } from '@phosphor-icons/react/dist/csr/ChatText'
+import { EnvelopeSimple } from '@phosphor-icons/react/dist/csr/EnvelopeSimple'
+import { WhatsappLogo } from '@phosphor-icons/react/dist/csr/WhatsappLogo'
 import { rutaEnApp } from '../lib/esAppNativa.js'
+import AsiLeLlega from '../components/AsiLeLlega.jsx'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
 import GenerarPlantillaIA from '../components/GenerarPlantillaIA.jsx'
+import IconoDuo from '../components/IconoDuo.jsx'
+import { destinatarios } from '../lib/asiLeLlega.js'
 import { copiarTexto } from '../lib/copiar.js'
 import { etiquetaEstado } from '../lib/estados.js'
 import { supabase } from '../lib/supabase.js'
@@ -29,6 +35,31 @@ import './Panel.css'
 import './Campanas.css'
 
 const CANALES = CANALES_CAMPANA
+const ICONO_CANAL = { email: EnvelopeSimple, whatsapp: WhatsappLogo, sms: ChatText }
+
+function DibujoCanal({ canal }) {
+  if (canal === 'email') {
+    return (
+      <span className="nc-dibujo nc-dibujo-correo" aria-hidden="true">
+        <span className="nc-dibujo-hoja">
+          <i className="nc-dibujo-titulo" />
+          <i />
+          <i className="nc-dibujo-corta" />
+          <i className="nc-dibujo-boton" />
+        </span>
+      </span>
+    )
+  }
+  return (
+    <span className={`nc-dibujo nc-dibujo-${canal}`} aria-hidden="true">
+      <span className="nc-dibujo-burbuja">
+        <i />
+        <i className="nc-dibujo-corta" />
+        <i className="nc-dibujo-enlace" />
+      </span>
+    </span>
+  )
+}
 
 function etiquetaCanal(canal) {
   return CANALES.find((c) => c.id === canal)?.etiqueta ?? canal
@@ -232,6 +263,7 @@ function PanelCampanas() {
   const [borrando, setBorrando] = useState(null)
   const [vista, setVista] = useState(() => (location.state?.abrir ? 'lista' : 'nueva'))
   const [paso, setPaso] = useState(0)
+  const [areaPedida] = useState(() => (location.state?.abrir ? '' : (location.state?.area ?? '')))
 
   const [categoria, setCategoria] = useState('')
   const delCanal = useMemo(
@@ -247,6 +279,7 @@ function PanelCampanas() {
   const armado = { canal, plantillaId, elegidos }
   const pasoActual = PASOS_CAMPANA[paso]
   const falta = faltaEnPaso(pasoActual.id, armado)
+  const para = useMemo(() => destinatarios(empleados, elegidos), [empleados, elegidos])
 
   function valorDelPaso(id) {
     if (id === 'canal') return canalElegido?.etiqueta ?? 'Falta elegir'
@@ -281,13 +314,21 @@ function PanelCampanas() {
       setEmpleados(estado.empleados)
       setCampanas(estado.campanas)
       if (estado.error) setError(estado.error)
-      if (estado.aviso) setAviso(estado.aviso)
+      const delArea = areaPedida
+        ? estado.empleados.filter((persona) => (persona.departamento?.trim() || 'General') === areaPedida).map((persona) => persona.id)
+        : []
+      if (delArea.length > 0) {
+        setElegidos(delArea)
+        setAviso(
+          `Ya elegimos a ${delArea.length === 1 ? 'la persona' : `las ${delArea.length} personas`} de ${areaPedida} para el refuerzo. Elegí por dónde y qué mensaje.`,
+        )
+      } else if (estado.aviso) setAviso(estado.aviso)
       setCargando(false)
     })
     return () => {
       activo = false
     }
-  }, [])
+  }, [areaPedida])
 
   function alternar(id) {
     setElegidos((previo) =>
@@ -508,281 +549,283 @@ function PanelCampanas() {
             </p>
           ) : (
             <form className="nc" onSubmit={alEnviar}>
-              <ol className="nc-guia" aria-label="Pasos">
-                {PASOS_CAMPANA.map((p, i) => {
-                  const hecho = i < paso && !faltaEnPaso(p.id, armado)
-                  const clase = ['nc-guia-paso', i === paso && 'nc-guia-actual', hecho && 'nc-guia-hecho']
-                    .filter(Boolean)
-                    .join(' ')
-                  return (
-                    <li key={p.id}>
-                      <button
-                        type="button"
-                        className={clase}
-                        aria-current={i === paso ? 'step' : undefined}
-                        disabled={!puedeIrAlPaso(i, armado)}
-                        onClick={() => irAlPaso(i)}
-                      >
-                        <span className="nc-numero" aria-hidden="true">{hecho ? '✓' : i + 1}</span>
-                        <span className="nc-guia-texto">
-                          <strong>{p.titulo}</strong>
-                          <small>{valorDelPaso(p.id)}</small>
-                        </span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ol>
-
-              <section className="nc-tarjeta" aria-labelledby={`nc-${pasoActual.id}`}>
-                {pasoActual.id === 'canal' && (
-                  <>
-                    <h2 id="nc-canal">¿Por dónde se lo mandás?</h2>
-                    <p className="nc-ayuda">Elegí el canal en el que tu equipo suele recibir engaños.</p>
-                    <div className="nc-opciones" role="radiogroup" aria-label="Canal">
-                      {CANALES.map((c) => (
-                        <label key={c.id} className={canal === c.id ? 'nc-canal nc-elegido' : 'nc-canal'}>
-                          <input
-                            type="radio"
-                            name="canal"
-                            value={c.id}
-                            checked={canal === c.id}
-                            onChange={() => {
-                              setCanal(c.id)
-                              setPlantillaId('')
-                            }}
-                          />
-                          <strong>{c.etiqueta}</strong>
-                          <span>{c.detalle}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </>
-                )}
-
-                {pasoActual.id === 'mensaje' && (
-                  <>
-                    <h2 id="nc-mensaje">¿Qué mensaje le llega?</h2>
-                    <p className="nc-ayuda">
-                      Son mensajes de prueba que imitan engaños reales por {canalElegido?.etiqueta}. Nadie pierde nada si cae.
-                    </p>
-                    {categorias.length > 1 && (
-                      <div className="nc-categorias" role="group" aria-label="Filtrar por categoría">
+              <div className="nc-izq">
+                <ol className="nc-guia" aria-label="Pasos">
+                  {PASOS_CAMPANA.map((p, i) => {
+                    const hecho = i < paso && !faltaEnPaso(p.id, armado)
+                    const clase = ['nc-guia-paso', i === paso && 'nc-guia-actual', hecho && 'nc-guia-hecho']
+                      .filter(Boolean)
+                      .join(' ')
+                    return (
+                      <li key={p.id}>
                         <button
                           type="button"
-                          className={categoriaActiva === '' ? 'nc-categoria nc-categoria-activa' : 'nc-categoria'}
-                          aria-pressed={categoriaActiva === ''}
-                          onClick={() => setCategoria('')}
+                          className={clase}
+                          aria-current={i === paso ? 'step' : undefined}
+                          disabled={!puedeIrAlPaso(i, armado)}
+                          onClick={() => irAlPaso(i)}
                         >
-                          Todas <span>{delCanal.length}</span>
+                          <span className="nc-numero" aria-hidden="true">{hecho ? '✓' : i + 1}</span>
+                          <span className="nc-guia-texto">
+                            <strong>{p.titulo}</strong>
+                            <small>{valorDelPaso(p.id)}</small>
+                          </span>
                         </button>
-                        {categorias.map((c) => (
-                          <button
-                            key={c.etiqueta}
-                            type="button"
-                            className={categoriaActiva === c.etiqueta ? 'nc-categoria nc-categoria-activa' : 'nc-categoria'}
-                            aria-pressed={categoriaActiva === c.etiqueta}
-                            onClick={() => setCategoria(c.etiqueta)}
-                          >
-                            {c.etiqueta} <span>{c.cantidad}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {visibles.length === 0 ? (
-                      <p className="panel-vacio">Todavía no hay mensajes para este canal. Probá con otro o creá uno con Cebo.</p>
-                    ) : (
-                      <div className="nc-plantillas" role="radiogroup" aria-label="Mensaje">
-                        {visibles.map((p) => (
-                          <label key={p.id} className={plantillaId === p.id ? 'nc-plantilla nc-elegido' : 'nc-plantilla'}>
+                      </li>
+                    )
+                  })}
+                </ol>
+
+                <section className="nc-tarjeta" aria-labelledby={`nc-${pasoActual.id}`}>
+                  {pasoActual.id === 'canal' && (
+                    <>
+                      <h2 id="nc-canal">¿Por dónde se lo mandás?</h2>
+                      <p className="nc-ayuda">Elegí el canal en el que tu equipo suele recibir engaños.</p>
+                      <div className="nc-opciones" role="radiogroup" aria-label="Canal">
+                        {CANALES.map((c) => (
+                          <label key={c.id} className={canal === c.id ? 'nc-canal nc-elegido' : 'nc-canal'}>
                             <input
                               type="radio"
-                              name="plantilla"
-                              value={p.id}
-                              checked={plantillaId === p.id}
-                              onChange={() => setPlantillaId(p.id)}
+                              name="canal"
+                              value={c.id}
+                              checked={canal === c.id}
+                              onChange={() => {
+                                setCanal(c.id)
+                                setPlantillaId('')
+                              }}
                             />
-                            <strong>{p.titulo}</strong>
-                            <span className="nc-datos">
-                              {etiquetaCategoria(p.categoria, p.amenaza_dominio)} · {etiquetaDificultad(p.nivel_dificultad)}
+                            <DibujoCanal canal={c.id} />
+                            <span className="nc-canal-nombre">
+                              <IconoDuo icono={ICONO_CANAL[c.id]} tono="pg" tamano="chico" />
+                              <strong>{c.etiqueta}</strong>
                             </span>
-                            <span className="nc-mensaje">
-                              {p.remitente_falso || p.asunto_mail ? (
-                                <b>{[p.remitente_falso, p.asunto_mail].filter(Boolean).join(' · ')}</b>
-                              ) : null}
-                              {vistaPrevia(p)}
-                            </span>
+                            <span className="nc-canal-detalle">{c.detalle}</span>
                           </label>
                         ))}
                       </div>
-                    )}
-                    <div className="nc-otra">
-                      <p className="nc-ayuda">¿No encontrás uno que sirva? Pedile a Cebo uno a medida.</p>
-                      <GenerarPlantillaIA canal={canal} organizacionId={organizacion.id} onCreada={usarPlantillaGenerada} />
-                    </div>
-                  </>
-                )}
-
-                {pasoActual.id === 'personas' && (
-                  <>
-                    <h2 id="nc-personas">¿A quiénes se lo mandás?</h2>
-                    <p className="nc-ayuda">Tocá un área para sumar o sacar a todas sus personas.</p>
-                    <div className="nc-areas">
-                      <button
-                        type="button"
-                        className={`nc-area nc-area-${estadoGrupo(empleados.map((e) => e.id), elegidos)}`}
-                        aria-pressed={estadoGrupo(empleados.map((e) => e.id), elegidos) === 'todo'}
-                        onClick={() => setElegidos(alternarGrupo(empleados.map((e) => e.id), elegidos))}
-                      >
-                        Todo el equipo · {empleados.length}
-                      </button>
-                      {areas.map((grupo) => {
-                        const estado = estadoGrupo(grupo.ids, elegidos)
-                        return (
-                          <button
-                            key={grupo.area}
-                            type="button"
-                            className={`nc-area nc-area-${estado}`}
-                            aria-pressed={estado === 'todo'}
-                            onClick={() => setElegidos(alternarGrupo(grupo.ids, elegidos))}
-                          >
-                            {grupo.area} · {grupo.ids.length}
-                          </button>
-                        )
-                      })}
-                    </div>
-                    <div className="nc-azar">
-                      <span>O elegí</span>
-                      <input
-                        type="number"
-                        min="1"
-                        max={empleados.length}
-                        value={cantidadAzar}
-                        aria-label="Cuántas personas al azar"
-                        onChange={(e) => setCantidadAzar(e.target.value)}
-                      />
-                      <button type="button" className="nc-link" onClick={elegirAlAzar}>
-                        personas al azar
-                      </button>
-                    </div>
-                    <details className="nc-una">
-                      <summary>Ver y elegir personas una por una</summary>
-                      <div className="nc-checks">
-                        {empleados.map((empleado) => (
-                          <label className="check-empleado" key={empleado.id}>
-                            <input
-                              type="checkbox"
-                              checked={elegidos.includes(empleado.id)}
-                              onChange={() => alternar(empleado.id)}
-                            />
-                            {empleado.nombre} · {empleado.departamento || 'General'}
-                          </label>
-                        ))}
-                      </div>
-                    </details>
-                    <p className="nc-elegidas" aria-live="polite">
-                      Elegiste: <strong>{cuantasPersonas(elegidos.length)}</strong>
-                      {elegidos.length > 0 ? (
-                        <button type="button" className="nc-link nc-link-suave" onClick={() => setElegidos([])}>
-                          Sacar a todos
-                        </button>
-                      ) : null}
-                    </p>
-                  </>
-                )}
-
-                {pasoActual.id === 'revisar' && (
-                  <>
-                    <h2 id="nc-revisar">Revisá y creá la campaña</h2>
-                    <div className="nc-revision">
-                      <dl className="nc-resumen">
-                        <div>
-                          <dt>Por dónde</dt>
-                          <dd>
-                            {canalElegido?.etiqueta}
-                            <button type="button" className="nc-link" onClick={() => irAlPaso(0)}>
-                              Cambiar
-                            </button>
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Mensaje</dt>
-                          <dd>
-                            {plantillaElegida?.titulo}
-                            <button type="button" className="nc-link" onClick={() => irAlPaso(1)}>
-                              Cambiar
-                            </button>
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>A quiénes</dt>
-                          <dd>
-                            {cuantasPersonas(elegidos.length)}
-                            <button type="button" className="nc-link" onClick={() => irAlPaso(2)}>
-                              Cambiar
-                            </button>
-                          </dd>
-                        </div>
-                      </dl>
-                      <div className="nc-asi">
-                        <span className="nc-asi-titulo">Así le llega</span>
-                        {plantillaElegida?.remitente_falso || plantillaElegida?.asunto_mail ? (
-                          <b>{[plantillaElegida?.remitente_falso, plantillaElegida?.asunto_mail].filter(Boolean).join(' · ')}</b>
-                        ) : null}
-                        <p>{vistaPrevia(plantillaElegida, 400)}</p>
-                      </div>
-                    </div>
-                    <label className="nc-nombre">
-                      <span>Nombre de la campaña (opcional)</span>
-                      <input
-                        type="text"
-                        value={nombre}
-                        onChange={(e) => setNombre(e.target.value)}
-                        placeholder={nombrePorDefecto(plantillaElegida)}
-                      />
-                    </label>
-                    <p className="nc-ayuda nc-cuando">
-                      {canal === 'email'
-                        ? 'Al crearla, el correo sale enseguida a cada persona.'
-                        : 'Al crearla, te mandamos a tu correo los mensajes listos para que los envíes vos.'}
-                    </p>
-                  </>
-                )}
-
-                <div className="nc-pie">
-                  {paso > 0 ? (
-                    <button type="button" className="nc-atras" onClick={() => irAlPaso(paso - 1)}>
-                      ← Atrás
-                    </button>
-                  ) : (
-                    <span />
+                    </>
                   )}
-                  <div className="nc-seguir">
-                    {falta ? <span className="nc-falta">{falta}</span> : null}
-                    {pasoActual.id === 'revisar' ? (
-                      <button
-                        key="crear"
-                        type="button"
-                        className="nc-crear"
-                        disabled={creando || !plantillaId || elegidos.length === 0}
-                        onClick={crearCampana}
-                      >
-                        {creando ? 'Creando…' : 'Crear campaña'}
+
+                  {pasoActual.id === 'mensaje' && (
+                    <>
+                      <h2 id="nc-mensaje">¿Qué mensaje le llega?</h2>
+                      <p className="nc-ayuda">
+                        Son mensajes de prueba que imitan engaños reales por {canalElegido?.etiqueta}. Nadie pierde nada si cae.
+                      </p>
+                      {categorias.length > 1 && (
+                        <div className="nc-categorias" role="group" aria-label="Filtrar por categoría">
+                          <button
+                            type="button"
+                            className={categoriaActiva === '' ? 'nc-categoria nc-categoria-activa' : 'nc-categoria'}
+                            aria-pressed={categoriaActiva === ''}
+                            onClick={() => setCategoria('')}
+                          >
+                            Todas <span>{delCanal.length}</span>
+                          </button>
+                          {categorias.map((c) => (
+                            <button
+                              key={c.etiqueta}
+                              type="button"
+                              className={categoriaActiva === c.etiqueta ? 'nc-categoria nc-categoria-activa' : 'nc-categoria'}
+                              aria-pressed={categoriaActiva === c.etiqueta}
+                              onClick={() => setCategoria(c.etiqueta)}
+                            >
+                              {c.etiqueta} <span>{c.cantidad}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {visibles.length === 0 ? (
+                        <p className="panel-vacio">Todavía no hay mensajes para este canal. Probá con otro o creá uno con Cebo.</p>
+                      ) : (
+                        <div className="nc-plantillas" role="radiogroup" aria-label="Mensaje">
+                          {visibles.map((p) => (
+                            <label key={p.id} className={plantillaId === p.id ? 'nc-plantilla nc-elegido' : 'nc-plantilla'}>
+                              <input
+                                type="radio"
+                                name="plantilla"
+                                value={p.id}
+                                checked={plantillaId === p.id}
+                                onChange={() => setPlantillaId(p.id)}
+                              />
+                              <strong>{p.titulo}</strong>
+                              <span className="nc-datos">
+                                {etiquetaCategoria(p.categoria, p.amenaza_dominio)} · {etiquetaDificultad(p.nivel_dificultad)}
+                              </span>
+                              <span className="nc-mensaje">
+                                {p.remitente_falso || p.asunto_mail ? (
+                                  <b>{[p.remitente_falso, p.asunto_mail].filter(Boolean).join(' · ')}</b>
+                                ) : null}
+                                {vistaPrevia(p)}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                      <div className="nc-otra">
+                        <p className="nc-ayuda">¿No encontrás uno que sirva? Pedile a Cebo uno a medida.</p>
+                        <GenerarPlantillaIA canal={canal} organizacionId={organizacion.id} onCreada={usarPlantillaGenerada} />
+                      </div>
+                    </>
+                  )}
+
+                  {pasoActual.id === 'personas' && (
+                    <>
+                      <h2 id="nc-personas">¿A quiénes se lo mandás?</h2>
+                      <p className="nc-ayuda">Tocá un área para sumar o sacar a todas sus personas.</p>
+                      <div className="nc-areas">
+                        <button
+                          type="button"
+                          className={`nc-area nc-area-${estadoGrupo(empleados.map((e) => e.id), elegidos)}`}
+                          aria-pressed={estadoGrupo(empleados.map((e) => e.id), elegidos) === 'todo'}
+                          onClick={() => setElegidos(alternarGrupo(empleados.map((e) => e.id), elegidos))}
+                        >
+                          Todo el equipo · {empleados.length}
+                        </button>
+                        {areas.map((grupo) => {
+                          const estado = estadoGrupo(grupo.ids, elegidos)
+                          return (
+                            <button
+                              key={grupo.area}
+                              type="button"
+                              className={`nc-area nc-area-${estado}`}
+                              aria-pressed={estado === 'todo'}
+                              onClick={() => setElegidos(alternarGrupo(grupo.ids, elegidos))}
+                            >
+                              {grupo.area} · {grupo.ids.length}
+                            </button>
+                          )
+                        })}
+                      </div>
+                      <div className="nc-azar">
+                        <span>O elegí</span>
+                        <input
+                          type="number"
+                          min="1"
+                          max={empleados.length}
+                          value={cantidadAzar}
+                          aria-label="Cuántas personas al azar"
+                          onChange={(e) => setCantidadAzar(e.target.value)}
+                        />
+                        <button type="button" className="nc-link" onClick={elegirAlAzar}>
+                          personas al azar
+                        </button>
+                      </div>
+                      <details className="nc-una">
+                        <summary>Ver y elegir personas una por una</summary>
+                        <div className="nc-checks">
+                          {empleados.map((empleado) => (
+                            <label className="check-empleado" key={empleado.id}>
+                              <input
+                                type="checkbox"
+                                checked={elegidos.includes(empleado.id)}
+                                onChange={() => alternar(empleado.id)}
+                              />
+                              {empleado.nombre} · {empleado.departamento || 'General'}
+                            </label>
+                          ))}
+                        </div>
+                      </details>
+                      <p className="nc-elegidas" aria-live="polite">
+                        Elegiste: <strong>{cuantasPersonas(elegidos.length)}</strong>
+                        {elegidos.length > 0 ? (
+                          <button type="button" className="nc-link nc-link-suave" onClick={() => setElegidos([])}>
+                            Sacar a todos
+                          </button>
+                        ) : null}
+                      </p>
+                    </>
+                  )}
+
+                  {pasoActual.id === 'revisar' && (
+                    <>
+                      <h2 id="nc-revisar">Revisá y creá la campaña</h2>
+                      <div className="nc-revision">
+                        <dl className="nc-resumen">
+                          <div>
+                            <dt>Por dónde</dt>
+                            <dd>
+                              {canalElegido?.etiqueta}
+                              <button type="button" className="nc-link" onClick={() => irAlPaso(0)}>
+                                Cambiar
+                              </button>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Mensaje</dt>
+                            <dd>
+                              {plantillaElegida?.titulo}
+                              <button type="button" className="nc-link" onClick={() => irAlPaso(1)}>
+                                Cambiar
+                              </button>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>A quiénes</dt>
+                            <dd>
+                              {cuantasPersonas(elegidos.length)}
+                              <button type="button" className="nc-link" onClick={() => irAlPaso(2)}>
+                                Cambiar
+                              </button>
+                            </dd>
+                          </div>
+                        </dl>
+                      </div>
+                      <label className="nc-nombre">
+                        <span>Nombre de la campaña (opcional)</span>
+                        <input
+                          type="text"
+                          value={nombre}
+                          onChange={(e) => setNombre(e.target.value)}
+                          placeholder={nombrePorDefecto(plantillaElegida)}
+                        />
+                      </label>
+                      <p className="nc-ayuda nc-cuando">
+                        {canal === 'email'
+                          ? 'Al crearla, el correo sale enseguida a cada persona.'
+                          : 'Al crearla, te mandamos a tu correo los mensajes listos para que los envíes vos.'}
+                      </p>
+                    </>
+                  )}
+
+                  <div className="nc-pie">
+                    {paso > 0 ? (
+                      <button type="button" className="nc-atras" onClick={() => irAlPaso(paso - 1)}>
+                        ← Atrás
                       </button>
                     ) : (
-                      <button
-                        key="siguiente"
-                        type="button"
-                        className="nc-crear"
-                        disabled={Boolean(falta)}
-                        onClick={() => irAlPaso(paso + 1)}
-                      >
-                        Siguiente: {PASOS_CAMPANA[paso + 1].titulo}
-                      </button>
+                      <span />
                     )}
+                    <div className="nc-seguir">
+                      {falta ? <span className="nc-falta">{falta}</span> : null}
+                      {pasoActual.id === 'revisar' ? (
+                        <button
+                          key="crear"
+                          type="button"
+                          className="nc-crear"
+                          disabled={creando || !plantillaId || elegidos.length === 0}
+                          onClick={crearCampana}
+                        >
+                          {creando ? 'Creando…' : 'Crear campaña'}
+                        </button>
+                      ) : (
+                        <button
+                          key="siguiente"
+                          type="button"
+                          className="nc-crear"
+                          disabled={Boolean(falta)}
+                          onClick={() => irAlPaso(paso + 1)}
+                        >
+                          Siguiente: {PASOS_CAMPANA[paso + 1].titulo}
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </section>
+                </section>
+              </div>
+              <aside className="nc-vivo" aria-label="Vista previa del mensaje">
+                <AsiLeLlega canal={canal} plantilla={plantillaElegida} para={para} />
+              </aside>
             </form>
           )}
         </div>

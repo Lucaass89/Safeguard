@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { rutaEnApp } from '../lib/esAppNativa.js'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
 import { nombreEmpresa } from '../lib/formato.js'
 import { resumirEquipo } from '../lib/tableroEquipo.js'
 import { supabase } from '../lib/supabase.js'
-import { Areas, Cifras, ComoLeer, Evolucion, Recomendaciones, TablaPersonas } from '../components/AnalisisEquipo.jsx'
-import { areasConPorcentaje, cifrasEquipo, evolucionCampanas, recomendaciones } from '../lib/analisisEquipo.js'
+import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight'
+import { ComoLeer, Evolucion, MapaCalor, Protagonista, Recomendaciones, TablaPersonas } from '../components/AnalisisEquipo.jsx'
+import { areasConPorcentaje, cifrasEquipo, evolucionCampanas, mapaDeCalor, recomendaciones } from '../lib/analisisEquipo.js'
 import { ultimaCampana } from '../lib/resumenPhishguard.js'
 import './Panel.css'
 
@@ -17,6 +18,8 @@ function PanelTablero() {
   const [campanas, setCampanas] = useState([])
   const [error, setError] = useState(null)
   const [cargando, setCargando] = useState(true)
+  const [filtro, setFiltro] = useState('todos')
+  const tabla = useRef(null)
 
   useEffect(() => {
     let activo = true
@@ -66,7 +69,39 @@ function PanelTablero() {
   const evolucion = evolucionCampanas(campanas, eventos)
   const ultima = ultimaCampana({ campanas, eventos })
   const consejos = recomendaciones({ areas, porPersona, evolucion })
+  const mapa = mapaDeCalor({ areas, empleados, eventos, campanas })
   const sinEquipo = porPersona.length === 0
+
+  function verFalta() {
+    setFiltro('falta')
+    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    requestAnimationFrame(() => {
+      const titulo = tabla.current?.querySelector('#ae-personas')
+      titulo?.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' })
+      titulo?.focus({ preventScroll: true })
+    })
+  }
+
+  function accion(item) {
+    if (item.accion.destino === 'falta') {
+      return (
+        <button type="button" className="ae-reco-boton" onClick={verFalta}>
+          {item.accion.texto}
+          <ArrowRight weight="bold" aria-hidden="true" />
+        </button>
+      )
+    }
+    return (
+      <Link
+        className="ae-reco-boton"
+        to={rutaEnApp('/panel/campanas')}
+        state={item.accion.area ? { area: item.accion.area } : undefined}
+      >
+        {item.accion.texto}
+        <ArrowRight weight="bold" aria-hidden="true" />
+      </Link>
+    )
+  }
   const sinResultados = !porPersona.some((p) => p.participo)
 
   if (cargando) return <p className="panel-estado">Armando el tablero…</p>
@@ -126,14 +161,16 @@ function PanelTablero() {
         </section>
       ) : (
         <div className="ae-bloque">
-          <Cifras cifras={cifras} ultima={ultima} />
-          <ComoLeer />
-          <Recomendaciones lista={consejos} />
+          <Protagonista ultima={ultima} cifras={cifras} />
+          <Recomendaciones lista={consejos} accion={accion} />
           <div className="ae-dos">
             <Evolucion puntos={evolucion} />
-            <Areas areas={areas} />
+            <MapaCalor mapa={mapa} />
           </div>
-          <TablaPersonas porPersona={porPersona} />
+          <ComoLeer />
+          <div ref={tabla}>
+            <TablaPersonas porPersona={porPersona} filtro={filtro} onFiltro={setFiltro} />
+          </div>
         </div>
       )}
     </div>

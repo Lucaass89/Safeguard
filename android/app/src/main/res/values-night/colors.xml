@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="papel">#0B0F17</color>
-    <color name="papel_abajo">#0B0F17</color>
-    <color name="acento">#1A52BE</color>
-    <color name="tinta">#F3F4F6</color>
+    <color name="papel">#071120</color>
+    <color name="papel_abajo">#10233F</color>
+    <color name="acento">#2563EB</color>
+    <color name="tinta">#F1F5F9</color>
 </resources>

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SafeLink",
   "description": "Avisa con un color si la pestaña activa parece riesgosa, marca los enlaces peligrosos dentro de la página antes del clic y pone un círculo de color en los resultados de Google, Bing y DuckDuckGo. No bloquea la navegación. La revisión se hace en tu compu.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "action": {
     "default_title": "SafeLink",
     "default_popup": "popup.html",

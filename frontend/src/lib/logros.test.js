@@ -31,3 +31,12 @@ describe('logros', () => {
     assert.equal(por({ lecciones: 2 }).lecciones, false)
   })
 })
+
+test('cada logro tiene un tono de ícono y ninguno lleva emojis', () => {
+  const tonos = new Set(['azul', 'pg', 'verde', 'amarillo', 'rojo'])
+  for (const logro of calcularLogros({})) {
+    assert.ok(tonos.has(logro.tono), logro.id)
+    assert.equal(logro.icono, undefined)
+    assert.doesNotMatch(logro.titulo, /\p{Extended_Pictographic}/u)
+  }
+})

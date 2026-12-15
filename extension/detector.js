@@ -24834,6 +24834,43 @@ function textoRevision(estado) {
 		mensaje: corto || "SafeLink revisó esta dirección."
 	};
 }
+var VENTANA = {
+	rojo: {
+		sello: "Rojo",
+		frase: "No lo abras"
+	},
+	amarillo: {
+		sello: "Amarillo",
+		frase: "Mirá bien antes de seguir"
+	},
+	verde: {
+		sello: "Verde",
+		frase: "No vimos señales de riesgo"
+	},
+	gris: {
+		sello: "Gris",
+		frase: "No lo abras hasta confirmarlo"
+	}
+};
+var MIRANDO = "SafeLink está mirando esta pestaña.";
+function sinLaPrimeraFrase(texto) {
+	const corte = texto.indexOf(". ");
+	return corte < 0 ? texto : texto.slice(corte + 2);
+}
+function ventanaDe(estado) {
+	const datos = VENTANA[estado?.nivel];
+	if (!datos) return {
+		nivel: "neutro",
+		sello: "",
+		frase: estado?.hacer || "SafeLink está mirando esta pestaña.",
+		hacer: ""
+	};
+	return {
+		nivel: estado.nivel,
+		...datos,
+		hacer: sinLaPrimeraFrase(estado.hacer ?? "")
+	};
+}
 function enlaceDeContexto({ linkUrl = "", selectionText = "" } = {}) {
 	const enlace = String(linkUrl ?? "").trim();
 	if (enlace && esPagina(enlace)) return enlace;
@@ -24939,4 +24976,4 @@ function barrasLogo(lado, margen = .06) {
 	}));
 }
 //#endregion
-export { HORAS_LISTA, ICONOS, LOGO, MAX_LARGO_AVISO, MAX_MOTIVOS, MAX_RECORDADAS, MAX_RESULTADOS, NIVELES_MARCA, NOMBRES_CIRCULO, SITIO, TITULOS_REVISION, analizar, barrasLogo, debeAbrir, debeAvisar, destinoDeResultado, dominiosARevisar, enlaceAlPanel, enlaceDeContexto, esPagina, estadoDe, iconoDe, indiceDeAmenazas, listaVigente, marcaDeEnlace, marcaDeResultado, marcasDeResultados, peorAmenaza, recordar, textoAviso, textoCirculo, textoRevision, tituloIcono, trazosSimbolo, urlParaAbrir };
+export { HORAS_LISTA, ICONOS, LOGO, MAX_LARGO_AVISO, MAX_MOTIVOS, MAX_RECORDADAS, MAX_RESULTADOS, MIRANDO, NIVELES_MARCA, NOMBRES_CIRCULO, SITIO, TITULOS_REVISION, VENTANA, analizar, barrasLogo, debeAbrir, debeAvisar, destinoDeResultado, dominiosARevisar, enlaceAlPanel, enlaceDeContexto, esPagina, estadoDe, iconoDe, indiceDeAmenazas, listaVigente, marcaDeEnlace, marcaDeResultado, marcasDeResultados, peorAmenaza, recordar, textoAviso, textoCirculo, textoRevision, tituloIcono, trazosSimbolo, urlParaAbrir, ventanaDe };

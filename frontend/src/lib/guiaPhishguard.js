@@ -37,7 +37,7 @@ export const SECCIONES_GUIA = [
     intro: 'El panel te dice qué conviene hacer hoy.',
     pasos: [
       'La primera vez que entrás en la sesión ves la bienvenida: elegí PhishGuard.',
-      'Arriba está Para hacer hoy, con hasta tres pendientes y lo más urgente primero. Cada uno tiene su botón.',
+      'Arriba ves en un anillo qué porcentaje tocó el enlace en la última campaña y, debajo, Para hacer hoy, con hasta tres pendientes y lo más urgente primero. Cada uno tiene su botón.',
       'Desde ahí pasás a Tu empresa, Campañas, Tablero e Informe.',
     ],
     botones: ['Para hacer hoy'],
@@ -49,11 +49,11 @@ export const SECCIONES_GUIA = [
     pasos: [
       'Entrá a Tu empresa y buscá Sumar personas.',
       'Para una sola, en la pestaña Una persona completá los datos y tocá Agregar.',
-      'Para muchas, en la pestaña Desde una planilla de Excel tocá Importar desde Excel o CSV. Si querés, bajá la plantilla con Descargar plantilla (Excel) o (CSV), completala y tocá Elegir archivo.',
+      'Para muchas, en la pestaña Desde una planilla de Excel soltá tu planilla en el recuadro o tocá Elegir el archivo. Si no tenés una, bajá la plantilla en Excel o en CSV y completala.',
       'Revisá las primeras filas y tocá Cargar. Una fila con un correo mal escrito no se carga y te decimos por qué.',
       'Si hay personas en Pendientes de aprobación, elegilas y tocá Aprobar seleccionadas.',
     ],
-    botones: ['Sumar personas', 'Una persona', 'Agregar', 'Desde una planilla de Excel', 'Importar desde Excel o CSV', 'Descargar plantilla (Excel)', 'Elegir archivo', 'Pendientes de aprobación', 'Aprobar seleccionadas'],
+    botones: ['Sumar personas', 'Una persona', 'Agregar', 'Desde una planilla de Excel', 'Elegir el archivo', 'Pendientes de aprobación', 'Aprobar seleccionadas'],
   },
   {
     id: 'campana',
@@ -61,7 +61,7 @@ export const SECCIONES_GUIA = [
     intro: 'Se arma de a un paso por pantalla y no sale nada hasta que tocás Crear campaña.',
     pasos: [
       'Entrá a Campañas. Se abre la pestaña Nueva campaña; las que ya mandaste están en Tus campañas.',
-      'Elegí el canal: correo, WhatsApp o SMS.',
+      'Elegí el canal: correo, WhatsApp o SMS. Al lado ves cómo le va a llegar el mensaje a cada persona, y cambia mientras elegís.',
       'Elegí el mensaje mirando su vista previa. Arriba podés filtrar por categoría.',
       'Elegí a quiénes: por área, al azar o de a una persona.',
       'Revisá el resumen y cómo le llega el mensaje. Si querés, ponele un nombre. Después tocá Crear campaña.',
@@ -96,7 +96,7 @@ export const SECCIONES_GUIA = [
     titulo: 'Tablero, refuerzo e informe',
     intro: 'Para ver cómo viene tu equipo y contárselo a la gerencia.',
     pasos: [
-      'En Tablero ves qué porcentaje tocó el enlace contra la campaña anterior, qué hacer ahora, cada área y la tabla por persona.',
+      'En Tablero ves qué porcentaje tocó el enlace contra la campaña anterior, cuántas personas lo recibieron, tocaron el enlace, cargaron datos y terminaron la explicación, qué hacer ahora, cada área en colores de calor y la tabla por persona.',
       'Quien tocó el enlace recibe otra práctica, un poco más difícil, tres semanas después. Si no querés esperar, tocá Lanzar refuerzo ahora.',
       'En Informe, tocá Guardar o imprimir y elegí tu impresora o Guardar como PDF. Usalo desde la computadora.',
       'Para borrar una campaña con sus resultados, abrila en Campañas, tocá Eliminar campaña y confirmá con Sí, borrar. No se puede deshacer.',

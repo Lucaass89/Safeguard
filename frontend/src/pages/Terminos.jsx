@@ -1,15 +1,27 @@
+import { Buildings } from '@phosphor-icons/react/dist/csr/Buildings'
+import { GraduationCap } from '@phosphor-icons/react/dist/csr/GraduationCap'
+import { HandHeart } from '@phosphor-icons/react/dist/csr/HandHeart'
+import { LockKey } from '@phosphor-icons/react/dist/csr/LockKey'
+import { PauseCircle } from '@phosphor-icons/react/dist/csr/PauseCircle'
+import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { Link } from 'react-router'
 import { EnCorto, Indice, Marca, Seccion } from '../components/Legal.jsx'
 import Marco from '../components/Marco.jsx'
 import './Legal.css'
 
 const EN_CORTO = [
-  'PhishGuard es un ejercicio de capacitación. No es un ataque real.',
-  'Solo se simula con las personas que la organización cargó y autorizó.',
-  'La página de simulación no guarda contraseñas ni datos de pago.',
-  'Los resultados sirven para enseñar. No se usan para sancionar ni para evaluar el desempeño.',
-  'Quien administra puede pausar o cancelar una campaña.',
-  'Los datos del equipo quedan en la organización. SafeGuard los usa solo para el ejercicio.',
+  { icono: GraduationCap, texto: 'PhishGuard es un ejercicio de capacitación. No es un ataque real.' },
+  { icono: UsersThree, texto: 'Solo se simula con las personas que la organización cargó y autorizó.' },
+  { icono: LockKey, texto: 'La página de simulación no guarda contraseñas ni datos de pago.' },
+  {
+    icono: HandHeart,
+    texto: 'Los resultados sirven para enseñar. No se usan para sancionar ni para evaluar el desempeño.',
+  },
+  { icono: PauseCircle, texto: 'Quien administra puede pausar o cancelar una campaña.' },
+  {
+    icono: Buildings,
+    texto: 'Los datos del equipo quedan en la organización. SafeGuard los usa solo para el ejercicio.',
+  },
 ]
 
 const NO_HACE = [

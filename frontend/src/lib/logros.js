@@ -3,12 +3,12 @@ export function calcularLogros(
   { enWeb = false } = {},
 ) {
   const logros = [
-    { id: 'primera', titulo: 'Primera revisión', icono: '🔎', logrado: total >= 1 },
-    { id: 'freno', titulo: 'Frenaste un engaño', icono: '🛑', logrado: peligrosos >= 1 },
-    { id: 'diez', titulo: '10 revisiones', icono: '🧭', logrado: total >= 10 },
-    { id: 'racha', titulo: '5 bien seguidas', icono: '🔥', logrado: mejorRacha >= 5, soloApp: true },
-    { id: 'lecciones', titulo: '3 lecciones', icono: '📘', logrado: lecciones >= 3, soloApp: true },
-    { id: 'lista', titulo: 'Cuentas cuidadas', icono: '🛡️', logrado: listaCompleta },
+    { id: 'primera', titulo: 'Primera revisión', tono: 'azul', logrado: total >= 1 },
+    { id: 'freno', titulo: 'Frenaste un engaño', tono: 'rojo', logrado: peligrosos >= 1 },
+    { id: 'diez', titulo: '10 revisiones', tono: 'azul', logrado: total >= 10 },
+    { id: 'racha', titulo: '5 bien seguidas', tono: 'amarillo', logrado: mejorRacha >= 5, soloApp: true },
+    { id: 'lecciones', titulo: '3 lecciones', tono: 'pg', logrado: lecciones >= 3, soloApp: true },
+    { id: 'lista', titulo: 'Cuentas cuidadas', tono: 'verde', logrado: listaCompleta },
   ]
   return enWeb ? logros.filter((logro) => !logro.soloApp) : logros
 }

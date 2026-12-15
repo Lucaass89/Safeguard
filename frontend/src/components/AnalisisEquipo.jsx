@@ -1,41 +1,96 @@
 import { useState } from 'react'
+import { ChalkboardTeacher } from '@phosphor-icons/react/dist/csr/ChalkboardTeacher'
+import { Equals } from '@phosphor-icons/react/dist/csr/Equals'
+import { Medal } from '@phosphor-icons/react/dist/csr/Medal'
+import { Target } from '@phosphor-icons/react/dist/csr/Target'
+import { TrendDown } from '@phosphor-icons/react/dist/csr/TrendDown'
+import { TrendUp } from '@phosphor-icons/react/dist/csr/TrendUp'
+import CifraQueCuenta from './CifraQueCuenta.jsx'
+import IconoDuo from './IconoDuo.jsx'
 import {
   despuesPersona,
   filtrarPersonas,
   FILTROS_PERSONAS,
   iniciales,
+  NIVELES_CALOR,
   resultadoPersona,
 } from '../lib/analisisEquipo.js'
-import { textoDiferencia } from '../lib/resumenPhishguard.js'
+import { embudoCampana, textoDiferencia } from '../lib/resumenPhishguard.js'
 import './AnalisisEquipo.css'
 
 const FECHA = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' })
 
-export function Cifras({ cifras, ultima }) {
-  const cambio = textoDiferencia(ultima?.diferencia)
+const ICONO_TENDENCIA = { mejor: TrendDown, peor: TrendUp, igual: Equals }
+
+export function Tendencia({ diferencia }) {
+  const cambio = textoDiferencia(diferencia)
+  if (!cambio) return <span className="ae-tendencia">Es la primera campaña</span>
+  const Icono = ICONO_TENDENCIA[cambio.tono]
   return (
-    <ul className="ae-cifras">
-      <li>
-        <strong>{cifras.evaluadas}</strong>
-        <span>Personas que recibieron una simulación</span>
-        <small>de {cifras.personas} cargadas</small>
-      </li>
-      <li className="ae-cifra-rojo">
-        <strong>{cifras.pctCayeron} %</strong>
-        <span>Cayeron</span>
-        <small>{cifras.cayeron === 1 ? '1 persona tocó el enlace' : `${cifras.cayeron} personas tocaron el enlace`}</small>
-      </li>
-      <li className="ae-cifra-verde">
-        <strong>{cifras.pctCapacitados} %</strong>
-        <span>Terminaron la explicación</span>
-        <small>de los que cayeron</small>
-      </li>
-      <li>
-        <strong>{ultima ? `${ultima.porcentaje} %` : '—'}</strong>
-        <span>Cayeron en la última campaña</span>
-        {cambio ? <small className={`ae-cambio-${cambio.tono}`}>{cambio.texto}</small> : <small>Es la primera campaña</small>}
-      </li>
-    </ul>
+    <span className={`ae-tendencia ae-tendencia-${cambio.tono}`}>
+      <Icono weight="bold" aria-hidden="true" />
+      {cambio.texto}
+    </span>
+  )
+}
+
+export function Embudo({ campana, titulo = 'Qué pasó con el mensaje' }) {
+  const filas = embudoCampana(campana)
+  if (filas.length === 0) return null
+  return (
+    <div className="ae-embudo">
+      <h3 className="ae-embudo-titulo">{titulo}</h3>
+      <ol>
+        {filas.map((fila, indice) => (
+          <li key={fila.id} className={`ae-embudo-fila ae-embudo-${fila.tono}`} style={{ '--orden': indice }}>
+            <span className="ae-embudo-texto">
+              <span>{fila.etiqueta}</span>
+              <small>{fila.detalle}</small>
+            </span>
+            <span className="ae-embudo-barra" aria-hidden="true">
+              {fila.valor > 0 ? <i style={{ '--ancho': `${fila.ancho}%` }} /> : null}
+            </span>
+            <strong>{fila.valor}</strong>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+export function Protagonista({ ultima, cifras, animar = true }) {
+  if (!ultima) return null
+  return (
+    <section className="ae-prota" aria-labelledby="ae-prota-titulo">
+      <div className="ae-prota-cifra">
+        <h2 id="ae-prota-titulo" className="ae-prota-etiqueta">
+          Última campaña · «{ultima.nombre}»
+        </h2>
+        <p className="ae-prota-numero">
+          {animar ? <CifraQueCuenta valor={ultima.porcentaje} /> : ultima.porcentaje}
+          <span> %</span>
+        </p>
+        <p className="ae-prota-texto">tocó el enlace</p>
+        <Tendencia diferencia={ultima.diferencia} />
+        <dl className="ae-chicas">
+          <div>
+            <dt>Recibieron alguna simulación</dt>
+            <dd>
+              {cifras.evaluadas} de {cifras.personas}
+            </dd>
+          </div>
+          <div>
+            <dt>Cayeron alguna vez</dt>
+            <dd>{cifras.pctCayeron} %</dd>
+          </div>
+          <div>
+            <dt>De quienes cayeron, terminó la explicación</dt>
+            <dd>{cifras.pctCapacitados} %</dd>
+          </div>
+        </dl>
+      </div>
+      <Embudo campana={ultima} />
+    </section>
   )
 }
 
@@ -68,14 +123,14 @@ export function ComoLeer() {
 export function Evolucion({ puntos }) {
   if (puntos.length < 2) {
     return (
-      <section className="ae-tarjeta" aria-labelledby="ae-evolucion">
+      <section className="ae-tarjeta ae-evolucion" aria-labelledby="ae-evolucion">
         <h2 id="ae-evolucion">Cómo viene campaña a campaña</h2>
         <p className="ae-nota">Cuando tengas dos campañas o más, acá vas a ver si el equipo cae cada vez menos.</p>
       </section>
     )
   }
   const ancho = 520
-  const alto = 170
+  const alto = 210
   const margen = { izq: 44, der: 20, arr: 26, aba: 34 }
   const aire = 32
   const maximo = Math.max(50, Math.ceil(Math.max(...puntos.map((p) => p.porcentaje)) / 10) * 10)
@@ -91,7 +146,7 @@ export function Evolucion({ puntos }) {
         : 'Se mantiene igual que en la primera campaña.'
 
   return (
-    <section className="ae-tarjeta" aria-labelledby="ae-evolucion">
+    <section className="ae-tarjeta ae-evolucion" aria-labelledby="ae-evolucion">
       <h2 id="ae-evolucion">Cómo viene campaña a campaña</h2>
       <svg className="ae-grafico" viewBox={`0 0 ${ancho} ${alto}`} role="img" aria-label={puntos.map((p) => `${p.nombre}: ${p.porcentaje} %`).join(', ')}>
         {[0, maximo / 2, maximo].map((v) => (
@@ -120,28 +175,77 @@ export function Evolucion({ puntos }) {
   )
 }
 
-export function Areas({ areas }) {
-  const peor = areas.find((area) => area.reforzar)
+function textoCelda(celda) {
+  return `${celda.cayeron} de ${celda.recibieron === undefined ? celda.evaluadas : celda.recibieron}`
+}
+
+export function MapaCalor({ mapa }) {
+  const { columnas, filas } = mapa
+  const peor = filas.find((fila) => fila.reforzar)
+  const conColumnas = columnas.length > 1
   return (
-    <section className="ae-tarjeta" aria-labelledby="ae-areas">
+    <section className="ae-tarjeta ae-calor" aria-labelledby="ae-areas">
       <h2 id="ae-areas">Por área</h2>
-      {areas.length === 0 ? (
+      {filas.length === 0 ? (
         <p className="ae-nota">Todavía ningún área recibió una simulación.</p>
       ) : (
         <>
-          <ul className="ae-areas">
-            {areas.map((area) => (
-              <li key={area.area}>
-                <span className="ae-area-nombre">
-                  {area.area}
-                  {area.reforzar ? <span className="ae-etiqueta">Reforzar</span> : null}
-                </span>
-                <span className="ae-barra" aria-hidden="true">
-                  <i style={{ width: `${area.porcentaje}%` }} />
-                </span>
-                <strong>
-                  {area.cayo} de {area.evaluadas} · {area.porcentaje} %
-                </strong>
+          <p className="ae-calor-ayuda">% que tocó el enlace{conColumnas ? ', campaña a campaña' : ''}.</p>
+          <div className="ae-calor-wrap">
+            <table className="ae-calor-tabla">
+              <thead>
+                <tr>
+                  <th scope="col">Área</th>
+                  {conColumnas
+                    ? columnas.map((columna) => (
+                        <th key={columna.id} scope="col" title={columna.nombre}>
+                          {FECHA.format(new Date(columna.fecha))}
+                          {columna.esRefuerzo ? <small>refuerzo</small> : null}
+                        </th>
+                      ))
+                    : null}
+                  <th scope="col" className="ae-calor-total">
+                    {conColumnas ? 'En total' : 'Tocaron el enlace'}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filas.map((fila) => (
+                  <tr key={fila.area}>
+                    <th scope="row">
+                      <span className="ae-calor-area">{fila.area}</span>
+                      {fila.reforzar ? <span className="ae-etiqueta">Reforzar</span> : null}
+                    </th>
+                    {conColumnas
+                      ? fila.celdas.map((celda, indice) => (
+                          <td key={columnas[indice].id}>
+                            {celda ? (
+                              <span className={`ae-celda ae-calor-${celda.nivel}`} title={`${textoCelda(celda)} personas`}>
+                                {celda.porcentaje} %<span className="visualmente-oculto"> ({textoCelda(celda)})</span>
+                              </span>
+                            ) : (
+                              <span className="ae-celda ae-celda-vacia" title="No recibieron esta campaña">
+                                —<span className="visualmente-oculto"> No la recibieron</span>
+                              </span>
+                            )}
+                          </td>
+                        ))
+                      : null}
+                    <td className="ae-calor-total">
+                      <span className={`ae-celda ae-calor-${fila.total.nivel}`} title={`${textoCelda(fila.total)} personas`}>
+                        {fila.total.porcentaje} %<small>{textoCelda(fila.total)}</small>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul className="ae-calor-leyenda" aria-label="Qué quiere decir cada color">
+            {NIVELES_CALOR.map((item) => (
+              <li key={item.nivel}>
+                <span className={`ae-calor-muestra ae-calor-${item.nivel}`} aria-hidden="true" />
+                {item.texto}
               </li>
             ))}
           </ul>
@@ -154,15 +258,27 @@ export function Areas({ areas }) {
   )
 }
 
-export function Recomendaciones({ lista }) {
+const ICONO_RECOMENDACION = { refuerzo: Target, capacitacion: ChalkboardTeacher, dificil: Medal }
+
+function iconoDe(item) {
+  if (item.id === 'evolucion') return item.tono === 'verde' ? TrendDown : TrendUp
+  return ICONO_RECOMENDACION[item.id] ?? Target
+}
+
+export function Recomendaciones({ lista, accion }) {
   if (lista.length === 0) return null
   return (
-    <section className="ae-tarjeta ae-recos" aria-labelledby="ae-recos">
+    <section className="ae-recos" aria-labelledby="ae-recos">
       <h2 id="ae-recos">Qué hacer ahora</h2>
       <ul>
         {lista.map((item) => (
-          <li key={item.id}>
-            <strong>{item.titulo}</strong> {item.texto}
+          <li key={item.id} className={`ae-reco ae-reco-${item.tono}`}>
+            <IconoDuo icono={iconoDe(item)} tono={item.tono} />
+            <div className="ae-reco-texto">
+              <strong>{item.titulo}</strong>
+              <p>{item.texto}</p>
+            </div>
+            {accion ? accion(item) : null}
           </li>
         ))}
       </ul>
@@ -170,15 +286,19 @@ export function Recomendaciones({ lista }) {
   )
 }
 
-export function TablaPersonas({ porPersona, conFiltros = true }) {
-  const [filtro, setFiltro] = useState('todos')
+export function TablaPersonas({ porPersona, conFiltros = true, filtro: filtroPedido, onFiltro }) {
+  const [filtroPropio, setFiltroPropio] = useState('todos')
   const [busqueda, setBusqueda] = useState('')
+  const filtro = filtroPedido ?? filtroPropio
+  const setFiltro = onFiltro ?? setFiltroPropio
   const visibles = conFiltros ? filtrarPersonas(porPersona, filtro, busqueda) : porPersona
 
   return (
     <section className="ae-tarjeta" aria-labelledby="ae-personas">
       <div className="ae-cabeza">
-        <h2 id="ae-personas">Por persona</h2>
+        <h2 id="ae-personas" tabIndex={-1}>
+          Por persona
+        </h2>
         {conFiltros ? (
           <div className="ae-herramientas">
             <div className="ae-filtros" role="group" aria-label="Filtrar por resultado">

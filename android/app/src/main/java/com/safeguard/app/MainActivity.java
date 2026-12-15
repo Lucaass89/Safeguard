@@ -145,7 +145,7 @@ public class MainActivity extends AppCompatActivity {
         String agente = ajustes.getUserAgentString();
         if (agente != null) {
             agente = agente.replace("; wv", "");
-            if (!agente.contains("SafeGuardApp")) agente = agente + " SafeGuardApp/7";
+            if (!agente.contains("SafeGuardApp")) agente = agente + " SafeGuardApp/8";
             ajustes.setUserAgentString(agente);
         }
 
@@ -172,6 +172,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                findViewById(R.id.arranque).setVisibility(View.GONE);
                 if (hasWindowFocus()) revisarPortapapeles();
                 if (preferencias().getBoolean("decidido", false)) responderAvisos();
             }
@@ -179,6 +180,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) {
+                    findViewById(R.id.arranque).setVisibility(View.GONE);
                     aviso.setVisibility(View.VISIBLE);
                 }
             }
