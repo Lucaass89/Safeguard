@@ -8,7 +8,7 @@ export const TRAMOS = [
 export const MINIMO_CENTAVOS = 2942
 export const MINIMO_USD = MINIMO_CENTAVOS / 100
 export const COMISION_PORCENTAJE = 15
-export const PESOS_POR_DOLAR = 1500
+export const PESOS_POR_DOLAR = 1690
 export const MIN_PERSONAS = 1
 export const MAX_PERSONAS = 10000
 export const PERSONAS_POR_DEFECTO = 25
@@ -38,7 +38,7 @@ export function precioPhishguard(personas) {
     subtotalUsd: subtotal / 100,
     totalUsd: totalCentavos / 100,
     aplicaMinimo: subtotal < MINIMO_CENTAVOS,
-    totalPesos: (totalCentavos * PESOS_POR_DOLAR) / 100,
+    totalPesos: Math.round((totalCentavos * PESOS_POR_DOLAR) / 100),
   }
 }
 

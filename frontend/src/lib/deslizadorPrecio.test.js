@@ -83,8 +83,8 @@ test('las marcas del deslizador son los bordes de los tramos', () => {
 })
 
 test('el precio se parte para mostrarlo en grande', () => {
-  assert.deepEqual(partesDelPrecio(precioPhishguard('25')), { moneda: 'USD', cifra: '29,50', pesos: '$ 44.250', porPersona: '1,18' })
-  assert.deepEqual(partesDelPrecio(precioPhishguard('10')), { moneda: 'USD', cifra: '29,42', pesos: '$ 44.130', porPersona: '1,18' })
+  assert.deepEqual(partesDelPrecio(precioPhishguard('25')), { moneda: 'USD', cifra: '29,50', pesos: '$ 49.855', porPersona: '1,18' })
+  assert.deepEqual(partesDelPrecio(precioPhishguard('10')), { moneda: 'USD', cifra: '29,42', pesos: '$ 49.720', porPersona: '1,18' })
   assert.equal(partesDelPrecio(precioPhishguard('1000')).cifra, '650,00')
   assert.equal(partesDelPrecio(null), null)
 })

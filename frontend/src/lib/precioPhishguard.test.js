@@ -33,7 +33,7 @@ test('con pocas personas se cobra el mínimo de USD 29,42', () => {
   assert.equal(precio.subtotalUsd, 11.8)
   assert.equal(precio.totalUsd, 29.42)
   assert.equal(precio.aplicaMinimo, true)
-  assert.equal(precio.totalPesos, 44130)
+  assert.equal(precio.totalPesos, 49720)
   assert.equal(precioPhishguard(24).aplicaMinimo, true)
 })
 
@@ -41,7 +41,7 @@ test('con 25 personas el total ya pasa el mínimo', () => {
   const precio = precioPhishguard(25)
   assert.equal(precio.totalUsd, 29.5)
   assert.equal(precio.aplicaMinimo, false)
-  assert.equal(precio.totalPesos, 44250)
+  assert.equal(precio.totalPesos, 49855)
 })
 
 test('toda la organización paga la tarifa del tramo en el que cae', () => {
@@ -52,10 +52,10 @@ test('toda la organización paga la tarifa del tramo en el que cae', () => {
   assert.equal(precioPhishguard(1000).totalUsd, 650)
 })
 
-test('pasa a pesos con USD 1 igual a ARS 1.500 sin errores de redondeo', () => {
-  assert.equal(precioPhishguard(150).totalPesos, 225000)
-  assert.equal(precioPhishguard(101).totalPesos, 151500)
-  assert.equal(precioPhishguard(333).totalPesos, 414585)
+test('pasa a pesos con USD 1 igual a ARS 1.690 redondeado a pesos enteros', () => {
+  assert.equal(precioPhishguard(150).totalPesos, 253500)
+  assert.equal(precioPhishguard(101).totalPesos, 170690)
+  assert.equal(precioPhishguard(333).totalPesos, 467099)
 })
 
 test('después de restar el 15 % queda al menos lo que se cobraba antes', () => {

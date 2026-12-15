@@ -10,7 +10,7 @@ import {
   partesDelPrecio,
   personasDelDeslizador,
 } from '../lib/deslizadorPrecio.js'
-import { MARGEN_PORCENTAJE, MAX_PERSONAS, MIN_PERSONAS, precioPhishguard } from '../lib/precioPhishguard.js'
+import { formatoPesos, MARGEN_PORCENTAJE, MAX_PERSONAS, MIN_PERSONAS, PESOS_POR_DOLAR, precioPhishguard } from '../lib/precioPhishguard.js'
 import './CalculadoraPrecio.css'
 
 const ESCALONES = escalonesDePrecio()
@@ -101,7 +101,7 @@ function CalculadoraPrecio({ valor, onCambiar, children }) {
                 <span>por mes</span>
               </p>
               <p className="calc-pesos">
-                En pesos: <strong>{partes.pesos}</strong>, con USD 1 = $ 1.500.
+                En pesos: <strong>{partes.pesos}</strong>, con USD 1 = {formatoPesos(PESOS_POR_DOLAR)}.
               </p>
               <p className="calc-detalle">{detalleDelPrecio(precio)}</p>
             </>

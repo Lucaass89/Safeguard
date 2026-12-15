@@ -6,6 +6,7 @@ import {
   MINIMO_USD,
   MAX_PERSONAS,
   MIN_PERSONAS,
+  PESOS_POR_DOLAR,
   precioPhishguard,
 } from '../lib/precioPhishguard.js'
 import './ElegirPersonas.css'
@@ -47,7 +48,7 @@ function ElegirPersonas({ valor, onCambiar, mostrarPesos = true }) {
             </p>
             {mostrarPesos && (
               <p>
-                En pesos: <strong>{formatoPesos(precio.totalPesos)}</strong>, con USD 1 = $ 1.500.
+                En pesos: <strong>{formatoPesos(precio.totalPesos)}</strong>, con USD 1 = {formatoPesos(PESOS_POR_DOLAR)}.
               </p>
             )}
           </>
