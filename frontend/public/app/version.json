@@ -1,7 +1,7 @@
 {
-  "version": 7,
-  "nombre": "1.7",
-  "archivo": "/app/safeguard-1.7.apk",
-  "novedades": "Tu sesión y tus datos ya no se copian en la copia de seguridad de Android.",
+  "version": 8,
+  "nombre": "1.8",
+  "archivo": "/app/safeguard-1.8.apk",
+  "novedades": "La app arranca con el degradado y las barras de SafeGuard, sin pantalla en blanco mientras carga.",
   "firmaDesde": 4
 }

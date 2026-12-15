@@ -1,4 +1,4 @@
-export const APK_POR_DEFECTO = '/app/safeguard-1.7.apk'
+export const APK_POR_DEFECTO = '/app/safeguard-1.8.apk'
 
 export function archivoApk(datos) {
   const archivo = datos?.archivo
