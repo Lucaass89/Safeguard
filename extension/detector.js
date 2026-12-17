@@ -23894,11 +23894,11 @@ var PALABRAS_GANCHO = [
 var RUTA_SENSIBLE = /(login|signin|verify|verification|wallet|seed|confirmar-cuenta|verificar-cuenta|actualizar-datos|recuperar-clave|secure-login)/i;
 var EXT_PELIGROSA = /\.(apk|exe|scr|bat|cmd|msi|dll|hta|lnk|iso|dmg|jse|vbs|vbe|ps1|docm|xlsm)(?=$|[?#])/i;
 var EXT_APK = /\.apk(?=$|[?#])/i;
-var DESCARGAS_CONFIABLES = /* @__PURE__ */ new Set([
-	"f-droid.org",
-	"safeguard-ar.vercel.app",
-	"safeguardd.vercel.app"
-]);
+var SITIOS_PROPIOS = /* @__PURE__ */ new Set(["safeguard-ar.vercel.app", "safeguardd.vercel.app"]);
+var DESCARGAS_CONFIABLES = /* @__PURE__ */ new Set(["f-droid.org", ...SITIOS_PROPIOS]);
+function esSitioPropio(host) {
+	return SITIOS_PROPIOS.has(String(host ?? "").toLowerCase().replace(/\.$/, ""));
+}
 function esApk(direccion) {
 	try {
 		const url = new URL(direccion);
@@ -23981,6 +23981,7 @@ function dominioBase(host) {
 }
 function esDominioOficial(dominio) {
 	if (!dominio) return false;
+	if (esSitioPropio(dominio)) return true;
 	return marcaOficialDe(dominioBase(dominio)) !== null;
 }
 function decodificarSeguro(texto) {
@@ -24228,7 +24229,7 @@ function analizar(entrada) {
 	if (lectura.estado !== "web") return sinSitio(lectura);
 	const { url, host, dominio: base } = lectura;
 	const tld = host.split(".").pop();
-	const plataforma = plataformaDe(host);
+	const plataforma = esSitioPropio(host) ? null : plataformaDe(host);
 	const oficial = esDominioOficial(base) && !plataforma;
 	const motivos = [];
 	const senales = [];
@@ -24572,7 +24573,7 @@ function combinarConEnriquecimiento(local, extra) {
 	}
 	const dominioFinal = extra.dominio || actual.dominioDestino || actual.dominio;
 	const hostFinal = hostDe(extra.destino) || local.host;
-	const deTerceros = Boolean(plataformaDe(hostFinal));
+	const deTerceros = !esSitioPropio(hostFinal) && Boolean(plataformaDe(hostFinal));
 	const oficial = esDominioOficial(dominioFinal) && !deTerceros;
 	const juzgaDominio = !oficial && !deTerceros;
 	const edad = typeof extra.edad_dias === "number" && juzgaDominio ? riesgoPorEdad(extra.edad_dias) : null;

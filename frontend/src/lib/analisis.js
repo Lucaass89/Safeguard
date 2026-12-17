@@ -70,7 +70,13 @@ const EXT_PELIGROSA =
 
 const EXT_APK = /\.apk(?=$|[?#])/i
 
-const DESCARGAS_CONFIABLES = new Set(['f-droid.org', 'safeguard-ar.vercel.app', 'safeguardd.vercel.app'])
+const SITIOS_PROPIOS = new Set(['safeguard-ar.vercel.app', 'safeguardd.vercel.app'])
+
+const DESCARGAS_CONFIABLES = new Set(['f-droid.org', ...SITIOS_PROPIOS])
+
+export function esSitioPropio(host) {
+  return SITIOS_PROPIOS.has(String(host ?? '').toLowerCase().replace(/\.$/, ''))
+}
 
 export function esApk(direccion) {
   try {
@@ -157,6 +163,7 @@ export function dominioBase(host) {
 
 export function esDominioOficial(dominio) {
   if (!dominio) return false
+  if (esSitioPropio(dominio)) return true
   return marcaOficialDe(dominioBase(dominio)) !== null
 }
 
@@ -422,7 +429,7 @@ export function analizar(entrada) {
 
   const { url, host, dominio: base } = lectura
   const tld = host.split('.').pop()
-  const plataforma = plataformaDe(host)
+  const plataforma = esSitioPropio(host) ? null : plataformaDe(host)
   const oficial = esDominioOficial(base) && !plataforma
   const motivos = []
   const senales = []
@@ -1040,7 +1047,7 @@ export function combinarConEnriquecimiento(local, extra) {
 
   const dominioFinal = extra.dominio || actual.dominioDestino || actual.dominio
   const hostFinal = hostDe(extra.destino) || local.host
-  const deTerceros = Boolean(plataformaDe(hostFinal))
+  const deTerceros = !esSitioPropio(hostFinal) && Boolean(plataformaDe(hostFinal))
   const oficial = esDominioOficial(dominioFinal) && !deTerceros
   const juzgaDominio = !oficial && !deTerceros
 

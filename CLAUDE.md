@@ -344,7 +344,7 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
 - Sitio publicado en Vercel: https://safeguard-ar.vercel.app (desde el 28/11/2026). La dirección vieja
   https://safeguardd.vercel.app tiene que seguir conectada al mismo proyecto, sin redirección, porque la app 1.5 o anterior la
   carga. La dirección está en `SITIO` de `metaPaginas.js`, `extension.js`, `MainActivity`, `phishguard-mercadopago` y en
-  `index.html`; las dos van en `DESCARGAS_CONFIABLES` (`analisis.js`) y en `_shared/seguridad.ts`.
+  `index.html`; las dos van en `SITIOS_PROPIOS` (`analisis.js`: el detector las da como sitio oficial, en verde y "Seguro", y no como página de Vercel; también cuentan como `DESCARGAS_CONFIABLES`) y en `_shared/seguridad.ts`.
 
 ## Convenciones
 
