@@ -258,7 +258,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   ("Ana Prueba"); si cambian esas pantallas hay que volver a grabarla.
 - `extension/` — extensión de Chrome (MV3) "SafeLink": sin resultado el ícono es el logo de SafeGuard; con resultado, un escudo del color con su símbolo
   (dibujado en `background.js` con `iconoDe`, `trazosSimbolo` y `barrasLogo`). Avisa, no bloquea. La ventanita (`popup.html`, `popup.css`
-  y `popup.js`; versión 0.7.0 en `manifest.json`) se pinta arriba con el color del resultado: el símbolo, el sello y la frase grande de
+  y `popup.js`; versión 0.7.1 en `manifest.json`) se pinta arriba con el color del resultado: el símbolo, el sello y la frase grande de
   `VENTANA` y la dirección (`ventanaDe` en `src/lib/extension.js`); abajo van los motivos, qué hacer sin repetir la frase y "Ver el
   análisis completo". Sin resultado, el campo es azul (por defecto dice "SafeLink está mirando esta pestaña"). `npm run extension:zip` arma
   `public/safelink.zip`, que es lo que baja la portada.
