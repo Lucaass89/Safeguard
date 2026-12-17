@@ -91,8 +91,36 @@ html[data-tema='claro'] .pe-hero-brillo {
   --cel-ancho: 286px;
   z-index: 0;
   justify-self: end;
-  margin: 24px -48px -150px 0;
-  rotate: 5deg;
+  margin: 24px var(--sg-esp-2) var(--sg-esp-16) 0;
+  rotate: 4deg;
+}
+
+@media (min-width: 961px) and (max-height: 860px) {
+  .pe-hero {
+    padding-top: clamp(32px, 4vw, 56px);
+  }
+
+  .pe-escena .pe-celular {
+    zoom: 0.9;
+  }
+}
+
+@media (min-width: 961px) and (max-height: 780px) {
+  .pe-escena .pe-celular {
+    zoom: 0.8;
+  }
+}
+
+@media (min-width: 961px) and (max-height: 700px) {
+  .pe-escena .pe-celular {
+    zoom: 0.72;
+  }
+}
+
+@media (min-width: 961px) and (max-height: 660px) {
+  .pe-escena .pe-celular {
+    zoom: 0.62;
+  }
 }
 
 .pe-escena-nota {
@@ -103,8 +131,8 @@ html[data-tema='claro'] .pe-hero-brillo {
   gap: 4px;
   margin: 18px 0 0 calc(var(--sg-esp-16) + var(--sg-esp-6));
   color: var(--pe-acento);
-  font: 400 27px/1 var(--sg-mano);
-  rotate: -3deg;
+  font: 600 16px/1.2 var(--sg-mano);
+  letter-spacing: -0.01em;
 }
 
 .pe-escena-flecha {
@@ -172,7 +200,7 @@ html[data-tema='claro'] .pe-revisa {
   z-index: 1;
   align-self: center;
   justify-self: start;
-  width: min(420px, 64%);
+  width: min(380px, 55%);
   margin-top: 40px;
   scroll-margin-top: 96px;
   padding: var(--sg-esp-6);
@@ -519,8 +547,8 @@ html[data-tema='claro'] .pe-probar {
     --cel-ancho: 260px;
     order: 3;
     align-self: center;
-    margin: var(--sg-esp-4) 0 -190px;
-    rotate: 4deg;
+    margin: var(--sg-esp-4) 0 var(--sg-esp-12);
+    rotate: 3deg;
   }
 }
 

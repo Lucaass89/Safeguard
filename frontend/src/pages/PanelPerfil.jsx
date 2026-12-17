@@ -8,6 +8,8 @@ import { elegirPortapapeles, usePortapapeles } from '../lib/portapapeles.js'
 import { TEMAS_AVISO, textoEstado } from '../lib/avisos.js'
 import { appParaAvisos, cambiarTema, useAvisos } from '../lib/useAvisos.js'
 import { useActualizacion } from '../lib/useActualizacion.js'
+import { sistemaDelCelular } from '../lib/apk.js'
+import { useApk } from '../lib/useApk.js'
 import { BotonActualizar } from '../components/ActualizarApp.jsx'
 import { textoVersion } from '../lib/actualizarApp.js'
 import { supabase } from '../lib/supabase.js'
@@ -399,6 +401,33 @@ function PreferenciaPortapapeles() {
         onChange={(evento) => elegirPortapapeles(evento.target.checked)}
       />
     </FilaAjuste>
+  )
+}
+
+function AppParaAndroid() {
+  const apk = useApk()
+  const [bajando, setBajando] = useState(false)
+  const sistema = sistemaDelCelular(window.navigator.userAgent, window.navigator.platform, window.navigator.maxTouchPoints)
+  if (sistema !== 'android') return null
+
+  return (
+    <section className="ajuste perfil-preferencias" aria-labelledby="perfil-app-titulo">
+      <div className="ajuste-cabeza">
+        <h2 id="perfil-app-titulo">App para el celular</h2>
+      </div>
+      <div className="ajuste-cuerpo">
+        <p className="perfil-ayuda">
+          {bajando
+            ? 'Cuando termine, tocá la notificación de Android y elegí Instalar. Después entrá con la misma cuenta.'
+            : 'Con la app revisás QR y lo que te comparten por WhatsApp, y te llegan los avisos al celular.'}
+        </p>
+        {!bajando && (
+          <a className="panel-boton" href={apk} download onClick={() => setBajando(true)}>
+            Bajar la app de Android
+          </a>
+        )}
+      </div>
+    </section>
   )
 }
 
@@ -969,6 +998,7 @@ function PanelPerfil({ variante, seccion = null }) {
                 <PreferenciaTema />
               </div>
             </section>
+            <AppParaAndroid />
             <section className="ajuste perfil-datos" aria-labelledby="perfil-datos-titulo">
               <div className="ajuste-cabeza">
                 <h2 id="perfil-datos-titulo">Tus datos</h2>

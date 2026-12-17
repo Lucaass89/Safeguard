@@ -253,7 +253,7 @@ html[data-tema='claro'] .sgp-escena-brillo {
   list-style: none;
   counter-reset: nota;
   color: #fca5a5;
-  font: 700 23px / 1.25 var(--sg-mano);
+  font: 600 15px / 1.5 var(--sg-mano);
 }
 
 .sgp-notas li {
@@ -1101,8 +1101,7 @@ html[data-tema='claro'] .sgp-notebook-base {
 .sgp-celular-nota {
   justify-self: end;
   color: #b91c1c;
-  font: 700 21px / 1 var(--sg-mano);
-  transform: rotate(-4deg);
+  font: 600 14px / 1.2 var(--sg-mano);
 }
 
 .sgp-capas figcaption {

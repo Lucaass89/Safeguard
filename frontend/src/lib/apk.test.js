@@ -1,6 +1,22 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { APK_POR_DEFECTO, archivoApk } from './apk.js'
+import { APK_POR_DEFECTO, archivoApk, sistemaDelCelular } from './apk.js'
+
+describe('sistema del celular', () => {
+  test('reconoce Android para ofrecer la app', () => {
+    assert.equal(sistemaDelCelular('Mozilla/5.0 (Linux; Android 14; SM-A146M) Chrome/131'), 'android')
+  })
+
+  test('reconoce iPhone y iPad', () => {
+    assert.equal(sistemaDelCelular('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)'), 'ios')
+    assert.equal(sistemaDelCelular('Mozilla/5.0 (Macintosh)', 'MacIntel', 5), 'ios')
+  })
+
+  test('el resto no es un celular conocido', () => {
+    assert.equal(sistemaDelCelular('Mozilla/5.0 (Windows NT 10.0)', 'Win32', 0), 'otro')
+    assert.equal(sistemaDelCelular(), 'otro')
+  })
+})
 
 describe('archivo de la app', () => {
   test('usa el que dice version.json', () => {

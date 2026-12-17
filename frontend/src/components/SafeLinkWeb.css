@@ -1076,3 +1076,47 @@ html[data-tema] body .sg-landing .slh .slh-boton:hover {
     min-height: 84px;
   }
 }
+
+.slw-faro {
+  display: flex;
+  align-items: center;
+  gap: var(--sg-esp-4);
+  max-width: 620px;
+  margin: var(--sg-esp-8) auto 0;
+  padding: var(--sg-esp-4) var(--sg-esp-5);
+  border: 1px solid color-mix(in srgb, #22d3ee 28%, var(--sg-divisor));
+  border-radius: var(--sg-radio-xl);
+  background: color-mix(in srgb, #22d3ee 7%, var(--sg-elevado));
+  color: var(--sg-tinta-2);
+  font-size: var(--sg-texto-md, 16px);
+  line-height: 1.5;
+  text-align: left;
+}
+
+.slw-faro strong {
+  color: var(--sg-tinta);
+}
+
+.slw-faro-personaje {
+  flex: 0 0 56px;
+  width: 56px;
+  animation: slw-faro-flotar 4.5s ease-in-out infinite;
+}
+
+.slw-faro-personaje svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes slw-faro-flotar {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slw-faro-personaje {
+    animation: none;
+  }
+}

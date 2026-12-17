@@ -460,7 +460,7 @@ html[data-tema='oscuro'] .sg-invertida .de {
   list-style: none;
   counter-reset: historia;
   color: var(--sg-phishguard-texto);
-  font: 700 22px / 1.25 var(--sg-mano);
+  font: 600 14px / 1.45 var(--sg-mano);
 }
 
 .de-historia li {
@@ -1384,7 +1384,7 @@ html[data-tema='claro'] .de-enlace {
   padding: 0;
   list-style: none;
   color: var(--sg-phishguard-texto);
-  font: 700 22px / 1.25 var(--sg-mano);
+  font: 600 14px / 1.45 var(--sg-mano);
 }
 
 .de-escuela-pie li::before {

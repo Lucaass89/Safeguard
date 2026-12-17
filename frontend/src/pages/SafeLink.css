@@ -1,8 +1,8 @@
 .slapp {
-  --sl-secundario: #2b3a52;
-  --sl-hero: #ffffff;
-  --sl-hero-borde: #c3cede;
-  --sl-boton: #0f172a;
+  --sl-secundario: var(--app-tinta-2, #334155);
+  --sl-hero: var(--app-secundario, #ffffff);
+  --sl-hero-borde: var(--app-borde, #c3cede);
+  --sl-boton: var(--app-acento, #1d4ed8);
   --sl-boton-texto: #ffffff;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -22,11 +22,6 @@
 
 html[data-tema='oscuro'] .slapp {
   color: #f1f5f9;
-  --sl-secundario: #d5deea;
-  --sl-hero: #1c3457;
-  --sl-hero-borde: #314664;
-  --sl-boton: #2563eb;
-  --sl-boton-texto: #ffffff;
 }
 
 .slapp-revisar:focus-visible {
@@ -49,7 +44,7 @@ html[data-tema='claro'] .slapp-entrada {
 .slapp-etiqueta {
   display: block;
   color: var(--sl-secundario);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -64,9 +59,9 @@ html[data-tema='claro'] .slapp-entrada {
   background: transparent;
   color: var(--sg-text);
   font: inherit;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .slapp-entrada textarea:focus {
@@ -107,7 +102,9 @@ html[data-tema='claro'] .slapp-entrada {
 }
 
 .slapp-revisar:disabled {
-  opacity: 0.45;
+  box-shadow: inset 0 0 0 1.5px var(--sl-hero-borde);
+  background: var(--sl-hero);
+  color: var(--sl-secundario);
   cursor: not-allowed;
 }
 
@@ -139,9 +136,9 @@ html[data-tema='oscuro'] .slapp-aviso {
   margin: 0;
   padding: 4px 0 0;
   color: var(--sl-secundario);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
 }
 
 .slapp-vacio p {
@@ -151,7 +148,7 @@ html[data-tema='oscuro'] .slapp-aviso {
 .slapp-vacio .slapp-vacio-titulo {
   margin-bottom: 4px;
   color: var(--sg-text);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
 }
 
@@ -160,13 +157,11 @@ html[data-tema='oscuro'] .slapp-aviso {
 }
 
 html[data-tema='claro'] .slapp {
-  --sl-secundario: #475569;
-  --sl-boton: #1d4ed8;
   color: #0f172a;
 }
 
 .slapp {
-  --sl-verde: #13795b;
+  --sl-verde: #047857;
   --sl-amarillo: #9a6400;
   --sl-rojo: #b42318;
   --sl-gris: #5a6b80;
@@ -245,7 +240,7 @@ html[data-tema='oscuro'] .slapp {
 
 .slapp-pegar-texto span {
   overflow: hidden;
-  font-size: 14px;
+  font-size: 15px;
   opacity: 0.88;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -259,7 +254,7 @@ html[data-tema='oscuro'] .slapp {
   border-radius: 999px;
   background: var(--sg-tonal);
   color: var(--sl-secundario);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -392,14 +387,14 @@ html[data-tema='oscuro'] .slapp {
   flex: none;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: 48px;
+  padding: 0 16px;
   border: 1.5px solid var(--sl-hero-borde);
   border-radius: 999px;
   background: transparent;
   color: var(--sg-text);
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -430,17 +425,15 @@ html[data-tema='oscuro'] .slapp {
 .slapp-dia h3 {
   margin: 4px 0 4px;
   color: var(--sl-secundario);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .slapp-ayuda {
   margin: 12px 0 0;
   color: var(--sl-secundario);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.45;
 }
 
 .slapp-resultado,

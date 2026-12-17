@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
+import { sistemaDelCelular } from '../lib/apk.js'
 import { esAppNativa } from '../lib/esAppNativa.js'
+import { useApk } from '../lib/useApk.js'
 import {
   escucharInstalacion,
   instalacionHecha,
@@ -49,6 +51,9 @@ export default function InstalarApp() {
   const [celular, setCelular] = useState(esCelular)
   const [pista, setPista] = useState(false)
   const [lista, setLista] = useState(yaInstalada)
+  const [bajando, setBajando] = useState(false)
+  const apk = useApk()
+  const sistema = sistemaDelCelular(window.navigator.userAgent, window.navigator.platform, window.navigator.maxTouchPoints)
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 850px)')
@@ -65,6 +70,21 @@ export default function InstalarApp() {
   }, [])
 
   if (!celular || lista || esSimulacion(pathname) || esAppNativa() || yaInstalada()) return null
+
+  if (sistema === 'android') {
+    return (
+      <div className="instalar-app" role="region" aria-label="Bajar la app de SafeGuard">
+        <p>{bajando ? 'Cuando termine, tocá la notificación de Android y elegí Instalar.' : 'Bajá la app de SafeGuard para Android: lee QR y lo que te comparten por WhatsApp.'}</p>
+        {!bajando && (
+          <div className="instalar-app-acciones">
+            <a className="instalar-app-si" href={apk} download onClick={() => setBajando(true)}>
+              Bajar la app
+            </a>
+          </div>
+        )}
+      </div>
+    )
+  }
 
   async function instalar() {
     if (!evento) {

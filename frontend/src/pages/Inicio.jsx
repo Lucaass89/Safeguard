@@ -14,7 +14,10 @@ import { saludoPara } from '../lib/saludo.js'
 import { activarAvisos, apagarAvisos, appParaAvisos, useAvisos } from '../lib/useAvisos.js'
 import { useActualizacion } from '../lib/useActualizacion.js'
 import { guardarJson, leerJson } from '../lib/guardadoLocal.js'
+import { LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple'
+import { QrCode } from '@phosphor-icons/react/dist/csr/QrCode'
 import { BotonActualizar } from '../components/ActualizarApp.jsx'
+import FaroPersonaje from '../components/FaroPersonaje.jsx'
 import { useCampanas } from '../lib/useCampanas.js'
 import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
 import { useSesion } from '../lib/useSesion.js'
@@ -410,10 +413,10 @@ function EstafaOReal({ racha, onRacha }) {
             className="inicio-juego-boton inicio-juego-boton-estafa"
             onClick={() => responder(true)}
           >
-            Estafa
+            Es una estafa
           </button>
           <button type="button" className="inicio-juego-boton inicio-juego-boton-real" onClick={() => responder(false)}>
-            Real
+            Es real
           </button>
         </div>
       )}
@@ -550,6 +553,33 @@ function OfertaAvisos() {
   )
 }
 
+function FaroInicio() {
+  return (
+    <section className="inicio-faro" aria-labelledby="inicio-faro-titulo">
+      <div className="inicio-faro-cabeza">
+        <span className="inicio-faro-personaje">
+          <FaroPersonaje />
+        </span>
+        <div className="inicio-faro-globo">
+          <p className="inicio-faro-quien">Faro</p>
+          <h2 id="inicio-faro-titulo">¿Te llegó algo y no sabés si es un engaño?</h2>
+          <p>Mostrámelo antes de tocarlo. Te digo con un color si es seguro y te explico por qué.</p>
+        </div>
+      </div>
+      <div className="inicio-faro-acciones">
+        <Link className="inicio-faro-boton inicio-faro-principal" to="/safelink">
+          <LinkSimple weight="bold" aria-hidden="true" />
+          Revisar un mensaje o enlace
+        </Link>
+        <Link className="inicio-faro-boton" to="/safelink/qr">
+          <QrCode weight="bold" aria-hidden="true" />
+          Leer un código QR
+        </Link>
+      </div>
+    </section>
+  )
+}
+
 function Inicio() {
   const { sesion } = useSesion()
   const [parametros] = useSearchParams()
@@ -594,6 +624,7 @@ function Inicio() {
         </section>
       ) : null}
 
+      <FaroInicio />
       <OfertaActualizar />
       <OfertaAvisos />
       <OjoHoy edicion={estafas} />

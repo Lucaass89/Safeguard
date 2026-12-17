@@ -182,7 +182,7 @@
   padding: 14px;
   border: 1px solid var(--fn-borde);
   border-radius: 10px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--sg-mono);
 }
 
 .fn-entrada div {

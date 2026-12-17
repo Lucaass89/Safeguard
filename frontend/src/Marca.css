@@ -3,7 +3,7 @@
   --sg-serif: var(--sg-sans);
   --sg-titulos: 'Plus Jakarta Sans', var(--sg-sans);
   --sg-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --sg-mano: Caveat, 'Segoe Print', 'Bradley Hand', cursive;
+  --sg-mano: var(--sg-titulos);
 
   --sg-texto-xs: 0.8125rem;
   --sg-texto-sm: 0.9375rem;

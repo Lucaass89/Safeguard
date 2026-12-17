@@ -1,0 +1,86 @@
+:root {
+  --sg-mov-salida: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sgp-publico,
+    .sgp-pilares > li,
+    .sgp-producto,
+    .pe-color,
+    .em-paso,
+    .em-bento > *,
+    .ct-motivo,
+    .sg-tarjeta {
+      animation: sg-entra linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    .sgp-pilares > li:nth-child(2),
+    .em-bento > *:nth-child(2n) {
+      animation-range: entry 8% entry 78%;
+    }
+
+    .sgp-pilares > li:nth-child(3),
+    .em-bento > *:nth-child(3n) {
+      animation-range: entry 16% entry 86%;
+    }
+  }
+
+  @media (hover: hover) {
+    .sgp-publico,
+    .sgp-producto,
+    .pe-color,
+    .em-paso,
+    .em-bento > *,
+    .ct-motivo {
+      transition:
+        translate 320ms var(--sg-mov-salida),
+        box-shadow 320ms var(--sg-mov-salida),
+        border-color 320ms var(--sg-mov-salida);
+    }
+
+    .sgp-publico:hover,
+    .sgp-producto:hover,
+    .pe-color:hover,
+    .em-paso:hover,
+    .em-bento > *:hover,
+    .ct-motivo:hover {
+      translate: 0 -4px;
+      border-color: color-mix(in srgb, #22d3ee 35%, transparent);
+      box-shadow: 0 18px 40px -22px rgb(8 145 178 / 45%);
+    }
+  }
+
+  .sgp-pilar-icono {
+    animation: sg-flota 5s ease-in-out infinite;
+  }
+
+  .sgp-pilares > li:nth-child(2) .sgp-pilar-icono {
+    animation-delay: -1.6s;
+  }
+
+  .sgp-pilares > li:nth-child(3) .sgp-pilar-icono {
+    animation-delay: -3.2s;
+  }
+}
+
+@keyframes sg-entra {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+    scale: 0.98;
+  }
+}
+
+@keyframes sg-flota {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -5px;
+  }
+}

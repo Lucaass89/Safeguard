@@ -39,7 +39,7 @@
 
 .cadena-url {
   color: var(--sg-text);
-  font-family: ui-monospace, 'Roboto Mono', 'SFMono-Regular', Consolas, monospace;
+  font-family: var(--sg-mono);
   font-size: 14px;
   line-height: 1.45;
   overflow-wrap: anywhere;

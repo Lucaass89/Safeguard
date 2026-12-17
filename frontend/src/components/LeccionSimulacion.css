@@ -321,7 +321,7 @@ html[data-tema='oscuro'] .lec-papel {
   border-radius: 52% 46% 55% 44% / 48% 55% 44% 52%;
   color: var(--lec-papel-tinta);
   font-family: var(--sg-mano);
-  font-size: 1.05em;
+  font-size: 0.8em;
   font-weight: 700;
   line-height: 1;
   text-decoration: none;
@@ -343,7 +343,7 @@ html[data-tema='oscuro'] .lec-papel {
   gap: 14px;
   color: var(--lec-tinta);
   font-family: var(--sg-mano);
-  font-size: clamp(1.5rem, 1.25rem + 0.7vw, 1.875rem);
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
   font-weight: 600;
   line-height: 1.15;
 }

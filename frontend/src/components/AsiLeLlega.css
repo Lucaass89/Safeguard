@@ -382,7 +382,7 @@ html[data-tema='claro'] .all-correo {
 
 .all-correo-texto {
   margin: 4px 0 0;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--sg-sans);
   font-size: 13.5px;
   line-height: 1.6;
   white-space: pre-line;
@@ -404,7 +404,7 @@ html[data-tema='claro'] .all-correo {
 .all-correo-pie {
   margin: 6px 0 0;
   color: var(--all-suave);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--sg-sans);
   font-size: 11px;
 }
 

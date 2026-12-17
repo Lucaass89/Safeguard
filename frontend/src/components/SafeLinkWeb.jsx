@@ -359,6 +359,17 @@ export function InicioSafeLinkWeb({ pie = null }) {
           <h1 id="slw-titulo">¿Qué te llegó?</h1>
           <p className="slw-sub">Pegá un enlace, un WhatsApp o un correo. Te decimos si es seguro antes de que lo abras.</p>
           <Buscador revision={revision} />
+          {revision.resultado ? null : (
+            <p className="slw-faro">
+              <span className="slw-faro-personaje">
+                <FaroPersonaje cara />
+              </span>
+              <span>
+                <strong>Faro te acompaña.</strong> Después de cada revisión te explica el color en palabras simples y
+                le podés preguntar lo que no entiendas.
+              </span>
+            </p>
+          )}
         </div>
       </section>
       {revision.resultado ? (

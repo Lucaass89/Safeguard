@@ -6,3 +6,9 @@ export function archivoApk(datos) {
   if (!/^\/app\/[\w.-]+\.apk$/.test(archivo)) return APK_POR_DEFECTO
   return archivo
 }
+
+export function sistemaDelCelular(agente = '', plataforma = '', toques = 0) {
+  if (/Android/i.test(agente)) return 'android'
+  if (/iPad|iPhone|iPod/.test(agente) || (plataforma === 'MacIntel' && toques > 1)) return 'ios'
+  return 'otro'
+}

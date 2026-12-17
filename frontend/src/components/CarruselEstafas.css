@@ -546,7 +546,7 @@ html[data-tema='oscuro'] .carrusel-notif {
   align-items: center;
   gap: 7px;
   color: var(--c-marca-rojo-texto);
-  font: 400 21px/1.15 var(--sg-mano);
+  font: 600 13.5px/1.3 var(--sg-mano);
 }
 
 .carrusel-nota-verde {

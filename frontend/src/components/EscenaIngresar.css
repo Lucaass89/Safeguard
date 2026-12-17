@@ -255,9 +255,8 @@ html[data-tema] body .ei-fila-meta .sg-chip svg {
   width: min(182px, 42%);
   margin: 64px 0 0;
   color: var(--sg-tinta-2);
-  font: 600 21px / 1.1 var(--sg-mano);
+  font: 600 14px / 1.35 var(--sg-mano);
   text-align: left;
-  rotate: -3deg;
 }
 
 .ei-nota-flecha {

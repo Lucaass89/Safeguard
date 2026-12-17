@@ -367,7 +367,7 @@
 
 .qr-url {
   overflow-wrap: anywhere;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--sg-mono);
   font-size: 14px;
 }
 
@@ -399,7 +399,7 @@
   border-radius: 10px;
   background: color-mix(in srgb, var(--sg-text) 6%, transparent);
   color: var(--sg-text);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--sg-mono);
   font-size: 13px;
   line-height: 1.5;
   white-space: pre-wrap;

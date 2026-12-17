@@ -52,7 +52,7 @@
 .dif dd {
   margin: 0;
   color: var(--sg-text);
-  font-family: ui-monospace, 'Roboto Mono', 'SFMono-Regular', Consolas, monospace;
+  font-family: var(--sg-mono);
   font-size: 17px;
   font-weight: 600;
   line-height: 1.5;

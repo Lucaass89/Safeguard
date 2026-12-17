@@ -10,6 +10,7 @@ import './TemaOscuro.css'
 import './pages/Noche.css'
 import './Diseno.css'
 import './Marca.css'
+import './Movimiento.css'
 
 seguirSistema()
 

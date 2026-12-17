@@ -8,17 +8,19 @@ import { useAvisoIngreso } from '../lib/useAvisoIngreso.js'
 import { useSesion } from '../lib/useSesion.js'
 import './AppShell.css'
 
-const DESTINOS = [
-  { to: '/', fin: true, etiqueta: 'Inicio', icono: 'inicio' },
-  { to: '/phishguard', etiqueta: 'PhishGuard', icono: 'phish' },
-  { to: '/safelink', etiqueta: 'SafeLink', icono: 'enlace', excepto: '/safelink/qr' },
-  { to: '/perfil', etiqueta: 'Perfil', icono: 'perfil' },
-]
+function destinosDe(admin) {
+  return [
+    { to: '/', fin: true, etiqueta: 'Inicio', icono: 'inicio' },
+    { to: '/safelink', etiqueta: 'Revisar', icono: 'enlace', excepto: '/safelink/qr' },
+    { to: '/phishguard', etiqueta: admin ? 'PhishGuard' : 'Empresas', icono: 'phish' },
+    { to: '/perfil', etiqueta: 'Perfil', icono: 'perfil' },
+  ]
+}
 
 function tituloDe(pathname) {
   if (pathname.startsWith('/phishguard')) return 'PhishGuard'
-  if (pathname.startsWith('/safelink/qr')) return 'QR'
-  if (pathname.startsWith('/safelink')) return 'SafeLink'
+  if (pathname.startsWith('/safelink/qr')) return 'Leer un código QR'
+  if (pathname.startsWith('/safelink')) return 'Revisar un mensaje o enlace'
   if (pathname.startsWith('/perfil')) return 'Perfil'
   return 'Inicio'
 }
@@ -123,6 +125,7 @@ function AppShell({ children }) {
   const { sesion, cargando } = useSesion()
   const membresia = useMembresia()
   const admin = Boolean(sesion) && !cargando && !membresia.cargando && esAdministrador(membresia.rol)
+  const destinos = destinosDe(admin)
   useRegistrarAvisos(sesion)
   useAvisoIngreso(sesion, membresia.rol)
 
@@ -153,7 +156,7 @@ function AppShell({ children }) {
       </main>
       <Bienvenida />
       <nav className="app-nav" aria-label="Secciones">
-        {DESTINOS.slice(0, 2).map((destino) => (
+        {destinos.slice(0, 2).map((destino) => (
           <ItemNav key={destino.to} destino={destino} />
         ))}
         <NavLink
@@ -164,9 +167,9 @@ function AppShell({ children }) {
           <span className="app-nav-qr-boton">
             <Icono nombre="qr" />
           </span>
-          <span>QR</span>
+          <span>Leer QR</span>
         </NavLink>
-        {DESTINOS.slice(2).map((destino) => (
+        {destinos.slice(2).map((destino) => (
           <ItemNav key={destino.to} destino={destino} />
         ))}
       </nav>

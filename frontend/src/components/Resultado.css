@@ -102,7 +102,7 @@ html[data-tema='claro'] .veredicto-peligroso {
 .veredicto-dominio {
   margin: 4px 0 0;
   color: inherit;
-  font-family: ui-monospace, 'Roboto Mono', 'SFMono-Regular', Consolas, monospace;
+  font-family: var(--sg-mono);
   font-size: 16px;
   font-weight: 600;
   line-height: 1.45;

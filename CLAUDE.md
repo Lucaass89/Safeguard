@@ -70,7 +70,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   El buscador sin cuenta (`components/BuscadorPortada.jsx`) y las estafas que circulan hoy (`CarruselEstafas`) están en `/personas`.
 - **Sistema de diseño** (`src/Marca.css`, se carga último en `main.jsx`; desde el 12/12/2026 reemplaza al tema "ejecutivo" y al beige):
   tokens de tipografía (Inter para el texto, Plus Jakarta Sans para títulos y cifras grandes con `--sg-titulos` y `.sg-cifra-grande`,
-  Caveat para las notas a mano con `--sg-mano`, JetBrains Mono para datos, cifras con `tabular-nums`), espaciado (`--sg-esp-*`, `--sg-seccion` de 64 a
+  `--sg-mano` para las notas marcadas (desde el 17/12/2026 es Plus Jakarta Sans en 600, derecha; ya no se usa Caveat), JetBrains Mono para datos (`--sg-mono`, sin pilas de letra sueltas), cifras con `tabular-nums`), espaciado (`--sg-esp-*`, `--sg-seccion` de 64 a
   128 px), contenedor de 1200 px, radios (`--sg-radio-sm` 8, `md` 12, `lg` 16, `xl` 24) y la paleta de cada tema, que alimenta las
   variables viejas (`--sg-bg`, `--sg-surface`, `--pe-*`, `--em-*`, `--c-*`, `--ct-*`). Oscuro: fondo `#071120`, secciones `#0B192E`,
   superficies `#10233F` (`#152D50` al pasar), divisores `rgb(56 189 248 / 12%)`, texto `#F1F5F9` y `#94A3B8`, primario `#2563EB`
@@ -85,7 +85,12 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `amarillo` y `rojo`, tamaños `grande` y `chico`). Cierres: `.sg-banda` (azul) y `.sg-banda-cian`, con `.sg-boton-blanco` y
   `.sg-boton-vidrio`; `.sg-invertida` usa la paleta del otro tema para alternar bandas claras y oscuras. Áreas de PhishGuard: cada área
   tiene uno de cinco tonos (`.sg-tono-area-0` a `-4` y `.sg-avatar-area`), según su lugar en orden alfabético (`tonoDeArea` y
-  `areasOrdenadas` en `lib/tonoArea.js`). La app Android (`AppShell.css`) usa la misma paleta y la misma letra. Mientras la app carga
+  `areasOrdenadas` en `lib/tonoArea.js`). La app Android (`AppShell.css`) usa la misma letra y, desde el 17/12/2026, la regla
+  60/30/10 con sus propias variables: `--app-dominante` (60 %, el fondo: `#071120` oscuro, `#F1F5F9` claro), `--app-secundario`
+  (30 %, una sola superficie para todas las tarjetas: `#10233F` y blanco; lo anidado dentro de una tarjeta vuelve al dominante) y
+  `--app-acento` (10 %, el azul `#2563EB`/`#1D4ED8`, solo para la acción principal de cada pantalla, la pestaña activa y Faro).
+  Las tarjetas no llevan tintes ni degradados propios; el rojo, el amarillo y el verde quedan para resultados y respuestas.
+  Letra de 15 px como mínimo en textos de lectura, áreas táctiles de 48 px, sin mayúsculas espaciadas. Mientras la app carga
   el sitio se ve la pantalla de arranque de `index.html` (`.sg-arranque` dentro de `#root`, solo con `SafeGuardApp` en el user agent):
   el degradado cian, azul y añil con las barras del logo. En Android, `drawable/arranque.xml` (fondo de la ventana), la vista
   `arranque` de `activity_main.xml` (se oculta en `onPageFinished` o si falla la carga), `windowSplashScreen*` en Android 12 o más
@@ -203,7 +208,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     Si se cambia la muestra, hay que actualizar `PHISHING_REAL` en `casos.js` y las cifras de la Propuesta.
 - `supabase/` — `migrations/` (SQL) y `functions/` (edge functions en TypeScript/Deno).
 - Inicio de la app (`src/pages/Inicio.jsx`) no revisa nada: lo compartido desde WhatsApp (`/?compartido=…`) y el enlace
-  copiado se mandan a SafeLink. Muestra solo lo de hoy: la estafa del momento (`estafasSemana.js` o `consejoDelDia.js`),
+  copiado se mandan a SafeLink. Arriba de todo, la tarjeta de Faro (`FaroInicio`) con "Revisar un mensaje o enlace" y "Leer un
+  código QR". La barra de abajo dice Inicio, Revisar, Leer QR, Empresas (PhishGuard para quien administra) y Perfil
+  (`destinosDe` en `AppShell.jsx`). Las lecciones son una lista vertical y el juego responde con "Es una estafa" y "Es real". Muestra solo lo de hoy: la estafa del momento (`estafasSemana.js` o `consejoDelDia.js`),
   "¿Te pasó algo?" (`mePaso.js`), ¿Estafa o real? (que guarda cada respuesta con `registrarRespuesta` de `entrenamiento.js`; el mismo juego está en
   `/personas`, sin mandar nada), lecciones (`lecciones.js`), tu equipo y las novedades de
   `src/data/novedades.json` (para avisar mantenimientos o funciones nuevas, se agrega ahí). La lista "Tu cuenta, más

@@ -1,16 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { enlacesCabecera } from '../lib/cabecera.js'
+import { esAppNativa } from '../lib/esAppNativa.js'
 import Logo from './Logo.jsx'
 import TemaControl from './TemaControl.jsx'
 import './Cabecera.css'
-
-const ENLACES = [
-  ['/#enfoque', 'Enfoque', (pathname, hash) => pathname === '/' && hash === '#enfoque'],
-  ['/personas', 'SafeLink', (pathname) => pathname === '/personas'],
-  ['/empresas', 'PhishGuard', (pathname, hash) => pathname === '/empresas' && hash !== '#precios'],
-  ['/empresas#precios', 'Precios', (pathname, hash) => pathname === '/empresas' && hash === '#precios'],
-  ['/contacto', 'Contacto', (pathname) => pathname === '/contacto'],
-]
 
 function Cabecera({ fija = false, conSesion = false, cuenta = null, cargando = false, publico = false }) {
   const { pathname, hash } = useLocation()
@@ -77,7 +71,7 @@ function Cabecera({ fija = false, conSesion = false, cuenta = null, cargando = f
 
         {conMenu && (
           <nav className={abierto ? 'cab-nav cab-nav-abierta' : 'cab-nav'} id="cab-nav" aria-label="Secciones">
-            {ENLACES.map(([destino, texto, activo]) => {
+            {enlacesCabecera(esAppNativa()).map(({ destino, texto, activo }) => {
               const actual = activo(pathname, hash)
               return (
                 <Link
