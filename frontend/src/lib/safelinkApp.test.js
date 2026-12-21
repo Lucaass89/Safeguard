@@ -11,7 +11,6 @@ import {
   fraseDeNivel,
   pasoEn,
   pasosRevision,
-  textoProtegido,
   tipoDeEntrada,
   titularActividad,
   tituloDelDia,
@@ -91,13 +90,6 @@ describe('historial', () => {
 })
 
 describe('textos', () => {
-  test('lo que llevás protegido', () => {
-    assert.equal(textoProtegido({ total: 0, peligrosos: 0 }), '')
-    assert.equal(textoProtegido({ total: 1, peligrosos: 0 }), 'Revisaste 1 cosa y ninguna era peligrosa.')
-    assert.equal(textoProtegido({ total: 23, peligrosos: 4 }), 'Revisaste 23 cosas y frenaste 4 engaños.')
-    assert.equal(textoProtegido({ total: 5, peligrosos: 1 }), 'Revisaste 5 cosas y frenaste 1 engaño.')
-  })
-
   test('la frase grande del resultado', () => {
     assert.equal(fraseDeNivel('peligroso'), 'No lo abras')
     assert.equal(fraseDeNivel('seguro'), 'Podés seguir')

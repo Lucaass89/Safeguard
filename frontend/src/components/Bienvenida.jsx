@@ -23,7 +23,7 @@ function Flecha() {
   )
 }
 
-function Paisaje({ momento }) {
+export function Paisaje({ momento }) {
   const agua = `bienvenida-agua-${useId().replace(/:/g, '')}`
   return (
     <div className="bienvenida-paisaje" aria-hidden="true">
