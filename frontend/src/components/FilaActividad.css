@@ -60,6 +60,7 @@
 
 .fila-actividad-titulo {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   min-width: 0;
 }
@@ -158,6 +159,14 @@ html[data-tema='oscuro'] .fila-actividad-icono-rojo { --fila-luz: #f87171; }
   position: absolute;
   inset: 0 0 0 auto;
   display: flex;
+  opacity: 0;
+  transition: opacity 0s linear 180ms;
+}
+
+.fila-deslizable-abierta .fila-acciones,
+.fila-acciones:focus-within {
+  opacity: 1;
+  transition: none;
 }
 
 .fila-accion {
@@ -195,7 +204,8 @@ html[data-tema='oscuro'] .fila-actividad-icono-rojo { --fila-luz: #f87171; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fila-frente {
+  .fila-frente,
+  .fila-acciones {
     transition: none;
   }
 }

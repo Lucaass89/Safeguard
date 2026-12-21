@@ -116,7 +116,7 @@ function Deslizable({ acciones, children }) {
   }
 
   return (
-    <li className="fila-deslizable">
+    <li className={corrido === 0 ? 'fila-deslizable' : 'fila-deslizable fila-deslizable-abierta'}>
       <div className="fila-acciones">
         {acciones.map((accion) => (
           <button
