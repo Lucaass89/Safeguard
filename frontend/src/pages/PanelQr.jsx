@@ -1,5 +1,11 @@
+import { Camera } from '@phosphor-icons/react/dist/csr/Camera'
+import { ImageSquare } from '@phosphor-icons/react/dist/csr/ImageSquare'
+import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
+import { TrafficSignal } from '@phosphor-icons/react/dist/csr/TrafficSignal'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import IconoDuo from '../components/IconoDuo.jsx'
+import { DibujoEscanear } from '../components/Ilustraciones.jsx'
 import { esAppNativa, rutaEnApp } from '../lib/esAppNativa.js'
 import { useSesion } from '../lib/useSesion.js'
 import { dominioBase, FALLO_AL_SEGUIR } from '../lib/analisis.js'
@@ -264,6 +270,12 @@ function ElegirCodigo({ opciones, onElegir }) {
     </section>
   )
 }
+
+const PASOS_QR = [
+  { icono: Camera, texto: 'Apuntá al código' },
+  { icono: TrafficSignal, texto: 'Mirá el color' },
+  { icono: ShieldCheck, texto: 'Recién ahí, abrilo' },
+]
 
 function PanelQr() {
   const { sesion } = useSesion()
@@ -645,9 +657,7 @@ function PanelQr() {
           </Link>
         )}
         <h1>Escanear un QR</h1>
-        <p className="panel-lead">
-          Apuntá la cámara al código o elegí una imagen de la galería. Te mostramos lo que trae antes de que hagas nada: no abrimos nada por vos.
-        </p>
+        <p className="panel-lead">Te mostramos a dónde lleva antes de abrir nada.</p>
       </header>
 
       {sinLector && (
@@ -664,7 +674,7 @@ function PanelQr() {
       )}
 
       {camara && !analizando && !yaEscaneo && (
-        <div className="qr-visor">
+        <div className={escaneando ? 'qr-visor' : 'qr-visor qr-visor-quieto'}>
           <video
             ref={videoRef}
             className="qr-video"
@@ -687,10 +697,21 @@ function PanelQr() {
               </p>
             </>
           ) : (
-            <p className="qr-visor-vacio">La cámara aparece acá cuando la actives.</p>
+            <DibujoEscanear className="qr-visor-dibujo" />
           )}
         </div>
       )}
+
+      {!escaneando && !analizando && !yaEscaneo && !sinLector ? (
+        <ol className="qr-pasos">
+          {PASOS_QR.map((paso) => (
+            <li key={paso.texto}>
+              <IconoDuo icono={paso.icono} tamano="chico" />
+              <span>{paso.texto}</span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
 
       {yaEscaneo && (
         <div className="qr-resultado" ref={resultadoRef}>
@@ -727,16 +748,18 @@ function PanelQr() {
           ) : (
             <>
               {camara && (
-                <button type="button" className="panel-boton" onClick={iniciar} disabled={analizando}>
+                <button type="button" className="panel-boton qr-boton" onClick={iniciar} disabled={analizando}>
+                  <Camera weight="bold" aria-hidden="true" />
                   {yaEscaneo ? 'Escanear otro código' : 'Usar la cámara'}
                 </button>
               )}
               <button
                 type="button"
-                className="panel-boton panel-boton-borde"
+                className="panel-boton panel-boton-borde qr-boton"
                 onClick={() => archivoRef.current?.click()}
                 disabled={analizando}
               >
+                <ImageSquare weight="bold" aria-hidden="true" />
                 Elegir de la galería
               </button>
               <input ref={archivoRef} type="file" accept="image/*" hidden onChange={leerImagen} />

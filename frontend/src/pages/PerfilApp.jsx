@@ -1,5 +1,21 @@
+import { BellRinging } from '@phosphor-icons/react/dist/csr/BellRinging'
+import { Buildings } from '@phosphor-icons/react/dist/csr/Buildings'
+import { CaretLeft } from '@phosphor-icons/react/dist/csr/CaretLeft'
+import { CaretRight } from '@phosphor-icons/react/dist/csr/CaretRight'
+import { Database } from '@phosphor-icons/react/dist/csr/Database'
+import { DeviceMobile } from '@phosphor-icons/react/dist/csr/DeviceMobile'
+import { Flag } from '@phosphor-icons/react/dist/csr/Flag'
+import { PaintBrush } from '@phosphor-icons/react/dist/csr/PaintBrush'
+import { Question } from '@phosphor-icons/react/dist/csr/Question'
+import { ShareNetwork } from '@phosphor-icons/react/dist/csr/ShareNetwork'
+import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
+import { SignOut } from '@phosphor-icons/react/dist/csr/SignOut'
+import { User } from '@phosphor-icons/react/dist/csr/User'
+import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import IconoDuo from '../components/IconoDuo.jsx'
+import { DibujoFamilia, EscudoNivel } from '../components/Ilustraciones.jsx'
 import { etiquetaRol, fotoDe, metodosDe } from '../lib/cuentaUsuario.js'
 import { codigoValido, formatoCodigo, minutosRestantes, normalizarCodigo, textoVinculo } from '../lib/familia.js'
 import { nombreEmpresa } from '../lib/formato.js'
@@ -8,7 +24,7 @@ import { alternarEnLista } from '../lib/guardadoLocal.js'
 import { estadoLista, guardarHechas, leerHechas } from '../lib/listaSeguridad.js'
 import { calcularLogros } from '../lib/logros.js'
 import { usePortapapeles } from '../lib/portapapeles.js'
-import { nivelProteccion } from '../lib/proteccion.js'
+import { nivelProteccion, tonoProteccion } from '../lib/proteccion.js'
 import { leerRacha, textoRacha } from '../lib/racha.js'
 import { textoInvitacion } from '../lib/reportesPropios.js'
 import { supabase } from '../lib/supabase.js'
@@ -22,33 +38,6 @@ import PanelPerfil from './PanelPerfil.jsx'
 import { CuidadosCuenta, Logros } from '../components/MiProgreso.jsx'
 import MisReportes from '../components/MisReportes.jsx'
 import './PerfilApp.css'
-
-const TRAZOS = {
-  escudo: ['M12 3.5 19 6.4v5.2c0 4.2-2.7 7.1-7 8.9-4.3-1.8-7-4.7-7-8.9V6.4L12 3.5Z', 'm9.2 12.1 1.9 1.9 3.7-4'],
-  campana: ['M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14l1.5-1.5Z', 'M10 20h4'],
-  familia: ['M8 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z', 'M16.5 11.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z', 'M3.5 19c.6-3 2.3-4.5 4.5-4.5s3.9 1.5 4.5 4.5', 'M13.5 15.2c.8-.5 1.8-.7 3-.7 2 0 3.4 1.4 3.9 4.5'],
-  bandera: ['M6 21V4', 'M6 4.5h11l-2 3.5 2 3.5H6'],
-  pincel: ['M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.5-.7 1.5-1.5 0-1.3-1-1.7-1-3 0-1 .8-1.8 1.8-1.8h1.7a4.5 4.5 0 0 0 4.5-4.5C20.5 6.3 16.7 3.5 12 3.5Z', 'M7.5 11h.01M10 7.5h.01M14.5 7.5h.01'],
-  datos: ['M5 6.5c0-1.4 3.1-2.5 7-2.5s7 1.1 7 2.5-3.1 2.5-7 2.5-7-1.1-7-2.5Z', 'M5 6.5v11c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-11', 'M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5'],
-  ayuda: ['M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17Z', 'M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9', 'M12 16.5h.01'],
-  compartir: ['M8 12.5 16 8M8 11.5l8 4.5', 'M18 8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM6 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM18 20.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z'],
-  celular: ['M8 3.5h8a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5Z', 'M11 17.5h2'],
-  persona: ['M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z', 'M5 20c1-3.5 3.6-5.2 7-5.2s6 1.7 7 5.2'],
-  salir: ['M10 7V5.5A1.5 1.5 0 0 1 11.5 4h6A1.5 1.5 0 0 1 19 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 10 18.5V17', 'M13 12H4M6.5 9.5 4 12l2.5 2.5'],
-  flecha: ['m9 5 7 7-7 7'],
-  atras: ['m15 5-7 7 7 7'],
-  empresa: ['M4 20V6.5A1.5 1.5 0 0 1 5.5 5H11v15', 'M11 9.5h7.5A1.5 1.5 0 0 1 20 11V20', 'M4 20h16M7.5 8.5h1.5M7.5 12h1.5M14 13h1.5M14 16.5h1.5'],
-}
-
-function Icono({ nombre }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {(TRAZOS[nombre] ?? []).map((d) => (
-        <path key={d} d={d} />
-      ))}
-    </svg>
-  )
-}
 
 function iniciales(nombre, correo) {
   const partes = (nombre || '').trim().split(/\s+/).filter(Boolean)
@@ -126,27 +115,6 @@ function TarjetaCuenta({ usuario, membresia, empresa }) {
   )
 }
 
-function Anillo({ porcentaje }) {
-  const radio = 34
-  const largo = 2 * Math.PI * radio
-  return (
-    <svg className="pa-anillo" viewBox="0 0 80 80" aria-hidden="true">
-      <circle cx="40" cy="40" r={radio} className="pa-anillo-fondo" />
-      <circle
-        cx="40"
-        cy="40"
-        r={radio}
-        className="pa-anillo-avance"
-        strokeDasharray={largo}
-        strokeDashoffset={largo * (1 - porcentaje / 100)}
-      />
-      <text x="40" y="46" textAnchor="middle" className="pa-anillo-texto">
-        {porcentaje}%
-      </text>
-    </svg>
-  )
-}
-
 function abrirLista() {
   const lista = document.getElementById('prog-lista')
   if (!lista) return
@@ -157,7 +125,7 @@ function abrirLista() {
 function Proteccion({ nivel }) {
   return (
     <section className="pa-proteccion" aria-labelledby="pa-proteccion-titulo">
-      <Anillo porcentaje={nivel.porcentaje} />
+      <EscudoNivel porcentaje={nivel.porcentaje} tono={tonoProteccion(nivel.porcentaje)} className="pa-escudo" />
       <div>
         <h2 id="pa-proteccion-titulo">{nivel.frase}</h2>
         <p className="visualmente-oculto">Nivel de protección: {nivel.porcentaje} por ciento.</p>
@@ -189,19 +157,17 @@ function Actividad({ totales, racha }) {
         <h2 id="pa-actividad-titulo">Lo que revisaste</h2>
         <Link to="/safelink">Ver historial</Link>
       </div>
-      <ul className="pa-luces">
-        <li className="pa-luz pa-luz-verde">
-          <strong>{totales.seguros}</strong>
-          <span>Seguros</span>
-        </li>
-        <li className="pa-luz pa-luz-amarillo">
-          <strong>{totales.dudosos}</strong>
-          <span>Precaución</span>
-        </li>
-        <li className="pa-luz pa-luz-rojo">
-          <strong>{totales.peligrosos}</strong>
-          <span>Peligrosos</span>
-        </li>
+      <ul className="pa-semaforo">
+        {[
+          ['verde', totales.seguros, 'Seguros'],
+          ['amarillo', totales.dudosos, 'Precaución'],
+          ['rojo', totales.peligrosos, 'Peligrosos'],
+        ].map(([color, cantidad, etiqueta]) => (
+          <li key={color} className={cantidad > 0 ? `pa-foco pa-foco-${color}` : `pa-foco pa-foco-${color} pa-foco-apagado`}>
+            <strong>{cantidad}</strong>
+            <span>{etiqueta}</span>
+          </li>
+        ))}
       </ul>
       <p className="pa-actividad-pie">{textoRacha(racha)}</p>
     </section>
@@ -211,16 +177,12 @@ function Actividad({ totales, racha }) {
 function FilaMenu({ to, icono, titulo, nota, alerta = false, onClick }) {
   const contenido = (
     <>
-      <span className={alerta ? 'pa-menu-icono pa-menu-icono-alerta' : 'pa-menu-icono'}>
-        <Icono nombre={icono} />
-      </span>
+      <IconoDuo icono={icono} tono={alerta ? 'rojo' : 'azul'} tamano="chico" />
       <span className="pa-menu-texto">
         <strong>{titulo}</strong>
         {nota ? <span>{nota}</span> : null}
       </span>
-      <span className="pa-menu-ir">
-        <Icono nombre="flecha" />
-      </span>
+      <CaretRight className="pa-menu-ir" weight="bold" aria-hidden="true" />
     </>
   )
   return (
@@ -311,7 +273,7 @@ function PerfilApp() {
 
       {admin && empresa === null ? (
         <Link className="pa-alerta" to="/phishguard/empresa">
-          <Icono nombre="empresa" />
+          <IconoDuo icono={Buildings} tono="amarillo" tamano="chico" />
           <span>
             <strong>Completá los datos de tu empresa</strong>
             <span>Tu empresa todavía no tiene nombre cargado.</span>
@@ -330,19 +292,19 @@ function PerfilApp() {
           <ul className="pa-menu">
             <FilaMenu
               to="/perfil/seguridad"
-              icono="escudo"
+              icono={ShieldCheck}
               titulo="Seguridad"
               nota="Contraseña y sesiones abiertas"
             />
             <FilaMenu
               to="/perfil/avisos"
-              icono="campana"
+              icono={BellRinging}
               titulo="Avisos al celular"
               nota={app === 'lista' ? textoEstado(avisos) : app === 'pwa' ? 'Necesitan la app de Android' : 'Actualizá la app para recibirlos'}
             />
             <FilaMenu
               to="/perfil/familia"
-              icono="familia"
+              icono={UsersThree}
               titulo="Cuidar a un familiar"
               nota={vinculos > 0 ? `${vinculos} ${vinculos === 1 ? 'persona vinculada' : 'personas vinculadas'}` : 'Avisale a alguien si revisás algo peligroso'}
             />
@@ -353,40 +315,40 @@ function PerfilApp() {
           <ul className="pa-menu">
             <FilaMenu
               to="/perfil/reportes"
-              icono="bandera"
+              icono={Flag}
               titulo="Mis reportes"
               nota={reportes === null ? 'Lo que nos avisaste' : `${reportes} ${reportes === 1 ? 'reporte' : 'reportes'}`}
             />
-            <FilaMenu icono="compartir" titulo="Invitar a alguien" nota={invitado || 'Mandale SafeGuard por WhatsApp'} onClick={invitar} />
+            <FilaMenu icono={ShareNetwork} titulo="Invitar a alguien" nota={invitado || 'Mandale SafeGuard por WhatsApp'} onClick={invitar} />
           </ul>
         </section>
         <section className="pa-grupo" aria-labelledby="pa-grupo-2">
           <h2 id="pa-grupo-2" className="pa-grupo-titulo">La app</h2>
           <ul className="pa-menu">
-            <FilaMenu to="/perfil/apariencia" icono="pincel" titulo="Apariencia" nota="Tema y enlaces copiados" />
+            <FilaMenu to="/perfil/apariencia" icono={PaintBrush} titulo="Apariencia" nota="Tema y enlaces copiados" />
             {actualizacion.enApp ? (
               <FilaMenu
                 to="/perfil/version"
-                icono="celular"
+                icono={DeviceMobile}
                 titulo="Versión de la app"
                 nota={actualizacion.hayNueva ? `Hay una nueva: ${actualizacion.ultima.nombre}` : actualizacion.esWeb ? 'App web · Bajá la de Android' : 'Estás al día'}
                 alerta={actualizacion.hayNueva}
               />
             ) : null}
-            <FilaMenu to="/perfil/datos" icono="datos" titulo="Tus datos y privacidad" nota="Exportar, política y términos" />
+            <FilaMenu to="/perfil/datos" icono={Database} titulo="Tus datos y privacidad" nota="Exportar, política y términos" />
           </ul>
         </section>
         <section className="pa-grupo" aria-labelledby="pa-grupo-3">
           <h2 id="pa-grupo-3" className="pa-grupo-titulo">Ayuda y cuenta</h2>
           <ul className="pa-menu">
-            <FilaMenu to="/perfil/ayuda" icono="ayuda" titulo="Ayuda" nota="¿Te pasó algo? Contacto" />
-            <FilaMenu to="/perfil/cuenta" icono="persona" titulo="Cuenta" nota="Nombre y eliminar la cuenta" />
+            <FilaMenu to="/perfil/ayuda" icono={Question} titulo="Ayuda" nota="¿Te pasó algo? Contacto" />
+            <FilaMenu to="/perfil/cuenta" icono={User} titulo="Cuenta" nota="Nombre y eliminar la cuenta" />
           </ul>
         </section>
       </nav>
 
       <button type="button" className="pa-salir" onClick={salir} disabled={saliendo} aria-busy={saliendo}>
-        <Icono nombre="salir" />
+        <SignOut weight="bold" aria-hidden="true" />
         {saliendo ? 'Cerrando…' : 'Cerrar sesión'}
       </button>
     </div>
@@ -456,6 +418,7 @@ function Familia() {
 
   return (
     <div className="pa-familia">
+      <DibujoFamilia className="pa-familia-dibujo" />
       <p className="pa-intro">
         Si alguien de tu familia revisa algo que da <strong>rojo</strong>, quien lo cuida recibe un aviso al celular con
         el sitio, para llamarlo a tiempo. No se comparte nada más: ni el historial ni los mensajes.
@@ -530,10 +493,10 @@ function Familia() {
 function Ayuda() {
   return (
     <ul className="pa-menu">
-      <FilaMenu to="/" icono="ayuda" titulo="¿Te pasó algo?" nota="En Inicio, qué hacer si tocaste un enlace o pasaste datos" />
-      <FilaMenu to="/personas" icono="escudo" titulo="Cómo funciona SafeLink" nota="Los colores y qué revisa" />
-      <FilaMenu to="/contacto" icono="bandera" titulo="Contanos un problema" nota="Si algo de la app no anda" />
-      <FilaMenu to="/privacidad" icono="datos" titulo="Privacidad" nota="Qué guardamos y para qué" />
+      <FilaMenu to="/" icono={Question} titulo="¿Te pasó algo?" nota="En Inicio, qué hacer si tocaste un enlace o pasaste datos" />
+      <FilaMenu to="/personas" icono={ShieldCheck} titulo="Cómo funciona SafeLink" nota="Los colores y qué revisa" />
+      <FilaMenu to="/contacto" icono={Flag} titulo="Contanos un problema" nota="Si algo de la app no anda" />
+      <FilaMenu to="/privacidad" icono={Database} titulo="Privacidad" nota="Qué guardamos y para qué" />
     </ul>
   )
 }
@@ -559,7 +522,7 @@ export function PerfilSeccionApp() {
   return (
     <div className="pa pa-sub">
       <Link className="pa-volver" to="/perfil">
-        <Icono nombre="atras" />
+        <CaretLeft weight="bold" aria-hidden="true" />
         Perfil
       </Link>
       {propia ? <h1 className="pa-sub-titulo">{SECCIONES[seccion]}</h1> : null}

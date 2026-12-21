@@ -32,6 +32,11 @@ html[data-tema='claro'] .prog {
   gap: 12px;
 }
 
+.prog-cabeza-texto {
+  flex: 1;
+  min-width: 0;
+}
+
 .prog-cabeza h2 {
   margin: 0;
   color: var(--sg-text);
@@ -175,32 +180,102 @@ html[data-tema='claro'] .prog {
 .prog-logro {
   display: grid;
   justify-items: center;
-  gap: 4px;
-  padding: 10px 6px;
-  border: 1px dashed var(--sg-line);
-  border-radius: 14px;
+  align-content: start;
+  gap: 6px;
+  padding: 4px 2px;
   color: var(--prog-secundario);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 650;
   line-height: 1.25;
   text-align: center;
 }
 
-.prog-logro-icono {
+.prog-medalla {
+  --cinta: #3b82f6;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-bottom: 14px;
+}
+
+.prog-medalla-rojo {
+  --cinta: #ef4444;
+}
+
+.prog-medalla-amarillo {
+  --cinta: #f59e0b;
+}
+
+.prog-medalla-pg {
+  --cinta: #06b6d4;
+}
+
+.prog-medalla-verde {
+  --cinta: #10b981;
+}
+
+.prog-logro-hecho .prog-medalla::before,
+.prog-logro-hecho .prog-medalla::after {
+  position: absolute;
+  bottom: 0;
+  width: 14px;
+  height: 26px;
+  background: var(--cinta);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  content: '';
+}
+
+.prog-logro-hecho .prog-medalla::before {
+  left: calc(50% - 16px);
+  transform: rotate(16deg);
+}
+
+.prog-logro-hecho .prog-medalla::after {
+  right: calc(50% - 16px);
+  transform: rotate(-16deg);
+}
+
+html[data-tema] body .prog-medalla .prog-logro-icono {
+  position: relative;
+  z-index: 1;
+  width: 58px;
+  height: 58px;
   filter: grayscale(1);
-  opacity: 0.45;
+  opacity: 0.5;
+  box-shadow: 0 0 0 2px var(--sg-line) inset;
+}
+
+html[data-tema] body .prog-medalla .prog-logro-icono svg {
+  width: 30px;
+  height: 30px;
+}
+
+html[data-tema] body .prog-logro-hecho .prog-medalla .prog-logro-icono {
+  filter: none;
+  opacity: 1;
+  background: color-mix(in srgb, var(--cinta) 18%, var(--sg-surface));
+  box-shadow:
+    0 0 0 3px var(--sg-surface),
+    0 0 0 5px var(--cinta),
+    0 8px 18px -8px color-mix(in srgb, var(--cinta) 70%, transparent);
+}
+
+.prog-candado {
+  position: absolute;
+  z-index: 2;
+  right: calc(50% - 32px);
+  bottom: 10px;
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--sg-surface);
+  box-shadow: 0 0 0 1.5px var(--sg-line);
+  color: var(--prog-secundario);
 }
 
 .prog-logro-hecho {
-  border-style: solid;
-  border-color: color-mix(in srgb, var(--prog-verde) 40%, var(--sg-line));
-  background: color-mix(in srgb, var(--prog-verde) 10%, transparent);
   color: var(--sg-text);
-}
-
-.prog-logro-hecho .prog-logro-icono {
-  filter: none;
-  opacity: 1;
 }
 
 .prog-tarea summary:focus-visible,

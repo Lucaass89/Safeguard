@@ -74,14 +74,6 @@ export function agruparPorDia(items, hoy = new Date()) {
   return grupos
 }
 
-export function textoProtegido({ total, peligrosos }) {
-  if (!total) return ''
-  const cosas = total === 1 ? '1 cosa' : `${total} cosas`
-  if (!peligrosos) return `Revisaste ${cosas} y ninguna era peligrosa.`
-  const engano = peligrosos === 1 ? '1 engaño' : `${peligrosos} engaños`
-  return `Revisaste ${cosas} y frenaste ${engano}.`
-}
-
 export function titularActividad({ total = 0, peligrosos = 0 } = {}) {
   if (!total) return ''
   if (!peligrosos) return 'Ningún engaño a la vista'
