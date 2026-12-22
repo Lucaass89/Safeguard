@@ -299,7 +299,7 @@ function Ultimos({ items, cargando, onAbrir }) {
         <p className="slw-nota">Buscando tus revisiones…</p>
       ) : items.length === 0 ? (
         <div className="slw-vacio">
-          <FaroPersonaje className="slw-vacio-faro" />
+          <FaroPersonaje className="slw-vacio-faro" brazos="saluda" />
           <div>
             <p className="slw-vacio-titulo">Todavía no revisaste nada.</p>
             <p className="slw-nota">Pegá arriba lo que te llegó. Cuando revises algo, aparece acá y te lo guardo.</p>
@@ -362,7 +362,7 @@ export function InicioSafeLinkWeb({ pie = null }) {
           {revision.resultado ? null : (
             <p className="slw-faro">
               <span className="slw-faro-personaje">
-                <FaroPersonaje cara />
+                <FaroPersonaje cara animo="guino" />
               </span>
               <span>
                 <strong>Faro te acompaña.</strong> Después de cada revisión te explica el color en palabras simples y
@@ -497,7 +497,7 @@ export function HistorialWeb() {
             <p className="slw-nota">No se pudieron leer tus revisiones. Probá de nuevo en un rato.</p>
           ) : agrupados.length === 0 ? (
             <section className="slh-vacio">
-              <FaroPersonaje className="slh-vacio-faro" />
+              <FaroPersonaje className="slh-vacio-faro" brazos="saluda" />
               <div>
                 <h2>Todavía no revisaste nada</h2>
                 <p>Cuando revises un enlace, un mensaje, un correo o un PDF, va a aparecer acá, ordenado por día.</p>
@@ -508,7 +508,7 @@ export function HistorialWeb() {
             </section>
           ) : visibles.length === 0 ? (
             <section className="slh-vacio slh-vacio-chico">
-              <FaroPersonaje className="slh-vacio-faro" />
+              <FaroPersonaje className="slh-vacio-faro" animo="dudando" />
               <div>
                 <h2>No hay nada con ese filtro</h2>
                 <p>Probá con otro color o con otra palabra.</p>

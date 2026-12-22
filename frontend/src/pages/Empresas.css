@@ -469,6 +469,34 @@ html[data-tema] body .em .em-calculadora-boton {
   color: var(--sg-tinta-2);
 }
 
+.em-cierre-faro {
+  position: absolute;
+  bottom: -12px;
+  left: max(24px, 7vw);
+  width: 150px;
+  pointer-events: none;
+}
+
+.em-cierre-faro .faro-personaje {
+  width: 150px;
+  height: 254px;
+}
+
+@media (max-width: 1100px) {
+  .em-cierre-faro {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    width: 96px;
+    margin: 0 auto var(--sg-esp-4);
+  }
+
+  .em-cierre-faro .faro-personaje {
+    width: 96px;
+    height: 162px;
+  }
+}
+
 .em-cierre-centro {
   position: relative;
   display: flex;

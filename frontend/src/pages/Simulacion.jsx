@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { CheckCircle } from '@phosphor-icons/react/dist/csr/CheckCircle'
 import { LockKey } from '@phosphor-icons/react/dist/csr/LockKey'
-import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
-import IconoDuo from '../components/IconoDuo.jsx'
+import FaroPersonaje from '../components/FaroPersonaje.jsx'
 import {
   ConsejosProxima,
   MarcoLeccion,
@@ -216,7 +215,7 @@ function Simulacion() {
       <MarcoLeccion
         portada={
           <section className="lec-portada">
-            <IconoDuo icono={ShieldCheck} tono="pg" tamano="grande" />
+            <FaroPersonaje className="lec-faro" sinLuz animo="contento" brazos="saluda" />
             <h1>Tranqui: era un ejercicio de tu organización.</h1>
             <p className="lec-bajada">
               Esto era una simulación de phishing. Nadie te va a retar: sirve para que la próxima la veas venir.

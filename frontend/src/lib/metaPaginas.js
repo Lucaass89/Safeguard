@@ -39,6 +39,13 @@ export const PAGINAS = {
 
 export const PRIVADAS = ['/panel', '/perfil', '/phishguard', '/safelink', '/simulacion', '/bien', '/c', '/ingresar', '/adquirir']
 
+const ABIERTAS = ['/funcion']
+
+const NO_ENCONTRADA = {
+  titulo: 'Página no encontrada — SafeGuard',
+  descripcion: 'Esta dirección no existe en SafeGuard. Volvé al inicio o revisá algo que te llegó con SafeLink.',
+}
+
 export function normalizarRuta(ruta) {
   const limpia = String(ruta ?? '/').split(/[?#]/)[0].replace(/\/+$/, '')
   return limpia === '' ? '/' : limpia
@@ -49,13 +56,19 @@ export function esPrivada(ruta) {
   return PRIVADAS.some((base) => limpia === base || limpia.startsWith(`${base}/`))
 }
 
+export function existeRuta(ruta) {
+  const limpia = normalizarRuta(ruta)
+  return Boolean(PAGINAS[limpia]) || esPrivada(limpia) || ABIERTAS.some((base) => limpia.startsWith(`${base}/`))
+}
+
 export function metaDe(ruta) {
   const limpia = normalizarRuta(ruta)
-  const pagina = PAGINAS[limpia] ?? GENERAL
+  const existe = existeRuta(limpia)
+  const pagina = PAGINAS[limpia] ?? (existe ? GENERAL : NO_ENCONTRADA)
   return {
     ...pagina,
     canonica: `${SITIO}${PAGINAS[limpia] ? (limpia === '/' ? '/' : limpia) : '/'}`,
-    indexar: !esPrivada(limpia),
+    indexar: existe && !esPrivada(limpia),
   }
 }
 

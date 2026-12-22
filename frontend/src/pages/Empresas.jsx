@@ -6,6 +6,7 @@ import { GraduationCap } from '@phosphor-icons/react/dist/csr/GraduationCap'
 import { IdentificationCard } from '@phosphor-icons/react/dist/csr/IdentificationCard'
 import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import CalculadoraPrecio from '../components/CalculadoraPrecio.jsx'
+import FaroPersonaje from '../components/FaroPersonaje.jsx'
 import {
   BentoAviso,
   BentoEquipo,
@@ -290,6 +291,9 @@ function Empresas() {
 
         <section className="sg-banda sg-banda-cian em-cierre" aria-labelledby="em-cierre-titulo">
           <Logo className="sg-banda-logo" />
+          <div className="em-cierre-faro" aria-hidden="true">
+            <FaroPersonaje sinLuz animo="guino" brazos="saluda" />
+          </div>
           <div className="em-ancho em-cierre-centro">
             <h2 id="em-cierre-titulo">¿Tenés dudas antes de empezar?</h2>
             <p>Contanos cuántas personas son y cómo se comunican, y te ayudamos a elegir el plan y a arrancar.</p>

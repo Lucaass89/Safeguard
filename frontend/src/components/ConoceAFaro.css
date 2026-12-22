@@ -1,0 +1,255 @@
+.caf.bienvenida-cielo {
+  --mar-alto: 96px;
+  display: block;
+  flex: none;
+  min-height: 0;
+  max-height: none;
+  padding: var(--sg-seccion) 0 calc(var(--mar-alto) + 40px);
+}
+
+.caf-grilla {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: end;
+  gap: var(--sg-esp-12, 48px);
+}
+
+.caf-eti {
+  display: inline-flex;
+  margin: 0 0 18px;
+  padding: 6px 14px;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: var(--sg-radio-pill);
+  background: rgb(255 255 255 / 14%);
+  color: var(--cielo-tinta);
+  font-size: 14px;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+}
+
+.caf h2 {
+  max-width: 14ch;
+  margin: 0;
+  color: var(--cielo-tinta);
+  font-family: var(--sg-titulos);
+  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.caf-bajada {
+  max-width: 52ch;
+  margin: 18px 0 0;
+  color: var(--cielo-suave);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.caf-pide {
+  margin: 28px 0 12px;
+  color: var(--cielo-tinta);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.caf-preguntas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.caf-pregunta {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid rgb(255 255 255 / 34%);
+  border-radius: var(--sg-radio-pill);
+  background: rgb(255 255 255 / 12%);
+  color: var(--cielo-tinta);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.caf-pregunta:hover {
+  background: rgb(255 255 255 / 22%);
+}
+
+.caf-pregunta[aria-pressed='true'] {
+  border-color: #fff;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 10px 28px -12px rgb(2 6 23 / 65%);
+}
+
+.caf-pregunta:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.caf-boton {
+  margin-top: 28px;
+}
+
+.bienvenida-cielo-dia .caf-eti,
+.bienvenida-cielo-dia .caf-pregunta {
+  border-color: rgb(8 47 73 / 18%);
+  background: rgb(255 255 255 / 55%);
+}
+
+.bienvenida-cielo-dia .caf-pregunta:hover {
+  background: rgb(255 255 255 / 80%);
+}
+
+.bienvenida-cielo-dia .caf-pregunta[aria-pressed='true'] {
+  border-color: #082f49;
+  background: #082f49;
+  color: #fff;
+}
+
+.caf-escena {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: calc(var(--mar-alto) * -1 + 26px);
+}
+
+.caf-globo {
+  position: relative;
+  z-index: 3;
+  max-width: 400px;
+  margin: 0 0 22px 112px;
+  padding: 18px 22px 20px;
+  border-radius: 24px;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 30px 60px -28px rgb(2 6 23 / 75%);
+}
+
+.caf-globo::after {
+  position: absolute;
+  bottom: -8px;
+  left: 30px;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: #fff;
+  content: '';
+  transform: rotate(45deg);
+}
+
+.caf-globo strong {
+  color: #1d4ed8;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.caf-globo p {
+  margin: 4px 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.caf-faro {
+  position: relative;
+  width: 150px;
+  margin-left: 24px;
+}
+
+.caf-faro .faro-personaje {
+  position: relative;
+  z-index: 1;
+  width: 150px;
+  height: 254px;
+  margin: 0 auto -16px;
+}
+
+.caf-roca.bienvenida-roca {
+  width: 240px;
+  margin-left: -45px;
+}
+
+.caf-haz {
+  position: absolute;
+  z-index: 0;
+  top: 62px;
+  left: 50%;
+  width: min(64vw, 760px);
+  height: 210px;
+  background: linear-gradient(90deg, var(--haz), transparent 88%);
+  clip-path: polygon(0 47%, 100% 0, 100% 100%, 0 53%);
+  transform-origin: 0 50%;
+  translate: 0 -50%;
+  rotate: -7deg;
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  .caf-grilla {
+    grid-template-columns: 1fr;
+    gap: var(--sg-esp-10, 40px);
+  }
+
+  .caf-globo {
+    margin-left: 72px;
+  }
+}
+
+@media (max-width: 520px) {
+  .caf-globo {
+    margin-left: 0;
+  }
+
+  .caf-globo::after {
+    left: 52px;
+  }
+
+  .caf-faro {
+    width: 120px;
+    margin-left: 8px;
+  }
+
+  .caf-faro .faro-personaje {
+    width: 120px;
+    height: 203px;
+  }
+
+  .caf-roca.bienvenida-roca {
+    width: 196px;
+    margin-left: -38px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .caf-globo p {
+    animation: caf-aparece 0.35s ease-out;
+  }
+
+  .caf-haz {
+    animation: caf-haz 6s ease-in-out infinite;
+  }
+}
+
+@keyframes caf-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes caf-haz {
+  0%,
+  100% {
+    rotate: -9deg;
+    opacity: 0.85;
+  }
+
+  50% {
+    rotate: -3deg;
+    opacity: 1;
+  }
+}

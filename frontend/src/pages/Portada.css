@@ -338,10 +338,46 @@ html[data-tema='claro'] .sgp-cristal {
   box-shadow: 0 40px 80px -32px rgb(15 23 42 / 45%);
 }
 
+.sgp-faro {
+  position: absolute;
+  z-index: 2;
+  bottom: -6px;
+  left: -18px;
+  width: 128px;
+  pointer-events: none;
+}
+
+.sgp-faro .faro-personaje {
+  position: relative;
+  z-index: 1;
+  width: 128px;
+  height: 216px;
+}
+
+.sgp-faro-haz {
+  position: absolute;
+  z-index: 0;
+  top: 52px;
+  left: 50%;
+  width: 470px;
+  height: 300px;
+  background: linear-gradient(90deg, rgb(165 243 252 / 55%), rgb(165 243 252 / 0%) 86%);
+  clip-path: polygon(0 47%, 100% 0, 100% 100%, 0 53%);
+  mix-blend-mode: screen;
+  transform-origin: 0 50%;
+  translate: 0 -50%;
+  rotate: -24deg;
+}
+
+html[data-tema='claro'] .sgp-faro-haz {
+  background: linear-gradient(90deg, rgb(34 211 238 / 42%), rgb(34 211 238 / 0%) 86%);
+  mix-blend-mode: normal;
+}
+
 .sgp-mini {
   position: absolute;
   bottom: 0;
-  left: 0;
+  right: -12px;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1312,6 +1348,19 @@ html[data-tema='claro'] .sgp-notebook-base {
   background: var(--sg-degradado-marca);
 }
 
+.sgp-cierre-faro {
+  position: absolute;
+  bottom: -12px;
+  left: max(24px, 7vw);
+  width: 150px;
+  pointer-events: none;
+}
+
+.sgp-cierre-faro .faro-personaje {
+  width: 150px;
+  height: 254px;
+}
+
 .sgp-cierre-centro {
   position: relative;
   display: flex;
@@ -1399,6 +1448,24 @@ html[data-tema='claro'] .sgp-notebook-base {
   color: var(--sg-peligro-texto);
 }
 
+.sgp-pie-faro {
+  display: grid;
+  flex: none;
+  place-items: end center;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #0b192e, #152d50);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sg-peligro) 45%, transparent);
+}
+
+.sgp-pie-aviso .sgp-pie-faro svg {
+  width: 44px;
+  height: 59px;
+  margin-bottom: -7px;
+}
+
 .sgp-pie-aviso strong {
   color: var(--sg-peligro-texto);
 }
@@ -1452,6 +1519,21 @@ html[data-tema='claro'] .sgp-pie-final {
   color: var(--sg-tinta-2);
 }
 
+@media (max-width: 1100px) {
+  .sgp-cierre-faro {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    width: 96px;
+    margin: 0 auto var(--sg-esp-4);
+  }
+
+  .sgp-cierre-faro .faro-personaje {
+    width: 96px;
+    height: 162px;
+  }
+}
+
 @media (max-width: 960px) {
   .sgp-hero-grilla {
     grid-template-columns: 1fr;
@@ -1461,7 +1543,25 @@ html[data-tema='claro'] .sgp-pie-final {
   .sgp-escena {
     min-height: 0;
     max-width: 520px;
+    padding-bottom: 156px;
     padding-left: var(--sg-esp-6);
+  }
+
+  .sgp-faro {
+    left: 0;
+    width: 92px;
+  }
+
+  .sgp-faro .faro-personaje {
+    width: 92px;
+    height: 156px;
+  }
+
+  .sgp-faro-haz {
+    top: 38px;
+    width: 320px;
+    height: 220px;
+    rotate: -58deg;
   }
 
   .sgp-publicos,
@@ -1536,9 +1636,28 @@ html[data-tema='claro'] .sgp-pie-final {
 
   .sgp-mini {
     position: relative;
+    right: auto;
     bottom: auto;
     width: fit-content;
-    margin: calc(var(--sg-esp-6) * -1) 0 0 var(--sg-esp-4);
+    margin: calc(var(--sg-esp-6) * -1) var(--sg-esp-2, 8px) 0 auto;
+  }
+
+  .sgp-escena {
+    padding-bottom: 132px;
+  }
+
+  .sgp-faro {
+    width: 84px;
+  }
+
+  .sgp-faro .faro-personaje {
+    width: 84px;
+    height: 142px;
+  }
+
+  .sgp-faro-haz {
+    top: 34px;
+    rotate: -66deg;
   }
 
   .sgp-capas-sl,
@@ -1637,6 +1756,10 @@ html[data-tema='claro'] .sgp-pie-final {
     animation: sgp-haz 7s ease-in-out 0.3s infinite;
   }
 
+  .sgp-faro-haz {
+    animation: sgp-faro-haz 7s ease-in-out 0.3s infinite;
+  }
+
   .sgp-trampa {
     animation: sgp-subraya 0.6s ease-out both;
     animation-delay: calc(0.9s + var(--orden, 0) * 0.45s);
@@ -1682,6 +1805,17 @@ html[data-tema='claro'] .sgp-pie-final {
   55%,
   100% {
     transform: translateX(360%) rotate(14deg);
+  }
+}
+
+@keyframes sgp-faro-haz {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+
+  30% {
+    opacity: 1;
   }
 }
 

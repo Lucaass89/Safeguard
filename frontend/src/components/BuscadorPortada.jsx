@@ -1,6 +1,8 @@
 import { useId, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { analizar, motivosLimpios, SIN_FORMATO } from '../lib/analisis.js'
+import { animoDeNivel } from '../lib/animoFaro.js'
+import FaroPersonaje from './FaroPersonaje.jsx'
 import './BuscadorPortada.css'
 
 const EJEMPLO = 'https://mercadolibre-pagos-verificar.com/login'
@@ -60,6 +62,9 @@ function BuscadorPortada() {
       </form>
 
       <div className={`bp-resultado bp-${nivel ?? 'vacio'}`} aria-live="polite">
+        <span className="bp-faro" aria-hidden="true">
+          <FaroPersonaje cara animo={animoDeNivel(nivel)} />
+        </span>
         {datos ? (
           <>
             <span className="bp-chip">{datos.etiqueta}</span>

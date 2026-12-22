@@ -543,6 +543,20 @@ html[data-tema] body .lec-festejo .lec-arriba h1 {
   color: rgb(255 255 255 / 90%);
 }
 
+.lec-faro.faro-personaje {
+  width: 104px;
+  height: 176px;
+}
+
+.lec-medalla-faro.faro-personaje {
+  position: absolute;
+  z-index: 2;
+  bottom: -18px;
+  left: -34px;
+  width: 92px;
+  height: 156px;
+}
+
 .lec-medalla {
   position: relative;
   display: grid;

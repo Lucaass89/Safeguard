@@ -4,7 +4,7 @@ import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight'
 import { BookOpenText } from '@phosphor-icons/react/dist/csr/BookOpenText'
 import { Medal } from '@phosphor-icons/react/dist/csr/Medal'
 import { Megaphone } from '@phosphor-icons/react/dist/csr/Megaphone'
-import { WarningCircle } from '@phosphor-icons/react/dist/csr/WarningCircle'
+import FaroPersonaje from '../components/FaroPersonaje.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
 import { MarcoLeccion, MensajeConPistas, NotasAMano, PistaDelCaso } from '../components/LeccionSimulacion.jsx'
 import { pistasDelMensaje, SENALES_RECONOCIDAS, textoDeLeccion } from '../lib/pistasMensaje.js'
@@ -49,7 +49,7 @@ function Reconocimiento() {
       <MarcoLeccion
         portada={
           <section className="lec-portada">
-            <IconoDuo icono={WarningCircle} tono="amarillo" tamano="grande" />
+            <FaroPersonaje className="lec-faro" sinLuz animo="dudando" />
             <h1>{error}</h1>
             <Link to="/" className="sg-boton-sec">
               Ir a SafeGuard
@@ -109,6 +109,7 @@ function Reconocimiento() {
             <span className="lec-medalla-circulo">
               <Medal weight="duotone" />
             </span>
+            <FaroPersonaje className="lec-medalla-faro" sinLuz animo="feliz" brazos="festeja" />
           </div>
           <h1>{nombre ? `¡Lo hiciste bien, ${nombre}!` : '¡Lo hiciste bien!'}</h1>
           <p className="lec-bajada">

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { animoDeNivel } from '../lib/animoFaro.js'
 import { consultarFaro } from '../lib/consultarFaro.js'
 import { MODOS, PREGUNTAS_LISTAS, SALUDO, bloquesRespuesta, modoValido, partesTexto, plano, recortarTexto, textoTokens } from '../lib/faro.js'
 import FaroPersonaje from './FaroPersonaje.jsx'
@@ -84,7 +85,7 @@ function Faro({ casoId, nivel, motivos, caso }) {
     return (
       <button type="button" className="faro-abrir" onClick={abrir}>
         <span className="faro-avatar">
-          <FaroPersonaje cara />
+          <FaroPersonaje cara animo={animoDeNivel(nivel)} />
         </span>
         <span>Preguntale a Faro</span>
       </button>
@@ -99,7 +100,7 @@ function Faro({ casoId, nivel, motivos, caso }) {
           {textoTokens(uso) ? ` Usaste ${textoTokens(uso)}.` : ''}
         </p>
         <div className="faro-cuerpo">
-          <FaroPersonaje className="faro-robot" pensando={pensando} />
+          <FaroPersonaje className="faro-robot" pensando={pensando} animo={pensando ? 'dudando' : animoDeNivel(nivel)} />
           <div className="faro-dialogo" aria-busy={pensando}>
           <ol className="faro-mensajes">
             {mensajes.map((mensaje, indice) => (
