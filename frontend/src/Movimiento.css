@@ -3,29 +3,18 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .sgp-publico,
-    .sgp-pilares > li,
-    .sgp-producto,
-    .pe-color,
-    .em-paso,
-    .em-bento > *,
-    .ct-motivo,
-    .sg-tarjeta {
-      animation: sg-entra linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
+  .sg-revelar:not(.sg-revelado) {
+    opacity: 0;
+  }
 
-    .sgp-pilares > li:nth-child(2),
-    .em-bento > *:nth-child(2n) {
-      animation-range: entry 8% entry 78%;
-    }
+  .sg-revelar:not(.sg-revelado) *,
+  .sg-revelar:not(.sg-revelado) *::before,
+  .sg-revelar:not(.sg-revelado) *::after {
+    animation-play-state: paused !important;
+  }
 
-    .sgp-pilares > li:nth-child(3),
-    .em-bento > *:nth-child(3n) {
-      animation-range: entry 16% entry 86%;
-    }
+  .sg-revelado {
+    animation: sg-entra 760ms var(--sg-mov-salida) var(--sg-revelar-demora, 0ms) backwards;
   }
 
   @media (hover: hover) {
@@ -57,6 +46,37 @@
     animation: sg-flota 5s ease-in-out infinite;
   }
 
+  .pe-hero-brillo,
+  .em-hero-brillo,
+  .ct-hero-brillo,
+  .sgp-escena-brillo {
+    animation: sg-deriva 18s ease-in-out infinite alternate;
+  }
+
+  .pe-celular,
+  .sgp-mini {
+    animation: sg-flota 6s ease-in-out infinite;
+  }
+
+  .sgp-mini {
+    animation-delay: -2.4s;
+  }
+
+  :is(.sg-boton-sec, .caf-pregunta, .pe-boton-sec, .ct-canal):active {
+    scale: 0.97;
+    transition: scale 90ms ease-out;
+  }
+
+  @media (hover: hover) {
+    :is(.sg-boton, .sg-boton-sec, .sg-enlace) > svg:last-child:not(:first-child, .sgp-flecha) {
+      transition: translate 240ms var(--sg-mov-salida);
+    }
+
+    :is(.sg-boton, .sg-boton-sec, .sg-enlace):hover > svg:last-child:not(:first-child, .sgp-flecha) {
+      translate: 3px 0;
+    }
+  }
+
   .sgp-pilares > li:nth-child(2) .sgp-pilar-icono {
     animation-delay: -1.6s;
   }
@@ -69,8 +89,22 @@
 @keyframes sg-entra {
   from {
     opacity: 0;
-    translate: 0 28px;
-    scale: 0.98;
+    translate: 0 22px;
+    scale: 0.985;
+  }
+}
+
+@media print {
+  .sg-revelar {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+
+@keyframes sg-deriva {
+  to {
+    translate: -4% 3%;
+    scale: 1.08;
   }
 }
 

@@ -34,9 +34,20 @@
   transform-origin: 50% 50%;
 }
 
+.faro-personaje-meceo {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .faro-personaje-ojos {
     animation: faro-personaje-parpadeo 6s ease-in-out infinite;
+    animation-delay: calc(var(--faro-fase, 0s) * -1);
+  }
+
+  .faro-personaje-meceo {
+    animation: faro-personaje-meceo 7s ease-in-out infinite;
+    animation-delay: calc(var(--faro-fase, 0s) * -1.3);
   }
 
   .faro-personaje-haz {
@@ -124,6 +135,17 @@
 
   40% {
     transform: translateY(-7%);
+  }
+}
+
+@keyframes faro-personaje-meceo {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+
+  50% {
+    transform: rotate(1.2deg);
   }
 }
 

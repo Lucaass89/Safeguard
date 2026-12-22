@@ -19,3 +19,11 @@ export function animoDeRespuesta(respondio, acerto) {
   if (!respondio) return 'dudando'
   return acerto ? 'feliz' : 'alerta'
 }
+
+export function faseDe(texto, ciclo = 6) {
+  let suma = 0
+  for (const letra of String(texto ?? '')) suma = (suma * 31 + letra.codePointAt(0)) % 100003
+  const decimas = Math.round(Math.max(0, Number(ciclo) || 0) * 10)
+  if (decimas === 0) return 0
+  return (suma % decimas) / 10
+}
