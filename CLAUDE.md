@@ -11,7 +11,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   organización", el mensaje que llegó con las pistas marcadas a mano y numeradas (`lib/pistasMensaje.js`: quién lo manda, el
   apuro, el pedido de plata o datos y el enlace; en WhatsApp y SMS no hay asunto), la pista del caso (`textoDeLeccion`), tres
   consejos y "Entendido"; quien no tocó el enlace ve un festejo en verde con una medalla y las mismas señales. Faro saluda arriba de la
-  lección y festeja al lado de la medalla.
+  lección y festeja al lado de la medalla. Las páginas de práctica que imitan otro sitio (correo, tienda y pago) mantienen sus propios colores
+  en los dos temas (`Simulacion.css`).
   La organización elige cuántas personas cubre el plan y paga en un pago
   único el primer mes según los tramos: USD 1,18 por persona de 1 a 100, USD 1,00 de 101 a 300, USD 0,83 de 301 a
   600 y USD 0,65 desde 601, con un mínimo de USD 29,42 por mes, pasado a pesos con USD 1 = ARS 1.690
