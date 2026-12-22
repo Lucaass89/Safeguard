@@ -7,6 +7,7 @@ import { X } from '@phosphor-icons/react/dist/csr/X'
 import { useEffect, useRef, useState } from 'react'
 import { lugarEnPantalla, marcoAlrededor } from '../lib/recorteQr.js'
 import { pasoEn } from '../lib/safelinkApp.js'
+import { DibujoEscanear } from './Ilustraciones.jsx'
 import './VisorQr.css'
 
 function useCaja() {
@@ -106,17 +107,10 @@ function VisorQr({ escaner, camara, onElegirImagen }) {
         </>
       ) : (
         <div className="vqr-apagado">
-          <Esquinas />
-          <div className="vqr-apagado-texto" role="status">
-            {fase === 'leyendo' ? (
-              <p className="vqr-frase">Buscando el código en la imagen…</p>
-            ) : (
-              <>
-                <p className="vqr-frase">Miralo acá antes de abrirlo</p>
-                <p>Te mostramos lo que trae el código y a dónde te lleva. No abrimos nada por vos.</p>
-              </>
-            )}
-          </div>
+          <DibujoEscanear className="vqr-dibujo" />
+          <p className="vqr-frase" role="status">
+            {fase === 'leyendo' ? 'Buscando el código en la imagen…' : 'Te mostramos a dónde lleva antes de abrir nada'}
+          </p>
           {fase === 'leyendo' ? null : (
             <div className="vqr-botones">
               {camara ? (

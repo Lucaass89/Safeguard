@@ -50,6 +50,22 @@ export function tituloDeFila(fila) {
   return recortar(titulo)
 }
 
+function direccionWeb(texto) {
+  try {
+    const url = new URL(texto)
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url : null
+  } catch {
+    return null
+  }
+}
+
+export function partesDeFila(fila) {
+  const url = direccionWeb(String(fila?.url_analizada ?? '').trim())
+  if (!url) return { titulo: tituloDeFila(fila), ruta: '', host: '' }
+  const ruta = `${url.pathname}${url.search}`
+  return { titulo: url.hostname, ruta: ruta === '/' ? '' : ruta, host: url.hostname }
+}
+
 export function casoDeRevisado(item) {
   const textual = ['whatsapp', 'pdf', 'correo', 'archivo'].includes(item.entrada)
   return {

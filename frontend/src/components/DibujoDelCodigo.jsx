@@ -11,7 +11,7 @@ import { PaperPlaneRight } from '@phosphor-icons/react/dist/csr/PaperPlaneRight'
 import { Phone } from '@phosphor-icons/react/dist/csr/Phone'
 import { PhoneOutgoing } from '@phosphor-icons/react/dist/csr/PhoneOutgoing'
 import { Question } from '@phosphor-icons/react/dist/csr/Question'
-import './DibujoQr.css'
+import './DibujoDelCodigo.css'
 
 function Wifi({ red, seguridad, abierta }) {
   const Candado = abierta ? LockOpen : Lock
@@ -216,7 +216,7 @@ const DIBUJOS = {
   linea: Linea,
 }
 
-function DibujoQr({ vista }) {
+function DibujoDelCodigo({ vista }) {
   const Dibujo = DIBUJOS[vista.tipo] ?? Simple
   return (
     <div className={`dqr dqr-de-${vista.tipo}`}>
@@ -225,4 +225,4 @@ function DibujoQr({ vista }) {
   )
 }
 
-export default DibujoQr
+export default DibujoDelCodigo

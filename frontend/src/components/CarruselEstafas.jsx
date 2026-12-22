@@ -29,7 +29,7 @@ function quieto() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-function Marcado({ partes }) {
+export function Marcado({ partes }) {
   return partes.map((parte, indice) => {
     if (!parte.numero) return <Fragment key={indice}>{parte.texto}</Fragment>
     const [inicio, ultima] = partirUltimaPalabra(parte.texto)

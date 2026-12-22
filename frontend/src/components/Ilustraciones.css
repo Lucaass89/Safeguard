@@ -1,0 +1,589 @@
+.ilu {
+  --ilu-papel: #ffffff;
+  --ilu-tinta: #0b1a33;
+  --ilu-trazo: #1e3a8a;
+  --ilu-gris: #cbd5e1;
+  --ilu-borde: #cbd5e1;
+  --ilu-acento: #1d4ed8;
+  --ilu-azul: #2563eb;
+  --ilu-cian: #06b6d4;
+  --ilu-rojo: #ef4444;
+  --ilu-amarillo: #f59e0b;
+  --ilu-verde: #10b981;
+  --ilu-doblez: #e2e8f0;
+  --ilu-fondo: #dbeafe;
+  display: block;
+  overflow: visible;
+}
+
+html[data-tema='oscuro'] .ilu {
+  --ilu-papel: #eef4fc;
+  --ilu-trazo: #bfdbfe;
+  --ilu-gris: #94a3b8;
+  --ilu-borde: transparent;
+  --ilu-acento: #60a5fa;
+  --ilu-doblez: #cbd5e1;
+  --ilu-fondo: #1a3a6e;
+}
+
+.ilu-tono-cian {
+  --ilu-fondo: #cffafe;
+}
+
+.ilu-tono-indigo {
+  --ilu-fondo: #e0e7ff;
+}
+
+html[data-tema='oscuro'] .ilu-tono-cian {
+  --ilu-fondo: #0d4556;
+}
+
+html[data-tema='oscuro'] .ilu-tono-indigo {
+  --ilu-fondo: #2a2f72;
+}
+
+.ilu-fondo {
+  fill: var(--ilu-fondo);
+}
+
+.ilu-blanco {
+  fill: var(--ilu-papel);
+}
+
+.ilu-papel-borde {
+  stroke: var(--ilu-borde);
+  stroke-width: 1.5;
+}
+
+.ilu-modulo {
+  fill: var(--ilu-tinta);
+}
+
+.ilu-gris {
+  fill: var(--ilu-gris);
+}
+
+.ilu-rojo {
+  fill: var(--ilu-rojo);
+}
+
+.ilu-amarillo {
+  fill: var(--ilu-amarillo);
+}
+
+.ilu-tenue {
+  opacity: 0.24;
+}
+
+.ilu-brillo {
+  fill: #ffffff;
+  opacity: 0.1;
+}
+
+.ilu-renglon {
+  fill: #bfdbfe;
+}
+
+.ilu-enlace {
+  fill: #2563eb;
+}
+
+.ilu-puntos {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.ilu-semaforo {
+  fill: #0b1a33;
+}
+
+.ilu-luz-roja {
+  fill: #ef4444;
+}
+
+.ilu-luz-amarilla {
+  fill: #f59e0b;
+}
+
+.ilu-luz-verde {
+  fill: #10b981;
+}
+
+.ilu-barrido-0 {
+  stop-color: var(--ilu-cian);
+  stop-opacity: 0;
+}
+
+.ilu-barrido-1 {
+  stop-color: var(--ilu-cian);
+  stop-opacity: 0.32;
+}
+
+.ilu-linea-scan {
+  fill: var(--ilu-cian);
+}
+
+.ilu-esquinas {
+  fill: none;
+  stroke: var(--ilu-acento);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ilu-vidrio {
+  fill: #ffffff;
+  opacity: 0.38;
+}
+
+.ilu-trazo {
+  fill: none;
+  stroke: var(--ilu-trazo);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ilu-trazo-grueso {
+  stroke-width: 3.4;
+}
+
+.ilu-mango {
+  stroke-width: 5.5;
+}
+
+.ilu-trazo-relleno {
+  fill: var(--ilu-trazo);
+}
+
+.ilu-prohibido {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.ilu-aguja {
+  fill: none;
+  stroke: var(--ilu-tinta);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ilu-aguja-roja {
+  stroke: var(--ilu-rojo);
+}
+
+.ilu-sacudida {
+  fill: none;
+  stroke: var(--ilu-amarillo);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ilu-pegado {
+  stroke: var(--ilu-rojo);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.ilu-doblez {
+  fill: var(--ilu-doblez);
+}
+
+.ilu-pregunta,
+.ilu-pesos {
+  fill: none;
+  stroke: #ffffff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ilu-pregunta {
+  stroke-width: 2.2;
+}
+
+.ilu-pesos {
+  stroke-width: 1.6;
+}
+
+.ilu-aro,
+.ilu-aro-bandas,
+.ilu-aro-borde {
+  fill: none;
+}
+
+.ilu-aro {
+  stroke: var(--ilu-rojo);
+  stroke-width: 10;
+}
+
+.ilu-aro-bandas {
+  stroke: #ffffff;
+  stroke-width: 10;
+  stroke-dasharray: 13.35 13.35;
+  stroke-dashoffset: 6.7;
+}
+
+.ilu-aro-borde {
+  stroke: rgb(15 23 42 / 18%);
+  stroke-width: 1;
+}
+
+.ilu-cartel {
+  overflow: hidden;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 10%);
+  color: #0f172a;
+}
+
+.ilu-cartel-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.ilu-cartel-letra {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1d4ed8;
+  font: 800 17px/1 var(--sg-titulos, var(--sg-sans));
+}
+
+.ilu-cartel-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+}
+
+.ilu-cartel-texto {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.ilu-cartel .ilu-qr-pegado {
+  width: 84px;
+  height: 84px;
+}
+
+.ilu-cartel .ilu {
+  --ilu-papel: #ffffff;
+  --ilu-gris: #cbd5e1;
+  --ilu-doblez: #e2e8f0;
+}
+
+.ilu-escanear {
+  --ilu-papel: #ffffff;
+  --ilu-doblez: #cbd5e1;
+}
+
+.ilu-poste {
+  fill: #16304f;
+}
+
+.ilu-maquina {
+  fill: #1e3a5f;
+  stroke: #2b4f7e;
+  stroke-width: 2;
+}
+
+.ilu-pantallita {
+  fill: #67e8f9;
+  opacity: 0.8;
+}
+
+.ilu-haz-scan {
+  fill: none;
+  stroke: #67e8f9;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 7;
+  opacity: 0.75;
+}
+
+.ilu-celular {
+  fill: #0b1220;
+  stroke: #3b5b85;
+  stroke-width: 3;
+}
+
+.ilu-celular-pantalla {
+  fill: #10233f;
+}
+
+.ilu-celular-camara {
+  fill: #0b1220;
+}
+
+.ilu-linea-clara {
+  fill: #22d3ee;
+}
+
+.ilu-esquinas-claras {
+  fill: none;
+  stroke: #67e8f9;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ilu-escaneo {
+    animation: ilu-escanear-grande 2.6s ease-in-out infinite alternate;
+  }
+
+  .ilu-escanear .ilu-luz-roja,
+  .ilu-escanear .ilu-luz-amarilla,
+  .ilu-escanear .ilu-luz-verde {
+    animation: ilu-semaforo 6s ease-in-out infinite;
+  }
+
+  .ilu-escanear .ilu-luz-amarilla {
+    animation-delay: 2s;
+  }
+
+  .ilu-escanear .ilu-luz-verde {
+    animation-delay: 4s;
+  }
+
+  .ilu-atajo .ilu-luz-roja,
+  .ilu-atajo .ilu-luz-amarilla,
+  .ilu-atajo .ilu-luz-verde {
+    animation: ilu-semaforo 6s ease-in-out infinite;
+  }
+
+  .ilu-atajo .ilu-luz-amarilla {
+    animation-delay: 2s;
+  }
+
+  .ilu-atajo .ilu-luz-verde {
+    animation-delay: 4s;
+  }
+
+  .ilu-atajo .ilu-linea-scan,
+  .ilu-atajo .ilu-barrido {
+    animation: ilu-escanear 2.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes ilu-semaforo {
+  0%,
+  30% {
+    opacity: 1;
+  }
+
+  40%,
+  90% {
+    opacity: 0.35;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ilu-escanear {
+  from {
+    transform: translateY(-20px);
+  }
+
+  to {
+    transform: translateY(22px);
+  }
+}
+
+@keyframes ilu-escanear-grande {
+  from {
+    transform: translateY(-26px);
+  }
+
+  to {
+    transform: translateY(26px);
+  }
+}
+
+.ilu-escudo {
+  --ilu-escudo: #10b981;
+}
+
+.ilu-escudo-amarillo {
+  --ilu-escudo: #f59e0b;
+}
+
+.ilu-escudo-rojo {
+  --ilu-escudo: #ef4444;
+}
+
+.ilu-escudo-fondo {
+  fill: color-mix(in srgb, var(--ilu-escudo) 14%, transparent);
+}
+
+.ilu-escudo-nivel {
+  transform: translateY(var(--nivel, 106px));
+}
+
+.ilu-escudo-agua {
+  fill: var(--ilu-escudo);
+  opacity: 0.9;
+}
+
+.ilu-escudo-borde {
+  fill: none;
+  stroke: var(--ilu-escudo);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.ilu-escudo-cifra {
+  fill: var(--sg-text, #0f172a);
+  stroke: var(--sg-surface, #ffffff);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font: 800 23px var(--sg-titulos, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.ilu-familia .ilu-brillo {
+  fill: #3b82f6;
+  opacity: 0.12;
+}
+
+.ilu-pantalla-roja {
+  fill: var(--ilu-rojo);
+}
+
+.ilu-cruz {
+  fill: none;
+  stroke: var(--ilu-rojo);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.ilu-renglon-claro {
+  fill: #ffffff;
+  opacity: 0.6;
+}
+
+.ilu-familia-linea {
+  fill: none;
+  stroke: var(--ilu-acento);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 8;
+}
+
+.ilu-familia-campana,
+.ilu-familia-logo {
+  fill: var(--ilu-azul);
+}
+
+.ilu-familia-badajo {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.ilu-brillo-cian {
+  fill: var(--ilu-cian);
+  opacity: 0.16;
+}
+
+.ilu-sedal {
+  fill: none;
+  stroke: var(--ilu-gris);
+  stroke-width: 2;
+}
+
+.ilu-solapa {
+  fill: none;
+  stroke: var(--ilu-gris);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ilu-gancho {
+  fill: none;
+  stroke: var(--ilu-cian);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ilu-exclamacion {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ilu-escudo-nivel {
+    animation: ilu-subir 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .ilu-escudo-agua {
+    animation: ilu-ola 3.2s linear infinite;
+  }
+
+  .ilu-familia-aviso {
+    transform-box: fill-box;
+    transform-origin: center top;
+    animation: ilu-campana 3.6s ease-in-out infinite;
+  }
+}
+
+@keyframes ilu-subir {
+  from {
+    transform: translateY(106px);
+  }
+}
+
+@keyframes ilu-ola {
+  to {
+    transform: translateX(-48px);
+  }
+}
+
+@keyframes ilu-campana {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  76% {
+    transform: rotate(12deg);
+  }
+
+  82% {
+    transform: rotate(-10deg);
+  }
+
+  88% {
+    transform: rotate(6deg);
+  }
+
+  94% {
+    transform: rotate(-3deg);
+  }
+}

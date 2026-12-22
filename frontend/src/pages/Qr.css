@@ -73,7 +73,7 @@ html[data-tema] body .qr-web .qr-cabeza h1 {
 }
 
 .qr-app .vqr {
-  height: min(64svh, 560px);
+  height: min(57svh, 540px);
 }
 
 .qr-web .qr-lector {
@@ -92,6 +92,31 @@ html[data-tema] body .qr-web .qr-cabeza h1 {
 
 .qr-web .qr-consejos {
   grid-area: consejos;
+}
+
+.qr-pasos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qr-pasos li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 6px 12px;
+  border-radius: 18px;
+  background: var(--app-secundario, var(--sg-elevado));
+  box-shadow: 0 0 0 1px var(--app-borde, var(--sg-divisor)) inset;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .qr-web .qr-lector > :is(.vqr, .qr-aviso) {
@@ -261,6 +286,12 @@ html[data-tema] body .qr-varios h2 {
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+@media (hover: none), (max-width: 860px) {
+  .qr-solo-compu {
+    display: none;
+  }
 }
 
 @media (max-width: 860px) {

@@ -39,7 +39,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   (verde, amarillo, rojo, gris) con el motivo, para URL, QR, PDF, correo y WhatsApp. **Faro** es el chat que
   explica cada resultado (función `safelink-faro`), en la web y en la app; las preguntas listas y las escritas «¿a dónde me lleva?» y «¿qué era ese enlace?» (`pideResumen` en `lib/faro.js`) se contestan en el navegador con los datos del caso, sin la IA; su personaje es un faro con cara
   (`components/FaroPersonaje.jsx`: `cara` para el avatar del chat, `sinLuz` y `pensando`), que también aparece en las pantallas vacías
-  del panel, la bienvenida, `/personas` e `/ingresar`. No consulta VirusTotal ni Google Safe Browsing en el veredicto.
+  del panel y de la app, la bienvenida, el inicio de la app, `/personas` e `/ingresar`. No consulta VirusTotal ni Google Safe Browsing en el veredicto.
   APK: un enlace a un `.apk` da rojo, salvo desde el sitio oficial de una marca de `marcas.json` o de `descargaConfiable`
   (F-Droid y el sitio de SafeGuard), que da amarillo; nunca verde. En un WhatsApp o un correo, un APK (enlace, adjunto o
   nombre de archivo) siempre da rojo. No se analiza el contenido del archivo.
@@ -90,6 +90,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   (30 %, una sola superficie para todas las tarjetas: `#10233F` y blanco; lo anidado dentro de una tarjeta vuelve al dominante) y
   `--app-acento` (10 %, el azul `#2563EB`/`#1D4ED8`, solo para la acción principal de cada pantalla, la pestaña activa y Faro).
   Las tarjetas no llevan tintes ni degradados propios; el rojo, el amarillo y el verde quedan para resultados y respuestas.
+  Los dibujos son imágenes con sus propios colores y no cuentan para la regla: están en `components/Ilustraciones.jsx` (prefijo
+  `ilu-`, SVG hechos a mano, sin emojis ni imágenes generadas; se animan solo sin movimiento reducido).
   Letra de 15 px como mínimo en textos de lectura, áreas táctiles de 48 px, sin mayúsculas espaciadas. Mientras la app carga
   el sitio se ve la pantalla de arranque de `index.html` (`.sg-arranque` dentro de `#root`, solo con `SafeGuardApp` en el user agent):
   el degradado cian, azul y añil con las barras del logo. En Android, `drawable/arranque.xml` (fondo de la ventana), la vista
@@ -153,7 +155,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   - `src/pages/` pantallas, `src/components/` piezas comunes, `src/lib/` lógica y pruebas, `src/data/` marcas y plataformas.
   - Rutas en `src/App.jsx`: `/panel/*` en la web; `/safelink`, `/phishguard/*` y `/perfil` solo dentro de la app Android (`esAppNativa`).
     En la app, `/safelink/enlaces`, `/whatsapp`, `/correo` y `/pdf` llevan a `/safelink` (con `?url=` pasa a revisarse solo, `destinoSafeLink`);
-    `/safelink/qr` sigue siendo el lector. En la app, el resultado ocupa la pantalla con el color del semáforo (`PantallaResultado` en
+    `/safelink/qr` sigue siendo el lector (`pages/PanelQr.jsx`): con la cámara apagada muestra una escena dibujada (`DibujoEscanear`: un
+    parquímetro con una calcomanía de QR y el celular que la lee) y tres pasos con íconos. La pantalla de revisar de la app tiene "Pegar lo
+    que copiaste" con un dibujo (`DibujoRevisar`), los tipos que reconoce la caja como chips (se marca el que detecta) y, con cuenta, la
+    actividad en un anillo de tres colores (`tramosDelAnillo`, `titularActividad`). En la app, el resultado ocupa la pantalla con el color del semáforo (`PantallaResultado` en
     `pages/SafeLink.jsx`, `SafeLink.css`): el símbolo, el sello, la frase grande de `fraseDeNivel`, qué se revisó y el motivo principal
     (`avisoDelResultado` en `lib/safelinkApp.js`), y al deslizar, el detalle de `Resultado`, con una barra fija para Faro y "Revisar otra cosa".
     En la web, al entrar por primera vez en la sesión se ve la bienvenida a pantalla completa (`components/Bienvenida.jsx`): el saludo
@@ -208,13 +213,22 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     Si se cambia la muestra, hay que actualizar `PHISHING_REAL` en `casos.js` y las cifras de la Propuesta.
 - `supabase/` — `migrations/` (SQL) y `functions/` (edge functions en TypeScript/Deno).
 - Inicio de la app (`src/pages/Inicio.jsx`) no revisa nada: lo compartido desde WhatsApp (`/?compartido=…`) y el enlace
-  copiado se mandan a SafeLink. Arriba de todo, la tarjeta de Faro (`FaroInicio`) con "Revisar un mensaje o enlace" y "Leer un
-  código QR". La barra de abajo dice Inicio, Revisar, Leer QR, Empresas (PhishGuard para quien administra) y Perfil
-  (`destinosDe` en `AppShell.jsx`). Las lecciones son una lista vertical y el juego responde con "Es una estafa" y "Es real". Muestra solo lo de hoy: la estafa del momento (`estafasSemana.js` o `consejoDelDia.js`),
-  "¿Te pasó algo?" (`mePaso.js`), ¿Estafa o real? (que guarda cada respuesta con `registrarRespuesta` de `entrenamiento.js`; el mismo juego está en
-  `/personas`, sin mandar nada), lecciones (`lecciones.js`), tu equipo y las novedades de
+  copiado se mandan a SafeLink. Arriba de todo, el saludo sobre el cielo de la hora con el mar y Faro (`Paisaje` de `Bienvenida.jsx`) y el
+  globo "¿Te llegó algo raro?"; debajo, dos atajos grandes dibujados: "Revisar un mensaje o enlace" (`DibujoRevisar`) y "Leer un código QR"
+  (`DibujoQr`). La barra de abajo dice Inicio, Revisar, Leer QR, Empresas (PhishGuard para quien administra) y Perfil
+  (`destinosDe` en `AppShell.jsx`). Muestra solo lo de hoy: "Ojo hoy", la estafa del momento (`estafasSemana.js` o `consejoDelDia.js`)
+  dibujada como el mensaje, el SMS, el correo o el cartel con las trampas marcadas a mano y numeradas (`lib/ojoHoy.js` con `marcasDeEjemplo`
+  del carrusel; las marcas de los consejos están en `consejoDelDia.js`), "¿Te pasó algo?" con un salvavidas (`mePaso.js`), ¿Estafa o real?
+  con el mensaje dibujado (`dibujoDelMensaje`), las pistas marcadas al responder y los botones "Es una estafa" y "Es real" (guarda cada
+  respuesta con `registrarRespuesta` de `entrenamiento.js`; el mismo juego está en `/personas`, sin mandar nada), las lecciones
+  (`lecciones.js`) como lista con una miniatura dibujada de cada una (`MiniaturaLeccion`) y la barra de avance, tu equipo con un anillo
+  del % que cayó y las novedades de
   `src/data/novedades.json` (para avisar mantenimientos o funciones nuevas, se agrega ahí). La lista "Tu cuenta, más
   segura" (`listaSeguridad.js`) y los logros (`logros.js`) están en el Perfil (`components/MiProgreso.jsx`, prefijo `prog-`).
+- PhishGuard en la app (`src/pages/PhishGuard.jsx`, `PhishGuard.css`): para quien administra, la última campaña con un anillo del %
+  que tocó el enlace (con `CifraQueCuenta`), la tendencia contra la anterior (`Tendencia`) y el embudo (`Embudo` de `AnalisisEquipo.jsx`);
+  "Para reforzar" con las iniciales en el tono de cada área (`tonoDeArea` con las áreas de las campañas leídas) y si cargó datos o solo
+  tocó el enlace; sin campañas, un sobre con un anzuelo (`DibujoAnzuelo`). Quien no administra ve cómo adquirirlo (`PhishGuardPago`).
 - Notificaciones (app 1.3 o más nueva): Firebase Cloud Messaging, proyecto `safeguard-3b268`
   (`android/app/google-services.json`). La web pide activarlas con `safeguard://notificaciones?anuncios=1&estafas=1&phishguard=1`
   (`src/lib/avisos.js`, `useAvisos.js`); la app se anota a los temas `anuncios` y `estafas` y devuelve el token con el evento
@@ -238,9 +252,12 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   (`assembleRelease`) al cambiar `android/` o a mano, y lo deja como artefacto. Para compilar en una compu: variables
   `SG_FIRMA_ARCHIVO` (ruta al `.jks`) y `SG_FIRMA_CLAVE`. Sin la clave, el APK de publicación sale sin firmar. Si se pierde,
   las apps instaladas no se pueden actualizar sin desinstalar.
-- Perfil de la app (`src/pages/PerfilApp.jsx`): tarjeta de la cuenta, nivel de protección (`proteccion.js`), la lista "Tu cuenta,
-  más segura" plegada, lo revisado por color, tus logros y el menú agrupado (Seguridad y avisos, Tu actividad, La app, Ayuda y
-  cuenta) con subpantallas `/perfil/:seccion` (seguridad, avisos, familia, reportes, apariencia, datos, version, ayuda, cuenta);
+- Perfil de la app (`src/pages/PerfilApp.jsx`): tarjeta de la cuenta, el nivel de protección (`proteccion.js`) como un escudo que se
+  llena con el color de `tonoProteccion` (`EscudoNivel`), la lista "Tu cuenta, más segura" plegada, lo revisado por color como un
+  semáforo, tus logros como medallas (con cinta las ganadas y un candado las que faltan; igual en la web) y el menú agrupado con íconos
+  de Phosphor en duotono (Seguridad y avisos, Tu actividad, La app, Ayuda y
+  cuenta) con subpantallas `/perfil/:seccion` (seguridad, avisos, familia, reportes, apariencia, datos, version, ayuda, cuenta; familia
+  empieza con el dibujo de los dos celulares y el aviso, `DibujoFamilia`);
   las de configuración reusan `PanelPerfil` con `seccion`. En la web, `/panel/perfil` usa su propio diseño en `PanelPerfil` (`CabeceraPerfilWeb`,
   `pages/PerfilWeb.css`): franja con foto, nombre, correo y chips (rol y forma de entrar) y, al lado, el anillo de protección
   (`nivelProteccion` y `tonoProteccion`; en la web solo cuenta la lista, porque los avisos, el aviso de enlaces copiados y la versión son

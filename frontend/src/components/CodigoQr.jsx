@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { crudoParaVer } from '../lib/qrContenido.js'
 import { partesDelHost } from '../lib/vistaPrevia.js'
 import { vistaDeQr } from '../lib/vistaQr.js'
-import DibujoQr from './DibujoQr.jsx'
+import DibujoDelCodigo from './DibujoDelCodigo.jsx'
 import './CodigoQr.css'
 
 function Destino({ direccion }) {
@@ -75,7 +75,7 @@ export function CodigoLeido({ foto, leido, onRevisarEnlace, tono = '', breve = f
           <h3 className="cqr-titulo">{leido.titulo}</h3>
         </div>
       </div>
-      {breve ? null : <DibujoQr vista={vista} />}
+      {breve ? null : <DibujoDelCodigo vista={vista} />}
       {leido.regla ? (
         <p className="cqr-regla">
           <WarningCircle weight="fill" aria-hidden="true" />

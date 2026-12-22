@@ -3,6 +3,8 @@ import { BookOpen } from '@phosphor-icons/react/dist/csr/BookOpen'
 import { Compass } from '@phosphor-icons/react/dist/csr/Compass'
 import { Flame } from '@phosphor-icons/react/dist/csr/Flame'
 import { HandPalm } from '@phosphor-icons/react/dist/csr/HandPalm'
+import { ListChecks } from '@phosphor-icons/react/dist/csr/ListChecks'
+import { LockSimple } from '@phosphor-icons/react/dist/csr/LockSimple'
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
 import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
 import IconoDuo from './IconoDuo.jsx'
@@ -25,7 +27,8 @@ export function CuidadosCuenta({ estado, onAlternar, abiertaAlEmpezar = false })
   return (
     <details id="prog-lista" className="prog prog-caja prog-plegable" open={abierta} onToggle={(evento) => setAbierta(evento.currentTarget.open)}>
       <summary className="prog-cabeza">
-        <span>
+        <IconoDuo icono={ListChecks} tamano="chico" />
+        <span className="prog-cabeza-texto">
           <span className="prog-titulo">Tu cuenta, más segura</span>
           <span className="prog-bajada">{abierta ? 'Tocá cada punto para ver cómo hacerlo.' : 'Cuidados simples para tus cuentas. Tocá para verlos.'}</span>
         </span>
@@ -92,12 +95,10 @@ export function Logros({ logros }) {
       <ul className="prog-logros">
         {logros.map((logro) => (
           <li key={logro.id} className={logro.logrado ? 'prog-logro prog-logro-hecho' : 'prog-logro'}>
-            <IconoDuo
-              icono={ICONOS_LOGRO[logro.id] ?? ShieldCheck}
-              tono={logro.tono}
-              tamano="chico"
-              className="prog-logro-icono"
-            />
+            <span className={`prog-medalla prog-medalla-${logro.tono}`} aria-hidden="true">
+              <IconoDuo icono={ICONOS_LOGRO[logro.id] ?? ShieldCheck} tono={logro.tono} className="prog-logro-icono" />
+              {logro.logrado ? null : <LockSimple className="prog-candado" weight="fill" />}
+            </span>
             <span>{logro.titulo}</span>
             <span className="visualmente-oculto">{logro.logrado ? ' (logrado)' : ' (pendiente)'}</span>
           </li>

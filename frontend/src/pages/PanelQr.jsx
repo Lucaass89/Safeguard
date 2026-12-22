@@ -1,6 +1,9 @@
+import { Camera } from '@phosphor-icons/react/dist/csr/Camera'
 import { HandCoins } from '@phosphor-icons/react/dist/csr/HandCoins'
 import { QrCode } from '@phosphor-icons/react/dist/csr/QrCode'
+import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
 import { Sticker } from '@phosphor-icons/react/dist/csr/Sticker'
+import { TrafficSignal } from '@phosphor-icons/react/dist/csr/TrafficSignal'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { CodigoLeido, CodigoWeb } from '../components/CodigoQr.jsx'
@@ -13,6 +16,12 @@ import { useRevision } from '../lib/useRevision.js'
 import { conSentido, resumenDeQr } from '../lib/vistaQr.js'
 import { PantallaResultado } from './SafeLink.jsx'
 import './Qr.css'
+
+const PASOS_QR = [
+  { icono: Camera, texto: 'Apuntá al código' },
+  { icono: TrafficSignal, texto: 'Mirá el color' },
+  { icono: ShieldCheck, texto: 'Recién ahí, abrilo' },
+]
 
 const CONSEJOS = [
   { icono: Sticker, titulo: 'Pasá el dedo por arriba', texto: 'En un cartel, un parquímetro o una mesa pueden pegar un QR falso sobre el original.' },
@@ -158,7 +167,11 @@ function PanelQr() {
         >
           <header className="qr-cabeza">
             <h1>¿Qué trae ese QR?</h1>
-            {enApp ? null : <p>Usá la cámara, soltá una captura acá o pegala con Ctrl + V. Te mostramos a dónde lleva antes de que lo abras.</p>}
+            {enApp ? null : (
+              <p>
+                Usá la cámara o elegí una foto.<span className="qr-solo-compu"> También podés soltar una captura acá o pegarla con Ctrl + V.</span>
+              </p>
+            )}
           </header>
           {escaner.sinLector ? (
             <p className="qr-aviso" role="alert">
@@ -167,17 +180,28 @@ function PanelQr() {
           ) : (
             <VisorQr escaner={escaner} camara={camara} onElegirImagen={elegirImagen} />
           )}
-          <ul className="qr-consejos">
-            {CONSEJOS.map(({ icono, titulo, texto }) => (
-              <li key={titulo}>
-                <IconoDuo icono={icono} />
-                <span>
-                  <strong>{titulo}</strong>
-                  {texto}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {enApp ? (
+            <ol className="qr-pasos">
+              {PASOS_QR.map(({ icono, texto }) => (
+                <li key={texto}>
+                  <IconoDuo icono={icono} tamano="chico" />
+                  <span>{texto}</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <ul className="qr-consejos">
+              {CONSEJOS.map(({ icono, titulo, texto }) => (
+                <li key={titulo}>
+                  <IconoDuo icono={icono} />
+                  <span>
+                    <strong>{titulo}</strong>
+                    {texto}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : null}
 

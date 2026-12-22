@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { diferenciaDominio, dominioBase } from './analisis.js'
 import { leerFragmento } from './fragmentos.js'
 import { conteoSemaforo, inicioDeSemana, resumenSemana } from './resumenSemana.js'
-import { tituloDeFila } from './revisados.js'
+import { partesDeFila } from './revisados.js'
 import { supabase } from './supabase.js'
 import { useSesion } from './useSesion.js'
 
@@ -36,17 +36,6 @@ export function haceCuanto(fecha) {
   return new Date(fecha).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })
 }
 
-function partes(fila) {
-  const texto = (fila.url_analizada ?? '').trim()
-  try {
-    const url = new URL(texto)
-    const ruta = `${url.pathname}${url.search}`
-    return { titulo: url.hostname, ruta: ruta === '/' ? '' : ruta, host: url.hostname }
-  } catch {
-    return { titulo: tituloDeFila(fila), ruta: '', host: '' }
-  }
-}
-
 function diferenciaDe(fila, host) {
   if (!fila.explicacion) return null
   const mismoSitio = host && fila.dominio && dominioBase(host) === fila.dominio
@@ -57,13 +46,13 @@ function diferenciaDe(fila, host) {
 function partesDeMensaje(fila) {
   const fragmento = leerFragmento(fila.id)
   if (fragmento) return { titulo: fragmento, ruta: '', host: '' }
-  const enlace = partes(fila)
+  const enlace = partesDeFila(fila)
   return enlace.host ? enlace : { titulo: 'Mensaje de WhatsApp', ruta: '', host: '' }
 }
 
 function armarItem(fila) {
   const entrada = ENTRADAS[fila.entrada] ?? ENTRADAS.web
-  const { titulo, ruta, host } = fila.entrada === 'whatsapp' ? partesDeMensaje(fila) : partes(fila)
+  const { titulo, ruta, host } = fila.entrada === 'whatsapp' ? partesDeMensaje(fila) : partesDeFila(fila)
   return {
     id: fila.id,
     entrada: ENTRADAS[fila.entrada] ? fila.entrada : 'web',
