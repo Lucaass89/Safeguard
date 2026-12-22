@@ -422,8 +422,8 @@ html[data-tema] body .vpr .vpr-titulo {
 }
 
 .vpr-de-hoja .vpr-zona:not(.vpr-zona-entera) .vpr-numero {
-  top: 50%;
-  right: calc(100% + 2px);
+  top: calc(50% + var(--vpr-sentido, 0) * max(0px, var(--vpr-turno, 0) * (var(--vpr-ancho-numero, 20px) + 2px) - var(--vpr-lejos, 0%)));
+  right: min(calc(var(--vpr-al-margen, 100%) + 4px), calc(var(--vpr-al-borde, 100%) - var(--vpr-ancho-numero, 20px) - 2px));
   transform: translateY(-50%);
 }
 
@@ -437,11 +437,20 @@ html[data-tema] body .vpr .vpr-titulo {
   transform: none;
 }
 
+.vpr-de-hoja .vpr-zona.vpr-zona-al-lado .vpr-zona-dice {
+  top: 50%;
+  left: calc(100% + 8px);
+  padding: 2px 8px;
+  font-size: 12px;
+  transform: translateY(-50%);
+}
+
 .vpr-hoja .vpr-zona {
   box-shadow: 0 0 0 1.5px var(--vpr-tono);
 }
 
 .vpr-hoja .vpr-numero {
+  --vpr-ancho-numero: 16px;
   width: 16px;
   height: 16px;
   font-size: 10px;
@@ -798,6 +807,8 @@ html[data-tema='claro'] .vpr-chat {
 }
 
 .vpr-final {
+  display: inline-block;
+  max-width: 100%;
   color: var(--vpr-tinta-2);
 }
 

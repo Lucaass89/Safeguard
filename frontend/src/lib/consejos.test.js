@@ -58,6 +58,28 @@ describe('consejos según lo que te piden', () => {
     assert.match(consejoDe(caso), /entrando vos a la app o al sitio oficial/)
   })
 
+  test('prestar tu cuenta tiene su propio consejo', () => {
+    const caso = analizarWhatsapp('Necesito tu cuenta para recibir una transferencia, te doy el 10%')
+    assert.equal(fraseSegunPedido(caso, 'peligroso'), 'No prestes tu cuenta')
+    assert.match(consejoDe(caso), /^No prestes tu cuenta/)
+    assert.match(consejoDe({ ...caso, nivel: 'amarillo' }), /si no conocés bien a quien lo pide/)
+  })
+
+  test('una compra o una seña dice que no pagues por adelantado', () => {
+    const caso = analizarWhatsapp('Te lo despacho por correo apenas me acredite la transferencia')
+    assert.equal(caso.nivel, 'amarillo')
+    assert.equal(fraseSegunPedido(caso, 'sospechoso'), 'Miralo antes de pagar')
+    assert.match(consejoDe(caso), /^No pagues antes de ver/)
+    const otra = { ...caso, senales: [...caso.senales, { id: 'msj_pide_plata', puntos: 22 }] }
+    assert.equal(fraseSegunPedido(otra, 'sospechoso'), 'Llamá antes de mandar plata')
+  })
+
+  test('si van a pasar por tu casa a buscar plata, el consejo es no abrir', () => {
+    const caso = { ...analizarWhatsapp('Señora, mañana pasamos por su casa a canjear los billetes viejos por los nuevos'), nivel: 'rojo' }
+    assert.equal(fraseSegunPedido(caso, 'peligroso'), 'No entregues plata')
+    assert.match(consejoDe(caso), /^No le abras a nadie/)
+  })
+
   test('un QR tiene su propio consejo y puede traer uno más preciso', () => {
     const textos = NIVELES.map((nivel) => consejoDe({ contenido: 'qr', nivel }))
     assert.equal(new Set(textos).size, NIVELES.length)

@@ -89,6 +89,16 @@ describe('remitenteParaVer', () => {
     assert.ok(remitente.numero >= 1)
   })
 
+  test('si la respuesta le llega a otro, lo muestra con el número del motivo', () => {
+    const armado = { de: 'Banco Aurora <avisos@bancoaurora.example.net>', asunto: 'Tu cuenta', html: '<p>Hola, contestanos este correo</p>' }
+    const conOtro = analizarCorreo(armarCorreo({ ...armado, responder: 'aurora.cobros@gmail.com' }))
+    const { respuesta } = remitenteParaVer(conOtro, numerosDe(conOtro.motivos))
+    assert.equal(`${respuesta.usuario}${respuesta.dominio}`, 'aurora.cobros@gmail.com')
+    assert.match(conOtro.motivos[respuesta.numero - 1], /^Si contestás/)
+    const conElMismo = analizarCorreo(armarCorreo({ ...armado, responder: 'ayuda@bancoaurora.example.net' }))
+    assert.equal(remitenteParaVer(conElMismo).respuesta, null)
+  })
+
   test('sin nombre muestra la dirección, y sin nada lo dice', () => {
     const soloCorreo = analizarCorreo(armarCorreo({ de: 'ana@example.com', asunto: 'Hola', html: '<p>Hola</p>' }))
     assert.equal(remitenteParaVer(soloCorreo).nombre, 'ana@example.com')

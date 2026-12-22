@@ -250,20 +250,25 @@ const DEL_REMITENTE = new Set([
   'cor_varios',
 ])
 
+function partirDireccion(quien) {
+  return { usuario: quien?.email ? quien.email.slice(0, quien.email.lastIndexOf('@') + 1) : '', dominio: quien?.dominio ?? '' }
+}
+
 export function remitenteParaVer(resultado, numeros = new Map()) {
-  const { de, verificado = false, para, fecha } = resultado?.correo ?? {}
+  const { de, verificado = false, para, responderA, fecha } = resultado?.correo ?? {}
   const propios = (resultado?.senales ?? [])
     .filter((senal) => DEL_REMITENTE.has(senal.id))
     .map((senal) => numeroDe(numeros, senal.texto))
     .filter(Boolean)
+  const contesta = (resultado?.senales ?? []).find((senal) => senal.id === 'cor_responde_otro')
   const dia = fecha ? new Date(fecha) : null
   return {
     nombre: de?.nombre || de?.email || 'Sin remitente',
-    usuario: de?.email ? de.email.slice(0, de.email.lastIndexOf('@') + 1) : '',
-    dominio: de?.dominio ?? '',
+    ...partirDireccion(de),
     verificado,
     numero: propios.length ? Math.min(...propios) : null,
     para: para?.email ?? '',
+    respuesta: contesta && responderA?.email ? { ...partirDireccion(responderA), numero: numeroDe(numeros, contesta.texto) } : null,
     fecha: dia && !Number.isNaN(dia.getTime()) ? dia.toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : '',
   }
 }

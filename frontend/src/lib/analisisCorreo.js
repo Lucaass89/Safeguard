@@ -244,6 +244,7 @@ export function analizarCorreoLeido(correo, { abierto = null, remitente = null, 
     correo: {
       de,
       para: correo.para[0] ?? null,
+      responderA: correo.responderA ?? null,
       fecha: correo.fecha,
       asunto: correo.asunto,
       reenviado: correo.reenviado?.de ?? null,

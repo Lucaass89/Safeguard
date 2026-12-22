@@ -1,3 +1,4 @@
+import { Bank } from '@phosphor-icons/react/dist/csr/Bank'
 import { CreditCard } from '@phosphor-icons/react/dist/csr/CreditCard'
 import { DeviceMobileCamera } from '@phosphor-icons/react/dist/csr/DeviceMobileCamera'
 import { HandCoins } from '@phosphor-icons/react/dist/csr/HandCoins'
@@ -106,6 +107,7 @@ const ICONO_PEDIDO = {
   clave: Key,
   tarjeta: CreditCard,
   control: DeviceMobileCamera,
+  cuenta: Bank,
   plata: HandCoins,
   datos: IdentificationCard,
 }

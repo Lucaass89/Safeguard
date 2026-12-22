@@ -51,6 +51,30 @@ describe('mensaje releído con el destino', () => {
   })
 })
 
+describe('entrar con tu cuenta', () => {
+  test('en el documento de un servicio conocido es lo normal', () => {
+    for (const texto of [
+      'Entrá con tu cuenta de Google a este documento: https://docs.google.com/document/d/1abc/edit',
+      'Iniciá sesión con tu cuenta para ver la planilla https://docs.google.com/spreadsheets/d/1abc',
+    ]) {
+      const resultado = analizarWhatsapp(texto)
+      assert.equal(resultado.nivel, 'gris', texto)
+      assert.deepEqual(resultado.pide, [], texto)
+    }
+  })
+
+  test('si pide la clave o la página la arma cualquiera, sigue en rojo', () => {
+    for (const texto of [
+      'Completá el formulario con tu usuario y contraseña https://docs.google.com/forms/d/e/1FAI/viewform',
+      'Iniciá sesión con tu cuenta en https://sites.google.com/view/ingreso-clientes',
+    ]) {
+      const resultado = analizarWhatsapp(texto)
+      assert.equal(resultado.nivel, 'rojo', texto)
+      assert.ok(resultado.pide.includes('clave'), texto)
+    }
+  })
+})
+
 test('un enlace escrito camuflado suma', () => {
   const { extras } = leerMensaje('entrá a banco-seguro punto com')
   assert.deepEqual(extras.map((senal) => senal.id), ['msj_enlace_camuflado'])

@@ -8,6 +8,7 @@ import { nivelPorPuntaje, nuevaSenal, PUNTAJE } from './puntaje.js'
 
 const ORGANISMO = /\.(?:gob|gov|edu|mil|int)\.ar$/i
 const DE_CONTACTO = new Set(['wa.me', 'api.whatsapp.com', 'chat.whatsapp.com', 'web.whatsapp.com', 't.me', 'telegram.me', 'm.me'])
+const CON_SU_CUENTA = /^(?:(?:docs|drive|calendar|classroom|meet|photos|mail|accounts)\.google\.com|forms\.gle|(?:www\.)?(?:notion\.so|canva\.com|github\.com|figma\.com|trello\.com|dropbox\.com)|[\w-]+\.sharepoint\.com|onedrive\.live\.com|forms\.office\.com|teams\.microsoft\.com)$/
 const ARCHIVO_APK = /[\w-]\.apk\b/i
 
 export function enlaceDeContacto(enlace) {
@@ -51,7 +52,11 @@ export function leerMensaje(texto, { abierto = null, direcciones: sueltas = [], 
   const confiable = (enlace) => enlaceConfiable(enlace, abierto) || (oficial && enlace.puntuacion < PUNTAJE.umbrales.precaucion)
   const tipo = tipoDeEnlaces(sitios, confiable)
   const dominios = sitios.map((enlace) => (abierto?.de === enlace.url && abierto.destino ? analizar(abierto.destino)?.dominio : enlace.dominio))
-  const engano = leerEngano(fuente, { enlace: oficial && tipo === 'ninguno' ? 'oficial' : tipo, esDeMarca: (id) => dominios.some((dominio) => dominioEsMarca(dominio, id)) })
+  const engano = leerEngano(fuente, {
+    enlace: oficial && tipo === 'ninguno' ? 'oficial' : tipo,
+    esDeMarca: (id) => dominios.some((dominio) => dominioEsMarca(dominio, id)),
+    conSuCuenta: sitios.length > 0 && sitios.every((enlace) => CON_SU_CUENTA.test(enlace.host)),
+  })
   const destapado = destapar(fuente)
   const extras = []
   if (destapado !== fuente && tipo !== 'ninguno' && !completos) {

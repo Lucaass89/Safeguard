@@ -49,7 +49,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   APK: un enlace a un `.apk` da rojo, salvo desde el sitio oficial de una marca de `marcas.json` o de `descargaConfiable`
   (F-Droid y el sitio de SafeGuard), que da amarillo; nunca verde. En un WhatsApp o un correo, un APK (enlace, adjunto o
   nombre de archivo) siempre da rojo. Si subís el APK, se lee su manifiesto en el navegador (los permisos que pide, el nombre del paquete).
-  Mensajes: `lib/engano.js` dice qué te quieren sacar (`PIDE`: código, clave, tarjeta, plata, datos o control del aparato) y con qué cuento.
+  Mensajes: `lib/engano.js` dice qué te quieren sacar (`PIDE`: código, clave, tarjeta, plata, datos, que prestes tu cuenta o control del aparato) y con qué cuento.
   Las reglas están en `lib/reglasEngano.js` (y las de inglés en `reglasIngles.js`): cada una tiene id, peso, grupo, `pide`, patrones y
   excepciones (`salvo`, `con`, `sin`, `si`), y se leen sobre el texto sin tildes (`aplanar` en `textoPlano.js`). `COMBINACIONES` suma cuando
   se juntan dos o más. Lo usan los mensajes, los correos, los PDF, los documentos y los QR con texto. Qué conviene hacer sale de
@@ -67,7 +67,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   cuenta o tu celular a otro (vincular WhatsApp, Telegram o Discord, llaves de acceso, `microsoft.com/devicelogin`): dan rojo o amarillo también
   como enlace. En el historial solo quedan los QR que llevan a una web.
   Vista previa: cada resultado muestra lo que revisaste (`components/VistaPrevia.jsx`, prefijo `vpr-`): el mensaje en su burbuja, el correo sin enlaces que
-  se puedan tocar (`iframe` con `sandbox`), las páginas del PDF, lo que trae el archivo o el código leído, con las partes raras
+  se puedan tocar (`iframe` con `sandbox`), las páginas del PDF (los números van al margen, `numerosAlMargen` en `vistaPdf.js`, para no tapar palabras), lo que trae el archivo o el código leído, con las partes raras
   marcadas y los mismos números que los motivos (`marcasVista.js`). De un enlace muestra una foto del sitio con los campos que piden datos
   marcados (`VistaSitio.jsx`, `useFotoDelSitio.js`) y una ficha con el dominio, la edad y lo que pide (`fichaSitio.js`). La foto sale sola en los
   enlaces y los QR, y con "Sacarle una foto" en lo demás; pide una cuenta. Si la página pide algo que no se veía, el color puede subir, nunca
@@ -255,10 +255,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     Aparte se mide una muestra fija de 1000 sitios de phishing real (`eval/datos/phishing-database-2026-11-29-1000.txt`,
     de Phishing.Database, uno por dominio) con su propio umbral `deteccionRealMin` (hoy 41,8 % en amarillo o rojo).
     Si se cambia la muestra, hay que actualizar `PHISHING_REAL` en `casos.js` y las cifras de la Propuesta.
-    También mide 381 mensajes (`eval/datos/mensajes.json`) y 64 correos completos (`eval/datos/correos.json`): cuántas estafas avisa,
+    También mide 970 mensajes (`eval/datos/mensajes.json`; los de `fuente` `parecido` son mensajes comunes escritos para hacer fallar las reglas) y 64 correos completos (`eval/datos/correos.json`): cuántas estafas avisa,
     cuántos mensajes comunes marca por error y si dice bien qué te piden. Las reglas se ajustaron con esos textos, así que esas cifras sirven
     para no volver atrás. Lo que acierta con textos nuevos está en `eval/datos/primeras_pasadas.json` (la primera vez que leyó cada
-    grupo, sin ajustar nada): avisa 83 de 121 estafas y marca por error 6 de 134 mensajes comunes. Un grupo nuevo se mide una vez,
+    grupo, sin ajustar nada): avisa 158 de 235 estafas y marca por error 11 de 329 mensajes comunes. Un grupo nuevo se mide una vez,
     se anota ahí y recién después se usa para ajustar.
 - `api/` — función de Vercel (Node 22, con su propio `package.json`) que saca la foto del sitio: `vista-previa.js` recibe `POST {url}` con la
   sesión, y `_lib/navegador.js` abre un Chromium (`puppeteer-core` y `@sparticuz/chromium`) que solo sale a internet por

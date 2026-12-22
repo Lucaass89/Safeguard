@@ -6,8 +6,11 @@ const HACER_ROJO = {
   clave: 'No des ninguna clave. Si ya la diste, cambiala ahora entrando vos a la app o al sitio oficial.',
   tarjeta: 'No pases los datos de tu tarjeta. Si ya los pasaste, llamá a tu banco para bloquearla.',
   control: 'No instales nada, no marques códigos y no compartas la pantalla. Si ya lo hiciste, cortá internet, borrá esa app y llamá a tu banco desde otro teléfono.',
+  cuenta: 'No prestes tu cuenta. Si ya te depositaron, no le pases esa plata a nadie: avisá a tu banco y hacé la denuncia, porque quien figura en la cuenta sos vos.',
   plata: 'No mandes plata. Si dice ser alguien que conocés, llamalo al número de siempre. Si ya transferiste, avisá a tu banco cuanto antes y hacé la denuncia.',
   pago: 'No pagues desde ahí. Si la deuda es de verdad, la vas a ver entrando vos a la app o al sitio oficial. Si ya pagaste, avisá a tu banco cuanto antes y hacé la denuncia.',
+  compra: 'No pagues por adelantado. Pedí verlo en persona antes. Si ya transferiste, avisá a tu banco cuanto antes y hacé la denuncia.',
+  visita: 'No le abras a nadie ni entregues plata. Llamá a un familiar y a tu banco, al número que figura en tu tarjeta. Si ya hay alguien en la puerta, llamá al 911.',
   datos: 'No mandes tus datos ni fotos del DNI. Si ya los mandaste, avisá a tu banco y fijate en la Central de Deudores del BCRA que nadie saque un crédito a tu nombre.',
 }
 
@@ -16,8 +19,11 @@ const HACER_AMARILLO = {
   clave: 'No escribas una clave en un mensaje. Si es un trámite de verdad, vas a poder hacerlo entrando vos a la app o al sitio oficial.',
   tarjeta: 'No pases los datos de tu tarjeta por mensaje. Si tenés que pagar algo, entrá vos al sitio de siempre.',
   control: 'No instales nada desde acá. Buscá la app en el Play Store o en el App Store.',
+  cuenta: 'No prestes tu cuenta si no conocés bien a quien lo pide. Si esa plata viene de una estafa, quien figura en la cuenta sos vos.',
   plata: 'Antes de mandar plata, llamá a esa persona al número de siempre y fijate a nombre de quién está la cuenta.',
   pago: 'No pagues desde este enlace. Entrá vos a la app o al sitio de siempre y fijate si la deuda figura ahí.',
+  compra: 'No pagues antes de ver lo que comprás o alquilás. Si no conocés a quien vende, hacelo por una app que te devuelva la plata si algo sale mal.',
+  visita: 'No le entregues plata a nadie que diga venir del banco. Llamá a un familiar y a tu banco, al número que figura en tu tarjeta.',
   datos: 'No mandes tus datos desde acá. Si es un trámite de verdad, vas a poder hacerlo entrando vos a la app o al sitio oficial.',
 }
 
@@ -56,7 +62,7 @@ const GENERALES = {
   },
 }
 
-export const ORDEN_PEDIDOS = ['control', 'codigo', 'clave', 'tarjeta', 'plata', 'datos']
+export const ORDEN_PEDIDOS = ['control', 'codigo', 'clave', 'tarjeta', 'cuenta', 'plata', 'datos']
 
 export function pedidoPrincipal(resultado) {
   const pide = new Set(resultado?.pide ?? [])
@@ -64,12 +70,16 @@ export function pedidoPrincipal(resultado) {
 }
 
 const PLATA_PARA_ALGUIEN = new Set(REGLAS.filter((regla) => regla.pide === 'plata' && regla.id !== 'msj_pagar').map((regla) => regla.id))
+const POR_ADELANTADO = new Set(['msj_sena', 'msj_paga_antes'])
 
 function queConsejo(resultado) {
   const pedido = pedidoPrincipal(resultado)
   if (pedido !== 'plata') return pedido
   const ids = (resultado.senales ?? []).map((senal) => senal.id)
-  return ids.includes('msj_pagar') && !ids.some((id) => PLATA_PARA_ALGUIEN.has(id)) ? 'pago' : 'plata'
+  if (ids.includes('msj_cambio_de_billetes')) return 'visita'
+  const paraAlguien = ids.filter((id) => PLATA_PARA_ALGUIEN.has(id))
+  if (!paraAlguien.length) return ids.includes('msj_pagar') ? 'pago' : 'plata'
+  return paraAlguien.some((id) => POR_ADELANTADO.has(id)) && paraAlguien.every((id) => POR_ADELANTADO.has(id) || id === 'msj_transferir') ? 'compra' : 'plata'
 }
 
 export function consejoDe(resultado) {
@@ -89,15 +99,21 @@ const FRASES_ROJO = {
   clave: 'No des tu clave',
   tarjeta: 'No pases tu tarjeta',
   control: 'No instales nada',
+  cuenta: 'No prestes tu cuenta',
   plata: 'No mandes plata',
   pago: 'No pagues desde ahí',
+  compra: 'No pagues por adelantado',
+  visita: 'No entregues plata',
   datos: 'No mandes tus datos',
 }
 
 const FRASES_AMARILLO = {
   codigo: 'No pases códigos por mensaje',
+  cuenta: 'Pensalo antes de prestar tu cuenta',
   plata: 'Llamá antes de mandar plata',
   pago: 'Fijate antes de pagar',
+  compra: 'Miralo antes de pagar',
+  visita: 'No entregues plata',
 }
 
 const FRASES_GENERALES = {

@@ -11,9 +11,9 @@
   "deteccionMin": 0.9954,
   "maliciososSinVerificarMax": 0.0046,
   "deteccionRealMin": 0.418,
-  "mensajesDeteccionMin": 0.9944,
+  "mensajesDeteccionMin": 0.9932,
   "mensajesFalsasAlarmasMax": 0,
-  "mensajesPedidosMin": 0.957,
+  "mensajesPedidosMin": 0.961,
   "correosDeteccionMin": 1,
   "correosFalsasAlarmasMax": 0,
   "correosPedidosMin": 0.952

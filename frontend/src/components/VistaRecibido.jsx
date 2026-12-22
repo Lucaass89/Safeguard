@@ -89,6 +89,16 @@ function ajustarAlto(evento) {
   if (alto) marco.style.height = `${Math.min(alto + 2, ALTO_CORREO)}px`
 }
 
+function Direccion({ usuario, dominio, numero }) {
+  return (
+    <span className={numero ? 'vpr-direccion vpr-direccion-marcada' : 'vpr-direccion'}>
+      {usuario}
+      <b>{dominio}</b>
+      {numero ? <span className="vpr-numero">{numero}</span> : null}
+    </span>
+  )
+}
+
 function Correo({ resultado, numeros }) {
   const vista = armarVistaCorreo(resultado, numeros)
   const quien = remitenteParaVer(resultado, numeros)
@@ -104,14 +114,13 @@ function Correo({ resultado, numeros }) {
             <p className="vpr-asunto">{vista.asunto.length ? <Tramos tramos={vista.asunto} /> : 'Sin asunto'}</p>
             <p className="vpr-remitente">
               <strong>{quien.nombre}</strong>
-              {quien.dominio ? (
-                <span className={quien.numero ? 'vpr-direccion vpr-direccion-marcada' : 'vpr-direccion'}>
-                  {quien.usuario}
-                  <b>{quien.dominio}</b>
-                  {quien.numero ? <span className="vpr-numero">{quien.numero}</span> : null}
-                </span>
-              ) : null}
+              {quien.dominio ? <Direccion usuario={quien.usuario} dominio={quien.dominio} numero={quien.numero} /> : null}
             </p>
+            {quien.respuesta ? (
+              <p className="vpr-remitente">
+                Si contestás, le llega a <Direccion {...quien.respuesta} />
+              </p>
+            ) : null}
             {quien.verificado ? (
               <p className="vpr-verificado">
                 <CheckCircle weight="fill" aria-hidden="true" />

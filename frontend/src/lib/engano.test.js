@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import { analizarWhatsapp } from './analisisWhatsapp.js'
-import { leerEngano, marcaQueDiceSer, NOTA_CODIGO, pedidosDe, tipoDeEnlaces } from './engano.js'
+import { leerEngano, marcaQueDiceSer, NOMBRE_PEDIDO, NOTA_CODIGO, pedidosDe, tipoDeEnlaces } from './engano.js'
 import { REGLAS } from './reglasEngano.js'
 
 const ids = (texto, opciones) => leerEngano(texto, opciones).senales.filter((senal) => senal.puntos > 0).map((senal) => senal.id)
@@ -30,6 +31,7 @@ describe('qué te piden', () => {
     ['clave', 'Necesito tu usuario y clave del home banking para destrabar la cuenta'],
     ['tarjeta', 'Mandame una foto de tu tarjeta de los dos lados con el código de seguridad'],
     ['control', 'Instalá AnyDesk así te ayudo a cancelar la compra'],
+    ['cuenta', 'Busco una cuenta para cobrar unas ventas, te quedás con el 8 por ciento'],
     ['plata', '¿Me podés transferir 50 mil? Te los devuelvo mañana'],
     ['datos', 'Para el trámite pasame foto del DNI y tu fecha de nacimiento'],
   ]
@@ -57,6 +59,12 @@ describe('qué te piden', () => {
       ['Te pide un código', 'Te pide plata'],
     )
     assert.deepEqual(pedidosDe(null), [])
+  })
+
+  test('cada pedido tiene su ícono en el resultado', () => {
+    const fuente = readFileSync(new URL('../components/Resultado.jsx', import.meta.url), 'utf8')
+    const iconos = fuente.match(/const ICONO_PEDIDO = \{([^}]+)\}/)[1]
+    for (const id of Object.keys(NOMBRE_PEDIDO)) assert.match(iconos, new RegExp(`\\b${id}: [A-Z]\\w+,`), id)
   })
 })
 
@@ -87,6 +95,40 @@ describe('lo que no es un pedido', () => {
     assert.equal(resultado.codigoPropio, true)
     assert.deepEqual(resultado.pide, [])
     assert.ok(resultado.motivos.includes(NOTA_CODIGO))
+  })
+})
+
+describe('tu cuenta, tu CBU y tu alias', () => {
+  test('pedirte el CBU para depositarte no es una trampa', () => {
+    for (const texto of [
+      'Pasame tu CBU así te deposito los honorarios',
+      'Necesito tu alias para transferirte lo de ayer',
+      'Hola, soy de sueldos. Necesitamos tu CBU para acreditarte las vacaciones',
+    ]) {
+      assert.equal(nivel(texto), 'verde', ids(texto).join(', '))
+      assert.deepEqual(leerEngano(texto).pide.filter((id) => ['plata', 'cuenta'].includes(id)), [], texto)
+    }
+  })
+
+  test('prestar tu cuenta da rojo si te ofrecen plata y amarillo si no', () => {
+    const conPremio = 'Necesito tu cuenta para recibir una transferencia, te doy el 10%'
+    const sinPremio = '¿Me prestás tu Mercado Pago para que me depositen un trabajo?'
+    assert.equal(nivel(conPremio), 'rojo')
+    assert.equal(nivel(sinPremio), 'amarillo')
+    for (const texto of [conPremio, sinPremio]) assert.deepEqual(leerEngano(texto).pide, ['cuenta'], texto)
+  })
+
+  test('el alias donde te hacen mandar plata no es el tuyo', () => {
+    const texto = 'Ma, cambié de número. Transferime $85.000 al alias pago.urgente.mp'
+    assert.equal(nivel(texto), 'rojo')
+    for (const id of ['msj_pide_cuenta', 'msj_apuro']) assert.ok(!ids(texto).includes(id), id)
+  })
+
+  test('las palabras de un alias o de un usuario no cuentan', () => {
+    for (const texto of ['Mi alias es premio.urgente.gratis', 'El alias nuevo es clave.token.mp, agendalo', 'Escribile a soporte.urgente.banco por la reunión']) {
+      assert.deepEqual(ids(texto), [], texto)
+    }
+    assert.ok(ids('Es urgente.Transferime 20 mil').includes('msj_apuro'))
   })
 })
 
@@ -133,6 +175,15 @@ describe('casos que se escapaban', () => {
     ['msj_no_se_puede_ver', 'Si me señás hoy con el 40% te la reservo, no llego a mostrarla porque vivo lejos'],
     ['msj_colecta', 'Lo tienen que operar y no llegamos. Cualquier ayuda sirve, alias todos.por.benja'],
     ['msj_llamar_a_este_numero', 'Se autorizó un cargo por $8,450.00. Si no lo reconoces marca de inmediato al 55 4170 9921'],
+    ['msj_responde_y_llaman', 'Compra por $98.000 en una casa de electrodomésticos. Si no la hizo responda NO y lo llamamos'],
+    ['msj_falso_soporte', 'Su equipo está infectado. Comuníquese con el soporte de Windows al 0800-222-4455'],
+    ['msj_reenviar_paquetes', 'Buscamos gente que reciba encomiendas en su domicilio y las reenvíe. Pagamos por semana'],
+    ['msj_cambio_de_billetes', 'Señora, mañana pasamos por su casa a canjear los billetes viejos por los nuevos'],
+    ['msj_pasale_a_otro', 'Te transfiero todo junto y le girás la diferencia al transportista cuando retire'],
+    ['msj_paga_antes', 'Te lo despacho por correo apenas me acredite la transferencia'],
+    ['msj_te_busca_charla', 'Vi tu perfil y me encantó, agregame a este otro número así charlamos'],
+    ['msj_trabajo_que_cobra', 'Revisamos tu CV y quedaste seleccionado. Transferí $9.000 para el curso de ingreso'],
+    ['msj_conocido_pide_plata', 'Abuela soy Nico, ¿me transferís 30 mil? Mañana te los doy'],
   ]
   for (const [id, texto] of CON_SENAL) {
     test(`${id}: ${texto}`, () => {
@@ -152,6 +203,13 @@ describe('casos que se marcaban de más', () => {
     'No puedo mostrarla hoy, ¿te sirve mañana a la tarde?',
     'Mañana me entregan el pedido, después te cuento el código de descuento que usé',
     'Estamos juntando ropa y juguetes para el comedor, si pueden colaborar traigan el sábado',
+    'La notebook tiene un virus, mañana la llevo al técnico',
+    'Vi tus fotos de Bariloche, escribime cuando vuelvas',
+    'No le cuentes a nadie todavía, estamos esperando un bebé',
+    'Cuando te acrediten el reintegro me lo pasás, que lo pagué yo',
+    'Llego a Ezeiza el martes con dos valijas, ¿me venís a buscar?',
+    'El dólar llegó a 1.500, qué locura',
+    'El seguro tiene que cubrir los gastos del choque',
   ]
   for (const texto of COMUNES) test(texto, () => assert.equal(nivel(texto), 'verde', ids(texto).join(', ')))
 

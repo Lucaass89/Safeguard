@@ -8,6 +8,7 @@ const COMUNES = new Set([
   'msj_amenaza', 'msj_conocido', 'msj_dice_ser', 'msj_no_llames', 'msj_ir_a_otro_canal', 'msj_deuda_a_un_alias', 'msj_entidad_pide_datos',
   'msj_instalar', 'msj_paquete', 'msj_trabajo', 'msj_prestamo', 'msj_bono', 'msj_premio', 'msj_pide_ayuda', 'msj_emergencia', 'msj_cadena', 'msj_carga_clave',
   'msj_carga_tarjeta', 'msj_excusa_y_enlace', 'msj_datos_a_un_enlace', 'msj_jefe', 'msj_secreto', 'msj_dolares',
+  'msj_conocido_pide_plata', 'msj_plata_por_emergencia', 'msj_trabajo_que_cobra', 'msj_comprador_pide_datos', 'msj_paga_antes',
 ])
 
 export function leerTextoDeDocumento(texto, { direcciones = [], abierto = null } = {}) {

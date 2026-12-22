@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { numerosDe } from './marcasVista.js'
-import { hojasDeVista, juntarRenglones, zonasDePagina } from './vistaPdf.js'
+import { cartelAlLado, hojasDeVista, juntarRenglones, numerosAlMargen, zonasDePagina } from './vistaPdf.js'
 
 const DIEZ = 'a'.repeat(10)
 const pagina = {
@@ -72,6 +72,46 @@ describe('zonasDePagina', () => {
     const entera = zonasDePagina({ ...pagina, enlaces: [{ url: 'https://robo.example.net', x: 0, y: 0, w: 1, h: 0.9 }], codigos: [] }, resultado, numeros)
     assert.equal(entera[0].entera, true)
   })
+})
+
+describe('numerosAlMargen', () => {
+  const renglon = (y, x = 0.1, w = 0.5) => ({ x, y, w, h: 0.02 })
+  const zona = (numero, y, x = 0.4) => ({ numero, x, y, w: 0.1, h: 0.02 })
+  const margenes = (zonas, piezas) => numerosAlMargen(zonas, piezas, 0.7).map((una) => una.margen)
+  const turnos = (alturas) => numerosAlMargen(alturas.map((y, indice) => zona(indice + 1, y)), alturas.map((y) => renglon(y)), 0.7).map((una) => una.turno)
+
+  test('el número va donde empieza el renglón, no arriba de las palabras', () => {
+    assert.deepEqual(margenes([zona(1, 0.2)], [renglon(0.2)]), [0.1])
+    assert.deepEqual(margenes([zona(1, 0.2)], [renglon(0.2, 0.1, 0.15), renglon(0.2, 0.26, 0.3)]), [0.1])
+    assert.deepEqual(margenes([zona(1, 0.2)], []), [0.4])
+  })
+
+  test('en una hoja con dos columnas queda al lado de su columna', () => {
+    assert.deepEqual(margenes([zona(1, 0.2, 0.7)], [renglon(0.2, 0.1, 0.38), renglon(0.2, 0.55, 0.35)]), [0.55])
+  })
+
+  test('si dos quedan pegados, uno sube y el otro baja', () => {
+    assert.deepEqual(turnos([0.2, 0.215]), [-0.5, 0.5])
+    assert.deepEqual(turnos([0.2, 0.2, 0.6]), [-0.5, 0.5, 0])
+    assert.deepEqual(turnos([0.2, 0.215, 0.23]), [-1, 0, 1])
+    const [arriba, abajo] = numerosAlMargen([zona(1, 0.2), zona(2, 0.22)], [], 0.7)
+    assert.ok(Math.abs(arriba.lejos + 0.5) < 1e-9)
+    assert.ok(Math.abs(abajo.lejos - 0.5) < 1e-9)
+  })
+
+  test('lo que no lleva número o tapa la hoja entera queda igual', () => {
+    const quietas = [zona(null, 0.2), { ...zona(1, 0.2), entera: true }]
+    assert.deepEqual(numerosAlMargen(quietas, [renglon(0.2)], 0.7), quietas)
+  })
+})
+
+test('el cartel con el sitio va al lado del enlace si no tapa nada', () => {
+  const enlace = { host: 'robo.example.net', x: 0.1, y: 0.2, w: 0.3, h: 0.02 }
+  assert.equal(cartelAlLado(enlace, [{ x: 0.1, y: 0.2, w: 0.3, h: 0.02 }]), true)
+  assert.equal(cartelAlLado(enlace, [{ x: 0.1, y: 0.2, w: 0.7, h: 0.02 }]), false)
+  assert.equal(cartelAlLado({ ...enlace, x: 0.5 }, []), false)
+  assert.equal(cartelAlLado({ ...enlace, host: null }, []), false)
+  assert.equal(cartelAlLado({ ...enlace, entera: true }, []), false)
 })
 
 test('juntarRenglones no une columnas separadas', () => {

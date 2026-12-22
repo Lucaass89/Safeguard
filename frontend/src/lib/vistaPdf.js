@@ -4,6 +4,10 @@ import { vistaDelEnlace } from './vistaEnlaces.js'
 
 const CAJAS_POR_PAGINA = 24
 const HOJA_ENTERA = 0.55
+const MISMA_COLUMNA = 0.03
+const ALTO_NUMERO = 0.075
+const ANCHO_LETRA = 7.5
+const HOJA_CHICA = 340
 
 function recortar(pieza, desde, hasta) {
   const inicio = parteDelAncho(pieza.texto, desde - pieza.desde, pieza)
@@ -32,6 +36,39 @@ export function juntarRenglones(cajas) {
     renglon.h = abajo - renglon.y
   }
   return renglones
+}
+
+function inicioDelRenglon(piezas, zona) {
+  const vecinas = piezas.filter((pieza) => pieza.x < zona.x && mismoRenglon(pieza, zona)).sort((a, b) => b.x - a.x)
+  let inicio = zona.x
+  for (const pieza of vecinas) if (inicio - (pieza.x + pieza.w) < MISMA_COLUMNA) inicio = Math.min(inicio, pieza.x)
+  return inicio
+}
+
+export function numerosAlMargen(zonas, piezas = [], proporcion = 1) {
+  const conNumero = zonas
+    .filter((zona) => zona.numero && !zona.entera)
+    .map((zona) => ({ zona, margen: inicioDelRenglon(piezas, zona), medio: zona.y + zona.h / 2 }))
+    .sort((a, b) => a.medio - b.medio || a.zona.x - b.zona.x)
+  const grupos = []
+  for (const uno of conNumero) {
+    const grupo = grupos.find((otro) => uno.medio - otro.at(-1).medio < ALTO_NUMERO * proporcion && Math.abs(uno.margen - otro.at(-1).margen) < ALTO_NUMERO)
+    if (grupo) grupo.push(uno)
+    else grupos.push([uno])
+  }
+  const lugares = new Map()
+  for (const grupo of grupos) {
+    const centro = grupo.reduce((suma, uno) => suma + uno.medio, 0) / grupo.length
+    grupo.forEach(({ zona, margen, medio }, indice) => lugares.set(zona, { margen, turno: indice - (grupo.length - 1) / 2, lejos: (medio - centro) / zona.h }))
+  }
+  return zonas.map((zona) => (lugares.has(zona) ? { ...zona, ...lugares.get(zona) } : zona))
+}
+
+export function cartelAlLado(zona, piezas = []) {
+  if (!zona.host || zona.entera) return false
+  const derecha = zona.x + zona.w
+  if (1 - derecha < (zona.host.length * ANCHO_LETRA + 28) / HOJA_CHICA) return false
+  return !piezas.some((pieza) => pieza.x + pieza.w > derecha + 0.01 && mismoRenglon(pieza, zona))
 }
 
 function deTexto(pagina, resultado, numeros) {
@@ -69,7 +106,9 @@ export function zonasDePagina(pagina, resultado, numeros = new Map()) {
   const enlaces = deLugares(pagina.enlaces ?? [], 'enlace', resultado, numeros, vistos)
   const codigos = deLugares(pagina.codigos ?? [], 'qr', resultado, numeros, vistos)
   const zonas = [...enlaces, ...codigos, ...deTexto(pagina, resultado, numeros)].filter((zona) => zona.w > 0.002 && zona.h > 0.002)
-  return cadaNumeroUnaVez(zonas.slice(0, CAJAS_POR_PAGINA))
+  return numerosAlMargen(cadaNumeroUnaVez(zonas.slice(0, CAJAS_POR_PAGINA)), pagina.piezas, pagina.ancho / pagina.alto).map((zona) =>
+    cartelAlLado(zona, pagina.piezas) ? { ...zona, alLado: true } : zona,
+  )
 }
 
 export function hojasDeVista(resultado, numeros) {

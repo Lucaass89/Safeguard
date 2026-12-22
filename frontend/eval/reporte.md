@@ -72,25 +72,27 @@ Sitios populares: con los 50000 primeros de Tranco (`public/datos/populares.txt`
 ## Mensajes de WhatsApp, SMS y correo
 
 Textos de `eval/datos/mensajes.json` leídos por el motor de engaños (`src/lib/engano.js`). Se escribieron para este set a partir de estafas
-conocidas, tomados de notas de prensa o de las plantillas de PhishGuard (`fuente` lo dice en cada uno). Las reglas se ajustaron con estos
-mismos textos, así que esta tabla sirve para no volver atrás, no para saber cuánto acierta con un mensaje nuevo.
+conocidas, tomados de notas de prensa o de las plantillas de PhishGuard (`fuente` lo dice en cada uno; `parecido` son mensajes comunes
+escritos a propósito para hacer fallar las reglas). Las reglas se ajustaron con estos mismos textos, así que esta tabla sirve para no
+volver atrás, no para saber cuánto acierta con un mensaje nuevo: eso está en `eval/datos/primeras_pasadas.json`.
 
 | Medida | Valor | Umbral |
 | --- | --- | --- |
-| Estafas en Precaución o Peligroso | 99.45 % de 181 | ≥ 99.44 % |
-| Mensajes comunes en Precaución o Peligroso | 0.00 % de 180 | ≤ 0.00 % |
-| Dice bien qué te piden (código, clave, tarjeta, plata, datos o control) | 95.71 % | ≥ 95.70 % |
+| Estafas en Precaución o Peligroso | 99.32 % de 295 | ≥ 99.32 % |
+| Mensajes comunes en Precaución o Peligroso | 0.00 % de 637 | ≤ 0.00 % |
+| Dice bien qué te piden (código, clave, tarjeta, cuenta, plata, datos o control) | 96.15 % | ≥ 96.10 % |
 | Mensajes dudosos en Peligroso | 0 | = 0 |
 
 | Esperado | verde | gris | amarillo | rojo |
 | --- | --- | --- | --- | --- |
-| estafa | 1 | 0 | 67 | 113 |
-| legitimo | 180 | 0 | 0 | 0 |
-| dudoso | 8 | 0 | 12 | 0 |
+| estafa | 2 | 0 | 112 | 181 |
+| legitimo | 634 | 3 | 0 | 0 |
+| dudoso | 13 | 0 | 25 | 0 |
 
 | Salió mal | Esperado | Nivel | Señales |
 | --- | --- | --- | --- |
 | Familias, salió la circular de la salida educativa. Confirmen la autorización acá: circular-colegio.info/a | estafa | verde | - |
+| Registro Automotor: tiene un trámite de transferencia observado. Un gestor lo resuelve por 35 mil, coordine por este medio | estafa | verde | msj_transferir |
 
 Primera vez que el motor leyó cada grupo de mensajes, antes de ajustar nada con ellos (`eval/datos/primeras_pasadas.json`). Es la medida que más se
 parece a lo que pasa con un texto nuevo, aunque los textos los escribió quien hizo las reglas y son pocos.
@@ -100,7 +102,10 @@ parece a lo que pasa con un texto nuevo, aunque los textos los escribió quien h
 | 1 (2026-12-21) | 39 de 54 (72.22 %) | 14 de 54 (25.93 %) | 1 de 46 (2.17 %) | 9 de 46 (19.57 %) |
 | 2 (2026-12-21) | 19 de 35 (54.29 %) | 13 de 35 (37.14 %) | 3 de 55 (5.45 %) | 7 de 55 (12.73 %) |
 | 3 (2026-12-22) | 25 de 32 (78.13 %) | 12 de 32 (37.50 %) | 2 de 33 (6.06 %) | 8 de 33 (24.24 %) |
-| Total | 83 de 121 (68.60 %) | 39 de 121 (32.23 %) | 6 de 134 (4.48 %) | 24 de 134 (17.91 %) |
+| 4 (2026-12-22) | 30 de 44 (68.18 %) | 13 de 44 (29.55 %) | 5 de 75 (6.67 %) | 16 de 75 (21.33 %) |
+| 5 (2026-12-22) | 20 de 30 (66.67 %) | 9 de 30 (30.00 %) | 0 de 60 (0.00 %) | 6 de 60 (10.00 %) |
+| 6 (2026-12-22) | 25 de 40 (62.50 %) | 11 de 40 (27.50 %) | 0 de 60 (0.00 %) | 4 de 60 (6.67 %) |
+| Total | 158 de 235 (67.23 %) | 72 de 235 (30.64 %) | 11 de 329 (3.34 %) | 50 de 329 (15.20 %) |
 
 ## Correos completos
 

@@ -27,7 +27,17 @@ function esExcepcion(regla, plano, inicio, fin) {
   return regla.salvo.test(plano.slice(desde, hasta))
 }
 
-function buscar(regla, plano) {
+const NOMBRE_DE_CUENTA = /(?<![a-z0-9])alias(?![a-z0-9])[^a-z0-9\n]{0,3}(?:(?:es|nuevo|mio)[ :]{1,2})?([a-z0-9]+(?:[.-][a-z0-9]+)+)|(?<![a-z0-9.-])([a-z0-9-]+(?:\.[a-z0-9-]+){2,})(?![a-z0-9])/g
+
+function nombresDeCuenta(plano) {
+  return [...plano.matchAll(NOMBRE_DE_CUENTA)].map((uno) => {
+    const nombre = uno[1] ?? uno[2]
+    const inicio = uno.index + uno[0].lastIndexOf(nombre)
+    return { inicio, fin: inicio + nombre.length }
+  })
+}
+
+function buscar(regla, plano, nombres) {
   if ((regla.con && !regla.con.test(plano)) || regla.sin?.test(plano)) return []
   const hallados = []
   for (const expresion of regla.patrones) {
@@ -35,6 +45,7 @@ function buscar(regla, plano) {
       const inicio = uno.index
       const fin = inicio + uno[0].length
       if (fin - inicio > LARGO_CORTE) continue
+      if (nombres.some((nombre) => inicio >= nombre.inicio && fin <= nombre.fin)) continue
       if (regla.pide && negado(plano, inicio)) continue
       if (esExcepcion(regla, plano, inicio, fin)) continue
       if (hallados.some((otro) => inicio < otro.fin && fin > otro.inicio)) continue
@@ -56,8 +67,11 @@ const PALABRA_SENSIBLE = /^(?:codigos?|claves?|contrasenas?|cuentas?|tarjetas?|b
 
 const CEBOS = ['premio', 'bono', 'trabajo', 'inversion', 'prestamo']
 const EXCUSAS = ['msj_paquete', 'msj_valijas', 'msj_venta_falsa', 'msj_herencia', 'msj_ganancia_ajena', 'msj_amenaza', 'msj_voto', 'msj_premio', 'msj_bono', 'msj_trabajo', 'msj_trabajo_facil', 'msj_inversion', 'msj_inversion_segura', 'msj_prestamo']
-const PIDEN_PLATA = ['msj_pide_plata', 'msj_sena', 'msj_transferir', 'msj_pagar']
+const PIDEN_PLATA = ['msj_pide_plata', 'msj_sena', 'msj_transferir', 'msj_pagar', 'msj_paga_antes']
 const PIDEN_DATOS = ['msj_pide_identidad', 'msj_datos_por_enlace', 'msj_carga_clave', 'msj_carga_tarjeta', 'msj_pide_codigo_suelto', 'msj_pide_clave_suelta', 'msj_pide_clave', 'msj_pide_tarjeta']
+
+const TE_CONTRATAN = /(?<![a-z])(?:(?:vimos|recibimos|evaluamos|revisamos|nos (?:gusto|intereso)) (?:tu|su) (?:cv|curriculum|perfil)|(?:quedaste|fuiste|has sido|quedo) (?:pre)?seleccionad[oa]|queremos que (?:arranques|empieces|comiences)|(?:tu|su) (?:alta laboral|legajo|primer sueldo))(?![a-z])/
+const DESDE_OTRO_TELEFONO = ['msj_numero_nuevo', 'msj_escribir_a_otro', 'msj_sin_celular', 'msj_adivina']
 
 const COMBINACIONES = [
   {
@@ -65,8 +79,15 @@ const COMBINACIONES = [
     peso: 40,
     fuerte: true,
     texto: 'Dice ser alguien conocido desde otro número y te pide plata. Es el cuento del familiar: llamalo al número de siempre antes de transferir.',
-    si: (m) => m.plata && m.historia('familiar'),
-    reune: ['msj_numero_nuevo', 'msj_escribir_a_otro', 'msj_sin_celular', 'msj_adivina', 'msj_conocido', ...PIDEN_PLATA],
+    si: (m) => m.plata && m.tiene(...DESDE_OTRO_TELEFONO),
+    reune: [...DESDE_OTRO_TELEFONO, 'msj_conocido', ...PIDEN_PLATA],
+  },
+  {
+    id: 'msj_conocido_pide_plata',
+    peso: 14,
+    texto: 'Se presenta como alguien que conocés y te pide plata. Llamalo al número de siempre antes de mandar nada.',
+    si: (m) => m.plata && m.tiene('msj_conocido') && !m.tiene(...DESDE_OTRO_TELEFONO),
+    reune: ['msj_conocido', ...PIDEN_PLATA],
   },
   {
     id: 'msj_favor_sospechoso',
@@ -101,6 +122,7 @@ const COMBINACIONES = [
   },
   {
     id: 'msj_plata_por_emergencia',
+    pide: 'plata',
     peso: 18,
     texto: 'Te pide plata por una emergencia. Aunque el mensaje te preocupe, primero llamá a esa persona o a alguien que esté con ella.',
     si: (m) => m.plata && m.historia('emergencia') && !m.historia('familiar'),
@@ -140,6 +162,13 @@ const COMBINACIONES = [
     reune: ['msj_premio', 'msj_bono', 'msj_prestamo', 'msj_trabajo', 'msj_inversion', ...PIDEN_PLATA],
   },
   {
+    id: 'msj_trabajo_que_cobra',
+    peso: 24,
+    texto: 'Te habla de un trabajo y te pide plata para empezar. Un trabajo de verdad no te cobra el uniforme, el curso ni los papeles.',
+    si: (m) => m.plata && !m.historia('trabajo') && TE_CONTRATAN.test(m.plano),
+    reune: PIDEN_PLATA,
+  },
+  {
     id: 'msj_falsa_entidad',
     peso: 34,
     fuerte: true,
@@ -160,6 +189,13 @@ const COMBINACIONES = [
     peso: 12,
     texto: 'Nombra a una entidad conocida y te pide datos. Si hace falta de verdad, vas a poder hacerlo entrando vos a la app o al sitio oficial.',
     si: (m) => m.datos && m.enlace === 'ninguno' && !m.porLaApp && !m.historia('entidad') && NOMBRA_ENTIDAD.test(m.plano),
+    reune: [],
+  },
+  {
+    id: 'msj_comprador_pide_datos',
+    peso: 14,
+    texto: 'Te escribe por algo que publicaste y te pide datos o documentos. Para comprar o alquilar no hacen falta antes de verse.',
+    si: (m) => m.datos && /(?<![a-z])(?:que (?:publicaste|publico|tenes publicad[oa]|vendes|alquilas|tenes en venta)|(?:tu|su) (?:publicacion|aviso)|marketplace)(?![a-z])/.test(m.plano),
     reune: [],
   },
   {
@@ -193,7 +229,7 @@ const COMBINACIONES = [
   },
 ]
 
-const ACOMPANAN = new Set(['msj_pide_ayuda', 'msj_conocido', 'msj_sin_celular', 'msj_formulario', 'msj_apuro', 'msj_no_llames', 'msj_jefe', 'msj_ir_a_otro_canal', 'msj_emergencia', 'msj_pide_cuenta', 'msj_pagar'])
+const ACOMPANAN = new Set(['msj_pide_ayuda', 'msj_conocido', 'msj_sin_celular', 'msj_formulario', 'msj_apuro', 'msj_no_llames', 'msj_jefe', 'msj_ir_a_otro_canal', 'msj_emergencia', 'msj_pide_cuenta', 'msj_pagar', 'msj_secreto'])
 const SE_CALMAN_CON_ENLACE_OFICIAL = new Set([
   'msj_apuro', 'msj_amenaza', 'msj_datos_por_enlace', 'msj_carga_clave', 'msj_carga_tarjeta', 'msj_pagar', 'msj_paquete', 'msj_bono', 'msj_premio',
   'msj_prestamo', 'msj_dice_ser', 'msj_ir_a_otro_canal', 'msj_transferir', 'msj_instalar',
@@ -207,6 +243,7 @@ export const NOMBRE_PEDIDO = {
   clave: 'Te pide una clave',
   tarjeta: 'Te pide datos de tu tarjeta',
   control: 'Quiere manejar tu aparato',
+  cuenta: 'Te pide prestada tu cuenta',
   plata: 'Te pide plata',
   datos: 'Te pide tus datos',
 }
@@ -258,25 +295,29 @@ const porImportancia = (a, b) => (FUERZA[a.fuerza] ?? 3) - (FUERZA[b.fuerza] ?? 
 const SI_NO_FUISTE = /(?<![a-z])si (?:(?:vos|usted|tu) )?no (?:(?:fuiste|fue|eras|era) (?:vos|usted|tu)|(?:lo |la )?(?:pediste|pidio|solicitaste|solicito|hiciste|hizo|reconoces|reconoce|realizaste|realizo|esperabas|esperaba)|sos vos|es usted)[^.!?\n]{0,70}?(?:(?:ignor|desestim|descart|omit)\w+|no (?:hagas|haga|tenes que hacer|tiene que hacer|hace falta|es necesario|necesitas)(?![a-z]))/g
 const VENCE_EL_ENLACE = /proxim|dentro de|vence|expira|caduca|valid/
 
+const NOMBRA_CLAVE = /clave|contrasen|password|passwd|credencial|token|(?<![a-z])pin(?![a-z])/
+
+function quitarHallados(activas, id, sobra) {
+  const activa = activas.get(id)
+  if (!activa) return
+  const hallados = activa.hallados.filter((hallado) => !sobra(hallado))
+  if (hallados.length) activas.set(id, { ...activa, hallados })
+  else activas.delete(id)
+}
+
 function sacarLoTranquilo(activas, plano) {
   const tramos = [...plano.matchAll(SI_NO_FUISTE)].map((uno) => ({ inicio: uno.index, fin: uno.index + uno[0].length }))
   if (!tramos.length) return
-  const quitar = (id, sobra) => {
-    const activa = activas.get(id)
-    if (!activa) return
-    const hallados = activa.hallados.filter((hallado) => !sobra(hallado))
-    if (hallados.length) activas.set(id, { ...activa, hallados })
-    else activas.delete(id)
-  }
-  quitar('msj_amenaza', ({ inicio, fin }) => tramos.some((tramo) => inicio < tramo.fin && fin > tramo.inicio))
-  if (!activas.has('msj_amenaza')) quitar('msj_apuro', ({ inicio, fin }) => VENCE_EL_ENLACE.test(plano.slice(Math.max(0, inicio - 25), fin)))
+  quitarHallados(activas, 'msj_amenaza', ({ inicio, fin }) => tramos.some((tramo) => inicio < tramo.fin && fin > tramo.inicio))
+  if (!activas.has('msj_amenaza')) quitarHallados(activas, 'msj_apuro', ({ inicio, fin }) => VENCE_EL_ENLACE.test(plano.slice(Math.max(0, inicio - 25), fin)))
 }
 
 function reglasActivas(plano) {
   const activas = new Map()
+  const nombres = nombresDeCuenta(plano)
   for (const regla of REGLAS) {
     if (regla.si && !regla.si(activas)) continue
-    const hallados = buscar(regla, plano)
+    const hallados = buscar(regla, plano, nombres)
     if (hallados.length) activas.set(regla.id, { regla, hallados })
   }
   sacarLoTranquilo(activas, plano)
@@ -284,6 +325,7 @@ function reglasActivas(plano) {
 }
 
 const NOMBRA_ENTIDAD = new RegExp(`(?<![a-z0-9])(?:${ENTIDAD})(?![a-z0-9])`)
+const HAY_QUE_PAGAR = /(?<![a-z])(?:hay que|tenemos que|necesitamos|falta|faltan) (?:compr|pag|abon|consegu|junt)\w*[^.!?\n]{0,60}?(?:\$ ?\d|\d[\d.,]* ?(?:mil|pesos|dolares|usd|lucas|millones))/
 const POR_LA_APP = /(?:desde|en|por|abriendo|abri|entrando a) (?:la|tu|nuestra|su) (?:app|aplicacion|sucursal)|app oficial|sucursal mas cercana/
 const TRAE_ALIAS = /(?<![a-z])(?:cbu|cvu|alias)(?![a-z])[^a-z0-9]{0,4}(?:es |: ?)?[a-z0-9][a-z0-9.,-]{5,}/
 
@@ -296,7 +338,7 @@ function situacion(activas, plano, enlace, marca) {
     marca,
     tiene,
     historia,
-    plata: tiene(...PIDEN_PLATA),
+    plata: tiene(...PIDEN_PLATA) || (historia('emergencia') && HAY_QUE_PAGAR.test(plano)),
     datos: tiene(...PIDEN_DATOS),
     cebo: CEBOS.some(historia),
     cuenta: TRAE_ALIAS.test(plano),
@@ -304,7 +346,7 @@ function situacion(activas, plano, enlace, marca) {
   }
 }
 
-export function leerEngano(texto, { enlace = 'ninguno', esDeMarca = () => false } = {}) {
+export function leerEngano(texto, { enlace = 'ninguno', esDeMarca = () => false, conSuCuenta = false } = {}) {
   const fuente = String(texto ?? '').slice(0, LARGO_MAXIMO)
   const aplanado = aplanar(fuente)
   const { plano } = aplanado
@@ -312,6 +354,7 @@ export function leerEngano(texto, { enlace = 'ninguno', esDeMarca = () => false 
   if (enlace === 'oficial') {
     for (const id of [...activas.keys()]) if (SE_CALMAN_CON_ENLACE_OFICIAL.has(id)) activas.delete(id)
   }
+  if (conSuCuenta) quitarHallados(activas, 'msj_carga_clave', ({ inicio, fin }) => !NOMBRA_CLAVE.test(plano.slice(inicio, fin)))
   const deAfuera = telefonosDeAfuera(fuente)
   if ([...activas.keys()].every((id) => ACOMPANAN.has(id)) && deAfuera.length === 0 && enlace !== 'ajeno') {
     for (const id of [...activas.keys()]) if (!NOTAS.has(id)) activas.delete(id)

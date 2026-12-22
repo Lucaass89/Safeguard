@@ -10,7 +10,7 @@ describe('textos de la evaluación', () => {
     assert.ok(casos.length > 250)
     for (const caso of casos) {
       assert.ok(ESPERADOS.includes(caso.esperado), caso.texto)
-      assert.ok(['propio', 'prensa', 'equipo'].includes(caso.fuente), caso.texto)
+      assert.ok(['propio', 'prensa', 'equipo', 'parecido'].includes(caso.fuente), caso.texto)
       assert.ok(caso.texto.trim() && caso.canal, caso.texto)
       if (caso.pide) assert.ok(caso.pide in NOMBRE_PEDIDO, caso.texto)
     }
