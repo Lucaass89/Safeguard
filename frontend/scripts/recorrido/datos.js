@@ -1,4 +1,5 @@
 import { analizar, motivosLimpios } from '../../src/lib/analisis.js'
+import { leerPagina } from '../../../supabase/functions/safelink-enriquecer/pagina.js'
 
 export const CORREO = 'cuenta.demo@example.com'
 export const CLAVE = 'una-clave-inventada'
@@ -13,6 +14,11 @@ export const USUARIO = {
   user_metadata: { full_name: 'Ana Prueba' },
   created_at: '2026-09-01T12:00:00Z',
 }
+
+export const SITIOS = [
+  { direccion: 'https://mercadopago-cobro.com/pagar', archivo: 'estacionamiento.html', dias: 3 },
+  { direccion: 'https://bna-acceso.com/clave', archivo: 'ingreso.html', dias: 6 },
+]
 
 const ANTERIORES = [
   { url: 'https://www.bna.com.ar/Personas', entrada: 'web', horas: 2 },
@@ -42,13 +48,24 @@ export function historialInicial(ahora) {
   })
 }
 
-export function enriquecimiento(url) {
+export function enriquecimiento(url, sitios, ahora) {
   const destino = new URL(url.includes('://') ? url : `https://${url}`).toString()
+  const dominio = new URL(destino).hostname.replace(/^www\./, '')
+  const sitio = sitios.find((uno) => uno.direccion === destino)
+  if (!sitio) {
+    return { error: 'El dominio no existe o no tiene servidor', fallo: 'no_resuelve', cadena: [destino], destino, dominio }
+  }
   return {
-    error: 'El dominio no existe o no tiene servidor',
-    fallo: 'no_resuelve',
-    cadena: [destino],
     destino,
-    dominio: new URL(destino).hostname.replace(/^www\./, ''),
+    cadena: [destino],
+    acortado: false,
+    dominio,
+    registrado_en: new Date(ahora - sitio.dias * 86_400_000).toISOString(),
+    edad_dias: sitio.dias,
+    cert_dias: sitio.dias,
+    frase_edad: `Este sitio se registró hace ${sitio.dias} días.`,
+    frase_certificado: `El primer certificado se emitió hace ${sitio.dias} días.`,
+    ...leerPagina(sitio.html, destino),
+    puesto_popular: null,
   }
 }

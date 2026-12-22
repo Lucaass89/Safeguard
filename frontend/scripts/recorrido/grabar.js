@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
-import { CLAVE, CORREO, USUARIO, ZONA, enriquecimiento, historialInicial, horaDeGrabacion } from './datos.js'
+import { leerLoQueSeVe } from '../../../api/_lib/leerPagina.js'
+import { CLAVE, CORREO, SITIOS, USUARIO, ZONA, enriquecimiento, historialInicial, horaDeGrabacion } from './datos.js'
 
 const require = createRequire(import.meta.url)
 const { chromium, devices } = require('playwright')
@@ -25,6 +26,7 @@ const ORDEN = ['qr', 'enlace', 'mensaje', 'pdf', 'faro', 'ingreso', 'perfil']
 const ANCHO = 412
 const ALTO = 839
 const INICIO = horaDeGrabacion()
+const ESPERA_FOTO = 1500
 const CABECERAS = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': '*',
@@ -46,6 +48,7 @@ let supabase = ''
 let comienzo = Date.now()
 let historial = []
 let nuevos = 0
+let sitios = []
 
 function leerSupabase() {
   const archivo = join(FRONTEND, '.env.local')
@@ -137,7 +140,7 @@ async function atender(ruta) {
     const funcion = camino.split('/').pop()
     if (funcion === 'safelink-enriquecer') {
       const url = pedido.postDataJSON()?.url
-      return url ? responder(ruta, enriquecimiento(url)) : responder(ruta, { error: 'Falta la dirección' }, 400)
+      return url ? responder(ruta, enriquecimiento(url, sitios, reloj())) : responder(ruta, { error: 'Falta la dirección' }, 400)
     }
     if (funcion !== 'familia-avisar') console.log(`La app llamó a ${funcion}; la grabación contesta { ok: true }.`)
     return responder(ruta, { ok: true })
@@ -149,6 +152,25 @@ async function atender(ruta) {
     return conFilas(ruta, tabla === 'safelink_analisis' ? filtrar(historial, direccion.searchParams) : [])
   }
   return ruta.fulfill({ status: 204, headers: CABECERAS })
+}
+
+async function fotografiar(navegador, sitio) {
+  const html = readFileSync(join(AQUI, 'sitios', sitio.archivo), 'utf8')
+  const ctx = await navegador.newContext({ viewport: { width: 412, height: 820 }, deviceScaleFactor: 1.6, isMobile: true, hasTouch: true })
+  const pagina = await ctx.newPage()
+  await pagina.route('**/*', (ruta) => ruta.fulfill({ contentType: 'text/html; charset=utf-8', body: html }))
+  await pagina.goto(sitio.direccion)
+  const imagen = await pagina.screenshot({ type: 'jpeg', quality: 80 })
+  const visto = await pagina.evaluate(leerLoQueSeVe)
+  await ctx.close()
+  const foto = { imagen: `data:image/jpeg;base64,${imagen.toString('base64')}`, ancho: 412, alto: 820, url: sitio.direccion, estado: 200, descarga: null, ...visto }
+  return { ...sitio, html, foto }
+}
+
+async function darFoto(ruta) {
+  const sitio = sitios.find((uno) => uno.direccion === ruta.request().postDataJSON()?.url)
+  await new Promise((listo) => setTimeout(listo, ESPERA_FOTO))
+  return sitio ? responder(ruta, sitio.foto) : responder(ruta, { fallo: 'no_resuelve' }, 502)
 }
 
 function ffmpeg(...args) {
@@ -198,6 +220,7 @@ async function contexto(navegador, tema, sesion, idUsuario) {
   })
   await ctx.clock.install({ time: reloj() })
   await ctx.route(`${supabase}/**`, atender)
+  await ctx.route('**/api/vista-previa', darFoto)
   await ctx.addInitScript(([t, id]) => {
     localStorage.setItem('sg-tema', t)
     if (id) sessionStorage.setItem('sg-recibido', id)
@@ -259,6 +282,12 @@ function bajar(pagina, cuanto) {
   return pagina.evaluate((y) => window.scrollBy({ top: y, behavior: 'smooth' }), cuanto)
 }
 
+async function mostrar(pagina, titulo) {
+  const parte = pagina.getByRole('heading', { name: titulo })
+  await parte.waitFor({ timeout: 10000 })
+  await parte.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 88, behavior: 'smooth' }))
+}
+
 function mostrarUltimaPregunta(pagina) {
   return pagina
     .locator('.faro .faro-quien')
@@ -280,8 +309,9 @@ function capitulos(sesion, idUsuario) {
         await p.getByRole('button', { name: 'Usar la cámara' }).click()
         await p.getByText('Peligroso').first().waitFor({ timeout: 25000 })
         await p.waitForTimeout(1800)
-        await bajar(p, 320)
-        await p.waitForTimeout(2200)
+        await mostrar(p, 'Así se ve el sitio')
+        await p.locator('.vpr-foto').waitFor()
+        await p.waitForTimeout(2800)
       },
     },
     enlace: {
@@ -290,6 +320,9 @@ function capitulos(sesion, idUsuario) {
       pasos: async (p) => {
         await p.waitForTimeout(700)
         await revisarEnlace(p, 'https://bna-acceso.com/clave', true)
+        await p.waitForTimeout(1900)
+        await mostrar(p, 'Así se ve el sitio')
+        await p.locator('.vpr-foto').waitFor()
         await p.waitForTimeout(2600)
       },
     },
@@ -304,6 +337,8 @@ function capitulos(sesion, idUsuario) {
         await p.waitForTimeout(500)
         await p.getByRole('button', { name: 'Revisar', exact: true }).click()
         await p.getByText('Peligroso').first().waitFor({ timeout: 25000 })
+        await p.waitForTimeout(1900)
+        await mostrar(p, 'Lo que te mandaron')
         await p.waitForTimeout(2600)
       },
     },
@@ -314,13 +349,13 @@ function capitulos(sesion, idUsuario) {
         await p.waitForTimeout(800)
         const [selector] = await Promise.all([
           p.waitForEvent('filechooser'),
-          p.getByRole('button', { name: 'Subir un PDF' }).click(),
+          p.getByRole('button', { name: 'Subir un archivo' }).click(),
         ])
         await selector.setFiles(PDF)
         await p.getByText('Peligroso').first().waitFor({ timeout: 25000 })
         await p.waitForTimeout(1800)
-        await bajar(p, 300)
-        await p.waitForTimeout(2000)
+        await mostrar(p, 'Así es el PDF por dentro')
+        await p.waitForTimeout(2600)
       },
     },
     faro: {
@@ -421,6 +456,7 @@ async function principal() {
   const navegador = await chromium.launch({
     args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${CAMARA}`],
   })
+  sitios = await Promise.all(SITIOS.map((sitio) => fotografiar(navegador, sitio)))
   for (const tema of TEMAS) {
     empezarTema()
     const { sesion, idUsuario } = await sesionDe(navegador, tema)
