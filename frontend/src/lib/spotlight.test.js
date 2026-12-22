@@ -69,7 +69,7 @@ describe('foco que sigue al cursor', () => {
     }
   })
 
-  test('las capas no tapan clics y el contenido queda arriba del halo', () => {
+  test('el halo pasa por encima del contenido sin tapar clics ni lavar el texto, y el borde queda arriba de todo', () => {
     const capas = reglas(CSS).filter((regla) => valor(regla, 'content') === "''")
     assert.ok(capas.length > 0)
     for (const regla of capas) assert.equal(valor(regla, 'pointer-events'), 'none', regla.selectores.join(', '))
@@ -81,19 +81,23 @@ describe('foco que sigue al cursor', () => {
     const halo = reglas(CSS).find((regla) => regla.selectores.includes('.spot::after') && valor(regla, 'z-index'))
     const contenido = reglas(CSS).find((regla) => regla.selectores.includes('.spot > *'))
     assert.equal(valor(contenido, 'z-index'), '2')
-    assert.ok(Number(valor(halo, 'z-index')) < 2)
+    assert.equal(valor(halo, 'z-index'), '3')
+    assert.equal(valor(borde, 'z-index'), '4')
+    assert.equal(valor(halo, 'mix-blend-mode'), 'var(--spot-mezcla, normal)')
   })
 
-  test('los colores son los pedidos y en el tema claro se invierten con la sección', () => {
+  test('los colores y la mezcla son los pedidos y en el tema claro se invierten con la sección', () => {
     const tonos = (selector) =>
       reglas(CSS).find((regla) => regla.selectores.includes(selector) && valor(regla, '--spot-borde'))
     const oscura = tonos('.spot-dark')
     const clara = tonos('.spot-light')
     assert.equal(valor(oscura, '--spot-borde'), 'rgb(34 211 238 / 75%)')
-    assert.equal(valor(oscura, '--spot-halo'), 'rgb(34 211 238 / 22%)')
+    assert.equal(valor(oscura, '--spot-halo'), 'rgb(34 211 238 / 20%)')
+    assert.equal(valor(oscura, '--spot-mezcla'), 'screen')
     assert.equal(valor(oscura, '--spot-alcance-halo'), '420px')
     assert.equal(valor(clara, '--spot-borde'), 'rgb(56 189 248 / 75%)')
-    assert.equal(valor(clara, '--spot-halo'), 'rgb(14 165 233 / 14%)')
+    assert.equal(valor(clara, '--spot-halo'), 'rgb(56 189 248 / 16%)')
+    assert.equal(valor(clara, '--spot-mezcla'), 'multiply')
     assert.equal(valor(clara, '--spot-alcance-halo'), '400px')
     assert.equal(valor(clara, '--spot-alza'), '-2px')
     assert.equal(valor(clara, '--spot-sombra'), '0 10px 28px -10px rgb(14 165 233 / 16%)')

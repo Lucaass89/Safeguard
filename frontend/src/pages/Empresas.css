@@ -238,15 +238,10 @@ html[data-tema='claro'] .em-hero-brillo {
   .em-paso-pantalla.spot {
     --spot-anillo: -1px;
     border-radius: var(--sg-radio-lg);
-    background: var(--sg-brillo-sup), var(--sg-elevado);
   }
 
   .em-paso-pantalla.spot::before {
     border-radius: calc(var(--sg-radio-lg) + 1px);
-  }
-
-  .em-paso-pantalla.spot > .de-mini {
-    background: none;
   }
 }
 

@@ -1,7 +1,8 @@
 .spot-dark,
 html[data-tema='claro'] .spot-light {
   --spot-borde: rgb(34 211 238 / 75%);
-  --spot-halo: rgb(34 211 238 / 22%);
+  --spot-halo: rgb(34 211 238 / 20%);
+  --spot-mezcla: screen;
   --spot-alcance-halo: 420px;
   --spot-alza: 0;
   --spot-sombra: 0 0 #0000;
@@ -10,7 +11,8 @@ html[data-tema='claro'] .spot-light {
 .spot-light,
 html[data-tema='claro'] .spot-dark {
   --spot-borde: rgb(56 189 248 / 75%);
-  --spot-halo: rgb(14 165 233 / 14%);
+  --spot-halo: rgb(56 189 248 / 16%);
+  --spot-mezcla: multiply;
   --spot-alcance-halo: 400px;
   --spot-alza: -2px;
   --spot-sombra: 0 10px 28px -10px rgb(14 165 233 / 16%);
@@ -37,7 +39,7 @@ html[data-tema='claro'] .spot-dark {
   }
 
   .spot::before {
-    z-index: 3;
+    z-index: 4;
     inset: var(--spot-anillo, 0);
     padding: 1px;
     background: radial-gradient(
@@ -52,13 +54,14 @@ html[data-tema='claro'] .spot-dark {
   }
 
   .spot::after {
-    z-index: 1;
+    z-index: 3;
     inset: 0;
     background: radial-gradient(
       circle var(--spot-alcance-halo, 400px) at var(--mouse-x, 50%) var(--mouse-y, 50%),
       var(--spot-halo),
       transparent
     );
+    mix-blend-mode: var(--spot-mezcla, normal);
   }
 
   .spot[data-foco]::before,
