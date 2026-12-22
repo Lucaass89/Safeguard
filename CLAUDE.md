@@ -168,6 +168,17 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
 
 - `frontend/` — la aplicación: React 19, Vite 8, react-router 8, supabase-js. JavaScript/JSX, un CSS por página.
   - `src/pages/` pantallas, `src/components/` piezas comunes, `src/lib/` lógica y pruebas, `src/data/` marcas y plataformas.
+  - Carga (desde el 22/12/2026): cada página se baja recién al abrirla (`alAbrir` en `src/App.jsx`, con `lazy`). En la carga inicial van
+    `main.jsx`, los marcos de la web (`PanelShell`, `Layout`, `PhishGuardAcceso`, `RutaPrivada`), `MetaPagina`, `Revelar` e `InstalarApp`;
+    el marco de la app (`AppShell`) se baja aparte y, en la app, junto con la primera página (`PAGINAS_DE_LA_APP` y `paginaPara` en
+    `lib/precarga.js`). Mientras baja, la app muestra la misma pantalla de arranque (`components/CargandoPagina.jsx`, que sigue el latido del
+    logo sin saltar) y la web no muestra nada. Si después de una publicación nueva falta el archivo de una página, `conRecarga`
+    (`lib/cargaDiferida.js`) recarga una vez y, si vuelve a fallar dentro de 15 segundos, se ve `components/ErrorDeCarga.jsx` con Faro sin
+    luz y "Probar de nuevo". El CSS no se separa: `src/estilos.js` importa todas las hojas antes de `App`, en el orden de siempre, para que
+    `TemaOscuro.css`, `Noche.css`, `Diseno.css`, `Marca.css` y `Movimiento.css` sigan pisando a las de cada página. Lo arma
+    `npm run estilos` (`lib/ordenEstilos.js`) y la prueba falla si quedó atrasado. Lo que usan solo las rutas va en archivos livianos
+    (`lib/redirecciones.js`, `components/Paisaje.jsx`) para no traer el detector a la carga inicial. Una página nueva se suma con
+    `alAbrir`; si trae CSS, hay que correr `npm run estilos`. La portada baja 557 KB de JavaScript (164 KB comprimidos) en vez de 1.558 KB (486 KB comprimidos).
   - Rutas en `src/App.jsx`: `/panel/*` en la web; `/safelink`, `/phishguard/*` y `/perfil` solo dentro de la app Android (`esAppNativa`).
     Una dirección que no existe muestra en la web `pages/NoEncontrada.jsx` (un 404 con Faro sin luz, sin indexar: `existeRuta` en
     `metaPaginas.js`); en la app vuelve al inicio.
@@ -230,7 +241,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     Si se cambia la muestra, hay que actualizar `PHISHING_REAL` en `casos.js` y las cifras de la Propuesta.
 - `supabase/` — `migrations/` (SQL) y `functions/` (edge functions en TypeScript/Deno).
 - Inicio de la app (`src/pages/Inicio.jsx`) no revisa nada: lo compartido desde WhatsApp (`/?compartido=…`) y el enlace
-  copiado se mandan a SafeLink. Arriba de todo, el saludo sobre el cielo de la hora con el mar y Faro (`Paisaje` de `Bienvenida.jsx`) y el
+  copiado se mandan a SafeLink. Arriba de todo, el saludo sobre el cielo de la hora con el mar y Faro (`components/Paisaje.jsx`) y el
   globo "¿Te llegó algo raro?"; debajo, dos atajos grandes dibujados: "Revisar un mensaje o enlace" (`DibujoRevisar`) y "Leer un código QR"
   (`DibujoQr`). La barra de abajo dice Inicio, Revisar, Leer QR, Empresas (PhishGuard para quien administra) y Perfil
   (`destinosDe` en `AppShell.jsx`). Muestra solo lo de hoy: "Ojo hoy", la estafa del momento (`estafasSemana.js` o `consejoDelDia.js`)
@@ -325,6 +336,7 @@ npm test           # node --test src/lib/*.test.js
 npm run eval       # evaluación del detector con eval/
 npm run build      # corre eval y después vite build
 npm run extension  # regenera extension/detector.js
+npm run estilos    # rearma src/estilos.js (el orden del CSS) al sumar o mover una hoja
 npm run recorrido  # vuelve a grabar el video de la app (ver scripts/recorrido/README.md)
 npm run video:phishguard  # vuelve a grabar el video de /empresas (ver scripts/video-phishguard/README.md)
 npm run lint

@@ -14,20 +14,22 @@ const PARADAS = [
   ['1', '--sg-logo-3', '#1a1c8c'],
 ]
 
-function Logo({ className }) {
+function Logo({ className, color, style }) {
   const id = `sg-logo${useId().replace(/:/g, '')}`
 
   return (
-    <svg className={className} viewBox="0 0 267 269" aria-hidden="true">
-      <defs>
-        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="269">
-          {PARADAS.map(([offset, variable, color]) => (
-            <stop key={offset} offset={offset} style={{ stopColor: `var(${variable}, ${color})` }} />
-          ))}
-        </linearGradient>
-      </defs>
+    <svg className={className} style={style} viewBox="0 0 267 269" aria-hidden="true">
+      {color ? null : (
+        <defs>
+          <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="269">
+            {PARADAS.map(([offset, variable, tono]) => (
+              <stop key={offset} offset={offset} style={{ stopColor: `var(${variable}, ${tono})` }} />
+            ))}
+          </linearGradient>
+        </defs>
+      )}
       {BARRAS.map((points) => (
-        <polygon key={points} points={points} fill={`url(#${id})`} />
+        <polygon key={points} points={points} fill={color ?? `url(#${id})`} />
       ))}
     </svg>
   )
