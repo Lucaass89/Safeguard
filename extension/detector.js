@@ -1,3 +1,86 @@
+//#region src/lib/codigosDeAcceso.js
+function direccion(valor) {
+	try {
+		const url = new URL(valor);
+		return url.protocol === "http:" || url.protocol === "https:" ? url : null;
+	} catch {
+		return null;
+	}
+}
+var sitio = (url) => url.hostname.toLowerCase().replace(/^www\./, "").replace(/\.$/, "");
+var abre = (hosts, camino) => (url) => hosts.includes(sitio(url)) && camino.test(url.pathname);
+var VINCULAN = [
+	{
+		app: "WhatsApp",
+		crudo: /^[12]@[\w+/=-]{16,}(?:,[\w+/=-]{12,}){1,5}(?:,[\w.-]{1,11}){0,2}$/,
+		web: abre([
+			"wa.me",
+			"whatsapp.com",
+			"api.whatsapp.com"
+		], /^\/settings\/linked_devices/i)
+	},
+	{
+		app: "Telegram",
+		crudo: /^tg:\/\/login\b/i,
+		web: abre(["t.me", "telegram.me"], /^\/login\/./i)
+	},
+	{
+		app: "Signal",
+		crudo: /^sgnl:\/\/linkdevice\b/i
+	},
+	{
+		app: "Discord",
+		web: abre([
+			"discord.com",
+			"discordapp.com",
+			"ptb.discord.com",
+			"canary.discord.com"
+		], /^\/ra\/./i)
+	},
+	{
+		app: "Steam",
+		web: abre(["s.team"], /^\/q\/./i)
+	}
+];
+var CON_CODIGO = [{
+	app: "Microsoft",
+	web: (url) => abre([
+		"microsoft.com",
+		"login.microsoft.com",
+		"aka.ms"
+	], /^\/(?:devicelogin|device)\/?$/i)(url) || abre(["login.microsoftonline.com", "login.live.com"], /\/(?:deviceauth|remoteconnect)/i)(url)
+}, {
+	app: "GitHub",
+	web: abre(["github.com"], /^\/login\/device/i)
+}];
+var CHATS = /* @__PURE__ */ new Set([
+	"WhatsApp",
+	"Telegram",
+	"Signal",
+	"Discord"
+]);
+function vinculoDe(valor) {
+	const texto = String(valor ?? "").trim();
+	const url = direccion(texto);
+	const hallado = VINCULAN.find(({ crudo, web }) => crudo?.test(texto) || url && web?.(url));
+	if (!hallado) return null;
+	const { app } = hallado;
+	return {
+		app,
+		texto: `Conecta tu cuenta de ${app} con otro aparato. Si no lo abriste vos recién en tu computadora, quien te lo mandó va a poder ${CHATS.has(app) ? "leer tus chats y escribir en tu nombre" : "usar tu cuenta"}.`,
+		consejo: `No lo escanees con ${app}. Solo sirve si vos acabás de abrir ${app} en tu computadora. Si ya lo escaneaste, abrí ${app}, buscá los dispositivos vinculados y cerrá los que no sean tuyos.`
+	};
+}
+function paginaConCodigo(valor) {
+	const url = direccion(valor);
+	const hallado = url ? CON_CODIGO.find(({ web }) => web(url)) : null;
+	if (!hallado) return null;
+	return {
+		app: hallado.app,
+		texto: `Es la página de ${hallado.app} para conectar otro aparato con un código. Si el código te lo pasó otra persona, no lo pongas: le abre tu cuenta.`
+	};
+}
+//#endregion
 //#region node_modules/tldts-core/dist/es6/src/domain.js
 /**
 * Check if `vhost` is a valid suffix of `hostname` (top-domain)
@@ -23847,6 +23930,145 @@ function pesoConTope(peso, grupo, senales, topes = PUNTAJE.topes) {
 	return Math.max(0, Math.min(peso, topes[grupo] - usadoEnGrupo(senales, grupo)));
 }
 //#endregion
+//#region src/lib/senalesPagina.js
+var DIAS_DE_NUEVO = 120;
+var MARCAS_DE_PASO = /* @__PURE__ */ new Set([
+	"google",
+	"facebook",
+	"instagram",
+	"whatsapp",
+	"tiktok",
+	"apple",
+	"microsoft",
+	"linkedin",
+	"telegram",
+	"discord",
+	"paypal",
+	"mercadopago",
+	"mercadolibre",
+	"modo",
+	"naranjax",
+	"correoargentino",
+	"andreani",
+	"pedidosya",
+	"rappi"
+]);
+var NOMBRADA_DE_PASO = /\b(?:con|por|v[ií]a|mediante|acept\w+|segu[ií]nos|with|by|via)\s/i;
+var marcaDelHost = (host) => host && !plataformaDe(host) ? marcaOficialDe(dominioRegistrable(host)) : null;
+function marcaDeLaPagina({ titulo, encabezado, logo } = {}) {
+	const delTitulo = titulo ? marcaEnTexto(titulo) : null;
+	if (delTitulo) return {
+		nombre: delTitulo.nombre,
+		donde: "titulo"
+	};
+	for (const parte of String(encabezado ?? "").split(" · ")) {
+		const marca = marcaEnTexto(parte);
+		if (marca && !(MARCAS_DE_PASO.has(marca.marca) && NOMBRADA_DE_PASO.test(parte))) return {
+			nombre: marca.nombre,
+			donde: "encabezado"
+		};
+	}
+	const delLogo = logo ? marcaEnTexto(logo) : null;
+	return delLogo && !MARCAS_DE_PASO.has(delLogo.marca) ? {
+		nombre: delLogo.nombre,
+		donde: "logo"
+	} : null;
+}
+function loQuePideLaPagina(extra) {
+	return [extra?.formulario_clave && "una clave", extra?.formulario_tarjeta && "los datos de una tarjeta"].filter(Boolean).join(" y ");
+}
+function pedidoDeLaPagina(extra, que, deTerceros) {
+	const cosa = extra.formulario_clave ? "clave" : "tarjeta";
+	const marca = marcaDeLaPagina(extra);
+	if (marca) {
+		const enTitulo = marca.donde === "titulo";
+		return {
+			id: `pide_${cosa}_con_marca`,
+			peso: enTitulo ? 50 : 40,
+			fuerza: enTitulo ? "fuerte" : "media",
+			grupo: "pagina_clave",
+			texto: `Pide ${que} y ${enTitulo ? `el título menciona ${marca.nombre}` : `se presenta como ${marca.nombre}`}, pero el sitio no es el oficial.`
+		};
+	}
+	if (typeof extra.edad_dias === "number" && extra.edad_dias < DIAS_DE_NUEVO) return {
+		id: `pide_${cosa}_dominio_nuevo`,
+		peso: 35,
+		fuerza: "media",
+		grupo: "pagina_clave",
+		texto: `Pide ${que} en un dominio de menos de cuatro meses.`
+	};
+	if (deTerceros) return {
+		id: "pide_en_pagina_gratis",
+		peso: 30,
+		fuerza: "media",
+		grupo: "pagina_clave",
+		texto: `Pide ${que} en una página armada con ${deTerceros}, un servicio donde cualquiera publica un sitio en minutos.`
+	};
+	return {
+		id: `pide_${cosa}`,
+		peso: 18,
+		fuerza: "debil",
+		grupo: "debiles",
+		texto: `La página pide ${que}.`
+	};
+}
+function copiaDeOtroSitio(extra, pide) {
+	if (marcaDelHost(extra.copiada_de)) return {
+		id: "copia_del_oficial",
+		peso: pide ? 50 : 30,
+		fuerza: pide ? "fuerte" : "media",
+		grupo: "pagina_copia",
+		texto: `La página es una copia guardada de ${extra.copiada_de}, pero no está en ese sitio.`
+	};
+	const ajeno = pide ? (extra.recursos_de ?? []).find((host) => {
+		const marca = marcaDelHost(host);
+		return marca && !MARCAS_DE_PASO.has(marca.id);
+	}) : null;
+	return ajeno ? {
+		id: "imagenes_del_oficial",
+		peso: 30,
+		fuerza: "media",
+		grupo: "pagina_copia",
+		texto: `Muestra imágenes sacadas de ${ajeno}, pero no es ese sitio.`
+	} : null;
+}
+function senalesDeLaPagina(extra, { deTerceros = null } = {}) {
+	const que = loQuePideLaPagina(extra);
+	const senales = [];
+	if (extra.pega_orden) senales.push({
+		id: "pega_una_orden",
+		peso: 70,
+		fuerza: "fuerte",
+		grupo: "pagina_orden",
+		texto: "Te hace pegar una orden en tu computadora: así se instala un virus sin que te des cuenta."
+	});
+	if (extra.manda_a_bot) senales.push({
+		id: "manda_a_un_chat",
+		peso: que ? 60 : 30,
+		fuerza: que ? "fuerte" : "media",
+		grupo: "pagina",
+		texto: que ? `Pide ${que} y manda lo que escribís a un chat de Telegram o Discord, como hacen las páginas que roban cuentas.` : "La página manda datos a un chat de Telegram o Discord, algo raro en un sitio serio."
+	});
+	if (que) senales.push(pedidoDeLaPagina(extra, que, deTerceros));
+	else if (extra.pide_datos) senales.push({
+		id: "pide_datos",
+		peso: 14,
+		fuerza: "debil",
+		grupo: "debiles",
+		texto: "El texto de la página pide una clave, un CBU o datos de una tarjeta."
+	});
+	const copia = copiaDeOtroSitio(extra, Boolean(que));
+	if (copia) senales.push(copia);
+	if (extra.escondida) senales.push({
+		id: "esconde_su_codigo",
+		peso: 18,
+		fuerza: "debil",
+		grupo: "debiles",
+		texto: "La página esconde su código para que no se vea qué hace."
+	});
+	return senales;
+}
+//#endregion
 //#region src/lib/analisis.js
 var CMS_ESCONDIDO = /\/wp-(?:admin|content|includes)\/.+\/./i;
 var ARCHIVO_DE_MEDIOS = /\.(?:jpe?g|png|gif|webp|svg|ico|css|js|woff2?|ttf|mp4|mp3|pdf|zip)$/i;
@@ -24260,6 +24482,10 @@ function analizar(entrada) {
 	};
 	if (lectura.usuario !== null) sumar("arroba_userinfo", 60, lectura.usuario ? `Lo que va antes de la arroba (${lectura.usuario}) no es el sitio: el enlace abre ${host}.` : `Esconde el destino real detrás de una arroba: el enlace abre ${host}.`, "fuerte", "engano");
 	if (lectura.barraInvertida) sumar("barra_invertida", 30, `Usa una barra invertida (\\) para confundir: el navegador abre ${host}.`, "fuerte", "engano");
+	const vinculo = vinculoDe(url.href);
+	if (vinculo) sumar("vincula_cuenta", 60, vinculo.texto, "fuerte", "acceso");
+	const conCodigo = vinculo ? null : paginaConCodigo(url.href);
+	if (conCodigo) sumar("conecta_con_codigo", 24, conCodigo.texto, "media", "acceso");
 	if (lectura.tipoHost !== "dominio") {
 		sumar("ip", 40, `Lleva a ${host}, un número (dirección IP) en vez del nombre de un sitio.`, "fuerte", "engano");
 		if (lectura.formaIp) sumar("ip_disfrazada", 25, `La IP está escrita ${FORMA_IP[lectura.formaIp]} para que no se reconozca: es ${host}.`, "fuerte", "engano");
@@ -24596,13 +24822,18 @@ function combinarConEnriquecimiento(local, extra) {
 	}
 	if (!oficial && extra.formulario_otro) sumar("formulario_a_otro_sitio", 40, `El formulario envía lo que escribís a ${extra.formulario_otro}.`, "fuerte", "pagina");
 	if (!oficial && extra.script_otro) sumar("script_abre_otro_sitio", 32, `Un script de la página abre ${extra.script_otro}.`, "media", "pagina_script");
-	if (!oficial && iframeAjeno(extra.iframe_otro, dominioFinal)) sumar("incrusta_otro_sitio", 18, `La página incrusta otro sitio (${extra.iframe_otro}).`, "debil", "debiles");
-	if (!oficial && extra.pide_datos && !extra.formulario_clave) sumar("pide_datos", 14, "El texto de la página pide una clave, un CBU o datos de una tarjeta.", "debil", "debiles");
-	if (!oficial && extra.formulario_clave) {
-		const marca = extra.titulo ? marcaEnTexto(extra.titulo) : null;
-		if (marca) sumar("pide_clave_con_marca", 50, `Pide una clave y el título menciona ${marca.nombre}, pero el sitio no es el oficial.`, "fuerte", "pagina_clave");
-		else if (typeof extra.edad_dias === "number" && extra.edad_dias < 120) sumar("pide_clave_dominio_nuevo", 35, "Pide una clave en un dominio de menos de cuatro meses.", "media", "pagina_clave");
-		else sumar("pide_clave", 18, "La página pide una clave.", "debil", "debiles");
+	if (!oficial && iframeAjeno(extra.iframe_otro, dominioFinal)) {
+		const entero = extra.iframe_entero ? analizar(`https://${extra.iframe_otro}/`) : null;
+		sumar("incrusta_otro_sitio", 18, entero ? `Toda la página es otro sitio metido adentro (${extra.iframe_otro}).` : `La página incrusta otro sitio (${extra.iframe_otro}).`, "debil", "debiles");
+		if (entero && entero.puntuacion > 0) {
+			puntos = Math.max(puntos, entero.puntuacion);
+			actual.senales.push(...deOtroLado(entero.senales, "incrustado"));
+			actual.motivos.push(...entero.motivos.filter((m) => !sinSenales(m)));
+		}
+	}
+	if (!oficial) {
+		const gratis = plataformaDe(hostFinal);
+		for (const senal of senalesDeLaPagina(extra, { deTerceros: deTerceros && gratis.tipo !== "acortador" ? gratis.plataforma : null })) sumar(senal.id, senal.peso, senal.texto, senal.fuerza, senal.grupo);
 	}
 	const puesto = puestoValido(extra.puesto_popular);
 	const mismoSitioDePuntaAPunta = cadena.every((paso) => dominioBase(hostDe(paso) ?? "") === dominioFinal);
@@ -24631,25 +24862,127 @@ function combinarConEnriquecimiento(local, extra) {
 	};
 }
 //#endregion
-//#region src/lib/analisisWhatsapp.js
-var RE_URL = /(?:https?:\/\/|\bw{2,}\.)[^\s<>"']+/gi;
-var RE_HOST = /\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s]*)?/gi;
+//#region src/lib/enlacesTexto.js
+var CON_ESQUEMA = /(?:https?:\/\/|(?<![\p{L}\p{N}@.-])w{2,}\.)[^\s<>"“”«»]+/giu;
+var SIN_ESQUEMA = /(?<![\p{L}\p{N}@._/-])(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+[a-z]{2,24}(?::\d{2,5})?(?:[/?#][^\s<>"“”«»]*)?(?![\p{L}\p{N}@-])/giu;
+var CORREO = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
+var COLA = /[)\]},.;:!?…'’*_]+$/u;
+var PALABRAS_COMUNES = /* @__PURE__ */ new Set([
+	"me",
+	"es",
+	"de",
+	"la",
+	"no",
+	"se",
+	"si",
+	"su",
+	"al",
+	"ir",
+	"pa",
+	"ve",
+	"va",
+	"do",
+	"as",
+	"so",
+	"id",
+	"in",
+	"is",
+	"it",
+	"us",
+	"to",
+	"by",
+	"my",
+	"am",
+	"pm",
+	"ms",
+	"re",
+	"mu",
+	"at",
+	"be",
+	"pro",
+	"help",
+	"online",
+	"gratis",
+	"hoy",
+	"ahora",
+	"bueno",
+	"dia"
+]);
+var ARCHIVOS = /* @__PURE__ */ new Set([
+	"zip",
+	"mov",
+	"sh",
+	"md",
+	"py",
+	"rs",
+	"pl",
+	"ps",
+	"ai",
+	"java"
+]);
 function destapar(texto) {
-	return texto.replace(/hxxps/gi, "https").replace(/hxxp/gi, "http").replace(/\[\.\]|\(\.\)/g, ".").replace(/\bh\s*t\s*t\s*p\s*s\s*:\s*\/\s*\//gi, "https://").replace(/\bh\s*t\s*t\s*p\s*:\s*\/\s*\//gi, "http://");
+	return String(texto ?? "").replace(/hxxps/gi, "https").replace(/hxxp/gi, "http").replace(/\[\.\]|\(\.\)|\{\.\}/g, ".").replace(/(?<=[\p{L}\p{N}])\s?[[({]\s?(?:punto|dot)\s?[\])}]\s?(?=[\p{L}\p{N}])/giu, ".").replace(/(?<=[\p{L}\p{N}])\s+punto\s+(?=(?:com|net|org|ar|top|xyz|click|info|app|site|online)\b)/giu, ".").replace(/\bh\s*t\s*t\s*p\s*s\s*:\s*\/\s*\//gi, "https://").replace(/\bh\s*t\s*t\s*p\s*:\s*\/\s*\//gi, "http://");
 }
-function extraerEnlaces(texto) {
-	const hallados = [];
-	for (const m of texto.match(RE_URL) ?? []) hallados.push(m.replace(/[),.;]+$/, ""));
-	for (const m of texto.match(RE_HOST) ?? []) {
-		if (m.includes("@")) continue;
-		const limpio = m.replace(/[),.;]+$/, "");
-		if (!hallados.some((h) => h.includes(limpio) || limpio.includes(h.replace(/^https?:\/\//, "")))) hallados.push(limpio);
+function recortar(texto) {
+	let limpio = texto.replace(COLA, "");
+	if (/\)$/.test(texto.replace(/[.,;:!?…]+$/u, "")) && limpio.includes("(") && !limpio.includes(")")) limpio += ")";
+	return limpio;
+}
+function esPalabraPegada(texto) {
+	const [autoridad] = texto.split(/[/?#:]/);
+	if (autoridad.length !== texto.length) return false;
+	const partes = autoridad.split(".");
+	const final = partes.at(-1);
+	if (/^\p{Lu}\p{Ll}/u.test(final)) return true;
+	const conocido = autoridad.toLowerCase();
+	if (marcaOficialDe(conocido) || plataformaDe(conocido)) return false;
+	const bajo = final.toLowerCase();
+	if (ARCHIVOS.has(bajo)) return true;
+	return partes.length === 2 && PALABRAS_COMUNES.has(bajo) && /^\p{L}+$/u.test(partes[0]);
+}
+function esAlias(texto, antes) {
+	if (/[/?#:]/.test(texto)) return false;
+	return /\.mp$/i.test(texto) || /\balias\b[^\p{L}\p{N}]*(?:es |era |de \p{L}+ )?[^\p{L}\p{N}]*$/iu.test(antes);
+}
+function sirve(texto, conEsquema, antes) {
+	if (conEsquema) return true;
+	return leerEnlace(texto)?.estado === "web" && !esPalabraPegada(texto) && !esAlias(texto, antes);
+}
+function tramosDeCorreo(texto) {
+	return [...String(texto ?? "").matchAll(CORREO)].map((hallado) => {
+		const limpio = hallado[0].replace(/[.-]+$/, "");
+		return {
+			desde: hallado.index,
+			hasta: hallado.index + limpio.length,
+			texto: limpio
+		};
+	});
+}
+function tramosDeEnlace(texto, { completos = false } = {}) {
+	const fuente = String(texto ?? "");
+	const correos = tramosDeCorreo(fuente);
+	const tramos = [];
+	const libre = (desde, hasta) => ![...tramos, ...correos].some((tramo) => desde < tramo.hasta && hasta > tramo.desde);
+	const patrones = completos ? [[CON_ESQUEMA, true]] : [[CON_ESQUEMA, true], [SIN_ESQUEMA, false]];
+	for (const [patron, conEsquema] of patrones) for (const hallado of fuente.matchAll(patron)) {
+		const limpio = recortar(hallado[0]);
+		const desde = hallado.index;
+		if (!limpio || !libre(desde, desde + limpio.length) || !sirve(limpio, conEsquema, fuente.slice(Math.max(0, desde - 24), desde))) continue;
+		tramos.push({
+			desde,
+			hasta: desde + limpio.length,
+			texto: limpio
+		});
 	}
-	return hallados;
+	return tramos.sort((a, b) => a.desde - b.desde);
+}
+function enlacesDelTexto(texto, opciones = {}) {
+	const crudo = String(texto ?? "");
+	const hallados = [...tramosDeEnlace(crudo, opciones), ...tramosDeEnlace(destapar(crudo), opciones)].map((tramo) => tramo.texto);
+	return [...new Set(hallados)];
 }
 function enlacesEn(texto) {
-	const crudo = (texto ?? "").trim();
-	return [.../* @__PURE__ */ new Set([...extraerEnlaces(crudo), ...extraerEnlaces(destapar(crudo))])].filter((enlace) => analizar(enlace));
+	return enlacesDelTexto((texto ?? "").trim()).filter((enlace) => analizar(enlace));
 }
 //#endregion
 //#region src/lib/veredicto.js
