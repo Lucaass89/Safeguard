@@ -1,0 +1,99 @@
+.spot-dark,
+html[data-tema='claro'] .spot-light {
+  --spot-borde: rgb(34 211 238 / 75%);
+  --spot-halo: rgb(34 211 238 / 20%);
+  --spot-mezcla: screen;
+  --spot-alcance-halo: 420px;
+  --spot-alza: 0;
+  --spot-sombra: 0 0 #0000;
+}
+
+.spot-light,
+html[data-tema='claro'] .spot-dark {
+  --spot-borde: rgb(56 189 248 / 75%);
+  --spot-halo: rgb(56 189 248 / 16%);
+  --spot-mezcla: multiply;
+  --spot-alcance-halo: 400px;
+  --spot-alza: -2px;
+  --spot-sombra: 0 10px 28px -10px rgb(14 165 233 / 16%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spot {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .spot > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  .spot::before,
+  .spot::after {
+    content: '';
+    position: absolute;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .spot::before {
+    z-index: 4;
+    inset: var(--spot-anillo, 0);
+    padding: 1px;
+    background: radial-gradient(
+      circle var(--spot-alcance-borde, 220px) at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      var(--spot-borde),
+      transparent
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  .spot::after {
+    z-index: 3;
+    inset: 0;
+    background: radial-gradient(
+      circle var(--spot-alcance-halo, 400px) at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      var(--spot-halo),
+      transparent
+    );
+    mix-blend-mode: var(--spot-mezcla, normal);
+  }
+
+  .spot[data-foco]::before,
+  .spot[data-foco]::after {
+    opacity: 1;
+  }
+
+  .spot:hover[data-foco] {
+    box-shadow: var(--spot-sombra-base, 0 0 #0000), var(--spot-sombra);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .spot {
+    transition:
+      transform 320ms var(--sg-mov-salida),
+      box-shadow 320ms var(--sg-mov-salida);
+  }
+
+  .spot::before,
+  .spot::after {
+    transition: opacity 240ms var(--sg-mov-salida);
+  }
+
+  .spot:hover[data-foco] {
+    transform: translateY(var(--spot-alza));
+  }
+}
+
+@media print {
+  .spot::before,
+  .spot::after {
+    content: none;
+  }
+}

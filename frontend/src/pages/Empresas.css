@@ -234,6 +234,17 @@ html[data-tema='claro'] .em-hero-brillo {
   height: var(--em-pantalla);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .em-paso-pantalla.spot {
+    --spot-anillo: -1px;
+    border-radius: var(--sg-radio-lg);
+  }
+
+  .em-paso-pantalla.spot::before {
+    border-radius: calc(var(--sg-radio-lg) + 1px);
+  }
+}
+
 .em-paso-numero {
   position: relative;
   display: grid;
@@ -286,7 +297,8 @@ html[data-tema='claro'] .em-hero-brillo {
   padding: var(--sg-esp-7);
   border-radius: var(--sg-radio-xl);
   background: var(--sg-canvas-2);
-  box-shadow: 0 0 0 1px var(--sg-divisor) inset;
+  --spot-sombra-base: 0 0 0 1px var(--sg-divisor) inset;
+  box-shadow: var(--spot-sombra-base);
 }
 
 .em-celda-tablero {

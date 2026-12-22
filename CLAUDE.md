@@ -131,6 +131,17 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   y lo que se anima adentro espera a que aparezca; la prueba falla si una clase de la lista ya no existe. Los brillos de los hero derivan,
   el celular de `/personas` y la tarjeta de PhishGuard de la portada flotan, el semáforo del cierre de la portada se enciende por turnos,
   la cabecera toma sombra al bajar y los botones se hunden al tocarlos. Todo eso se apaga con movimiento reducido y al imprimir se ve todo.
+  Foco del cursor (desde el 22/12/2026): `components/SpotlightCard.jsx` (`SpotlightCard.css`, prefijo `spot`, `lib/spotlight.js`) dibuja
+  el mismo elemento que reemplaza (`as` y `className`) y, solo con un mouse de verdad (`pointerType` y `(hover: hover) and (pointer: fine)`,
+  `CON_MOUSE`), un halo radial sigue al cursor (`::after`, arriba del contenido para que también ilumine las cajas internas, con
+  `mix-blend-mode: screen` sobre lo oscuro y `multiply` sobre lo claro, que no lavan el texto) y enciende el borde de 1 px (`::before`, arriba
+  del halo, con `mask-composite: exclude`); ninguno tapa clics ni la selección. `--mouse-x`, `--mouse-y` y `data-foco` se escriben directo en
+  el elemento, sin estado de React; un toque lo apaga. En pantallas táctiles no se crea ni se calcula nada. `variant` es el tono de la sección
+  en el tema oscuro: `dark` da borde y halo cian (420 px), y `light`, borde y halo celestes (400 px) y la tarjeta sube 2 px con sombra; en el
+  tema claro las secciones se invierten y los colores y la mezcla también. La tarjeta que ya tiene una sombra propia la pasa en
+  `--spot-sombra-base` para no perderla al subir. Con movimiento reducido no sube ni se desvanece, pero el foco sigue al cursor. Está solo en
+  `/empresas`: las pantallas de "Una campaña, cuatro pasos" y las tarjetas de "Qué tenés en el panel" (la prueba falla si un efecto queda fuera
+  de `CON_MOUSE` o si el halo, que va arriba del texto, pierde su mezcla).
   Letra de 15 px como mínimo en textos de lectura, áreas táctiles de 48 px, sin mayúsculas espaciadas. Mientras la app carga
   el sitio se ve la pantalla de arranque de `index.html` (`.sg-arranque` dentro de `#root`, solo con `SafeGuardApp` en el user agent):
   el degradado cian, azul y añil con las barras del logo. En Android, `drawable/arranque.xml` (fondo de la ventana), la vista
@@ -155,12 +166,12 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   que copia el correo, las lecciones y las plantillas de las migraciones, el aviso de `phishguard-avisar-caida` y usa las etiquetas, áreas y
   recomendaciones de `analisisEquipo.js` (la prueba falla si dejan de coincidir). Hero con la historia de una campaña superpuesta (el correo
   trampa de Banco Aurora con el clic, la explicación y el tablero atrás, numerados del 1 al 4 con la leyenda a mano); "Una campaña, cuatro
-  pasos" (`pasosCampana.js`) con una mini pantalla por paso (armar, bandeja, registro y explicación) unidas por una línea; el video "Mirá cómo
+  pasos" (`pasosCampana.js`) con una mini pantalla por paso (armar, bandeja, registro y explicación, con el foco del cursor en `variant="dark"`) unidas por una línea; el video "Mirá cómo
   se usa" dentro de una notebook (`components/VideoPhishGuard.jsx` con `notebook`,
   `public/capturas/phishguard-{claro,oscuro}.mp4`, capítulos en `lib/videoPhishguard.js` y segundos en `data/videoPhishguard.json`;
   se graba con `npm run video:phishguard`, ver `scripts/video-phishguard/README.md`, con datos inventados y sin tocar la base;
   si cambian esas pantallas del panel hay que volver a grabarlo); "Qué tenés en el panel" como bento en banda invertida (tablero, aviso,
-  equipo, informe, mensajes listos y soporte, cada uno con un pedacito de pantalla); la banda de colegios e institutos con las dos plantillas
+  equipo, informe, mensajes listos y soporte, cada uno con un pedacito de pantalla y el foco del cursor en `variant="light"`); la banda de colegios e institutos con las dos plantillas
   de colegio; los precios con `components/CalculadoraPrecio.jsx` (precio grande en vivo, "Pago único · sin suscripción", los tramos como
   escalones y un deslizador cuyos cuartos son los tramos, hasta 2.000 personas, `lib/deslizadorPrecio.js`; el campo acepta hasta 10.000 y el
   botón lleva a `/adquirir?personas=…`); preguntas frecuentes y un cierre en banda cian con Faro saludando y "Escribinos". El soporte de los planes de hasta 100 personas es solo por correo (respuesta en 2 días hábiles y una guía escrita); desde 101 personas suma WhatsApp y la primera campaña juntos. Sale de `docs/Costos_y_equilibrio_PhishGuard.xlsx`: si cambia, revisar la tarjeta de soporte, la pregunta "¿Cómo es el soporte?" y esa planilla. Si cambian los precios o las
