@@ -2,6 +2,8 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { parse as partirDominio } from 'npm:tldts@7.4.18'
 import { conCors, demasiados, ipDe, pasaLimite } from '../_shared/seguridad.ts'
+import { esArchivoPeligroso, leerPagina, PAGINA_VACIA } from './pagina.js'
+import { esIpv4, ipInterna, nombreInterno, sinCorchetes } from './red.js'
 
 const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -10,10 +12,11 @@ const corsHeaders = {
 const MAX_SALTOS = 5
 const TIEMPO_SALTO_MS = 4000
 const TIEMPO_TOTAL_MS = 12_000
-const MAX_PAGINA = 65_536
+const MAX_PAGINA = 262_144
 const MAX_RDAP = 200_000
 const MAX_CRT = 200_000
 const AGENTE = 'SafeGuard-SafeLink/1.0 (+https://safeguard-ar.vercel.app)'
+const AGENTE_CELULAR = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Mobile Safari/537.36'
 
 const LISTA_POPULARES = 'https://safeguard-ar.vercel.app/datos/populares.txt'
 const REINTENTO_POPULARES_MS = 10 * 60 * 1000
@@ -68,85 +71,10 @@ function json(cuerpo: unknown, status = 200) {
   })
 }
 
-function sinCorchetes(host: string) {
-  return host.replace(/^\[|\]$/g, '').toLowerCase()
-}
-
 function dominioRegistrable(host: string) {
   const limpio = sinCorchetes(host).replace(/\.$/, '')
   if (esIpv4(limpio) || limpio.includes(':')) return limpio
   return partirDominio(limpio, { allowPrivateDomains: true }).domain ?? limpio
-}
-
-function esIpv4(texto: string) {
-  return /^\d{1,3}(\.\d{1,3}){3}$/.test(texto)
-}
-
-function ipv4Interna(ip: string) {
-  const [a, b, c] = ip.split('.').map(Number)
-  return (
-    a === 0 ||
-    a === 10 ||
-    a === 127 ||
-    (a === 100 && b >= 64 && b <= 127) ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 0 && (c === 0 || c === 2)) ||
-    (a === 192 && b === 168) ||
-    (a === 198 && (b === 18 || b === 19)) ||
-    (a === 198 && b === 51 && c === 100) ||
-    (a === 203 && b === 0 && c === 113) ||
-    a >= 224
-  )
-}
-
-function gruposIpv6(ip: string): number[] | null {
-  let texto = ip.split('%')[0]
-  const v4 = texto.match(/(\d{1,3}(?:\.\d{1,3}){3})$/)
-  if (v4) {
-    const [a, b, c, d] = v4[1].split('.').map(Number)
-    texto = texto.slice(0, -v4[1].length) + `${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`
-  }
-  const [cabeza, cola, ...resto] = texto.split('::')
-  if (resto.length) return null
-  const izquierda = cabeza ? cabeza.split(':') : []
-  const derecha = cola === undefined ? [] : cola ? cola.split(':') : []
-  const faltan = 8 - izquierda.length - derecha.length
-  if (cola === undefined ? faltan !== 0 : faltan < 1) return null
-  const grupos = [...izquierda, ...Array(cola === undefined ? 0 : faltan).fill('0'), ...derecha]
-  const numeros = grupos.map((g) => (/^[0-9a-f]{1,4}$/i.test(g) ? parseInt(g, 16) : NaN))
-  return numeros.some(Number.isNaN) ? null : numeros
-}
-
-function ipv6Interna(ip: string) {
-  const g = gruposIpv6(ip)
-  if (!g) return true
-  const ceros = (desde: number, hasta: number) => g.slice(desde, hasta).every((x) => x === 0)
-  const v4 = (alto: number, bajo: number) => `${alto >> 8}.${alto & 255}.${bajo >> 8}.${bajo & 255}`
-  if (ceros(0, 7) && (g[7] === 0 || g[7] === 1)) return true
-  if (ceros(0, 5) && g[5] === 0xffff) return ipv4Interna(v4(g[6], g[7]))
-  if (g[0] === 0x64 && g[1] === 0xff9b && ceros(2, 6)) return ipv4Interna(v4(g[6], g[7]))
-  if (g[0] === 0x2002) return ipv4Interna(v4(g[1], g[2]))
-  return (
-    (g[0] & 0xfe00) === 0xfc00 ||
-    (g[0] & 0xffc0) === 0xfe80 ||
-    (g[0] & 0xff00) === 0xff00 ||
-    (g[0] === 0x2001 && g[1] === 0x0db8) ||
-    ceros(0, 6)
-  )
-}
-
-function ipInterna(ip: string) {
-  return ip.includes(':') ? ipv6Interna(ip) : ipv4Interna(ip)
-}
-
-function nombreInterno(host: string) {
-  return (
-    !host.includes('.') ||
-    host === 'localhost' ||
-    /\.(localhost|local|internal|intranet|lan|home|corp|arpa)$/.test(host) ||
-    host === 'metadata.google.internal'
-  )
 }
 
 type Resolucion = { estado: 'ok'; ips: string[] } | { estado: 'no_resuelve' } | { estado: 'fallo' }
@@ -293,7 +221,8 @@ async function seguir(urlInicial: string): Promise<Recorrido> {
         credentials: 'omit',
         signal: AbortSignal.timeout(Math.min(TIEMPO_SALTO_MS, restante)),
         headers: {
-          'User-Agent': AGENTE,
+          'User-Agent': AGENTE_CELULAR,
+          'Accept-Language': 'es-AR,es;q=0.9,en;q=0.6',
           Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.1',
         },
       })
@@ -314,42 +243,6 @@ async function seguir(urlInicial: string): Promise<Recorrido> {
   }
 }
 
-function esArchivoPeligroso(tipo: string, disposicion: string, url: string) {
-  const nombre = `${disposicion} ${new URL(url).pathname}`.toLowerCase()
-  if (/\.(apk|exe|scr|bat|cmd|msi|dll|hta|lnk|iso|dmg|js|jse|vbs|vbe|ps1)(?:$|[?#\s"])/.test(nombre)) {
-    return true
-  }
-  return (
-    tipo.includes('android.package-archive') ||
-    tipo.includes('x-msdownload') ||
-    tipo.includes('x-msdos-program')
-  )
-}
-
-function otroSitio(crudo: string | undefined, base: string) {
-  if (!crudo) return null
-  try {
-    const destino = new URL(crudo, base)
-    const origen = new URL(base)
-    if (destino.protocol !== 'http:' && destino.protocol !== 'https:') return null
-    if (destino.hostname === origen.hostname) return null
-    return destino.hostname
-  } catch {
-    return null
-  }
-}
-
-const PAGINA_VACIA = {
-  titulo: null as string | null,
-  formulario_clave: false,
-  archivo_peligroso: false,
-  meta_destino: null as string | null,
-  formulario_otro: null as string | null,
-  script_otro: null as string | null,
-  iframe_otro: null as string | null,
-  pide_datos: false,
-}
-
 async function mirarPagina(res: Response, url: string) {
   try {
     const tipo = (res.headers.get('content-type') ?? '').toLowerCase()
@@ -360,48 +253,7 @@ async function mirarPagina(res: Response, url: string) {
       await cerrar(res)
       return { ...PAGINA_VACIA, archivo_peligroso: archivo }
     }
-
-    const crudo = (await leerAcotado(res, MAX_PAGINA, true)) ?? ''
-    const lower = crudo.toLowerCase()
-    const formulario =
-      /type\s*=\s*["']?password\b/.test(lower) ||
-      /name\s*=\s*["']?(password|passwd|clave|otp)\b/.test(lower)
-    const titulo = crudo.match(/<title[^>]*>([^<]{0,140})/i)?.[1]?.replace(/\s+/g, ' ').trim() || null
-    const action = crudo.match(/<form\b[^>]*\baction\s*=\s*["']([^"']+)/i)?.[1]
-    const script = crudo.match(
-      /(?:location\.(?:href|replace|assign)|window\.open)\s*\(\s*["'](https?:\/\/[^"']+)/i,
-    )?.[1]
-    const iframe = crudo.match(/<iframe\b[^>]*\bsrc\s*=\s*["']([^"']+)/i)?.[1]
-    const visible = crudo.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ')
-    const pide_datos = /\b(contrase[nñ]a|clave|cbu|cvu|cvv|n[uú]mero de tarjeta|dni)\b/i.test(visible)
-    const metaCrudo =
-      crudo.match(/http-equiv\s*=\s*["']refresh["'][^>]*content\s*=\s*["'][^"']*?\burl\s*=\s*([^"'\s>]+)/i)?.[1] ??
-      crudo.match(/content\s*=\s*["'][^"']*?\burl\s*=\s*([^"'\s>]+)["'][^>]*http-equiv\s*=\s*["']refresh["']/i)?.[1] ??
-      null
-    let meta_destino: string | null = null
-    if (metaCrudo) {
-      try {
-        const destino = new URL(metaCrudo, url)
-        if (
-          (destino.protocol === 'http:' || destino.protocol === 'https:') &&
-          destino.hostname !== new URL(url).hostname
-        ) {
-          meta_destino = destino.href
-        }
-      } catch {
-        meta_destino = null
-      }
-    }
-    return {
-      titulo,
-      formulario_clave: formulario,
-      archivo_peligroso: false,
-      meta_destino,
-      formulario_otro: otroSitio(action, url),
-      script_otro: otroSitio(script, url),
-      iframe_otro: otroSitio(iframe, url),
-      pide_datos,
-    }
+    return leerPagina((await leerAcotado(res, MAX_PAGINA, true)) ?? '', url)
   } catch {
     await cerrar(res)
     return PAGINA_VACIA
@@ -423,8 +275,8 @@ function fraseEdad(dias: number | null) {
 
 function fraseCert(dias: number | null) {
   if (dias == null) return null
-  if (dias < 2) return 'El certificado se emitió hace muy poco, casi no tuvo tiempo de ser un sitio real.'
-  if (dias < 14) return `El certificado se emitió hace ${dias} días.`
+  if (dias < 2) return 'El primer certificado se emitió hace muy poco, casi no tuvo tiempo de ser un sitio real.'
+  if (dias < 14) return `El primer certificado se emitió hace ${dias} días.`
   return null
 }
 
@@ -470,8 +322,8 @@ async function edadCertificado(dominio: string) {
       .map((f) => (f.not_before ? new Date(f.not_before.replace(' ', 'T') + 'Z') : null))
       .filter((d): d is Date => d instanceof Date && !Number.isNaN(d.getTime()))
     if (fechas.length === 0) return { cert_dias: null }
-    const masNueva = fechas.reduce((a, b) => (a > b ? a : b))
-    const dias = Math.max(0, Math.floor((Date.now() - masNueva.getTime()) / 86_400_000))
+    const primera = fechas.reduce((a, b) => (a < b ? a : b))
+    const dias = Math.max(0, Math.floor((Date.now() - primera.getTime()) / 86_400_000))
     return { cert_dias: dias }
   } catch {
     return { cert_dias: null }
@@ -524,14 +376,7 @@ Deno.serve(conCors(async (req) => {
       cert_dias: cert.cert_dias,
       frase_edad: fraseEdad(rdap.edad_dias),
       frase_certificado: fraseCert(cert.cert_dias),
-      titulo: pagina.titulo,
-      formulario_clave: pagina.formulario_clave,
-      archivo_peligroso: pagina.archivo_peligroso,
-      meta_destino: pagina.meta_destino,
-      formulario_otro: pagina.formulario_otro,
-      script_otro: pagina.script_otro,
-      iframe_otro: pagina.iframe_otro,
-      pide_datos: pagina.pide_datos,
+      ...pagina,
       puesto_popular: puesto,
     })
   } catch (error) {

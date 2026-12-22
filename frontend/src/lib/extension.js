@@ -7,7 +7,7 @@ import {
   motivosLimpios,
   queHacer,
 } from './analisis.js'
-import { enlacesEn } from './analisisWhatsapp.js'
+import { enlacesEn } from './enlacesTexto.js'
 import { conYSinWww, dominiosDelRecorrido, sinFragmento } from './enlace.js'
 import { SIN_ABRIR, SIN_BASE } from './veredicto.js'
 

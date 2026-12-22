@@ -192,7 +192,7 @@ function leer(body: unknown) {
   const crudo = datos.caso && typeof datos.caso === 'object' ? datos.caso as Record<string, unknown> : {}
   const url = typeof crudo.url === 'string' ? sinConsulta(crudo.url.replace(/\s+/g, ' ').trim()).slice(0, 300) : ''
   const dominio = typeof crudo.dominio === 'string' ? recortar(crudo.dominio, 120) : ''
-  const canal = ['enlace', 'whatsapp', 'pdf', 'correo', 'qr'].includes(crudo.canal as string) ? crudo.canal as string : ''
+  const canal = ['enlace', 'whatsapp', 'pdf', 'correo', 'archivo', 'qr'].includes(crudo.canal as string) ? crudo.canal as string : ''
   const puntuacion = typeof crudo.puntuacion === 'number' && Number.isFinite(crudo.puntuacion)
     ? Math.max(0, Math.min(100, Math.round(crudo.puntuacion)))
     : null

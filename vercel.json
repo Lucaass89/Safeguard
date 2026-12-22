@@ -1,4 +1,10 @@
 {
+  "functions": {
+    "api/vista-previa.js": {
+      "maxDuration": 30,
+      "includeFiles": "api/node_modules/@sparticuz/chromium/bin/**"
+    }
+  },
   "rewrites": [
     {
       "source": "/personas",

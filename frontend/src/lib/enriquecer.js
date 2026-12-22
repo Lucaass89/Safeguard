@@ -1,15 +1,13 @@
 import {
-  analizar,
   combinarConAmenaza,
   combinarConEnriquecimiento,
   marcarSinAbrir,
   marcarSinVerificar,
   motivosLimpios,
 } from './analisis.js'
-import { analizarCorreo } from './analisisCorreo.js'
-import { analizarWhatsapp } from './analisisWhatsapp.js'
 import { conYSinWww, dominiosDelRecorrido, sinFragmento } from './enlace.js'
 import { guardarFragmento } from './fragmentos.js'
+import { prepararArchivo, prepararCorreo, prepararEnlace, prepararMensaje } from './lecturaLocal.js'
 import { supabase } from './supabase.js'
 import { SIN_ABRIR, SIN_BASE } from './veredicto.js'
 
@@ -66,62 +64,78 @@ export function marcarLoQueFalto(final, { abrio, fallo }) {
   return salida
 }
 
-export function enlaceParaAbrir(enlaces) {
-  return enlaces?.find((enlace) => !enlace.sinSitio && !enlace.demasiadoLarga) ?? null
+export function abiertoDe(url, extra) {
+  if (!url || !extra) return null
+  return { de: url, destino: extra.destino ?? null, puesto_popular: extra.puesto_popular ?? null, fallo: extra.fallo ?? null }
 }
 
-export async function cerrarRevisionConDetalle(local, urlEnlace, dominios) {
+export async function cerrarRevisionConDetalle(local, urlEnlace, dominios, releer = null, remitente = null) {
   if (local.sinSitio) return { final: local, extra: null }
-  const extra = urlEnlace ? await enriquecer(urlEnlace) : null
+  const [extra, propio] = await Promise.all([urlEnlace ? enriquecer(urlEnlace) : null, remitente ? enriquecer(`https://${remitente}/`) : null])
   const { amenaza, fallo } = await consultarPeorAmenaza([...dominios, extra?.dominio, ...dominiosDelRecorrido(extra)])
 
-  const final = combinarConEnriquecimiento(combinarConAmenaza(local, fallo ? null : amenaza), extra)
-  return { final: marcarLoQueFalto(final, { abrio: !urlEnlace || Boolean(extra), fallo }), extra }
+  const abierto = abiertoDe(urlEnlace, extra)
+  const leido = ((abierto || propio) && releer?.(abierto, propio)) || local
+  const base = combinarConAmenaza(leido, fallo ? null : amenaza)
+  const final = marcarLoQueFalto(combinarConEnriquecimiento(base, extra), { abrio: !urlEnlace || Boolean(extra), fallo })
+  return { final: urlEnlace ? { ...final, revision: { url: urlEnlace, base, extra, fallo: Boolean(fallo) } } : final, extra }
 }
 
-export async function cerrarRevision(local, urlEnlace, dominios) {
-  return (await cerrarRevisionConDetalle(local, urlEnlace, dominios)).final
+export async function cerrarRevision(local, urlEnlace, dominios, releer = null, remitente = null) {
+  return (await cerrarRevisionConDetalle(local, urlEnlace, dominios, releer, remitente)).final
 }
 
-export function urlParaRevisar(local) {
-  return local.demasiadoLarga ? null : local.url
+async function cerrarPlan(plan) {
+  return plan ? cerrarRevision(plan.local, plan.url, plan.dominios, plan.releer, plan.remitente) : null
 }
 
 export async function revisarEnlace(entrada) {
-  const local = analizar(entrada)
-  if (!local) return null
-  return cerrarRevision(local, urlParaRevisar(local), [local.dominio])
+  return cerrarPlan(prepararEnlace(entrada))
 }
 
 export async function revisarWhatsapp(texto) {
-  const local = analizarWhatsapp(texto)
-  if (!local) return null
-  const peor = enlaceParaAbrir(local.enlaces)
-  return cerrarRevision(local, peor?.url, [local.dominio !== 'whatsapp' ? local.dominio : null])
+  return cerrarPlan(prepararMensaje(texto))
 }
 
-export async function revisarCorreo(texto) {
-  const local = analizarCorreo(texto)
-  if (!local) return null
-  const peor = enlaceParaAbrir(local.enlaces)
-  return cerrarRevision(local, peor?.url, [local.dominio, peor?.dominio])
+export async function revisarCorreo(entrada) {
+  return cerrarPlan(await prepararCorreo(entrada))
 }
+
+export async function revisarArchivo(archivo) {
+  return cerrarPlan(await prepararArchivo(archivo))
+}
+
+const ENTRADA_DE_RESPALDO = { archivo: 'pdf', qr: 'web' }
 
 export async function guardarAnalisis(sesion, resultado, entrada, texto = null) {
-  const consulta = supabase.from('safelink_analisis').insert({
-    usuario_id: sesion.user.id,
-    url_analizada: resultado.url,
-    dominio: resultado.dominioDestino ?? resultado.dominio,
-    nivel_riesgo: resultado.nivel,
-    explicacion: motivosLimpios(resultado.motivos).join(' '),
-    puntuacion_riesgo: resultado.puntuacion,
-    entrada,
-  })
-  const respuesta = await consulta.select('id').single()
+  const guardar = (como) =>
+    supabase
+      .from('safelink_analisis')
+      .insert({
+        usuario_id: sesion.user.id,
+        url_analizada: resultado.url,
+        dominio: resultado.dominioDestino ?? resultado.dominio,
+        nivel_riesgo: resultado.nivel,
+        explicacion: motivosLimpios(resultado.motivos).join(' '),
+        puntuacion_riesgo: resultado.puntuacion,
+        entrada: como,
+      })
+      .select('id')
+      .single()
+  let respuesta = await guardar(entrada)
+  const respaldo = ENTRADA_DE_RESPALDO[entrada]
+  if (respaldo && respuesta.error?.message?.includes('safelink_analisis_entrada_check')) respuesta = await guardar(respaldo)
   if (respuesta.error) return respuesta
   if (texto) guardarFragmento(respuesta.data?.id, texto)
   if (resultado.nivel === 'rojo' && respuesta.data?.id) avisarFamilia(respuesta.data.id)
   return respuesta
+}
+
+export async function reemplazarAnalisis(anterior, sesion, resultado, entrada, texto = null) {
+  const previo = await Promise.resolve(anterior).catch(() => null)
+  const nuevo = await guardarAnalisis(sesion, resultado, entrada, texto)
+  if (!nuevo.error && previo?.data?.id) await supabase.from('safelink_analisis').delete().eq('id', previo.data.id)
+  return nuevo
 }
 
 export function avisarFamilia(analisisId) {
