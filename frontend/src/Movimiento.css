@@ -21,8 +21,6 @@
     .sgp-publico,
     .sgp-producto,
     .pe-color,
-    .em-paso,
-    .em-bento > *,
     .ct-motivo {
       transition:
         translate 320ms var(--sg-mov-salida),
@@ -33,8 +31,6 @@
     .sgp-publico:hover,
     .sgp-producto:hover,
     .pe-color:hover,
-    .em-paso:hover,
-    .em-bento > *:hover,
     .ct-motivo:hover {
       translate: 0 -4px;
       border-color: color-mix(in srgb, #22d3ee 35%, transparent);
