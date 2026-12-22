@@ -9,6 +9,7 @@ const ENTORNO = ['PATH', 'HOME', 'LD_LIBRARY_PATH', 'FONTCONFIG_PATH', 'TMPDIR',
 let desempacado = null
 
 async function desempacar() {
+  process.env.AWS_LAMBDA_JS_RUNTIME ??= `nodejs${process.versions.node.split('.')[0]}.x`
   const { default: chromium } = await import('@sparticuz/chromium')
   chromium.setGraphicsMode = false
   return chromium.executablePath()

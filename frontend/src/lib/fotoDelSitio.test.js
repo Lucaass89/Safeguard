@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import http from 'node:http'
 import net from 'node:net'
 import process from 'node:process'
@@ -105,8 +106,9 @@ describe('quién puede pedir una foto', () => {
   test('solo una cuenta con sesión y dentro del límite', async () => {
     assert.equal(await revisarPermiso(null, CONFIG), 'sesion')
     assert.equal(await revisarPermiso(FICHA, { base: '', clave: '' }), 'sin_configurar')
-    assert.equal(await revisarPermiso(FICHA, { ...CONFIG, pedir: async () => contesta(true) }), null)
-    assert.equal(await revisarPermiso(FICHA, { ...CONFIG, pedir: async () => contesta(false) }), 'limite')
+    assert.equal(await revisarPermiso(FICHA, { ...CONFIG, pedir: async () => contesta('ok') }), null)
+    for (const corte of ['limite', 'completo', 'sesion']) assert.equal(await revisarPermiso(FICHA, { ...CONFIG, pedir: async () => contesta(corte) }), corte)
+    for (const raro of [true, null, {}, 'otra cosa']) assert.equal(await revisarPermiso(FICHA, { ...CONFIG, pedir: async () => contesta(raro) }), 'permiso')
     assert.equal(await revisarPermiso(FICHA, { ...CONFIG, pedir: async () => contesta({}, 401) }), 'sesion')
     assert.equal(await revisarPermiso(FICHA, { ...CONFIG, pedir: async () => contesta({}, 500) }), 'permiso')
     assert.equal(await revisarPermiso(FICHA, { ...CONFIG, pedir: async () => { throw new Error('caída') } }), 'permiso')
@@ -121,9 +123,28 @@ describe('quién puede pedir una foto', () => {
   })
 
   test('el límite en memoria se libera a los diez minutos', () => {
-    for (let vez = 0; vez < 20; vez += 1) assert.equal(pasaEnMemoria('persona-b', 1000), true)
-    assert.equal(pasaEnMemoria('persona-b', 2000), false)
-    assert.equal(pasaEnMemoria('persona-b', 1000 + 10 * 60 * 1000), true)
+    for (let vez = 0; vez < 20; vez += 1) assert.equal(pasaEnMemoria('persona-b', 1000), null)
+    assert.equal(pasaEnMemoria('persona-b', 2000), 'limite')
+    assert.equal(pasaEnMemoria('persona-b', 1000 + 10 * 60 * 1000), null)
+  })
+
+  test('hay un tope por día entre todas las cuentas, y se libera al otro día', () => {
+    const DIA = 24 * 60 * 60 * 1000
+    const manana = Date.now() + 3 * DIA
+    const pedidos = Array.from({ length: 170 }, (_, i) => pasaEnMemoria(`cuenta-${i}`, manana + i))
+    assert.equal(pedidos.filter((pedido) => pedido === null).length, 150)
+    assert.deepEqual([...new Set(pedidos.slice(150))], ['completo'])
+    assert.equal(pasaEnMemoria('cuenta-nueva', manana + DIA + 200), null)
+  })
+
+  test('el tope de la función en memoria es el mismo que el de la base', () => {
+    const sql = readFileSync(new URL('../../../supabase/migrations/20261221120000_safelink_archivos_y_vista_previa.sql', import.meta.url), 'utf8')
+    const codigo = readFileSync(new URL('../../../api/_lib/permiso.js', import.meta.url), 'utf8')
+    const [, tanda, segundos] = sql.match(/'vista_previa:' \|\| v_uid, (\d+), (\d+)/)
+    const [, total, dia] = sql.match(/'vista_previa_total', (\d+), (\d+)/)
+    assert.deepEqual([tanda, segundos, total, dia].map(Number), [20, 600, 150, 86400])
+    assert.match(codigo, new RegExp(`TANDA = \\{ veces: ${tanda}, cada: ${segundos / 60} \\* 60 \\* 1000 \\}`))
+    assert.match(codigo, new RegExp(`DIA = \\{ veces: ${total}, cada: ${dia / 3600} \\* 60 \\* 60 \\* 1000 \\}`))
   })
 
   test('la ficha de sesión tiene que venir bien armada', () => {

@@ -245,8 +245,11 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
 - `api/` — función de Vercel (Node 22, con su propio `package.json`) que saca la foto del sitio: `vista-previa.js` recibe `POST {url}` con la
   sesión, y `_lib/navegador.js` abre un Chromium (`puppeteer-core` y `@sparticuz/chromium`) que solo sale a internet por
   `_lib/salida.js`, un intermediario que no deja llegar a redes internas. No guarda nada: devuelve la imagen, qué campos pide la página y dónde están.
-  Tope por cuenta con `safelink_vista_previa_pasar` (20 cada 10 minutos y 120 por día); sin la migración, cuenta en memoria. Usa
-  `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` de Vercel. `vercel.json` le da 30 segundos y suma el Chromium empaquetado. Con `npm run dev` no
+  Tope con `safelink_vista_previa_pasar`: 20 cada 10 minutos y 60 por día por cuenta, y 150 por día en total, para no pasar las 4 horas de
+  procesador por mes del plan gratuito de Vercel (si se pasa, Vercel puede pausar el sitio); con otro plan, se sube el total ahí y en
+  `_lib/permiso.js`. Sin la migración, cuenta en memoria. Usa
+  `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` de Vercel. `vercel.json` le da 30 segundos y suma el Chromium empaquetado. `navegador.js` completa `AWS_LAMBDA_JS_RUNTIME`
+  antes de importarlo, porque sin eso Chromium no encuentra sus librerías en Node 22 (`libnspr4.so`). Con `npm run dev` no
   existe: la vista previa muestra solo la ficha.
 - `supabase/` — `migrations/` (SQL) y `functions/` (edge functions en TypeScript/Deno).
 - Inicio de la app (`src/pages/Inicio.jsx`) no revisa nada: lo compartido desde WhatsApp (`/?compartido=…`) y el enlace

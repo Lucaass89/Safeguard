@@ -5,7 +5,7 @@ import { direccionPublica, puertoPermitido } from './_lib/salida.js'
 
 const LARGO_MAXIMO = 2048
 const A_LA_VEZ = 2
-const ESTADOS = { sesion: 401, limite: 429, direccion: 400, bloqueado: 400, ocupado: 503, sin_configurar: 503, permiso: 503 }
+const ESTADOS = { sesion: 401, limite: 429, completo: 429, direccion: 400, bloqueado: 400, ocupado: 503, sin_configurar: 503, permiso: 503 }
 
 let abiertos = 0
 

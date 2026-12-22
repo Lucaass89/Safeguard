@@ -75,6 +75,7 @@ export function olvidarFotos() {
 const FALLOS = {
   sesion: 'Entrá con tu cuenta para ver una foto del sitio.',
   limite: 'Pediste muchas fotos seguidas. Probá de nuevo en unos minutos.',
+  completo: 'Por hoy no podemos sacar más fotos. El resultado vale igual.',
   ocupado: 'Hay muchas fotos en camino. Probá de nuevo en un ratito.',
   tiempo: 'El sitio tardó demasiado en cargar y no llegamos a sacarle la foto.',
   no_resuelve: 'No hay ningún sitio en esa dirección, así que no hay nada para mostrar.',

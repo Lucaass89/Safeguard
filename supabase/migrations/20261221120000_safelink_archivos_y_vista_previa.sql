@@ -1,5 +1,6 @@
 -- SafeLink revisa cualquier archivo: suma "archivo" a los origenes de safelink_analisis y a los canales de
--- safelink_errores. Tambien cuenta cuantas vistas previas de sitios pide cada cuenta.
+-- safelink_errores. Tambien cuenta cuantas vistas previas de sitios pide cada cuenta y cuantas se piden por dia en
+-- total, para no pasar el uso mensual del plan de Vercel.
 
 do $$
 declare
@@ -102,7 +103,7 @@ grant execute on function public.safelink_reportar_error(uuid, text, text, text,
   to anon, authenticated;
 
 create or replace function public.safelink_vista_previa_pasar()
-returns boolean
+returns text
 language plpgsql
 security definer
 set search_path = ''
@@ -111,10 +112,18 @@ declare
   v_uid uuid := auth.uid();
 begin
   if v_uid is null then
-    return false;
+    return 'sesion';
   end if;
-  return public.limite_pasar('vista_previa:' || v_uid, 20, 600)
-    and public.limite_pasar('vista_previa_dia:' || v_uid, 120, 86400);
+  if not public.limite_pasar('vista_previa:' || v_uid, 20, 600) then
+    return 'limite';
+  end if;
+  if not public.limite_pasar('vista_previa_dia:' || v_uid, 60, 86400) then
+    return 'completo';
+  end if;
+  if not public.limite_pasar('vista_previa_total', 150, 86400) then
+    return 'completo';
+  end if;
+  return 'ok';
 end;
 $$;
 

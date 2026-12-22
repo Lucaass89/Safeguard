@@ -131,7 +131,7 @@ function Privacidad() {
               y ese navegador se cierra y se borra. La foto no se guarda: queda en la memoria de tu navegador
               mientras tenés SafeGuard abierto. En un mensaje, un correo o un archivo la foto se pide solo si
               tocás «Sacarle una foto». Contamos cuántas pide cada cuenta para poner un tope: 20 cada 10 minutos
-              y 120 por día.
+              y 60 por día. También hay un tope por día entre todas las cuentas.
             </p>
             <p>
               Las dos funciones abren la dirección de verdad. Si el enlace sirve una sola

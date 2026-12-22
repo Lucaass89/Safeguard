@@ -73,6 +73,8 @@ test('las zonas de la foto quedan adentro de la imagen', () => {
 
 test('cada fallo tiene su explicación', () => {
   assert.match(textoDeFallo('limite'), /unos minutos/)
+  assert.match(textoDeFallo('completo'), /Por hoy/)
+  assert.equal(convieneRepetir('completo'), false)
   assert.match(textoDeFallo('cualquiera'), /No pudimos/)
   assert.equal(convieneRepetir('tiempo'), true)
   assert.equal(convieneRepetir('bloqueado'), false)
