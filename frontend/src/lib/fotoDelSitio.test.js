@@ -74,6 +74,27 @@ describe('la salida a internet de la foto', () => {
     salida.cerrar()
   })
 
+  test('una respuesta mal armada corta esa conexión y nada más', async () => {
+    const raro = net.createServer((socket) => {
+      socket.on('error', () => {})
+      socket.once('data', () => socket.end('HTTP/1.1 099 Raro\r\nContent-Length: 2\r\n\r\nok'))
+    })
+    await new Promise((listo) => raro.listen(0, '127.0.0.1', listo))
+    const otra = await abrirSalida({ permitir: () => true })
+    const pedir = () =>
+      new Promise((listo) => {
+        const pedido = http.request({ host: '127.0.0.1', port: otra.puerto, path: `http://127.0.0.1:${raro.address().port}/` }, (llegada) => listo(llegada.statusCode))
+        pedido.on('error', () => listo('cortada'))
+        pedido.end()
+      })
+    try {
+      assert.deepEqual([await pedir(), await pedir()], ['cortada', 'cortada'])
+    } finally {
+      otra.cerrar()
+      raro.close()
+    }
+  })
+
   test('los puertos de servicios del sistema quedan afuera', () => {
     for (const puerto of [22, 25, 110, 445, 0, -1, 70000, NaN]) assert.equal(puertoPermitido(puerto), false, `${puerto}`)
     for (const puerto of [80, 443, 8080, 8443]) assert.equal(puertoPermitido(puerto), true, `${puerto}`)

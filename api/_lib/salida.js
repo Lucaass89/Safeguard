@@ -93,8 +93,13 @@ export function abrirSalida({ resolver = lookup, permitir = null } = {}) {
       afuera.on('socket', contar)
       afuera.on('timeout', () => afuera.destroy(new Error('tiempo')))
       afuera.on('response', (llegada) => {
-        respuesta.writeHead(llegada.statusCode ?? 502, cabecerasLimpias(llegada.headers))
-        llegada.pipe(respuesta)
+        try {
+          respuesta.writeHead(llegada.statusCode ?? 502, cabecerasLimpias(llegada.headers))
+          llegada.pipe(respuesta)
+        } catch {
+          llegada.destroy()
+          respuesta.destroy()
+        }
       })
       afuera.on('error', () => (respuesta.headersSent ? respuesta.destroy() : respuesta.writeHead(502).end()))
       respuesta.on('close', () => afuera.destroy())
