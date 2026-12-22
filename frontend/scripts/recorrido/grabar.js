@@ -1,11 +1,12 @@
 import { execFileSync } from 'node:child_process'
 import { Buffer } from 'node:buffer'
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { CLAVE, CORREO, USUARIO, ZONA, enriquecimiento, historialInicial, horaDeGrabacion } from './datos.js'
 
 const require = createRequire(import.meta.url)
 const { chromium, devices } = require('playwright')
@@ -19,12 +20,136 @@ const CAMARA = join(TRABAJO, 'camara.y4m')
 const PDF = join(AQUI, 'aviso-cuenta.pdf')
 
 const BASE = process.env.SG_BASE ?? 'http://localhost:5173'
-const CORREO = process.env.SG_DEMO_CORREO ?? 'cuenta.demo@example.com'
-const CLAVE = process.env.SG_DEMO_CLAVE
 const TEMAS = (process.env.SG_TEMAS ?? 'oscuro,claro').split(',')
 const ORDEN = ['qr', 'enlace', 'mensaje', 'pdf', 'faro', 'ingreso', 'perfil']
 const ANCHO = 412
 const ALTO = 839
+const INICIO = horaDeGrabacion()
+const CABECERAS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': '*',
+  'access-control-allow-methods': '*',
+  'access-control-expose-headers': 'content-range',
+}
+const OPERADORES = {
+  eq: (valor, dato) => String(valor) === dato,
+  neq: (valor, dato) => String(valor) !== dato,
+  gt: (valor, dato) => String(valor) > dato,
+  gte: (valor, dato) => String(valor) >= dato,
+  lt: (valor, dato) => String(valor) < dato,
+  lte: (valor, dato) => String(valor) <= dato,
+  in: (valor, dato) => dato.replace(/^\(|\)$/g, '').split(',').map((v) => v.replace(/^"|"$/g, '')).includes(String(valor)),
+  is: (valor, dato) => (dato === 'null' ? valor == null : String(valor) === dato),
+}
+
+let supabase = ''
+let comienzo = Date.now()
+let historial = []
+let nuevos = 0
+
+function leerSupabase() {
+  const archivo = join(FRONTEND, '.env.local')
+  if (!existsSync(archivo)) throw new Error('Falta frontend/.env.local con VITE_SUPABASE_URL.')
+  const linea = readFileSync(archivo, 'utf8')
+    .split('\n')
+    .find((texto) => texto.trim().startsWith('VITE_SUPABASE_URL='))
+  const valor = linea?.slice(linea.indexOf('=') + 1).trim()
+  if (!valor) throw new Error('Falta VITE_SUPABASE_URL en frontend/.env.local.')
+  return valor.replace(/\/$/, '')
+}
+
+function reloj() {
+  return INICIO + (Date.now() - comienzo)
+}
+
+function empezarTema() {
+  comienzo = Date.now()
+  historial = historialInicial(reloj())
+  nuevos = 0
+}
+
+function sesionFalsa() {
+  const ahora = Math.floor(reloj() / 1000)
+  const parte = (objeto) => Buffer.from(JSON.stringify(objeto)).toString('base64url')
+  const carga = { sub: USUARIO.id, email: CORREO, role: 'authenticated', aud: 'authenticated', iat: ahora, exp: ahora + 86400 }
+  return {
+    access_token: `${parte({ alg: 'HS256', typ: 'JWT' })}.${parte(carga)}.grabacion`,
+    token_type: 'bearer',
+    expires_in: 86400,
+    expires_at: ahora + 86400,
+    refresh_token: 'grabacion',
+    user: USUARIO,
+  }
+}
+
+function responder(ruta, datos, status = 200, extra = {}) {
+  return ruta.fulfill({
+    status,
+    headers: { ...CABECERAS, ...extra },
+    contentType: 'application/json',
+    body: JSON.stringify(datos),
+  })
+}
+
+function filtrar(filas, parametros) {
+  let salida = filas
+  for (const [columna, condicion] of parametros) {
+    if (['select', 'order', 'limit', 'offset'].includes(columna)) continue
+    const punto = condicion.indexOf('.')
+    const operador = OPERADORES[condicion.slice(0, punto)]
+    if (operador) salida = salida.filter((fila) => operador(fila[columna], condicion.slice(punto + 1)))
+  }
+  salida = [...salida].sort((a, b) => b.fecha_analisis.localeCompare(a.fecha_analisis))
+  const limite = Number(parametros.get('limit'))
+  return limite ? salida.slice(0, limite) : salida
+}
+
+function conFilas(ruta, filas) {
+  const pedido = ruta.request()
+  const rango = { 'content-range': `${filas.length ? `0-${filas.length - 1}` : '*'}/${filas.length}` }
+  if (pedido.method() === 'HEAD') return ruta.fulfill({ status: 200, headers: { ...CABECERAS, ...rango } })
+  const una = (pedido.headers().accept ?? '').includes('vnd.pgrst.object')
+  return responder(ruta, una ? (filas[0] ?? null) : filas, 200, rango)
+}
+
+function guardar(ruta) {
+  const pedido = ruta.request()
+  const cuerpo = pedido.postDataJSON()
+  const filas = (Array.isArray(cuerpo) ? cuerpo : [cuerpo]).map((fila) => {
+    nuevos += 1
+    return { id: `nuevo-${nuevos}`, fecha_analisis: new Date(reloj()).toISOString(), ...fila }
+  })
+  historial.push(...filas)
+  const una = (pedido.headers().accept ?? '').includes('vnd.pgrst.object')
+  return responder(ruta, una ? filas[0] : filas, 201)
+}
+
+async function atender(ruta) {
+  const pedido = ruta.request()
+  const direccion = new URL(pedido.url())
+  const camino = direccion.pathname
+  const metodo = pedido.method()
+  if (metodo === 'OPTIONS') return ruta.fulfill({ status: 204, headers: CABECERAS })
+  if (camino.startsWith('/auth/v1/token')) return responder(ruta, sesionFalsa())
+  if (camino.startsWith('/auth/v1/user')) return responder(ruta, USUARIO)
+  if (camino.startsWith('/auth/v1/')) return responder(ruta, {})
+  if (camino.startsWith('/functions/v1/')) {
+    const funcion = camino.split('/').pop()
+    if (funcion === 'safelink-enriquecer') {
+      const url = pedido.postDataJSON()?.url
+      return url ? responder(ruta, enriquecimiento(url)) : responder(ruta, { error: 'Falta la dirección' }, 400)
+    }
+    if (funcion !== 'familia-avisar') console.log(`La app llamó a ${funcion}; la grabación contesta { ok: true }.`)
+    return responder(ruta, { ok: true })
+  }
+  if (camino.startsWith('/rest/v1/rpc/')) return responder(ruta, null)
+  const tabla = camino.split('/').pop()
+  if (tabla === 'safelink_analisis' && metodo === 'POST') return guardar(ruta)
+  if (metodo === 'GET' || metodo === 'HEAD') {
+    return conFilas(ruta, tabla === 'safelink_analisis' ? filtrar(historial, direccion.searchParams) : [])
+  }
+  return ruta.fulfill({ status: 204, headers: CABECERAS })
+}
 
 function ffmpeg(...args) {
   execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...args], { stdio: 'inherit' })
@@ -69,7 +194,10 @@ async function contexto(navegador, tema, sesion, idUsuario) {
     userAgent: `${telefono.userAgent} SafeGuardApp/8`,
     permissions: ['camera'],
     storageState: sesion,
+    timezoneId: ZONA,
   })
+  await ctx.clock.install({ time: reloj() })
+  await ctx.route(`${supabase}/**`, atender)
   await ctx.addInitScript(([t, id]) => {
     localStorage.setItem('sg-tema', t)
     if (id) sessionStorage.setItem('sg-recibido', id)
@@ -281,22 +409,20 @@ function unir(tema, largos, inicios) {
     '-force_key_frames', ORDEN.map((c) => inicios[c]).join(','), '-movflags', '+faststart', video,
   )
   const foto = join(TRABAJO, `foto-${tema}.png`)
-  ffmpeg('-ss', String(Math.max(inicios.enlace - 0.4, 0)), '-i', video, '-frames:v', '1', '-update', '1', foto)
+  ffmpeg('-ss', String(Math.max(inicios.perfil - 0.4, 0)), '-i', video, '-frames:v', '1', '-update', '1', foto)
   ffmpeg('-i', foto, '-c:v', 'libwebp', '-quality', '82', join(CAPTURAS, `recorrido-${tema}.webp`))
   console.log(`recorrido-${tema}.mp4: ${duracion(video).toFixed(1)} s`)
 }
 
 async function principal() {
-  if (!CLAVE) {
-    console.error('Falta SG_DEMO_CLAVE: la contraseña de la cuenta de prueba no se guarda en el repositorio.')
-    process.exit(1)
-  }
+  supabase = leerSupabase()
   mkdirSync(TRABAJO, { recursive: true })
   prepararCamara()
   const navegador = await chromium.launch({
     args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${CAMARA}`],
   })
   for (const tema of TEMAS) {
+    empezarTema()
     const { sesion, idUsuario } = await sesionDe(navegador, tema)
     const lista = capitulos(sesion, idUsuario)
     for (const capitulo of ORDEN) await grabar(navegador, tema, capitulo, lista[capitulo])
