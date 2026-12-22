@@ -54,6 +54,13 @@ describe('analizarCorreo', () => {
     assert.ok(resultado.enlaces.some((enlace) => enlace.host === 'acceso.example.net'))
   })
 
+  test('un QR que entrega la cuenta de WhatsApp da rojo aunque el texto sea amable', () => {
+    const resultado = analizarCorreo(correo({ html: '<p>Hola, votá por mi sobrina escaneando este código. ¡Gracias!</p>' }), { codigos: [{ texto: '2@AbCdEfGhIjKlMnOpQrStUvWxYz0123456789+/AbCdEfGh==,QWERTYuiopASDFGHjklzxcvbnm1234567890+/ABCDEF=,ZXCVBNMasdfghjklqwertyuiop0987654321+/ABCDEF=,1' }] })
+    assert.ok(ids(resultado).includes('cor_qr_acceso'))
+    assert.equal(resultado.nivel, 'rojo')
+    assert.match(resultado.motivos.join(' '), /conecta tu cuenta de WhatsApp con otro aparato/)
+  })
+
   test('un correo adentro de otro correo también se lee', () => {
     const interno = correo({ de: 'Banco Galicia <x@robo.example.net>', html: '<p>Ingresá tu clave en <a href="https://robo.example.net">www.galicia.ar</a></p>' })
     const resultado = analizarCorreo(correo({ html: '<p>Mirá lo que me llegó</p>', adjuntos: [{ nombre: 'aviso.eml', tipo: 'message/octet-stream', datos: interno }] }))

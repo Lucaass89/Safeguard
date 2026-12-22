@@ -72,6 +72,14 @@ describe('analizarArchivoLeido', () => {
     assert.match(comun.motivos.at(-1), /captura de un chat/)
   })
 
+  test('la captura de un QR que entrega la cuenta de Telegram da rojo', async () => {
+    const imagen = readFileSync(new URL('../../public/compartir.png', import.meta.url))
+    const mala = await revisar('sorteo.png', imagen, { codigos: [{ texto: 'tg://login?token=AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA' }] })
+    assert.equal(mala.nivel, 'rojo')
+    assert.ok(mala.senales.some((senal) => senal.id === 'arc_qr_acceso' && senal.puntos > 0))
+    assert.match(mala.motivos.join(' '), /Telegram/)
+  })
+
   test('lo que no reconocemos queda sin verificar', async () => {
     const resultado = await revisar('cosa.xyz', Uint8Array.from({ length: 900 }, (_, i) => (i * 7) % 5))
     assert.equal(resultado.nivel, 'gris')

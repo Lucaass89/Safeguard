@@ -11,6 +11,7 @@ const NIVELES = ['verde', 'gris', 'amarillo', 'rojo']
 const NOMBRE = { verde: 'Sin señales', gris: 'No pudimos verificarlo', amarillo: 'Precaución', rojo: 'Peligroso' }
 const DETECTA = new Set(['amarillo', 'rojo'])
 const SIN_VEREDICTO = 'sin_resultado'
+const PASADAS = JSON.parse(readFileSync(new URL('./datos/primeras_pasadas.json', import.meta.url), 'utf8'))
 
 const tasa = (parte, total) => (total ? parte / total : 0)
 const porciento = (valor) => `${(valor * 100).toFixed(2)} %`
@@ -249,6 +250,32 @@ const listaSenales = (fila) => (fila.senales.length ? fila.senales.join(', ') : 
 
 const enUnaLinea = (texto) => celda(texto.replace(/\s+/g, ' '))
 
+export function sumarPasadas(grupos) {
+  const suma = { estafas: 0, avisa: 0, avisaAntes: 0, comunes: 0, marca: 0, marcaAntes: 0 }
+  for (const grupo of grupos) for (const clave of Object.keys(suma)) suma[clave] += grupo[clave]
+  return suma
+}
+
+function reporteDePasadas(grupos, que) {
+  const fila = (nombre, uno) => [
+    nombre,
+    `${uno.avisa} de ${uno.estafas} (${porciento(tasa(uno.avisa, uno.estafas))})`,
+    `${uno.avisaAntes} de ${uno.estafas} (${porciento(tasa(uno.avisaAntes, uno.estafas))})`,
+    `${uno.marca} de ${uno.comunes} (${porciento(tasa(uno.marca, uno.comunes))})`,
+    `${uno.marcaAntes} de ${uno.comunes} (${porciento(tasa(uno.marcaAntes, uno.comunes))})`,
+  ]
+  return [
+    `Primera vez que el motor leyó cada grupo de ${que}, antes de ajustar nada con ellos (\`eval/datos/primeras_pasadas.json\`). Es la medida que más se`,
+    'parece a lo que pasa con un texto nuevo, aunque los escribió el mismo equipo que hizo las reglas y son pocos.',
+    '',
+    tabla(
+      ['Grupo', 'Engaños que avisa', 'Con el detector anterior', 'Comunes marcados por error', 'Con el detector anterior'],
+      [...grupos.map((uno, indice) => fila(`${indice + 1} (${uno.fecha})`, uno)), ...(grupos.length > 1 ? [fila('Total', sumarPasadas(grupos))] : [])],
+    ),
+    '',
+  ]
+}
+
 function reporteDeMensajes(mensajes, umbrales) {
   if (!mensajes) return []
   const { matriz, tasas, totales } = mensajes
@@ -387,7 +414,9 @@ export function armarReporte(resultado, umbrales, fallas) {
     `Sitios populares: con los ${resultado.completa.populares} primeros de Tranco (\`public/datos/populares.txt\`), ${resultado.completa.tapadosPorLaLista.length} enlaces de phishing real dejan de detectarse. Tiene que ser cero.`,
     '',
     ...reporteDeMensajes(resultado.mensajes, umbrales),
+    ...(resultado.mensajes ? reporteDePasadas(PASADAS.mensajes, 'mensajes') : []),
     ...reporteDeCorreos(resultado.correos, umbrales),
+    ...(resultado.correos ? reporteDePasadas(PASADAS.correos, 'correos') : []),
     '## Matriz de confusión',
     '',
     tabla(['Esperado', ...columnas], ['legitimo', 'malicioso'].map((esperado) => [esperado, ...NIVELES.map((nivel) => matriz[esperado][nivel])])),

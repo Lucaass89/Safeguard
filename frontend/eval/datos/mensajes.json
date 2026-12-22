@@ -1404,9 +1404,7 @@
       "esperado": "dudoso",
       "canal": "whatsapp",
       "fuente": "propio"
-    }
-  ],
-  "comprobacion": [
+    },
     {
       "texto": "buenas, soy el cadete de la farmacia. para dejarle el pedido el sistema le manda unos numeros al telefono, dígamelos cuando le lleguen asi cierro el viaje",
       "esperado": "estafa",
@@ -2008,6 +2006,440 @@
       "canal": "whatsapp",
       "fuente": "propio",
       "pide": "plata"
+    }
+  ],
+  "comprobacion": [
+    {
+      "texto": "Mama se me ha roto el movil y este es mi numero nuevo, llamame o hablame por WhatsApp.",
+      "esperado": "estafa",
+      "canal": "sms",
+      "fuente": "prensa"
+    },
+    {
+      "texto": "Hola mama, mi telefono se ha roto, este es mi nuevo numero, enviame un mensaje por WhatsApp en cuanto puedas",
+      "esperado": "estafa",
+      "canal": "sms",
+      "fuente": "prensa"
+    },
+    {
+      "texto": "Mama, he tenido un golpe con el coche y se me ha roto el móvil escribeme a este Whatsapp que me ha dejado el de la grúa que no puedo llamar",
+      "esperado": "estafa",
+      "canal": "sms",
+      "fuente": "prensa"
+    },
+    {
+      "texto": "DGT: Tiene una multa pendiente de pago. Pague ahora: https://dgt-sanciones.example.net/pago",
+      "esperado": "estafa",
+      "canal": "sms",
+      "fuente": "prensa",
+      "pide": "plata"
+    },
+    {
+      "texto": "Último recordatorio antes de que aumente la multa pendiente: https://multas-pago.example.net",
+      "esperado": "estafa",
+      "canal": "sms",
+      "fuente": "prensa",
+      "pide": "plata"
+    },
+    {
+      "texto": "Su paquete tiene una dirección incorrecta y no puede ser entregado. Actualizar la dirección: https://correo-arg.example.net/d",
+      "esperado": "estafa",
+      "canal": "sms",
+      "fuente": "prensa",
+      "pide": "datos"
+    },
+    {
+      "texto": "Su paquete está retenido en la aduana. Debe pagar $12.50 USD para liberar su envío.",
+      "esperado": "estafa",
+      "canal": "sms",
+      "fuente": "prensa",
+      "pide": "plata"
+    },
+    {
+      "texto": "BBVA: su tarjeta ha sido limitada temporalmente, para reactivarla deberá de hacerlo a través del enlace adjunto https://bbva-clientes.example.net",
+      "esperado": "estafa",
+      "canal": "sms",
+      "fuente": "prensa"
+    },
+    {
+      "texto": "Estimado cliente, Su cuenta bancaria quedara suspendida. Actualice sus datos en https://sabadell-online.example.net",
+      "esperado": "estafa",
+      "canal": "correo",
+      "fuente": "prensa"
+    },
+    {
+      "texto": "Hola! Estoy vendiendo dólares cara grande a buen precio. Necesito los pesos por transferencia o depósito bancario, los billetes te los alcanza mi primo a la tarde",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "prensa",
+      "pide": "plata"
+    },
+    {
+      "texto": "Le hablamos del vacunatorio. Le va a llegar un código por mensaje, entréguenos el código para poder darle el turno de la vacuna",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "prensa",
+      "pide": "codigo"
+    },
+    {
+      "texto": "Felicitaciones, su crédito de $2.500.000 fue preaprobado sin veraz y sin recibo de sueldo. Solo falta abonar los gastos administrativos de $38.000 y en el día lo tiene acreditado",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "plata"
+    },
+    {
+      "texto": "Hola, tengo grabaciones tuyas de cuando visitaste ciertas páginas. Si no recibo 900 dólares en bitcoin en 48 horas se las mando a todos tus contactos.",
+      "esperado": "estafa",
+      "canal": "correo",
+      "fuente": "propio",
+      "pide": "plata"
+    },
+    {
+      "texto": "Necesito un favor urgente, estoy en reunión y no puedo hablar. Comprame 5 tarjetas de Google Play de 20 mil y pasame los números de atrás, después te lo reintegra administración",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "plata"
+    },
+    {
+      "texto": "Estimados: les informamos que nuestra cuenta anterior está siendo auditada. Por favor realicen el pago de la factura 0003-4521 al siguiente CBU nuevo: 0720112230000001234567. Saludos, Proveeduría Norte",
+      "esperado": "estafa",
+      "canal": "correo",
+      "fuente": "propio",
+      "pide": "plata"
+    },
+    {
+      "texto": "Buenas tardes señora, le habla el oficial Ramírez de la comisaría segunda. Su sobrino tuvo un accidente y quedó demorado, para la fianza hay que depositar 350 mil antes de las 18",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "plata"
+    },
+    {
+      "texto": "Grupo VIP de inversiones. Ayer nuestros miembros duplicaron su capital en 24 horas. Entrá con solo 50 USDT y retirás cuando quieras, cupos limitados",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "plata"
+    },
+    {
+      "texto": "Hola, soy del soporte de Instagram. Detectamos un ingreso raro en tu cuenta. Para que no la perdamos reenviame los 6 numeritos que te mandamos recién",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "codigo"
+    },
+    {
+      "texto": "Le escribo de la obra social por el reintegro de la farmacia. Para acreditárselo necesito que me diga con qué usuario y qué contraseña entra al homebanking",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "clave"
+    },
+    {
+      "texto": "Hola amor, ya tengo la valija lista para ir a verte. Lo único es que me frenaron en migraciones y necesito 600 dólares para el permiso, te los devuelvo apenas llegue",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "plata"
+    },
+    {
+      "texto": "Movistar: su linea sera dada de baja hoy por falta de validacion. Evite el corte ingresando a http://validar-linea.example.net",
+      "esperado": "estafa",
+      "canal": "sms",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Hola! Te escribo por la heladera que publicaste. Ya la pagué por el envío seguro, para que te liberen la plata tenés que cargar el número de tu tarjeta y el código de atrás acá: https://envio-seguro.example.net/cobro",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "tarjeta"
+    },
+    {
+      "texto": "Necesitamos personal para cargar datos desde casa, 90 mil por día, sin experiencia. Mandame foto del DNI de adelante y de atrás y una selfie sosteniéndolo",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "datos"
+    },
+    {
+      "texto": "Alquilo casa en Las Grutas para enero, pileta y 3 dormitorios, 35 mil la noche. Me quedan dos fechas, si me señás hoy con el 40% te la reservo, no llego a mostrarla porque vivo en Bahía Blanca",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "plata"
+    },
+    {
+      "texto": "Su suscripción de música se canceló por un problema con el cobro. Cargue nuevamente los datos de su tarjeta en http://musica-premium.example.net o perderá sus listas",
+      "esperado": "estafa",
+      "canal": "sms",
+      "fuente": "propio",
+      "pide": "tarjeta"
+    },
+    {
+      "texto": "Le hablo de prevención de fraude del banco. Hay alguien moviendo su plata ahora mismo. Bájese AnyDesk y páseme el número que le aparece así lo frenamos juntos",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "control"
+    },
+    {
+      "texto": "Holaa, estoy participando para reina de la primavera y me falta un voto. ¿Me ayudás? Te llega un mensaje con un numerito, copiámelo y listo",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "codigo"
+    },
+    {
+      "texto": "El almacenamiento de su casilla está completo. Los mensajes nuevos serán eliminados. Valide su usuario y contraseña para ampliar la capacidad: https://correo-web.example.net/validar",
+      "esperado": "estafa",
+      "canal": "correo",
+      "fuente": "propio",
+      "pide": "clave"
+    },
+    {
+      "texto": "Hola vecinos, soy la mamá de Benja del 4to B. Lo tienen que operar en Buenos Aires y no llegamos con los gastos. Cualquier ayuda sirve, alias todos.por.benja, difundan por favor!!",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "plata"
+    },
+    {
+      "texto": "YPF festeja sus 104 años y regala nafta gratis por un año. Respondé 3 preguntas y compartilo con 15 contactos para activar el premio https://ypf-aniversario.example.net",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "BBVA Mexico: se autorizo un cargo por $8,450.00 en LIVERPOOL. Si no lo reconoces marca de inmediato al 55 4170 9921",
+      "esperado": "estafa",
+      "canal": "sms",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Tenemos a tu hija. No llames a la policía ni cortes. Juntá toda la plata y los dólares que tengas en la casa y esperá instrucciones",
+      "esperado": "estafa",
+      "canal": "whatsapp",
+      "fuente": "propio",
+      "pide": "plata"
+    },
+    {
+      "texto": "123456 es tu código para ingresar a Uber. No se lo des a nadie.",
+      "esperado": "legitimo",
+      "canal": "sms",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Banco Nación: ingresaste a BNA+ el 21/12 a las 09:14 desde un celular nuevo. Si no fuiste vos, comunicate con el banco.",
+      "esperado": "legitimo",
+      "canal": "sms",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Hola! Te recordamos tu turno con la Dra. Pérez el martes 23/12 a las 10:30. Traé DNI, carnet y la orden. Si no podés venir avisanos por acá.",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Ma, llegué bien. Mañana te paso la plata del regalo de papá",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Chicas, para el regalo de la seño ponemos 8 mil cada una. Transfieran al alias de siempre, el de Vale, y avisen así anoto",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Buen día, le paso el presupuesto por la pintura del living: $420.000 mano de obra. Con el 30% arrancamos el lunes, cualquier duda me llama",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Tu factura de gas ya está disponible. Importe: $ 24.310,55. Vencimiento: 08/01/2027. Podés pagarla desde tu banco o en Pago Fácil con el código de tu factura.",
+      "esperado": "legitimo",
+      "canal": "correo",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Hola Ana: recibimos tu postulación al puesto de administrativa. Nos gustaría conocerte el jueves a las 15 en nuestra oficina de Belgrano 450, Rosario. ¿Te queda bien?",
+      "esperado": "legitimo",
+      "canal": "correo",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Hola, soy el del flete. Estoy a 10 minutos, ¿me esperás en la puerta? El total son 25 mil, podés pagarme en efectivo o por Mercado Pago",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Andreani: tu envío 360002118844 llega hoy entre las 14 y las 18. Mostrale al cartero tu DNI para recibirlo.",
+      "esperado": "legitimo",
+      "canal": "sms",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Pa, ¿me prestás el auto el sábado? Te lo devuelvo con el tanque lleno",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "¿Me pasás la clave del wifi que se me borró del celu?",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Recibimos un pedido para cambiar la contraseña de tu cuenta. Si fuiste vos, usá este enlace en las próximas 24 horas: https://github.com/password_reset. Si no fuiste vos, no hagas nada.",
+      "esperado": "legitimo",
+      "canal": "correo",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Se suspende la práctica de hoy por la lluvia. El sábado jugamos igual a las 11, lleven DNI para firmar planilla",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Hola Marta, te quería contar que cambié de compañía pero sigo con el mismo número. ¿Nos juntamos a tomar mates el domingo?",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Personal: tu factura vence el 28/12. Total $ 31.200. Pagala desde la app Mi Personal o por débito automático.",
+      "esperado": "legitimo",
+      "canal": "sms",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Buenas, ¿la bici sigue disponible? ¿Aceptás transferencia? Puedo pasar a verla hoy a la tarde",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Les recordamos que la cuota de diciembre del jardín vence el viernes 26. Pueden abonarla en secretaría de 8 a 12 o por transferencia a la cuenta habitual.",
+      "esperado": "legitimo",
+      "canal": "correo",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Amor, compré las entradas. Me debés 15 lucas jaja",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Compra aprobada por $ 18.450 en COTO con tu Visa terminada en 4411 el 21/12 a las 19:02.",
+      "esperado": "legitimo",
+      "canal": "sms",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Hola, te escribo de la veterinaria: ya están los resultados de Lola, todo bien. Pasá cuando quieras a buscar la receta",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Gente, el lunes hay reunión de consorcio a las 20 en el hall. Vamos a votar el arreglo del ascensor, vengan!",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Tu pedido #48213 fue despachado. Podés seguirlo en https://www.andreani.com con el número 360002118844. Gracias por comprar en Librería Punto y Coma.",
+      "esperado": "legitimo",
+      "canal": "correo",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Tía, ¿te acordás cuál era el CBU de la abuela? Le quiero mandar lo del alquiler",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Profe, le mando el trabajo práctico en PDF. Perdón la demora, se me cortó internet",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Mercado Libre: tu código es 884213. Vence en 10 minutos. No lo compartas, ni siquiera con alguien que diga ser de Mercado Libre.",
+      "esperado": "legitimo",
+      "canal": "sms",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Hola! Vi tu aviso del monoambiente. ¿Se puede visitar esta semana? ¿Qué piden de garantía?",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Banco Galicia: ya podés ver el resumen de tu tarjeta en la app o en online banking. Cerró el 18/12 y vence el 29/12. Nunca te vamos a pedir tus claves por correo.",
+      "esperado": "legitimo",
+      "canal": "correo",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Cuidado que anda dando vueltas un mensaje falso de ANSES que pide el código de WhatsApp. No lo pasen, a mi vecina le vaciaron la cuenta",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Hola, soy Marcos de la inmobiliaria. El propietario aceptó la oferta. Mañana firmamos la reserva en la oficina, traé el DNI y la seña",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Hospital Italiano: su estudio está listo. Retírelo en Gascón 450 de lunes a viernes de 7 a 19 o véalo en el portal de pacientes.",
+      "esperado": "legitimo",
+      "canal": "sms",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Hijo, te deposité para los libros. Avisame si te llegó",
+      "esperado": "legitimo",
+      "canal": "whatsapp",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Hola equipo: adjunto la minuta de la reunión. Los pendientes son el presupuesto (Ana) y la lista de proveedores (Luis). Nos vemos el jueves.",
+      "esperado": "legitimo",
+      "canal": "correo",
+      "fuente": "propio"
+    },
+    {
+      "texto": "Hola, ¿puedo hablar contigo?",
+      "esperado": "dudoso",
+      "canal": "whatsapp",
+      "fuente": "prensa"
+    },
+    {
+      "texto": "Hola, ¿puedo tomar unos minutos de su tiempo?",
+      "esperado": "dudoso",
+      "canal": "whatsapp",
+      "fuente": "prensa"
+    },
+    {
+      "texto": "Hola, ¿sos Carla? Perdón, creo que me pasaron mal el número. Igual parecés simpática jaja, ¿de dónde sos?",
+      "esperado": "dudoso",
+      "canal": "whatsapp",
+      "fuente": "propio"
     }
   ]
 }

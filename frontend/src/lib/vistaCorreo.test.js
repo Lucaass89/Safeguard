@@ -4,7 +4,7 @@ import { armarCorreo } from '../../eval/armarArchivos.js'
 import { analizarCorreo } from './analisisCorreo.js'
 import { leerHtml } from './htmlCorreo.js'
 import { numerosDe } from './marcasVista.js'
-import { armarVistaCorreo, dibujarHtml, documentoSeguro, escapar, estiloSeguro } from './vistaCorreo.js'
+import { armarVistaCorreo, dibujarHtml, documentoSeguro, escapar, estiloSeguro, remitenteParaVer } from './vistaCorreo.js'
 
 const dibujar = (html, opciones) => dibujarHtml(leerHtml(html), opciones)
 
@@ -75,4 +75,25 @@ describe('armarVistaCorreo', () => {
   })
 
   test('sin correo no hay vista', () => assert.equal(armarVistaCorreo({}), null))
+})
+
+describe('remitenteParaVer', () => {
+  test('separa el nombre, el usuario y el dominio, y pone el número del motivo', () => {
+    const resultado = analizarCorreo(armarCorreo({ de: 'Banco Galicia <avisos@clientes-aurora.xyz>', asunto: 'Tu cuenta', html: '<p>Hola</p>' }))
+    const numeros = numerosDe(resultado.motivos)
+    const remitente = remitenteParaVer(resultado, numeros)
+    assert.equal(remitente.nombre, 'Banco Galicia')
+    assert.equal(remitente.usuario, 'avisos@')
+    assert.equal(remitente.dominio, 'clientes-aurora.xyz')
+    assert.equal(remitente.verificado, false)
+    assert.ok(remitente.numero >= 1)
+  })
+
+  test('sin nombre muestra la dirección, y sin nada lo dice', () => {
+    const soloCorreo = analizarCorreo(armarCorreo({ de: 'ana@example.com', asunto: 'Hola', html: '<p>Hola</p>' }))
+    assert.equal(remitenteParaVer(soloCorreo).nombre, 'ana@example.com')
+    assert.equal(remitenteParaVer(soloCorreo).numero, null)
+    assert.equal(remitenteParaVer({}).nombre, 'Sin remitente')
+    assert.equal(remitenteParaVer({ correo: { fecha: 'cualquier cosa' } }).fecha, '')
+  })
 })

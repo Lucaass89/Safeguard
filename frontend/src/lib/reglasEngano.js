@@ -35,6 +35,12 @@ export const PIDE = unir(
   '(?:responde|responda|contesta|conteste|responder|contestar)(?: (?:a )?(?:este|esta|el|al|la) (?:mensaje|correo|e-?mail|mail|chat|sms|documento|formulario|carta|nota|aviso|solicitud|comunicacion|planilla|pdf|archivo))? (?:con|indicando|informando|adjuntando)',
   `(?:devolve|devuelva|devolver|reenvia|reenvie|remita|remitir)(?: (?:me|nos))?${hueco(40)}con (?=(?:tu|tus|su|sus)(?![a-z]))`,
   '(?:tene|tenga|ten|tener|prepara|prepare) (?:a mano|a la mano|cerca|listo|lista|preparad[oa])',
+  '(?:entreg(?:a|ue|uen|ar|ando)|suministr(?:a|e|ar))(?:me|nos)(?:lo|la|los|las)?',
+)
+
+const PASALO = unir(
+  ME_LO_DAS,
+  `(?:${RAIZ_DAR}(?:a|e|i|ar|er|ir|an|en)?|entreg(?:a|ue|uen|ar)|suministr(?:a|e|ar))(?:me|nos)(?:lo|la|los|las)?(?: (?:el|ese|este|dicho|esos|los|la) (?:codigo|codiguito|numero|numerito|token|pin|clave|numeros|numeritos|digitos))`,
 )
 
 export const CARGA = unir(
@@ -102,8 +108,10 @@ const AYUDAME = unir(
 )
 const MONTO = '(?:(?:\\$|usd|u\\$s|ars|us\\$) ?\\d[\\d,.]*(?: ?(?:mil|millones|k|lucas))?|\\d[\\d,.]* ?(?:mil(?: pesos)?|pesos|dolares|usd|usdt|lucas|luca|k|palos|millones|gambas))'
 const CIFRA_GRANDE = '\\d{1,3}(?:[,.]?\\d{3})+'
+const NO_ES_UNA_COSA = `(?! atencion| (?:el|la|los|las|tu|tus|su|sus|un|una|unos|unas|ese|esa|esos|esas) (?!${PLATA}|platita|poco|poquito|parte|monto|total|adelanto|lucas?|mangos?|palos?|\\$|\\d))`
 const PIDE_PLATA = unir(
-  '(?:transferi|transfiere|transfiera|deposita|deposite|gira|gire|presta|preste|adelanta|adelante|dona|done)(?:me|nos)(?:lo|la|los|las)?',
+  '(?:transferi|transfiere|transfiera|deposita|deposite|gira|gire|adelanta|adelante|dona|done)(?:me|nos)(?:lo|la|los|las)?',
+  `(?:presta|preste)(?:me|nos)(?:lo|la|los|las)?${NO_ES_UNA_COSA}`,
   `(?:manda|mande|envia|envie|pasa|pase|gira|gire)(?:me|nos) (?:la |el |los |las |un poco de |algo de |unos? |una )?(?:${PLATA}|${MONTO}|${CIFRA_GRANDE})`,
   '(?:manda|envia|pasa|gira)(?:me|nos) (?:lo que (?:puedas|tengas)|algo(?: de plata)?|unos mangos)(?= (?:a|al|por|para|hasta|y)(?![a-z]))',
   '(?:manda|carga|pasa|hace|envia)(?:me|nos) (?:una |la |un |algo de )?(?:recarga|carga (?:al|de|para el) (?:celu|celular|telefono)|credito (?:al|para el) (?:celu|celular|telefono))',
@@ -112,8 +120,8 @@ const PIDE_PLATA = unir(
   `(?:podes|podrias|puede|podria|necesito que|hay que|tenes que|necesitamos) (?:\\w+ ){0,2}?(?:proces|realiz|efectu|emit|liber|aprob|autori[zc]|sac|hac|hag|cargu|carg|gestion)\\w* (?:\\w+ ){0,2}?(?:el |un |este |ese |la |una |esta )?(?:pago|transferencia|orden de pago|factura|giro)`,
   `(?:me|nos) (?:lo |la |los |las )?(?:pagas|adelantas|bancas|(?:${PODES}) (?:pagar|bancar|cubrir))(?: (?:el|la|los|las|vos|un|una))?`,
   `(?:${MONTO}|alias|cbu|cvu|transfer\\w*|plata)(?:(?!${MONTO}|alias|cbu|cvu|transfer|plata)[^\\n]){0,120}?te (?:lo|la|los|las) (?:devuelv|devolv|reintegr)\\w*`,
-  `(?:me|nos) (?:lo |la |los |las )?(?:transferis|transfieres|transfiere|depositas|deposita|prestas|presta|giras|adelantas|haces (?:vos )?(?:una|la) transferencia|haces (?:vos )?(?:un|el) (?:deposito|pago|prestamo)|ayudas con (?:una|la|un) (?:transferencia|pago|deposito|plata))`,
-  `(?:me |nos )?(?:lo |la |los |las )?${PODES} (?:me |nos )?(?:prestar|transferir|depositar|girar|adelantar|donar)(?:me|nos)?(?:lo|la|los|las)?`,
+  `(?:me|nos) (?:lo |la |los |las )?(?:transferis|transfieres|transfiere|depositas|deposita|(?:prestas|presta)${NO_ES_UNA_COSA}|giras|adelantas|haces (?:vos )?(?:una|la) transferencia|haces (?:vos )?(?:un|el) (?:deposito|pago|prestamo)|ayudas con (?:una|la|un) (?:transferencia|pago|deposito|plata))`,
+  `(?:me |nos )?(?:lo |la |los |las )?${PODES} (?:me |nos )?(?:prestar(?:me|nos)?${NO_ES_UNA_COSA}|(?:prestar|transferir|depositar|girar|adelantar|donar)(?:me|nos)?(?:lo|la|los|las)|(?:transferir|depositar|girar|adelantar|donar)(?:me|nos)?)`,
   `(?:me |nos )?${PODES} (?:me |nos )?(?:hacer|ayudar con|ayudarme con|hacerme)(?:me|nos)? (?:una|la|un|el) (?:transferencia|deposito|pago|prestamo|giro)`,
   '(?:necesito|necesitamos|preciso|precisamos|quiero) (?:que )?(?:me |nos )?(?:transfieras|transfiera|deposites|deposite|prestes|preste|gires|gire|hagas (?:una|la|un|el) (?:transferencia|deposito|pago)|haga (?:una|la|un|el) (?:transferencia|deposito|pago)|ayudes con (?:una|un) (?:transferencia|pago|deposito)|mandes (?:plata|dinero|guita)|envies (?:plata|dinero|guita))',
   `(?:necesito|necesitamos|preciso|precisamos) (?:urgente(?:mente)? )?(?:(?:hacer |realizar |pagar |transferir |que alguien (?:me|nos) )?(?:un|una|el|la|algo)? ?(?:pago|transferencia|deposito|giro|prestamo|anticipo|adelanto|cuenta|factura)|${PLATA}|(?:juntar |unos )?(?:${MONTO}|${CIFRA_GRANDE}))`,
@@ -134,6 +142,17 @@ const COSA_A_PAGAR = `(?:tasa|arancel|aduana|multa|infraccion|deuda|impuesto|car
 export const ENTIDAD = 'comisaria|cuenta dni|mi argentina|sube|telecentro|directv|cablevision|swiss medical|osde|registro civil|municipio|escuela|colegio|empresa de (?:luz|gas|agua)|estudio (?:juridico|contable)|banco|mercado ?pago|mercado ?libre|anses|afip|arca|pami|renaper|ministerio|gobierno|municipalidad|policia|fiscalia|juzgado|interpol|correo argentino|edenor|edesur|metrogas|naturgy|aysa|movistar|personal|claro|telecom|fibertel|flow|visa|mastercard|naranja|uala|brubank|whats ?app|microsoft|google|apple|amazon|soporte|hospital|obra social'
 const SECTOR = '(?:area|sector|departamento|equipo|centro|oficina) (?:de |del )?(?:seguridad|fraudes?|prevencion(?: de fraudes?)?|cobranzas|legales|soporte(?: tecnico)?|atencion(?: al cliente)?|reclutamiento|recursos humanos|sistemas)'
 
+const NUMERO_COMUN = '\\(?(?!0? ?8\\d\\d)\\+?\\d[\\d ().-]{6,16}\\d'
+const NO_ERA_YO = /no (?:era|fui|soy) yo|hice la denuncia|recupere (?:la linea|el numero|la cuenta)|no (?:les |le )?(?:contesten|respondan|transfieran|hagan caso)/
+const APARATO = '(?:celu|celular|telefono|cel|iphone|movil|whats ?app|linea)'
+const SE_ROMPIO = '(?:rompio|cayo|mojo|robaron|robo|hackearon|quemo|dano|averio|estropeo|ha (?:roto|caido|mojado|quemado|danado|averiado|estropeado|perdido)|han (?:robado|hackeado))'
+const SIN_TELEFONO = unir(
+  `(?:se me |me )?${SE_ROMPIO} (?:el |mi |la )?${APARATO}`,
+  `(?:el|mi) ${APARATO} (?:(?:se )?(?:me )?${SE_ROMPIO}|esta (?:rot[oa]|en reparacion|muert[oa])|dejo de (?:andar|funcionar)|no (?:anda|funciona) mas)`,
+  `(?:perdi|rompi|moje|he perdido|he roto) (?:el |mi )${APARATO}`,
+)
+const ESCRIBIME_ACA = '(?:escrib(?:i|e|a)|habl(?:a|e)|llam(?:a|e)|mand(?:a|e)|envi(?:a|e)|contact(?:a|e)|respond(?:e|a)|contest(?:a|e))me(?: \\w+){0,3}? (?:a|al|en|por|desde) (?:este|ese|mi nuevo) (?:numero|whats ?app|wsp|wpp|celu|celular|telefono|movil|contacto|cel)'
+
 const FAMILIA = '(?:hij[oa]|herman[oa]|madre|padre|mama|papa|nieto|nieta|esposa|marido|familiar|sobrin[oa])'
 
 const BASE = [
@@ -146,9 +165,9 @@ const BASE = [
     texto: 'Te pide un código que te llegó. Con ese código entran a tu cuenta: ni el banco ni WhatsApp te lo piden, así que no se lo pases a nadie.',
     patrones: [
       patron(`${PIDE}${hueco(50)}${CODIGO_CLARO}`),
-      patron(`(?:${LLEGO}|${RECIBE})${hueco(45)}(?:codigo|codiguito|token|pin|sms|numerito|numeritos|mensajito)[^?\\n]{0,130}?${ME_LO_DAS}`),
-      patron(`(?:codigo|codiguito|token|sms|numerito|numeritos|mensajito)${hueco(40)}(?:te |le |les )?(?:${LLEGO})[^?\\n]{0,110}?${ME_LO_DAS}`),
-      patron(`(?:numeros|digitos|cifras)${hueco(30)}(?:al|en el|por) (?:celu|celular|telefono|sms|mensaje|mensajito|whats ?app)[^?\\n]{0,110}?${ME_LO_DAS}`),
+      patron(`(?:${LLEGO}|${RECIBE})${hueco(45)}(?:codigo|codiguito|token|pin|sms|numerito|numeritos|mensajito)[^?\\n]{0,130}?${PASALO}`),
+      patron(`(?:codigo|codiguito|token|sms|numerito|numeritos|mensajito)${hueco(40)}(?:te |le |les )?(?:${LLEGO})[^?\\n]{0,110}?${PASALO}`),
+      patron(`(?:numeros|digitos|cifras)${hueco(30)}(?:al|en el|por) (?:celu|celular|telefono|sms|mensaje|mensajito|whats ?app)[^?\\n]{0,110}?${PASALO}`),
       patron(`(?:codigo|token|pin)${hueco(50)}(?:pasa|manda|envia|reenvia|deci|dicta|comparti)(?:me|nos)(?:lo|la)`),
       patron(`(?:codigo|token)${hueco(60)}(?:pasa|manda|envia|reenvia|comparti|informa|dicta)(?:selo|sela)`),
     ],
@@ -388,7 +407,7 @@ const BASE = [
     peso: 70,
     texto: 'Te amenaza con publicar fotos o videos si no pagás. Se manda en masa y casi nunca es cierto: no pagues ni contestes.',
     patrones: [
-      patron(`(?:tengo|tenemos|grabe|grabamos|grabado|grabaron|captur\\w+|obtuve|consegui|descargue)${hueco(70)}(?:videos?|fotos?|imagenes|camara|webcam|grabacion|conversaciones|historial)`),
+      patron(`(?:tengo|tenemos|grabe|grabamos|grabado|grabaron|captur\\w+|obtuve|consegui|descargue)${hueco(70)}(?:videos?|fotos?|imagenes|camara|webcam|grabacion(?:es)?|capturas?|conversaciones|historial)`),
       patron(`(?:hackee|hackeamos|hackeado|infecte|infectamos|tengo acceso a|tenemos acceso a|accedi a|obtuve acceso a)${hueco(50)}(?:tu|su|tus|sus|el) (?:dispositivo|celular|telefono|computadora|camara|cuentas?|sistema|contactos)`),
     ],
     con: /(?:public|difund|mand|envi|compart|reenvi|mostr|sub)\w*[^.!?]{0,60}(?:contactos|familia|amigos|redes|conocidos|videos?|fotos?)[^]*(?:si no|\$|usd|bitcoin|btc|plata|dinero|pag|transfer)|(?:si no|\$|usd|bitcoin|btc|plata|dinero|pag|transfer)[^]*(?:public|difund|mand|envi|compart|reenvi|mostr|sub)\w*[^.!?]{0,60}(?:contactos|familia|amigos|redes|conocidos|videos?|fotos?)/,
@@ -438,7 +457,33 @@ const BASE = [
       patron(`(?:${MONTO}|${CIFRA_GRANDE})${hueco(12)}(?:de |por la |para la |como )(?:sena|reserva|anticipo|adelanto)`),
       patron(`(?:sena|anticipo|adelanto|reserva) (?:de|es de|son|por)${hueco(10)}(?:${MONTO}|${CIFRA_GRANDE})`),
       patron(`(?:transfer|deposit|mand|envi|pag|abon|dej)\\w*${hueco(20)}(?:la|una|el|un) (?:sena|anticipo)`),
+      patron('(?:me|nos) (?:la |lo )?(?:senas|senes|sena)', '(?:podes|podrias|queres|hay que|tenes que|puede|debe) senar(?:la|lo|me|nos)?', '(?:sena|reserva|anticipo|adelanto) (?:del?|con el) \\d{1,3} ?%'),
     ],
+    si: (activas) => !activas.has('msj_pide_plata'),
+  },
+  {
+    id: 'msj_no_se_puede_ver',
+    grupo: 'msj_historia',
+    historia: 'alquiler',
+    peso: 24,
+    texto: 'Te pide plata por algo que no te deja ver antes. Así son los alquileres y las ventas que no existen: no señes sin verlo.',
+    patrones: [
+      patron(`(?:no (?:llego a|puedo|podria|podemos|voy a poder|se puede|hay (?:forma|manera) de)|es imposible|imposible) (?:mostr|visit|ensen|ver)(?:ar|er)?(?:lo|la|los|las|telo|tela)?(?! (?:hoy|manana|ahora|esta|hasta|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)))`),
+      patron('(?:la|las) llaves? te (?:la|las) (?:mando|envio|mandamos|enviamos|dejo)(?: por (?:correo|encomienda|comisionista))?'),
+    ],
+    si: (activas) => activas.has('msj_sena') || activas.has('msj_pide_plata'),
+  },
+  {
+    id: 'msj_colecta',
+    pide: 'plata',
+    grupo: 'msj_historia',
+    historia: 'colecta',
+    peso: 20,
+    texto: 'Junta plata para ayudar a alguien. Muchas colectas son reales y otras usan fotos ajenas: antes de donar, confirmá con la familia, la escuela o el hospital.',
+    patrones: [
+      patron('(?:cualquier|toda) (?:ayuda|aporte|colaboracion|monto|donacion) (?:sirve|suma|nos ayuda|ayuda|es (?:bienvenid[oa]|valios[oa]|importante))', '(?:lo que (?:puedas|puedan)|un granito de arena) (?:sirve|suma|ayuda)', '(?:hacemos|estamos (?:haciendo|juntando)|organizamos|abrimos) una (?:colecta|campana|rifa)', '(?:nos|me) (?:ayudan|ayuden|ayudas|ayudes) a (?:juntar|reunir|llegar)', '(?:para|si (?:quieren|pueden|queres|podes)) (?:donar|colaborar|aportar|ayudar)'),
+    ],
+    con: /^(?=[^]*(?:alias|cbu|cvu|mercado ?pago))(?=[^]*(?:oper(?:ar|acion|en|an)|cirugia|tratamiento|enferm|internad|leucemia|cancer|medicament|protesis|trasplante|terapia|accidente|incendi|perdio todo|perdieron todo|rescat|refugio))/,
     si: (activas) => !activas.has('msj_pide_plata'),
   },
   {
@@ -462,6 +507,7 @@ const BASE = [
       patron(`${COSA_A_PAGAR}${hueco(30)}(?:para (?:recibir|liberar|retirar|entregar|evitar)|impag[oa]|pendiente de pago)`, '(?:falta|pendiente) de pago', 'no pudimos procesar (?:tu|su|el) pago', '(?:tu|el|su) pago (?:no se completo|fue rechazado|fallo)'),
       patron(`(?:renova|renove|renueve|renovar|reactiva|reactive|activa|active)${hueco(20)}(?:por|a) (?:solo |solamente )?${MONTO}`),
       new RegExp(`(?<![a-z0-9])${PAGAR}${hueco(30)}~`, 'g'),
+      patron(`(?:aument|increment|duplic|recarg)\\w*${hueco(20)}(?:multa|deuda|infraccion|importe|monto)`),
     ],
     si: (activas) => !activas.has('msj_pide_plata') && !activas.has('msj_transferir'),
   },
@@ -487,7 +533,7 @@ const BASE = [
     historia: 'familiar',
     peso: 22,
     texto: 'Dice que cambió de número o que perdió el teléfono. Es el comienzo típico del cuento del familiar: llamá al número de siempre.',
-    sin: /no (?:era|fui|soy) yo|hice la denuncia|recupere (?:la linea|el numero|la cuenta)|no (?:les |le )?(?:contesten|respondan|transfieran|hagan caso)/,
+    sin: NO_ERA_YO,
     patrones: [
       patron(
         '(?:cambie|cambiamos|estoy cambiando|tuve que cambiar|cambio) (?:de |mi |el |la )?(?:numero|celu|celular|telefono|linea|chip|whats ?app)',
@@ -500,19 +546,24 @@ const BASE = [
     ],
   },
   {
+    id: 'msj_escribir_a_otro',
+    grupo: 'msj_identidad',
+    historia: 'familiar',
+    peso: 22,
+    texto: 'Dice que se quedó sin teléfono y que le escribas a otro número. Es el comienzo típico del cuento del familiar: llamá al número de siempre.',
+    sin: NO_ERA_YO,
+    patrones: [patron(`${SIN_TELEFONO}[^\\n~]{0,130}?${ESCRIBIME_ACA}`), patron(`${ESCRIBIME_ACA}[^\\n~]{0,130}?${SIN_TELEFONO}`)],
+    si: (activas) => !activas.has('msj_numero_nuevo'),
+  },
+  {
     id: 'msj_sin_celular',
     grupo: 'msj_identidad',
     historia: 'familiar',
     peso: 10,
     texto: 'Cuenta que perdió el teléfono o que se le rompió. Si después te pide algo, llamá antes al número de siempre.',
-    sin: /no (?:era|fui|soy) yo|hice la denuncia|recupere (?:la linea|el numero|la cuenta)|no (?:les |le )?(?:contesten|respondan|transfieran|hagan caso)/,
-    patrones: [
-      patron(
-        `(?:se me |me )?(?:rompio|cayo|mojo|robaron|robo|hackearon|quemo) (?:el |mi |la )?(?:celu|celular|telefono|cel|iphone|movil|whats ?app|linea)`,
-        '(?:perdi|rompi|moje) (?:el |mi )(?:celu|celular|telefono|cel|iphone|movil)',
-      ),
-    ],
-    si: (activas) => !activas.has('msj_numero_nuevo'),
+    sin: NO_ERA_YO,
+    patrones: [patron(SIN_TELEFONO)],
+    si: (activas) => !activas.has('msj_numero_nuevo') && !activas.has('msj_escribir_a_otro'),
   },
   {
     id: 'msj_adivina',
@@ -770,10 +821,10 @@ const BASE = [
       patron(`cambi\\w* de (?:banco|cuenta)(?![a-z])[^\\n~]{0,120}?(?:transfer|pag|deposit|abon|mand|gir)\\w*`),
       patron(`(?:transfer|pag|deposit|abon|mand|gir)\\w*${hueco(50)}(?:a|en) (?:esta otra|otra|la nueva|esta nueva) (?:cuenta|cbu|cvu)`),
       patron(`(?:cambi|actuali[zc]|modific)\\w*${hueco(45)}(?:cuentas? bancarias?|datos (?:bancarios|de (?:la )?cuenta|de pago)|cbu|cvu|cuenta de cobro|cuenta para (?:los )?pagos?)[^\\n~]{0,120}?(?:transfer|pag|deposit|abon|factura|a partir|desde ahora|en adelante|proxim)\\w*`),
-      patron(`(?:cuentas?|cbu|cvu)(?: bancarias?)? (?:habitual(?:es)?|anterior(?:es)?|de siempre|actual(?:es)?)${hueco(40)}(?:inhabilitad|cerrad|bloquead|suspendid|auditoria|no (?:esta|estan) (?:disponib|operativ|habilitad)|dej|fuera de servicio)\\w*`),
+      patron(`(?:cuentas?|cbu|cvu)(?: bancarias?)? (?:habitual(?:es)?|anterior(?:es)?|de siempre|actual(?:es)?)${hueco(40)}(?:inhabilitad|cerrad|bloquead|suspendid|embargad|congelad|auditoria|auditad|en revision|con (?:problemas|inconvenientes)|no (?:esta|estan) (?:disponib|operativ|habilitad)|dej|fuera de (?:servicio|uso))\\w*`),
       patron(`(?:transfer|pag|deposit|abon|gir)\\w*${hueco(60)}(?:a|en|al) (?:la siguiente|esta otra|la nueva|otra) cuenta`),
       patron(`(?:nuev[oa]s?) (?:cuenta bancaria|datos bancarios|cbu|cvu|datos de (?:la )?cuenta)[^\\n~]{0,100}?(?:transfer|pag|deposit|abon|factura|a partir|desde ahora|en adelante|proxim)\\w*`),
-      patron(`(?:transfer|pag|deposit|abon)\\w*${hueco(80)}(?:nueva cuenta|nuevo cbu|nuevo cvu|nuevos datos bancarios|otra cuenta porque)`),
+      patron(`(?:transfer|pag|deposit|abon)\\w*${hueco(80)}(?:nueva cuenta|nuevo cbu|nuevo cvu|nuevo alias|(?:cuenta|cbu|cvu|alias) nuev[oa]|nuevos datos bancarios|otra cuenta porque)`),
     ],
     salvo: /tus datos bancarios|tu cbu|su cbu|sus datos bancarios/,
   },
@@ -789,7 +840,7 @@ const BASE = [
       patron('embarg(?:o|os|ar|ara|aran|ada|ado)', `(?:multas?|deudas?|infraccion(?:es)?|saldo|factura|cuota)${hueco(30)}(?:impag[oa]s?|pendientes?|vencid[oa]s?|registrad[oa]s?|en mora|sin pagar)`, `(?:registra|registras|tiene|tenes|posee|figura|detectamos|registramos|resultando en)${hueco(20)}(?:una |un |la )?(?:multa|deuda|infraccion|mora|intimacion)`),
       patron('(?:causa|proceso|denuncia|demanda|citacion|orden) (?:penal|judicial|presentada|radicada|de (?:captura|detencion|allanamiento)|en su contra|en tu contra)', '(?:tiene|tenes|existe|registra|pesa) (?:una |varias )?(?:denuncias?|causas?|demandas?|citacion)', '(?:avanzar|seguir|continuar) con la (?:causa|denuncia|demanda)', 'acciones (?:legales|judiciales)', '(?:medidas|instancias?) (?:legales|judiciales)', 'intimacion', 'notificacion judicial'),
       patron(`(?:movimientos?|operaciones?|operacion|compras?|transaccion(?:es)?|transferencias?|accesos?|inicios? de sesion|actividad|consumos?|ingresos?|cargos?|debitos?|dispositivo)${hueco(35)}(?:sospechos[oa]s?|inusual(?:es)?|no (?:reconocid|autorizad|habitual|reconoc)\\w*|extran[oa]s?|irregular(?:es)?|desconocid[oa]s?|fraudulent[oa]s?)`),
-      patron('(?:si )?(?:no|usted no|vos no) (?:reconoce|reconoces|reconocio|realizo|realizaste|hizo|hiciste|fuiste|fue usted|autorizo|autorizaste|lo solicitaste|lo solicito)', '(?:intento|intentaron|intentos)(?: de)? (?:acceso|ingresar|ingreso|acceder|entrar|inicio)', `detect(?:amos|ado|aron|e)${hueco(40)}(?:problema|inconsistencia|irregularidad|actividad|intento|acceso|anomalia|error|virus)`, `(?:equipo|dispositivo|computadora|celular|telefono)${hueco(20)}(?:infectad[oa]|con virus|en riesgo)`),
+      patron('(?:si )?(?:no|usted no|vos no) (?:lo |la |los |las )?(?:reconoce|reconoces|reconocio|realizo|realizaste|hizo|hiciste|fuiste|fue usted|autorizo|autorizaste|lo solicitaste|lo solicito)', '(?:intento|intentaron|intentos)(?: de)? (?:acceso|ingresar|ingreso|acceder|entrar|inicio)', `detect(?:amos|ado|aron|e)${hueco(40)}(?:problema|inconsistencia|irregularidad|actividad|intento|acceso|anomalia|error|virus)`, `(?:equipo|dispositivo|computadora|celular|telefono)${hueco(20)}(?:infectad[oa]|con virus|en riesgo)`),
       patron('(?:para|o|y) no (?:perder|quedar(?:te|se)? sin|ser (?:dado|dada|informad[oa]))', 'evita(?:r)? (?:el |la |un |una |su |tu |ser )?(?:bloqueo|suspension|corte|baja|embargo|multa|recargo|cierre|cancelacion|cargo|informad[oa])s?'),
     ],
   },
@@ -802,6 +853,17 @@ const BASE = [
       patron('urgente(?:mente)?', 'urgencia', 'ya mismo', 'ahora mismo', 'cuanto antes', 'lo antes posible', 'lo mas rapido (?:posible|que puedas)', 'de inmediato', 'inmediatamente', 'es para ya', '(?:la|lo|los|las) necesito (?:ya|ahora|hoy)', 'apura(?:te|do|da)', 'no hay tiempo', 'antes de que sea tarde', 'no (?:demores|demore|tardes|tarde|esperes|espere)(?: mas)?'),
       patron('(?:en|dentro de) (?:las |los )?(?:proximas |proximos |siguientes )?(?:\\d{1,2}|una|dos|pocas|pocos|menos de \\w+) ?(?:h|hs|horas?|min|minutos)', '(?:tenes|tiene|tienes|quedan|queda|te quedan) (?:solo |hasta )?(?:\\d{1,2}|unas|pocas) ?(?:h|hs|horas?|min|minutos)', 'antes del (?:mediodia|cierre|fin del dia)', 'antes de que (?:caduque|venza|expire|se (?:agote|pierda|acabe|termine|bloquee|suspenda))', '(?:me la|me lo|te la|te lo) (?:piden|sacan) (?:varios|otros|muchos)', '(?:hay|tengo) (?:varios|muchos|otros) interesados', '(?:que )?(?:me |nos )?(?:la|lo|las|los)? ?(?:pagues|abones|transfieras|deposites|mandes|envies) (?:ya|ahora|hoy)', '(?:antes de|hasta) (?:las \\d{1,2}(?:[:,]\\d{2})?(?: ?hs?)?(?: de hoy)?|hoy|medianoche|que (?:venza|expire|cierre|se bloquee))', 'ultim[oa]s? (?:aviso|horas?|dias?|oportunidad|cupos?|notificacion|intimacion|recordatorio|dia para)', '(?:vence|vencen|expira|caduca|finaliza|cierra|vencera) (?:hoy|esta (?:noche|tarde)|en (?:\\d|unas|pocas|breve)|manana|a las \\d)', '(?:hoy mismo|solo (?:por )?hoy|hoy es el ultimo dia|ultimo dia)', '(?:regulari[zc]\\w+|pag\\w+|abon\\w+|confirm\\w+|verifi\\w+|actuali\\w+|respond\\w+|comuni(?:quese|cate)|llam(?:a|e|ame|anos|enos)) (?:hoy|ya|ahora|urgente)', 'antes del (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)'),
     ],
+  },
+  {
+    id: 'msj_llamar_a_este_numero',
+    grupo: 'msj_llamada',
+    peso: 26,
+    texto: 'Te avisa de un cobro o un movimiento y te hace llamar a un número que viene en el mensaje. Llamá al que figura atrás de tu tarjeta o en la app.',
+    patrones: [
+      patron(`(?:si )?(?:no|usted no|vos no) (?:lo |la |los |las )?(?:reconoc|autoriz|realiz|hiciste|hizo|fuiste|fue)\\w*[^~]{0,70}?(?:llam|marc|marqu|comuni|contact)\\w*${hueco(30)}(?:al|a|con el|con)[^a-z0-9~]{0,3}${NUMERO_COMUN}`),
+      patron(`(?:para|si (?:quer[eé]s|desea|necesit\\w+)) (?:cancelar|anular|bloquear|frenar|desconocer|detener|rechazar)[^~]{0,60}?(?:llam|marc|marqu|comuni|contact)\\w*${hueco(30)}(?:al|a|con el|con)[^a-z0-9~]{0,3}${NUMERO_COMUN}`),
+    ],
+    con: /(?:compra|cargo|consumo|debito|transferencia|operacion|pago|movimiento|ingreso|acceso|prestamo|credito|suscripcion)/,
   },
   {
     id: 'msj_secreto',

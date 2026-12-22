@@ -77,20 +77,30 @@ mismos textos, así que esta tabla sirve para no volver atrás, no para saber cu
 
 | Medida | Valor | Umbral |
 | --- | --- | --- |
-| Estafas en Precaución o Peligroso | 99.33 % de 149 | ≥ 99.32 % |
-| Mensajes comunes en Precaución o Peligroso | 0.00 % de 147 | ≤ 0.00 % |
-| Dice bien qué te piden (código, clave, tarjeta, plata, datos o control) | 94.83 % | ≥ 93.96 % |
+| Estafas en Precaución o Peligroso | 99.45 % de 181 | ≥ 99.44 % |
+| Mensajes comunes en Precaución o Peligroso | 0.00 % de 180 | ≤ 0.00 % |
+| Dice bien qué te piden (código, clave, tarjeta, plata, datos o control) | 95.71 % | ≥ 95.70 % |
 | Mensajes dudosos en Peligroso | 0 | = 0 |
 
 | Esperado | verde | gris | amarillo | rojo |
 | --- | --- | --- | --- | --- |
-| estafa | 1 | 0 | 55 | 93 |
-| legitimo | 147 | 0 | 0 | 0 |
-| dudoso | 4 | 0 | 13 | 0 |
+| estafa | 1 | 0 | 67 | 113 |
+| legitimo | 180 | 0 | 0 | 0 |
+| dudoso | 8 | 0 | 12 | 0 |
 
 | Salió mal | Esperado | Nivel | Señales |
 | --- | --- | --- | --- |
 | Familias, salió la circular de la salida educativa. Confirmen la autorización acá: circular-colegio.info/a | estafa | verde | - |
+
+Primera vez que el motor leyó cada grupo de mensajes, antes de ajustar nada con ellos (`eval/datos/primeras_pasadas.json`). Es la medida que más se
+parece a lo que pasa con un texto nuevo, aunque los escribió el mismo equipo que hizo las reglas y son pocos.
+
+| Grupo | Engaños que avisa | Con el detector anterior | Comunes marcados por error | Con el detector anterior |
+| --- | --- | --- | --- | --- |
+| 1 (2026-12-21) | 39 de 54 (72.22 %) | 14 de 54 (25.93 %) | 1 de 46 (2.17 %) | 9 de 46 (19.57 %) |
+| 2 (2026-12-21) | 19 de 35 (54.29 %) | 13 de 35 (37.14 %) | 3 de 55 (5.45 %) | 7 de 55 (12.73 %) |
+| 3 (2026-12-22) | 25 de 32 (78.13 %) | 12 de 32 (37.50 %) | 2 de 33 (6.06 %) | 8 de 33 (24.24 %) |
+| Total | 83 de 121 (68.60 %) | 39 de 121 (32.23 %) | 6 de 134 (4.48 %) | 24 de 134 (17.91 %) |
 
 ## Correos completos
 
@@ -108,6 +118,13 @@ equipo, con nombres inventados. Las reglas se ajustaron con estos mismos correos
 | --- | --- | --- | --- | --- |
 | engano | 0 | 0 | 0 | 30 |
 | legitimo | 32 | 2 | 0 | 0 |
+
+Primera vez que el motor leyó cada grupo de correos, antes de ajustar nada con ellos (`eval/datos/primeras_pasadas.json`). Es la medida que más se
+parece a lo que pasa con un texto nuevo, aunque los escribió el mismo equipo que hizo las reglas y son pocos.
+
+| Grupo | Engaños que avisa | Con el detector anterior | Comunes marcados por error | Con el detector anterior |
+| --- | --- | --- | --- | --- |
+| 1 (2026-12-21) | 29 de 30 (96.67 %) | 14 de 30 (46.67 %) | 1 de 34 (2.94 %) | 2 de 34 (5.88 %) |
 
 ## Matriz de confusión
 

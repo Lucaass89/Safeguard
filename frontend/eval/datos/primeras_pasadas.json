@@ -1,0 +1,11 @@
+{
+  "_ayuda": "Lo que dio el motor la primera vez que leyó cada grupo de textos, antes de ajustar ninguna regla con ellos. No se recalcula: después de medirlo, el grupo pasa a eval/datos/mensajes.json o correos.json para no volver atrás. 'antes' es el detector anterior (commit e40b3f4) con los mismos textos.",
+  "mensajes": [
+    { "fecha": "2026-12-21", "estafas": 54, "avisa": 39, "avisaAntes": 14, "comunes": 46, "marca": 1, "marcaAntes": 9 },
+    { "fecha": "2026-12-21", "estafas": 35, "avisa": 19, "avisaAntes": 13, "comunes": 55, "marca": 3, "marcaAntes": 7 },
+    { "fecha": "2026-12-22", "estafas": 32, "avisa": 25, "avisaAntes": 12, "comunes": 33, "marca": 2, "marcaAntes": 8 }
+  ],
+  "correos": [
+    { "fecha": "2026-12-21", "estafas": 30, "avisa": 29, "avisaAntes": 14, "comunes": 34, "marca": 1, "marcaAntes": 2 }
+  ]
+}

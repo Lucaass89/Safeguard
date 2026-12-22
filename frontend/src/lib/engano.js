@@ -10,7 +10,7 @@ const MARCAS_POR_REGLA = 3
 
 const NIEGA = /(?<![a-z])(?:no|nunca|jamas|ni|tampoco|never|not|(?:do|wo|did)n.?t)(?![a-z])/
 const NIEGA_PEGADO = /(?<![a-z])sin (?:que )?(?:me |te |nos |se )?$/
-const NO_NIEGA = /(?<![a-z])(?:no (?:dudes|dude|te olvides|se olvide|olvides|olvide|demores|demore|dejes de|deje de|tardes|tarde|pierdas|pierda|esperes|espere|te preocupes|se preocupe|puedo|pude|pudo|pudimos|pudieron|fue posible|tengo|me|se|hay|es|esta|anda|funciona|llego|te|le|quedar|perder|estoy|tenes|tiene)|si no|sino|sin (?:falta|costo|cargo|requisitos|veraz|problema)|no(?=\s*[,:]))(?![a-z])/g
+const NO_NIEGA = /(?<![a-z])(?:(?:para que|asi|para) no(?: (?:me|te|se|la|lo|los|las|nos|le|les))?(?: [a-z]+)?|no (?:dudes|dude|te olvides|se olvide|olvides|olvide|demores|demore|dejes de|deje de|tardes|tarde|pierdas|pierda|esperes|espere|te preocupes|se preocupe|puedo|pude|pudo|pudimos|pudieron|fue posible|tengo|me|se|hay|es|esta|anda|funciona|llego|te|le|quedar|perder|estoy|tenes|tiene)|si no|sino|sin (?:falta|costo|cargo|requisitos|veraz|problema)|no(?=\s*[,:]))(?![a-z])/g
 
 function negado(plano, inicio) {
   const oracion = oracionEn(plano, inicio)
@@ -66,7 +66,7 @@ const COMBINACIONES = [
     fuerte: true,
     texto: 'Dice ser alguien conocido desde otro número y te pide plata. Es el cuento del familiar: llamalo al número de siempre antes de transferir.',
     si: (m) => m.plata && m.historia('familiar'),
-    reune: ['msj_numero_nuevo', 'msj_sin_celular', 'msj_adivina', 'msj_conocido', ...PIDEN_PLATA],
+    reune: ['msj_numero_nuevo', 'msj_escribir_a_otro', 'msj_sin_celular', 'msj_adivina', 'msj_conocido', ...PIDEN_PLATA],
   },
   {
     id: 'msj_favor_sospechoso',
@@ -255,6 +255,23 @@ export function marcaQueDiceSer(plano, conExcusa = false) {
 const FUERZA = { fuerte: 0, media: 1, debil: 2 }
 const porImportancia = (a, b) => (FUERZA[a.fuerza] ?? 3) - (FUERZA[b.fuerza] ?? 3) || b.peso - a.peso
 
+const SI_NO_FUISTE = /(?<![a-z])si (?:(?:vos|usted|tu) )?no (?:(?:fuiste|fue|eras|era) (?:vos|usted|tu)|(?:lo |la )?(?:pediste|pidio|solicitaste|solicito|hiciste|hizo|reconoces|reconoce|realizaste|realizo|esperabas|esperaba)|sos vos|es usted)[^.!?\n]{0,70}?(?:(?:ignor|desestim|descart|omit)\w+|no (?:hagas|haga|tenes que hacer|tiene que hacer|hace falta|es necesario|necesitas)(?![a-z]))/g
+const VENCE_EL_ENLACE = /proxim|dentro de|vence|expira|caduca|valid/
+
+function sacarLoTranquilo(activas, plano) {
+  const tramos = [...plano.matchAll(SI_NO_FUISTE)].map((uno) => ({ inicio: uno.index, fin: uno.index + uno[0].length }))
+  if (!tramos.length) return
+  const quitar = (id, sobra) => {
+    const activa = activas.get(id)
+    if (!activa) return
+    const hallados = activa.hallados.filter((hallado) => !sobra(hallado))
+    if (hallados.length) activas.set(id, { ...activa, hallados })
+    else activas.delete(id)
+  }
+  quitar('msj_amenaza', ({ inicio, fin }) => tramos.some((tramo) => inicio < tramo.fin && fin > tramo.inicio))
+  if (!activas.has('msj_amenaza')) quitar('msj_apuro', ({ inicio, fin }) => VENCE_EL_ENLACE.test(plano.slice(Math.max(0, inicio - 25), fin)))
+}
+
 function reglasActivas(plano) {
   const activas = new Map()
   for (const regla of REGLAS) {
@@ -262,6 +279,7 @@ function reglasActivas(plano) {
     const hallados = buscar(regla, plano)
     if (hallados.length) activas.set(regla.id, { regla, hallados })
   }
+  sacarLoTranquilo(activas, plano)
   return activas
 }
 

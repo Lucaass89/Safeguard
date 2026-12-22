@@ -67,6 +67,12 @@ describe('PDF de engaño', () => {
     assert.ok(ids(resultado).includes('pdf_qr'))
   })
 
+  test('un QR que desvía las llamadas del celular', async () => {
+    const resultado = await revisar(armarPdf({ texto: 'Escanea para recibir tu premio' }), { codigos: [{ texto: 'tel:**21*1155550199#', x: 0, y: 0, w: 0.2, h: 0.2 }] })
+    assert.equal(resultado.nivel, 'rojo')
+    assert.ok(ids(resultado).includes('pdf_qr_acceso'))
+  })
+
   test('código que se activa solo', async () => {
     const resultado = await revisar(armarPdf({ catalogo: '/OpenAction << /S /Launch /Win << /F (cmd.exe) >> >>' }))
     assert.equal(resultado.nivel, 'rojo')

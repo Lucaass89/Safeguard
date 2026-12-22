@@ -118,6 +118,56 @@ describe('combinaciones', () => {
   })
 })
 
+describe('casos que se escapaban', () => {
+  const EN_ROJO = [
+    'Le va a llegar un código por mensaje, entréguenos el código para darle el turno',
+    'Para que no perdamos la cuenta reenviame los 6 numeritos que te mandamos recién',
+    'Tengo grabaciones tuyas. Si no recibo 900 dólares en bitcoin se las mando a todos tus contactos',
+  ]
+  for (const texto of EN_ROJO) test(texto, () => assert.equal(nivel(texto), 'rojo'))
+
+  const CON_SENAL = [
+    ['msj_escribir_a_otro', 'Mamá, se me ha roto el móvil, escribeme a este WhatsApp que es de un compañero'],
+    ['msj_escribir_a_otro', 'Mandame un mensaje a este número, mi celular se rompió'],
+    ['msj_cambio_de_cuenta', 'Nuestra cuenta anterior está siendo auditada. Realicen el pago de la factura al siguiente CBU nuevo'],
+    ['msj_no_se_puede_ver', 'Si me señás hoy con el 40% te la reservo, no llego a mostrarla porque vivo lejos'],
+    ['msj_colecta', 'Lo tienen que operar y no llegamos. Cualquier ayuda sirve, alias todos.por.benja'],
+    ['msj_llamar_a_este_numero', 'Se autorizó un cargo por $8,450.00. Si no lo reconoces marca de inmediato al 55 4170 9921'],
+  ]
+  for (const [id, texto] of CON_SENAL) {
+    test(`${id}: ${texto}`, () => {
+      assert.ok(ids(texto).includes(id), ids(texto).join(', '))
+      assert.ok(['amarillo', 'rojo'].includes(nivel(texto)))
+    })
+  }
+})
+
+describe('casos que se marcaban de más', () => {
+  const COMUNES = [
+    'Pa, ¿me prestás el auto el sábado? Te lo devuelvo con el tanque lleno',
+    '¿Me podés prestar la escalera? Es para colgar un cuadro',
+    'Prestame atención un segundo, ¿a qué hora salís?',
+    'Compra aprobada por $ 18.450. Si no la reconocés llamá al 0800-555-0199',
+    'Se me rompió el celu, te contesto mañana desde la compu',
+    'No puedo mostrarla hoy, ¿te sirve mañana a la tarde?',
+    'Mañana me entregan el pedido, después te cuento el código de descuento que usé',
+    'Estamos juntando ropa y juguetes para el comedor, si pueden colaborar traigan el sábado',
+  ]
+  for (const texto of COMUNES) test(texto, () => assert.equal(nivel(texto), 'verde', ids(texto).join(', ')))
+
+  test('prestar plata sigue siendo un pedido', () => {
+    for (const texto of ['¿Me prestás 50 lucas hasta el viernes?', '¿Me prestás la plata del alquiler?', 'Prestame unos pesos y te los doy el lunes', '¿Me podés prestar guita?']) {
+      assert.ok(leerEngano(texto).pide.includes('plata'), texto)
+    }
+  })
+
+  test('el aviso de cambio de contraseña con «si no fuiste vos, ignoralo» no asusta', () => {
+    const aviso = 'Recibimos un pedido para cambiar la contraseña de tu cuenta. El enlace vence en 24 horas. Si no fuiste vos, no hagas nada.'
+    assert.deepEqual(ids(aviso).filter((id) => ['msj_amenaza', 'msj_apuro'].includes(id)), [])
+    assert.ok(ids(`Tu cuenta fue suspendida. ${aviso}`).includes('msj_amenaza'))
+  })
+})
+
 describe('lo que queda marcado', () => {
   test('cada marca cae en el pedazo del mensaje que la causó', () => {
     const texto = '👋 Hola, soy Ana del Banco Nación. Pasame el *código* que te llegó por SMS'
