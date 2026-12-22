@@ -1,3 +1,4 @@
+import { parteDelAncho } from './anchosDeLetra.js'
 import { marcasDeEvidencias } from './marcasVista.js'
 import { vistaDelEnlace } from './vistaEnlaces.js'
 
@@ -5,9 +6,8 @@ const CAJAS_POR_PAGINA = 24
 const HOJA_ENTERA = 0.55
 
 function recortar(pieza, desde, hasta) {
-  const largo = Math.max(1, pieza.hasta - pieza.desde)
-  const inicio = Math.max(0, desde - pieza.desde) / largo
-  const fin = Math.min(1, (hasta - pieza.desde) / largo)
+  const inicio = parteDelAncho(pieza.texto, desde - pieza.desde, pieza)
+  const fin = parteDelAncho(pieza.texto, hasta - pieza.desde, pieza)
   return { x: pieza.x + pieza.w * inicio, y: pieza.y, w: pieza.w * (fin - inicio), h: pieza.h }
 }
 

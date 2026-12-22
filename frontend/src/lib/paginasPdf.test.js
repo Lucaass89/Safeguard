@@ -61,6 +61,7 @@ test('textoConLugares numera cada pieza desde donde empieza la hoja', () => {
   assert.equal(piezas.length, 1)
   assert.equal(piezas[0].desde, 50)
   assert.equal(piezas[0].hasta, 54)
+  assert.deepEqual([piezas[0].texto, piezas[0].pareja], ['Hola', false])
   assert.ok(cerca(piezas[0].x, 0.2) && cerca(piezas[0].w, 0.3))
 })
 

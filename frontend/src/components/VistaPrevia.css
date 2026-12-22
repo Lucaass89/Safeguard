@@ -307,6 +307,11 @@ html[data-tema] body .vpr .vpr-titulo {
   height: 20px;
 }
 
+.vpr-foto .vpr-lupa {
+  right: auto;
+  left: 10px;
+}
+
 .vpr-espera {
   display: grid;
   align-content: center;
@@ -383,7 +388,7 @@ html[data-tema] body .vpr .vpr-titulo {
 .vpr-zona-dice {
   position: absolute;
   top: 50%;
-  left: 6px;
+  right: 6px;
   max-width: calc(100% - 12px);
   overflow: hidden;
   padding: 3px 8px;
@@ -398,6 +403,7 @@ html[data-tema] body .vpr .vpr-titulo {
 
 .vpr-zona-entera .vpr-zona-dice {
   top: 8px;
+  right: auto;
   left: 8px;
   transform: none;
 }
@@ -417,13 +423,14 @@ html[data-tema] body .vpr .vpr-titulo {
 
 .vpr-de-hoja .vpr-zona:not(.vpr-zona-entera) .vpr-numero {
   top: 50%;
-  right: calc(100% - 4px);
+  right: calc(100% + 2px);
   transform: translateY(-50%);
 }
 
 .vpr-de-hoja .vpr-zona:not(.vpr-zona-entera) .vpr-zona-dice {
   z-index: 1;
   top: calc(100% + 4px);
+  right: auto;
   left: -2px;
   max-width: none;
   box-shadow: 0 0 0 1.5px #ffffff;

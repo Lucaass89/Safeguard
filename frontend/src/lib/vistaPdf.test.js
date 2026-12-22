@@ -3,15 +3,16 @@ import { describe, test } from 'node:test'
 import { numerosDe } from './marcasVista.js'
 import { hojasDeVista, juntarRenglones, zonasDePagina } from './vistaPdf.js'
 
+const DIEZ = 'a'.repeat(10)
 const pagina = {
   numero: 1,
   ancho: 600,
   alto: 800,
   imagen: 'data:image/jpeg;base64,AA==',
   piezas: [
-    { desde: 0, hasta: 10, x: 0.1, y: 0.1, w: 0.2, h: 0.02 },
-    { desde: 10, hasta: 20, x: 0.31, y: 0.1, w: 0.2, h: 0.02 },
-    { desde: 20, hasta: 30, x: 0.1, y: 0.2, w: 0.2, h: 0.02 },
+    { desde: 0, hasta: 10, texto: DIEZ, x: 0.1, y: 0.1, w: 0.2, h: 0.02 },
+    { desde: 10, hasta: 20, texto: DIEZ, x: 0.31, y: 0.1, w: 0.2, h: 0.02 },
+    { desde: 20, hasta: 30, texto: DIEZ, x: 0.1, y: 0.2, w: 0.2, h: 0.02 },
   ],
   enlaces: [
     { url: 'https://robo.example.net/a', x: 0.1, y: 0.5, w: 0.3, h: 0.05 },
@@ -38,6 +39,18 @@ describe('zonasDePagina', () => {
     assert.ok(Math.abs(deTexto[0].x - 0.2) < 1e-9)
     assert.ok(Math.abs(deTexto[0].x + deTexto[0].w - 0.51) < 1e-9)
     assert.ok(Math.abs(deTexto[1].w - 0.1) < 1e-9)
+  })
+
+  test('la marca cae sobre las palabras aunque las letras midan distinto', () => {
+    const texto = 'illi mmmm illi'
+    const sola = (pareja) => {
+      const caso = { ...resultado, evidencias: [{ desde: 5, hasta: 9, texto: 'Pide tu clave.' }] }
+      return zonasDePagina({ ...pagina, piezas: [{ desde: 0, hasta: texto.length, texto, pareja, x: 0, y: 0.1, w: 1, h: 0.02 }], enlaces: [], codigos: [] }, caso, numeros)[0]
+    }
+    const izquierda = (4 * 222 + 278) / (8 * 222 + 4 * 833 + 2 * 278)
+    assert.ok(Math.abs(sola(false).x - izquierda) < 1e-9)
+    assert.ok(Math.abs(sola(false).x + sola(false).w - (1 - izquierda)) < 1e-9)
+    assert.ok(Math.abs(sola(true).x - 5 / 14) < 1e-9)
   })
 
   test('cada botón dice a qué sitio lleva, sin repetirlo', () => {

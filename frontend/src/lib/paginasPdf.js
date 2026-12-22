@@ -24,7 +24,11 @@ export function textoConLugares(contenido, vista, desde = 0) {
       const y = b * te + d * tf + f
       const alto = Math.hypot(a * tc + c * td, b * tc + d * td) || Math.hypot(ta, tb)
       const ancho = (item.width ?? 0) * vista.scale
-      if (item.str.trim()) piezas.push({ desde: desde + texto.length, hasta: desde + texto.length + item.str.length, ...caja(vista, x, y - alto, x + ancho, y + alto * 0.22) })
+      if (item.str.trim()) {
+        const pareja = contenido.styles?.[item.fontName]?.fontFamily === 'monospace'
+        const lugar = caja(vista, x, y - alto, x + ancho, y + alto * 0.22)
+        piezas.push({ desde: desde + texto.length, hasta: desde + texto.length + item.str.length, texto: item.str, pareja, ...lugar })
+      }
       texto += item.str
     }
     if (item.hasEOL) texto += '\n'
