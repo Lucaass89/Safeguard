@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { PREGUNTAS_FARO, preguntaFaro } from '../lib/conoceAFaro.js'
 import { momentoDelDia } from '../lib/saludo.js'
-import { Paisaje, Roca } from './Bienvenida.jsx'
+import { Paisaje, Roca } from './Paisaje.jsx'
 import FaroPersonaje from './FaroPersonaje.jsx'
 import './ConoceAFaro.css'
 

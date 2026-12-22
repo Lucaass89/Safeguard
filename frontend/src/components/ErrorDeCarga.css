@@ -1,0 +1,37 @@
+.sg-fallo-carga {
+  box-sizing: border-box;
+  display: grid;
+  min-height: 80vh;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sg-esp-4);
+  padding: var(--sg-esp-12) var(--sg-esp-5);
+  text-align: center;
+}
+
+.sg-fallo-carga-faro.faro-personaje {
+  width: clamp(72px, 12vw, 96px);
+  height: auto;
+  aspect-ratio: 72 / 142;
+}
+
+.sg-fallo-carga h1 {
+  margin: 0;
+  font-family: var(--sg-titulos);
+  font-size: var(--sg-titulo-2);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.sg-fallo-carga p {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--sg-tinta-2);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.sg-fallo-carga .sg-boton {
+  margin-top: var(--sg-esp-2);
+}
