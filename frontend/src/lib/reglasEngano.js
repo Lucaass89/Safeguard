@@ -419,7 +419,7 @@ const BASE = [
     fuerte: true,
     grupo: 'msj_plata',
     peso: 56,
-    texto: 'Te ofrece plata por usar tu cuenta para mover la de otros. Es lavado de dinero: la causa penal te queda a vos.',
+    texto: 'Te ofrece plata por usar tu cuenta para mover la de otros. Suele ser plata de una estafa, y la causa penal puede quedar a tu nombre.',
     patrones: [
       patron(`${PRESTA_CUENTA}${hueco(20)}(?:tu|su|una|un) ${PARA_MOVER_PLATA}(?=[^\\n~]{0,160}?${TE_LLEVAS})`),
       patron(`${TE_LLEVAS}${hueco(60)}${PRESTA_CUENTA}${hueco(20)}(?:tu|su|una|un) ${PARA_MOVER_PLATA}`),
