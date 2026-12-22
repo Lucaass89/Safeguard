@@ -1,15 +1,17 @@
 .spot-dark,
 html[data-tema='claro'] .spot-light {
-  --spot-borde: rgb(34 211 238 / 55%);
-  --spot-halo: rgb(59 130 246 / 12%);
+  --spot-borde: rgb(34 211 238 / 75%);
+  --spot-halo: rgb(34 211 238 / 22%);
+  --spot-alcance-halo: 420px;
   --spot-alza: 0;
   --spot-sombra: 0 0 #0000;
 }
 
 .spot-light,
 html[data-tema='claro'] .spot-dark {
-  --spot-borde: rgb(56 189 248 / 65%);
-  --spot-halo: rgb(14 165 233 / 6%);
+  --spot-borde: rgb(56 189 248 / 75%);
+  --spot-halo: rgb(14 165 233 / 14%);
+  --spot-alcance-halo: 400px;
   --spot-alza: -2px;
   --spot-sombra: 0 10px 28px -10px rgb(14 165 233 / 16%);
 }
@@ -53,7 +55,7 @@ html[data-tema='claro'] .spot-dark {
     z-index: 1;
     inset: 0;
     background: radial-gradient(
-      circle var(--spot-alcance-halo, 360px) at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      circle var(--spot-alcance-halo, 400px) at var(--mouse-x, 50%) var(--mouse-y, 50%),
       var(--spot-halo),
       transparent
     );

@@ -136,7 +136,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `CON_MOUSE`), un halo radial sigue al cursor en la superficie (`::after`, abajo del contenido) y enciende el borde de 1 px (`::before` con
   `mask-composite: exclude`, sin tapar clics). `--mouse-x`, `--mouse-y` y `data-foco` se escriben directo en el elemento, sin estado de React;
   un toque lo apaga. En pantallas táctiles no se crea ni se calcula nada. `variant` es el tono de la sección en el tema oscuro: `dark` da
-  borde cian y halo azul, y `light`, borde celeste, halo apenas celeste y la tarjeta sube 2 px con sombra; en el tema claro las secciones se
+  borde y halo cian (420 px), y `light`, borde y halo celestes (400 px) y la tarjeta sube 2 px con sombra; en el tema claro las secciones se
   invierten y los colores también. La tarjeta que ya tiene una sombra propia la pasa en `--spot-sombra-base` para no perderla al subir. Con
   movimiento reducido no sube ni se desvanece, pero el foco sigue al cursor. Está solo en `/empresas`: las pantallas de "Una campaña, cuatro
   pasos" y las tarjetas de "Qué tenés en el panel" (la prueba falla si un efecto queda fuera de `CON_MOUSE`).
