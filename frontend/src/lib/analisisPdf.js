@@ -1,193 +1,126 @@
-import { analizar, dominioEsMarca, marcaEnTexto, nivelDesde, peorEnlace } from './analisis.js'
+import { analizar, dominioEsMarca, esDominioOficial, marcaEnTexto } from './analisis.js'
+import { armarResultado } from './armarResultado.js'
+import { sacarEnvoltorio } from './envoltorios.js'
+import { inspeccionarArchivo } from './inspeccionArchivo.js'
+import { leerTextoDeDocumento } from './lecturaDocumento.js'
+import { leerPaginas } from './paginasPdf.js'
+import { puntajeFinal } from './puntaje.js'
+import { codigoPeligroso } from './qrContenido.js'
 
-const EXT_ADJUNTO = /\.(apk|exe|scr|bat|cmd|msi|dll|hta|lnk|iso|dmg|js|jse|vbs|vbe|ps1|docm|xlsm|html|htm)$/i
+const LARGO_CORTO = 2500
+const HOJA_ENTERA = 0.55
+const PIDE_ABRIR =
+  /(?:ver|abrir|descargar|visualizar|acceder a?l?|leer|mostrar|revisar|firmar)(?: el| la| los| su| tu| este| mi)? ?(?:documento|archivo|pdf|factura|comprobante|contenido|adjunto|original|contrato)|(?:view|open|download|review|access|preview|read|sign)(?: the| your| this)? ?(?:document|file|pdf|invoice|message|attachment|shared|contract|statement|secure)|(?:documento|archivo|contenido|document|file)(?: es| est[aá]| is)? ?(?:protegid|segur|cifrad|encriptad|compartid|bloquead|protected|encrypted|secured|locked)|(?:hac[eé]|haga|hacer) cl[ií]c (?:aqu[ií]|ac[aá]|en el bot[oó]n)|click (?:here|the button|below)|no se puede (?:mostrar|visualizar)|(?:cannot|can.t|unable to) (?:be )?(?:display|preview|view|load)|no soy un robot|captcha|(?:actualiz|update)\w* (?:tu |su |your )?(?:lector|visor|adobe|pdf|reader|viewer)/i
+
+const senal = (id, grupo, peso, fuerza, texto) => ({ id, grupo, peso, fuerza, texto })
 
 export function copiaParaPdfjs(datos) {
   const bytes = datos instanceof Uint8Array ? datos : new Uint8Array(datos)
   return bytes.slice()
 }
 
-export function inspeccionarBytes(datos) {
-  const bytes = datos instanceof Uint8Array ? datos : new Uint8Array(datos)
-  const fin = Math.min(bytes.length, 1_500_000)
-  const texto = new TextDecoder('iso-8859-1').decode(bytes.subarray(0, fin))
-  return {
-    javascript: /\/JavaScript\b|\/JS\s*(?:\(|<)/.test(texto),
-    launch: /\/Launch\b/.test(texto),
-    embebido: /\/EmbeddedFile\b/.test(texto),
-    envio: /\/SubmitForm\b|\/XFA\b/.test(texto),
-    automatico: /\/AA\b|\/OpenAction\s*(?:<<|\d+\s+\d+\s+R)/.test(texto),
-    otroArchivo: /\/GoToR\b/.test(texto),
-    richMedia: /\/RichMedia\b/.test(texto),
-    cifrado: /\/Encrypt\b/.test(texto),
-  }
+function sitioDe(direccion) {
+  if (!/^https?:\/\//i.test(direccion ?? '')) return null
+  return analizar(sacarEnvoltorio(direccion))
 }
 
-function listar(coleccion) {
-  if (!coleccion) return []
-  if (typeof coleccion.forEach === 'function' && typeof coleccion.size === 'number') {
-    const lista = []
-    coleccion.forEach((valor) => lista.push(valor))
-    return lista
-  }
-  return Object.values(coleccion)
-}
+const esAjeno = (sitio) => Boolean(sitio) && !sitio.sinSitio && !esDominioOficial(sitio.dominio)
 
-function describir(valor) {
-  if (!valor) return ''
-  if (typeof valor.forEach === 'function' && typeof valor.size === 'number') {
-    const partes = []
-    valor.forEach((item, clave) => partes.push(`${clave}:${describir(item)}`))
-    return partes.join(' ')
-  }
-  if (typeof valor === 'object') {
-    try {
-      return JSON.stringify(valor)
-    } catch {
-      return ''
-    }
-  }
-  return String(valor)
-}
-
-let pdfjsCargado = null
-
-async function cargarPdfjs() {
-  if (!pdfjsCargado) {
-    const [pdfjs, worker] = await Promise.all([
-      import('pdfjs-dist'),
-      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
-    ])
-    pdfjs.GlobalWorkerOptions.workerSrc = worker.default
-    pdfjsCargado = pdfjs
-  }
-  return pdfjsCargado
-}
-
-export async function analizarPdf(archivo) {
-  const pdfjs = await cargarPdfjs()
-  const datos = await archivo.arrayBuffer()
-  const marcas = inspeccionarBytes(datos)
-  const doc = await pdfjs.getDocument({ data: copiaParaPdfjs(datos) }).promise
+function deLasPaginas(paginas, texto) {
   const senales = []
-  const enlaces = []
-  let puntos = 0
-  let formulario = false
-  let lanzamiento = false
-  let javascript = false
+  const corto = texto.trim().length <= LARGO_CORTO
+  const hojaEntera = paginas.flatMap((pagina) => pagina.enlaces.filter((enlace) => enlace.w * enlace.h >= HOJA_ENTERA && pagina.letras < 1500)).map((enlace) => sitioDe(enlace.url)).find(esAjeno)
+  if (hojaEntera) senales.push(senal('pdf_hoja_enlace', 'pdf_boton', 30, 'media', `Toda la hoja es un enlace: toques donde toques, te lleva a ${hojaEntera.dominio}.`))
 
-  if (marcas.javascript) javascript = true
-  if (marcas.launch) lanzamiento = true
-  if (marcas.envio) formulario = true
-  if (marcas.automatico) {
-    puntos += 25
-    senales.push('Tiene acciones que se disparan al abrir el archivo o al pasar el mouse.')
-  }
-  if (marcas.otroArchivo) {
-    puntos += 30
-    senales.push('Intenta abrir otro archivo.')
-  }
-  if (marcas.richMedia) {
-    puntos += 35
-    senales.push('Trae contenido embebido que puede ejecutarse.')
-  }
-  if (marcas.cifrado) {
-    puntos += 20
-    senales.push('El PDF está cifrado: no se ve qué hace hasta abrirlo con una clave.')
+  const enlazados = paginas.flatMap((pagina) => pagina.enlaces).map((enlace) => sitioDe(enlace.url)).find(esAjeno)
+  if (corto && enlazados && PIDE_ABRIR.test(texto) && !hojaEntera) {
+    senales.push(senal('pdf_boton_ver', 'pdf_boton', 28, 'media', `Te hace tocar un botón para ver el documento, y ese botón te lleva a ${enlazados.dominio}. Un PDF ya es el documento.`))
   }
 
-  const adjuntos = listar(await doc.getAttachments().catch(() => null))
-  if (adjuntos.length > 0 || marcas.embebido) {
-    const peligroso = adjuntos.find((adjunto) =>
-      EXT_ADJUNTO.test(`${adjunto.filename ?? ''} ${adjunto.rawFilename ?? ''}`.toLowerCase()),
-    )
-    if (peligroso) {
-      puntos += 50
-      senales.push(
-        `Trae adentro un archivo que puede ejecutarse (${peligroso.filename || 'sin nombre'}).`,
-      )
-    } else {
-      puntos += 25
-      senales.push('El PDF trae archivos adjuntos adentro.')
-    }
-  }
+  const codigos = paginas.flatMap((pagina) => pagina.codigos)
+  const peligroso = codigoPeligroso(codigos)
+  const codigo = codigos.map((uno) => sitioDe(uno.texto)).find(esAjeno)
+  if (peligroso) senales.push(senal('pdf_qr_acceso', 'pdf_qr', 60, 'fuerte', peligroso.texto))
+  else if (codigo) senales.push(senal('pdf_qr', 'pdf_qr', corto ? 28 : 12, corto ? 'media' : 'debil', `Trae un código QR que lleva a ${codigo.dominio}.`))
+  return senales
+}
 
-  const accionesDoc = describir(await doc.getJSActions().catch(() => null)).toLowerCase()
-  const apertura = describir(await doc.getOpenAction().catch(() => null)).toLowerCase()
-  if (accionesDoc) javascript = true
-  if (apertura.includes('javascript')) javascript = true
-  if (apertura.includes('launch')) lanzamiento = true
+function deLaMarca(texto, enlaces, peor) {
+  if (!peor || texto.trim().length > LARGO_CORTO) return []
+  const marca = marcaEnTexto(texto)
+  if (!marca || enlaces.some((enlace) => dominioEsMarca(enlace.dominio, marca.marca)) || esDominioOficial(peor.dominio)) return []
+  return [senal('pdf_marca_ajena', 'pdf_marca', 25, 'media', `El PDF habla de ${marca.nombre}, pero el enlace va a ${peor.dominio}.`)]
+}
 
-  let planoTodo = ''
+const NOTAS = {
+  protegido: {
+    id: 'pdf_con_clave',
+    texto: 'Está cerrado con una contraseña, así que no pudimos ver lo que dice. Los resúmenes del banco suelen venir así, con tu DNI como clave. Si no esperabas este archivo, no lo abras.',
+  },
+  ilegible: { id: 'pdf_ilegible', texto: 'No pudimos leer las hojas del PDF. Puede estar roto o armado para que no se pueda revisar.' },
+}
 
-  for (let i = 1; i <= doc.numPages; i++) {
-    try {
-      const pagina = await doc.getPage(i)
-      const anotaciones = await pagina.getAnnotations()
-      for (const anotacion of anotaciones) {
-        if (anotacion.subtype === 'Widget') formulario = true
-        if (anotacion.action === 'Launch') lanzamiento = true
-        const href = anotacion.url ?? anotacion.unsafeUrl
-        if (href) enlaces.push(href)
-      }
-      if (listar(await pagina.getJSActions()).length > 0) javascript = true
-      const texto = await pagina.getTextContent()
-      const plano = texto.items.map((it) => it.str).join(' ')
-      planoTodo += ` ${plano}`
-      for (const m of plano.match(/https?:\/\/[^\s]+/g) ?? []) enlaces.push(m)
-    } catch {
-      continue
-    }
-  }
+export function analizarPdfLeido({ nombre, bytes, leido }, { abierto = null, contexto = 'suelto' } = {}) {
+  const archivo = inspeccionarArchivo({ nombre, bytes }, { contexto })
+  const { paginas = [], total = 0, texto = '', fallo = 'ilegible' } = leido ?? {}
+  const direcciones = [
+    ...new Set([
+      ...paginas.flatMap((pagina) => [...pagina.enlaces.map((enlace) => enlace.url), ...pagina.codigos.map((codigo) => codigo.texto)]),
+      ...archivo.enlaces,
+    ]),
+  ].filter((direccion) => /^https?:\/\//i.test(direccion)).slice(0, 60)
+  const lectura = leerTextoDeDocumento(texto, { direcciones, abierto })
+  const propias = [...archivo.senales, ...deLasPaginas(paginas, texto), ...deLaMarca(texto, lectura.enlaces, lectura.peor)]
+  const enlaces = [...lectura.enlaces].sort((a, b) => b.puntuacion - a.puntuacion)
 
-  if (lanzamiento) {
-    puntos += 45
-    senales.push('Intenta abrir un programa de tu computadora.')
-  }
-  if (javascript) {
-    puntos += 35
-    senales.push('Ejecuta JavaScript. Un PDF de una factura no lo necesita.')
-  }
-  if (formulario) {
-    puntos += 15
-    senales.push('Tiene un formulario: puede pedir datos.')
-  }
+  return armarResultado({
+    propias,
+    engano: lectura.engano,
+    extras: lectura.extras,
+    enlaces,
+    peor: lectura.peor,
+    sinMirar: Boolean(fallo),
+    notas: fallo ? [NOTAS[fallo] ?? NOTAS.ilegible] : [],
+    siNada: enlaces.length
+      ? 'No trae código, archivos escondidos ni formularios, y sus enlaces no muestran señales de engaño.'
+      : 'No trae enlaces, código, archivos escondidos ni formularios.',
+    contenido: 'pdf',
+    url: nombre,
+    nombre,
+    dominio: enlaces[0]?.dominio ?? 'archivo-sin-enlaces',
+    texto,
+    archivo: { nombre: archivo.nombre, tamano: archivo.tamano, tipo: archivo.tipo.nombre, clase: archivo.tipo.clase, adentro: archivo.adentro },
+    paginas: { lista: paginas, total, fallo },
+  })
+}
 
-  const marcaPdf = marcaEnTexto(planoTodo)
-  const apuro = /urgente|últimas horas|ultimas horas|verificar ahora|tu cuenta ser[aá]|bloqueamos/i.test(planoTodo)
-  if (apuro) {
-    puntos += 12
-    senales.push('El texto del PDF apura para que no lo leas con calma.')
-  }
-
-  const unicos = [...new Set(enlaces)]
-  const analizados = unicos
-    .map((u) => analizar(u))
-    .filter(Boolean)
-    .sort((a, b) => b.puntuacion - a.puntuacion)
-  const peor = peorEnlace(analizados)
-  if (marcaPdf && peor && !dominioEsMarca(peor.dominio, marcaPdf.marca)) {
-    puntos += 25
-    senales.push(`El PDF habla de ${marcaPdf.nombre}, pero el enlace va a ${peor.dominio}.`)
-  }
-
-  const puntuacion = Math.min(100, puntos + (peor?.puntuacion ?? 0))
-  if (senales.length === 0 && analizados.length === 0) {
-    senales.push('No aparecen formularios, scripts ni enlaces raros.')
-  }
-
+export function pdfComoAdjunto(resultado) {
+  const deEnlaces = new Set(resultado.enlaces.flatMap((enlace) => enlace.senales))
+  const senales = resultado.senales.filter((una) => una.puntos > 0 && !deEnlaces.has(una))
+  const puntuacion = puntajeFinal(senales.reduce((total, una) => total + una.puntos, 0), senales)
   return {
-    url: archivo.name,
-    nombre: archivo.name,
-    dominio: analizados[0]?.dominio ?? 'archivo-sin-enlaces',
-    puntuacion,
-    nivel: nivelDesde(puntuacion, analizados.some((enlace) => enlace.sinVerificar)),
-    sinVerificar: analizados.some((enlace) => enlace.sinVerificar),
-    motivos: [
-      ...senales,
-      ...analizados.flatMap((e) => e.motivos.filter((m) => !m.startsWith('No aparecen'))),
-    ],
+    nombre: resultado.archivo.nombre,
+    tamano: resultado.archivo.tamano,
+    tipo: { id: 'pdf', nombre: resultado.archivo.tipo, clase: resultado.archivo.clase },
     senales,
-    enlaces: analizados,
+    puntuacion,
+    sinMirar: resultado.paginas.fallo === 'protegido',
+    nivel: resultado.nivel,
+    enlaces: resultado.enlaces.map((enlace) => enlace.url),
+    texto: resultado.texto,
+    adentro: resultado.archivo.adentro,
+  }
+}
+
+async function herramientasDelNavegador() {
+  const [{ cargarPdfjs, dibujarPagina, OPCIONES_PDFJS }, { leerCodigosConLugar }] = await Promise.all([import('./cargarPdfjs.js'), import('./lectorQr.js')])
+  return { pdfjs: await cargarPdfjs(), dibujar: dibujarPagina, leerQr: leerCodigosConLugar, opciones: OPCIONES_PDFJS }
+}
+
+export async function abrirPaginas(bytes, herramientas = null) {
+  try {
+    return await leerPaginas(bytes, herramientas ?? (await herramientasDelNavegador()))
+  } catch {
+    return { paginas: [], total: 0, texto: '', fallo: 'ilegible' }
   }
 }

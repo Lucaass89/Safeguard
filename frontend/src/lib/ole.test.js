@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict'
+import { describe, test } from 'node:test'
+import { armarMacros, armarOle, comprimirVba } from '../../eval/armarArchivos.js'
+import { codigoDeMacros, descomprimirVba, esOle, leerOle, tieneMacros } from './ole.js'
+
+const comoTexto = (bytes) => new TextDecoder().decode(bytes)
+
+describe('leerOle', () => {
+  test('recorre las carpetas y lee cada parte', () => {
+    const ole = leerOle(armarOle([
+      { ruta: 'WordDocument', datos: 'x'.repeat(1300) },
+      { ruta: 'Macros/VBA/dir', datos: 'corto' },
+    ]))
+    assert.deepEqual(ole.entradas.map((entrada) => entrada.ruta).sort(), ['Macros/VBA/dir', 'WordDocument'])
+    assert.equal(comoTexto(ole.entradas.find((entrada) => entrada.nombre === 'WordDocument').leer()), 'x'.repeat(1300))
+  })
+
+  test('lo que no es de Office viejo devuelve null', () => {
+    assert.equal(leerOle(new Uint8Array(2000)), null)
+    assert.equal(esOle(null), false)
+  })
+
+  test('un archivo cortado no hace fallar la lectura', () => {
+    const entero = armarOle([{ ruta: 'WordDocument', datos: 'x'.repeat(5000) }])
+    assert.doesNotThrow(() => leerOle(entero.subarray(0, 900))?.entradas.forEach((entrada) => entrada.leer()))
+  })
+})
+
+describe('macros', () => {
+  test('saca el código y deja afuera los atributos', () => {
+    const ole = leerOle(armarMacros('Sub AutoOpen()\r\nMsgBox "hola"\r\nEnd Sub'))
+    assert.equal(tieneMacros(ole), true)
+    const codigo = codigoDeMacros(ole)
+    assert.match(codigo, /Sub AutoOpen\(\)/)
+    assert.doesNotMatch(codigo, /Attribute VB_Name/)
+  })
+
+  test('un documento sin macros', () => {
+    const ole = leerOle(armarOle([{ ruta: 'WordDocument', datos: 'x' }]))
+    assert.equal(tieneMacros(ole), false)
+    assert.equal(codigoDeMacros(ole), '')
+  })
+
+  test('descomprimirVba lee lo que se repite y no se rompe con basura', () => {
+    assert.equal(descomprimirVba(comprimirVba('hola '.repeat(900))), 'hola '.repeat(900))
+    const deMicrosoft = Uint8Array.from([0x01, 0x03, 0xb0, 0x02, 0x61, 0x45, 0x00])
+    assert.equal(descomprimirVba(deMicrosoft), 'a'.repeat(73))
+    assert.equal(descomprimirVba(Uint8Array.of(9, 9, 9)), '')
+  })
+})
