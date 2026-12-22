@@ -369,6 +369,7 @@ Deno.serve(conCors(async (req) => {
     return json({
       destino,
       cadena,
+      estado: res.status,
       acortado: cadena.length > 1,
       dominio,
       registrado_en: rdap.registrado_en,

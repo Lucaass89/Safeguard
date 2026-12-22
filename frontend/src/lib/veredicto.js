@@ -1,8 +1,12 @@
 import { analizar, esDominioOficial, FALLO_AL_SEGUIR, motivosLimpios, POCO_TEXTO, SIN_FORMATO } from './analisis.js'
+import { comoAbrio } from './paginaTapada.js'
 
 export const SIN_ABRIR = 'No pudimos abrir el sitio para confirmarlo: puede que no exista o que no haya respondido.'
 export const SIN_BASE = 'No pudimos consultar la base de amenazas.'
 export const VISTO_A_MEDIAS = 'Pudimos ver la página, pero no averiguar desde cuándo existe el sitio ni quién lo registró.'
+export const SIN_DEJAR_VER =
+  'El sitio no dejó entrar a nuestro navegador, así que no pudimos ver la página: las páginas truchas también se esconden así.'
+export const CON_ERROR = 'El sitio contestó con un error, así que no pudimos ver la página.'
 
 export const MOTIVOS_VISIBLES = 3
 
@@ -25,7 +29,9 @@ function tieneSenal(resultado, id) {
 
 export function notaSinContenido(resultado) {
   if (!resultado) return null
-  return resultado.falloAlSeguir || motivosLimpios(resultado.motivos).includes(SIN_ABRIR) ? SIN_CONTENIDO : null
+  const motivos = motivosLimpios(resultado.motivos)
+  if (motivos.includes(SIN_DEJAR_VER) || motivos.includes(CON_ERROR)) return null
+  return resultado.falloAlSeguir || motivos.includes(SIN_ABRIR) || comoAbrio(resultado.revision?.extra) ? SIN_CONTENIDO : null
 }
 
 export function porQueSinVerificar(resultado) {

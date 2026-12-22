@@ -144,6 +144,8 @@ export async function sacarFoto(navegador, url, { bloqueados = [], esperaAbrir =
       encabezado: visto?.encabezado ?? '',
       logo: visto?.logo ?? '',
       vacia: visto?.vacia ?? false,
+      control: visto?.control ?? false,
+      orden: visto?.orden ?? false,
       pide: visto?.pide ?? {},
       zonas: visto?.zonas ?? [],
       descarga,

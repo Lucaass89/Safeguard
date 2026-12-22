@@ -36,6 +36,8 @@ export function fotoValida(datos) {
     encabezado: texto(datos.encabezado, 300),
     logo: texto(datos.logo, 80),
     vacia: datos.vacia === true,
+    control: datos.control === true,
+    orden: datos.orden === true,
     descarga,
     pide: { clave: pide.clave === true, tarjeta: pide.tarjeta === true, codigo: pide.codigo === true, datos: pide.datos === true },
     zonas: zonasValidas(datos.zonas),

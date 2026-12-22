@@ -8,6 +8,7 @@ import {
   parecidoAMarca,
   plataformaDe,
 } from './marcas.js'
+import { comoAbrio } from './paginaTapada.js'
 import { esElSitioMismo, frasePopular, puestoValido } from './populares.js'
 import { nivelPorPuntaje, nuevaSenal, pesoConTope, PUNTAJE, puntajeFinal } from './puntaje.js'
 import { senalesDeLaPagina } from './senalesPagina.js'
@@ -971,7 +972,7 @@ export function combinarConEnriquecimiento(local, extra) {
   actual.registradoEn = fechaRegistro(extra.registrado_en)
   actual.edadDias =
     typeof extra.edad_dias === 'number' && Number.isFinite(extra.edad_dias) ? Math.max(0, Math.round(extra.edad_dias)) : null
-  actual.contenidoRevisado = !extra.fallo
+  actual.contenidoRevisado = !extra.fallo && !comoAbrio(extra)
   let puntos = actual.puntuacion
   let refuerzos = 0
   const sumar = (id, peso, texto, fuerza, grupo) => {

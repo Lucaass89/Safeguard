@@ -14,6 +14,7 @@ const SALTA = /location(?:\.(?:href|replace|assign))?\s*(?:=|\()\s*["'`](https?:
 const ABRE_OTRO = /(?:location\.(?:href|replace|assign)|window\.open)\s*\(\s*["'](https?:\/\/[^"']+)/i
 const COPIADA = /(?:saved from url\s*=\s*\(\d+\)\s*|mirrored from\s+)(?:https?:\/\/)?([a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63}){1,6})/i
 const REFRESCO = /^\s*[\d.]*\s*[;,\s]\s*(?:url\s*=\s*)?["']?([^"'\s]+)/i
+const DE_CONTROL = /challenges\.cloudflare\.com|hcaptcha\.com\/1\/api|recaptcha\/(?:api|enterprise)\.js(?!\?(?:[^"'\s]*&)?render=6)|captcha-delivery\.com|_Incapsula_Resource/i
 const ENTERO = /(?:width|height)\s*:\s*100(?:%|vh|vw)/i
 const BOLETINES =
   /(?:^|\.)(?:list-manage\.com|mailchimp\.com|sendinblue\.com|brevo\.com|sibforms\.com|envialosimple\.com|donweb\.com|perfit\.com\.ar|google\.com|bing\.com|duckduckgo\.com|paypal\.com|mercadopago\.com(?:\.ar)?)$/i
@@ -46,6 +47,7 @@ export const PAGINA_VACIA = {
   pide_datos: false,
   manda_a_bot: false,
   pega_orden: false,
+  control: false,
   escondida: false,
   copiada_de: null,
   recursos_de: [],
@@ -264,6 +266,7 @@ export function leerPagina(crudo, url) {
     pide_datos: PIDE_DATOS.test(letras),
     manda_a_bot: MANDA_A_BOT.test(texto),
     pega_orden: COPIA.test(codigo) && ORDEN.test(`${letras}\n${codigo}`) && PEGAR.test(letras),
+    control: chica && DE_CONTROL.test(texto),
     escondida: chica && ESCONDIDA.test(codigo),
     copiada_de: copiada && copiada !== propio ? copiada : null,
     recursos_de: [...recursos],

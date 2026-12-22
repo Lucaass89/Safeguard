@@ -70,7 +70,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   marcadas y los mismos números que los motivos (`marcasVista.js`). De un enlace muestra una foto del sitio con los campos que piden datos
   marcados (`VistaSitio.jsx`, `useFotoDelSitio.js`) y una ficha con el dominio, la edad y lo que pide (`fichaSitio.js`). La foto sale sola en los
   enlaces y los QR, y con "Sacarle una foto" en lo demás; pide una cuenta. Si la página pide algo que no se veía, el color puede subir, nunca
-  bajar (`resultadoConFoto`). La saca `api/vista-previa.js` (ver Estructura).
+  bajar (`resultadoConFoto`). Si el sitio no deja ver la página (un control de «no soy un robot», un 403 o un error, `comoAbrio` en
+  `paginaTapada.js`), la ficha dice que no se sabe qué pide; si no dejó entrar ni al servidor ni a la foto y no es oficial ni popular, el
+  verde pasa a gris. Un control falso que hace pegar una orden (Windows + R) da rojo. La saca `api/vista-previa.js` (ver Estructura).
   Sitios populares: `public/datos/populares.txt` tiene los primeros 50.000 dominios de Tranco (lista `POPULARES` en
   `src/lib/populares.js`, se rearma con `npm run populares`). `safelink-enriquecer` la lee del sitio publicado y devuelve
   `puesto_popular`; en el dominio mismo o con `www.`, sin plataformas, imitación de marca, APK ni redirección a otro dominio,

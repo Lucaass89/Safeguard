@@ -13,6 +13,13 @@ describe('consejos según lo que te piden', () => {
     for (const nivel of NIVELES) assert.equal(consejoDe({ nivel }), queHacer(nivel))
   })
 
+  test('si la página te hace pegar una orden, el consejo es no pegarla', () => {
+    const senales = [{ id: 'pega_una_orden', puntos: 70 }]
+    assert.match(consejoDe({ nivel: 'rojo', senales }), /^No pegues nada/)
+    assert.equal(consejoDe({ nivel: 'rojo', senales: [] }), queHacer('rojo'))
+    assert.equal(consejoDe(null), queHacer(undefined))
+  })
+
   test('cada contenido tiene un consejo propio para cada color', () => {
     for (const contenido of ['mensaje', 'correo', 'pdf', 'archivo']) {
       const textos = NIVELES.map((nivel) => consejoDe({ contenido, nivel }))

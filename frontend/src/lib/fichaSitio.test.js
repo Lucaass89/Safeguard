@@ -3,7 +3,7 @@ import { describe, test } from 'node:test'
 import { analizar, combinarConEnriquecimiento, marcarSinAbrir } from './analisis.js'
 import { avisoDeCambio, datosConFoto, direccionParaFoto, enLista, fichaDelSitio, hace, respuestaDe, resultadoConFoto, zonasDeLaFoto } from './fichaSitio.js'
 import { numerosDe } from './marcasVista.js'
-import { motivosCortos, SIN_ABRIR, VISTO_A_MEDIAS } from './veredicto.js'
+import { CON_ERROR, motivosCortos, notaSinContenido, SIN_ABRIR, SIN_CONTENIDO, SIN_DEJAR_VER, VISTO_A_MEDIAS } from './veredicto.js'
 
 const NADA = { clave: false, tarjeta: false, codigo: false, datos: false }
 const foto = (datos) => ({ imagen: 'data:image/webp;base64,AA==', url: '', titulo: '', encabezado: '', logo: '', descarga: '', pide: NADA, ...datos })
@@ -87,6 +87,103 @@ describe('resultadoConFoto', () => {
   })
 })
 
+describe('cuando el sitio no deja ver la página', () => {
+  const url = 'https://acceso.example.net/'
+  const control = foto({ url, titulo: 'Un momento…', estado: 403 })
+  const frenado = (datos = {}) => revisado(url, { titulo: 'Just a moment...', estado: 403, ...datos })
+  const fila = (filas, id) => filas.find((una) => una.id === id)?.valor
+  const sinAbrir = () => {
+    const base = analizar(url)
+    return { ...marcarSinAbrir(combinarConEnriquecimiento(base, null), SIN_ABRIR), revision: { url, base, extra: null, fallo: false } }
+  }
+
+  test('un sitio desconocido con un control pasa de verde a gris y lo explica', () => {
+    const antes = frenado()
+    assert.equal(antes.nivel, 'verde')
+    assert.equal(antes.contenidoRevisado, false)
+    assert.equal(notaSinContenido(antes), SIN_CONTENIDO)
+    const { resultado, subio } = resultadoConFoto(antes, control)
+    assert.equal(subio, true)
+    assert.equal(resultado.nivel, 'gris')
+    assert.ok(resultado.motivos.includes(SIN_DEJAR_VER))
+    assert.equal(notaSinContenido(resultado), null)
+    assert.equal(avisoDeCambio(antes, resultado), 'El sitio no nos dejó ver la página, así que el resultado pasó a gris.')
+  })
+
+  test('la ficha dice que no lo sabemos en vez de decir que no pide nada', () => {
+    const filas = fichaDelSitio(frenado(), control)
+    assert.equal(fila(filas, 'estado'), 'Un control de «no soy un robot», no la página')
+    assert.equal(fila(filas, 'pide'), 'No lo sabemos: no llegamos a ver la página')
+    assert.equal(fila(fichaDelSitio(frenado()), 'pide'), 'No lo sabemos: no llegamos a ver la página')
+    assert.equal(fila(fichaDelSitio(revisado(url), foto({ url, titulo: 'Panadería' })), 'pide'), 'No vimos que pida claves ni tarjetas')
+    const caida = fichaDelSitio(revisado(url, { estado: 500 }), foto({ url, titulo: 'Error', estado: 500 }))
+    assert.equal(fila(caida, 'estado'), 'El sitio está fallando (error 500)')
+    assert.equal(fila(caida, 'pide'), 'No lo sabemos: no llegamos a ver la página')
+  })
+
+  test('si el sitio es oficial o de los más visitados, sigue verde', () => {
+    const oficial = 'https://www.galicia.ar/'
+    const banco = revisado(oficial, { titulo: 'Access Denied', estado: 403 })
+    assert.equal(resultadoConFoto(banco, foto({ url: oficial, titulo: 'Access Denied', estado: 403 })).resultado, banco)
+    const conocido = 'https://example.net/'
+    const visitado = revisado(conocido, { titulo: 'Just a moment...', estado: 403, puesto_popular: 900 })
+    assert.equal(visitado.puestoPopular, 900)
+    const enVisitado = foto({ url: conocido, titulo: 'Un momento…', estado: 403 })
+    assert.equal(resultadoConFoto(visitado, enVisitado).resultado, visitado)
+    assert.equal(fila(fichaDelSitio(visitado, enVisitado), 'pide'), 'No lo sabemos: no llegamos a ver la página')
+  })
+
+  test('en un correo cuenta el sitio del enlace, no el de quien escribe', () => {
+    const enCorreo = (direccion, datos) => {
+      const base = { ...analizar('https://remitente.example.org/'), contenido: 'correo' }
+      const extra = { destino: direccion, cadena: [direccion], titulo: 'Access Denied', estado: 403, edad_dias: 900, ...datos }
+      return { ...combinarConEnriquecimiento(base, extra), revision: { url: direccion, base, extra, fallo: false } }
+    }
+    const nivel = (antes) => resultadoConFoto(antes, foto({ url: antes.revision.url, titulo: 'Access Denied', estado: 403 })).resultado.nivel
+    assert.equal(nivel(enCorreo('https://www.example.net/x', { dominio: 'example.net', puesto_popular: 900 })), 'verde')
+    assert.equal(nivel(enCorreo('https://www.galicia.ar/x', { dominio: 'galicia.ar' })), 'verde')
+    assert.equal(nivel(enCorreo('https://acceso.example.net/x', { dominio: 'example.net', puesto_popular: 900 })), 'gris')
+    assert.equal(nivel(enCorreo('https://www.example.net/x', { dominio: 'example.net' })), 'gris')
+  })
+
+  test('alcanza con que uno de los dos haya visto la página', () => {
+    const vista = revisado(url, { titulo: 'Panadería', estado: 200 })
+    assert.equal(resultadoConFoto(vista, control).resultado, vista)
+    assert.equal(datosConFoto(vista.revision.extra, control, url).titulo, 'Panadería')
+    const { resultado, subio } = resultadoConFoto(frenado(), foto({ url, titulo: 'Panadería', estado: 200 }))
+    assert.equal(subio, false)
+    assert.equal(resultado.nivel, 'verde')
+    assert.equal(resultado.contenidoRevisado, true)
+    assert.equal(notaSinContenido(resultado), null)
+  })
+
+  test('si el servidor no pudo abrirlo, la foto de un control no cuenta como verlo', () => {
+    const { resultado, subio } = resultadoConFoto(sinAbrir(), control)
+    assert.equal(subio, false)
+    assert.equal(resultado.nivel, 'gris')
+    assert.ok(resultado.motivos.includes(SIN_DEJAR_VER))
+    assert.ok(!resultado.motivos.includes(VISTO_A_MEDIAS))
+    const caido = resultadoConFoto(sinAbrir(), foto({ url, titulo: 'Bad gateway', estado: 502 })).resultado
+    assert.ok(caido.motivos.includes(CON_ERROR))
+    assert.ok(!caido.motivos.includes(VISTO_A_MEDIAS))
+  })
+
+  test('una clave a la vista pesa más que el título de control', () => {
+    const trampa = foto({ url, titulo: 'Security check', pide: { ...NADA, clave: true } })
+    assert.equal(fila(fichaDelSitio(revisado(url), trampa), 'pide'), 'Tu clave')
+    assert.equal(fila(fichaDelSitio(revisado(url), trampa), 'estado'), undefined)
+  })
+
+  test('un control falso que hace pegar una orden da rojo', () => {
+    const antes = revisado(url)
+    const { resultado, subio } = resultadoConFoto(antes, foto({ url, titulo: 'Verify you are human', control: false, orden: true }))
+    assert.equal(subio, true)
+    assert.equal(resultado.nivel, 'rojo')
+    assert.match(resultado.motivos.join(' '), /pegar una orden/)
+    assert.equal(avisoDeCambio(antes, resultado), 'Al abrir la página vimos que te hace pegar una orden en tu computadora, así que el resultado pasó a rojo.')
+  })
+})
+
 test('datosConFoto suma lo que se vio sin perder lo anterior', () => {
   const extra = datosConFoto({ destino: 'https://a.example.net/', encabezado: 'Hola', formulario_clave: true, edad_dias: 3, fallo: 'tiempo' }, foto({ url: 'https://www.a.example.net/x', encabezado: 'Chau', pide: { ...NADA, tarjeta: true } }), 'https://a.example.net/')
   assert.equal(extra.formulario_clave, true)
@@ -130,6 +227,7 @@ test('respuestaDe', () => {
   assert.match(respuestaDe(404), /no existe/)
   assert.match(respuestaDe(403), /No dejó entrar/)
   assert.match(respuestaDe(503), /está fallando/)
+  assert.match(respuestaDe(403, true), /no soy un robot/)
 })
 
 test('hace', () => {

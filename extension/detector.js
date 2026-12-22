@@ -23848,6 +23848,24 @@ function hostParaComparar(escrito) {
 	return etiquetas.length >= 2 ? etiquetas.join(".") : null;
 }
 //#endregion
+//#region src/lib/paginaTapada.js
+var TITULO_DE_CONTROL = /^(?:just a moment|un momento|um momento|one moment,? please|please wait)(?:\.{3}|…)?$|^(?:attention required|checking your browser|ddos-guard|sucuri website firewall|access denied|access to this page has been denied|pardon our interruption|(?:human|bot) verification|robot check|(?:vercel )?security check(?:point)?|are you (?:a )?(?:human|robot)|verify(?:ing)? (?:that )?you are (?:a )?human|(?:verificaci[oó]n|comprobaci[oó]n) de seguridad)(?![\p{L}\p{N}])/iu;
+var NO_DEJA_ENTRAR = /* @__PURE__ */ new Set([
+	401,
+	403,
+	429,
+	451
+]);
+function hayControl(datos) {
+	return datos?.control === true || TITULO_DE_CONTROL.test(String(datos?.titulo ?? "").trim());
+}
+function comoAbrio(datos) {
+	if (!datos || datos.fallo) return null;
+	if (datos.formulario_clave || datos.formulario_tarjeta || datos.pide_codigo || datos.pide_documento || datos.pega_orden) return null;
+	if (hayControl(datos) || NO_DEJA_ENTRAR.has(datos.estado)) return "frenada";
+	return datos.estado >= 400 ? "caida" : null;
+}
+//#endregion
 //#region src/lib/populares.js
 var POPULARES = {
 	id: "V354N",
@@ -24728,7 +24746,7 @@ function combinarConEnriquecimiento(local, extra) {
 	};
 	actual.registradoEn = fechaRegistro(extra.registrado_en);
 	actual.edadDias = typeof extra.edad_dias === "number" && Number.isFinite(extra.edad_dias) ? Math.max(0, Math.round(extra.edad_dias)) : null;
-	actual.contenidoRevisado = !extra.fallo;
+	actual.contenidoRevisado = !extra.fallo && !comoAbrio(extra);
 	let puntos = actual.puntuacion;
 	let refuerzos = 0;
 	const sumar = (id, peso, texto, fuerza, grupo) => {
