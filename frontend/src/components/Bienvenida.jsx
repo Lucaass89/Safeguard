@@ -130,7 +130,7 @@ function Contenido({ usuario, onElegir, tablero, continuar }) {
             >
               <span className="bienvenida-app-etiqueta">Para vos</span>
               <span className="bienvenida-app-nombre">SafeLink</span>
-              <span className="bienvenida-app-texto">Revisá un enlace, un mensaje o un PDF antes de abrirlo.</span>
+              <span className="bienvenida-app-texto">Revisá un enlace, un mensaje o un archivo antes de abrirlo.</span>
               <span className="bienvenida-app-dato">
                 <Cifra datos={safelink} cargando={totales.cargando} />
               </span>

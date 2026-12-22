@@ -384,8 +384,8 @@ function Landing() {
                 <p className="sgp-eti sg-chip">SafeLink · Gratis</p>
                 <h3>Revisá antes de abrir.</h3>
                 <p>
-                  Enlaces, códigos QR, PDF, correos y mensajes de WhatsApp. Devuelve un semáforo con el motivo, y Faro te
-                  explica cada resultado como lo haría alguien de confianza.
+                  Enlaces, códigos QR, correos, mensajes de WhatsApp, PDF y otros archivos. Devuelve un semáforo con el
+                  motivo, y Faro te explica cada resultado como lo haría alguien de confianza.
                 </p>
                 <div className="sgp-producto-acciones">
                   <Link className="sg-boton" to="/personas">

@@ -11,7 +11,7 @@ export const PAGINAS = {
   '/personas': {
     titulo: 'SafeLink gratis: revisá un enlace antes de abrirlo — SafeGuard',
     descripcion:
-      'Pegá un enlace, un QR, un mensaje de WhatsApp, un correo o un PDF y SafeLink te dice con un color si conviene abrirlo y por qué. Gratis y sin cuenta.',
+      'Pegá un enlace, un QR, un mensaje de WhatsApp, un correo o un archivo y SafeLink te dice con un color si conviene abrirlo y por qué. Gratis y sin cuenta.',
   },
   '/empresas': {
     titulo: 'PhishGuard: simulaciones de phishing para tu equipo — SafeGuard',

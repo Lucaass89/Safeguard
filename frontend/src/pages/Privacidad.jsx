@@ -14,13 +14,13 @@ import './Legal.css'
 const EN_CORTO = [
   {
     icono: Browser,
-    texto: 'Los PDF, los mensajes y los QR se leen en tu navegador. El archivo, el mensaje completo y la imagen no se suben.',
+    texto: 'Los archivos, los correos, los mensajes y los QR se leen en tu navegador. El archivo, el texto completo y la imagen no se suben.',
   },
   {
     icono: LinkSimple,
-    texto: 'Para revisar un enlace, el servidor lo abre por vos, sin cookies y sin ejecutar su código.',
+    texto: 'Para revisar un enlace, el servidor lo abre por vos, sin cookies y sin tu cuenta. La foto del sitio no se guarda.',
   },
-  { icono: ChatCircleText, texto: 'Faro recibe el resultado del análisis, no el mensaje, el correo ni el PDF.' },
+  { icono: ChatCircleText, texto: 'Faro recibe el resultado del análisis, no el mensaje, el correo ni el archivo.' },
   { icono: Flag, texto: 'Reportar un error manda datos solo si lo tocás y elegís qué está mal.' },
   {
     icono: ClockCounterClockwise,
@@ -74,9 +74,19 @@ function Privacidad() {
             <Seccion id="analiza" numero={1} titulo="SafeLink: qué se analiza">
             <ul className="lg-lista">
               <li>Enlaces, desde el panel de enlaces.</li>
-              <li>Textos de WhatsApp, desde el panel de WhatsApp.</li>
+              <li>Textos de WhatsApp o SMS que pegás.</li>
               <li>PDFs, leídos en el navegador con pdf.js. El archivo no se manda a la función de enriquecimiento.</li>
-              <li>Correos, desde el panel de correo (encabezados que pegás ahí).</li>
+              <li>
+                Correos: el texto que pegás o el archivo <code>.eml</code> o <code>.msg</code> que subís,
+                con sus adjuntos. Se leen en el navegador. Las imágenes que el correo trae de internet
+                no se bajan, porque le avisan a quien lo mandó que lo abriste.
+              </li>
+              <li>
+                Otros archivos, como programas, instaladores de Android, documentos de Office, comprimidos
+                o imágenes: el navegador mira cómo están hechos por dentro, sin ejecutarlos ni subirlos. Si
+                tocás «Ver qué dicen los antivirus», se abre <code>virustotal.com</code> con la huella
+                SHA-256 del archivo, un código que lo identifica. El archivo no se manda.
+              </li>
               <li>
                 La extensión de Chrome, en la carpeta <code>extension</code> y en el
                 archivo <code>safelink.zip</code> que se descarga desde SafeLink: lee la
@@ -89,42 +99,58 @@ function Privacidad() {
               <li>
                 Códigos QR, en <code>/panel/qr</code>: la cámara del celular lee el código
                 en el aparato con ZXing (<code>zxing-wasm</code>), que se descarga de este mismo
-                sitio. La imagen de la cámara o de la galería no se sube; solo la dirección que
-                trae el código se manda a la misma función que un enlace pegado a mano.
+                sitio. La imagen de la cámara o de la galería no se sube, tampoco el recorte que ves en el
+                resultado; solo la dirección que trae el código se manda a la misma función que un enlace
+                pegado a mano. Si el código no lleva a una página web (una red de Wi-Fi, un contacto o un
+                pago), se revisa en el aparato, no se manda y no queda en tu historial.
               </li>
             </ul>
             </Seccion>
 
             <Seccion id="sale" numero={2} titulo="SafeLink: qué sale del navegador">
             <p>
-              Al revisar un enlace, la función <code>safelink-enriquecer</code> pide
-              esa URL desde el servidor, nunca desde tu teléfono, sin cookies y sin el
-              fragmento (lo que va después de #). Sigue hasta cinco redirecciones y, antes
-              de cada una, revisa a qué IP apunta el nombre para no entrar a redes
-              privadas. Lee solo el comienzo de la página, sin ejecutar su código (el título, si pide una
-              clave o datos de pago, si el formulario o un script manda a otro sitio,
-              si incrusta otra página y si el destino es una descarga) y consulta solo el dominio en
-              rdap.org y en crt.sh. Para confirmar que un dominio existe puede preguntar
-              el nombre del sitio, sin la ruta ni los datos de la dirección, al DNS público
-              de Cloudflare. No guarda el contenido de la página. También se
-              busca cada dominio del recorrido en la tabla propia <code>amenazas</code>.
-              Esa tabla también tiene los dominios de la lista pública de phishing de
-              OpenPhish, que el servidor baja cada 6 horas por su cuenta: para eso no se
-              manda nada tuyo.
+              Al revisar un enlace, la función <code>safelink-enriquecer</code> pide esa URL desde el servidor,
+              nunca desde tu teléfono, sin cookies y sin el fragmento (lo que va después de #). Se presenta como
+              un celular con Chrome, para que el sitio le muestre lo mismo que a vos. Sigue hasta cinco
+              redirecciones y, antes de cada una, revisa a qué IP apunta el nombre para no entrar a redes
+              privadas. Lee solo el comienzo de la página, sin ejecutar su código (el título, el nombre y el
+              logo que muestra, si pide una clave o datos de pago, si el formulario o un script manda a otro
+              sitio, si incrusta otra página y si el destino es una descarga) y consulta solo el dominio en
+              rdap.org y en crt.sh. Para confirmar que un dominio existe puede preguntar el nombre del sitio,
+              sin la ruta ni los datos de la dirección, al DNS público de Cloudflare. No guarda el contenido de
+              la página. También se busca cada dominio del recorrido en la tabla propia <code>amenazas</code>.
+              Esa tabla también tiene los dominios de la lista pública de phishing de OpenPhish, que el servidor
+              baja cada 6 horas por su cuenta: para eso no se manda nada tuyo.
             </p>
             <p>
-              Pendiente de definir. El texto del WhatsApp, el correo y el PDF se leen
-              en el navegador. Si ahí aparece un enlace, esa dirección se manda a la
-              misma función. El archivo y el mensaje completo no se suben; lo que se
-              guarda después es el resultado.
+              Si tenés la sesión abierta, al revisar un enlace o un QR tu navegador pide además una foto del
+              sitio a <code>/api/vista-previa</code>, una función que corre en Vercel. Para sacarla, un
+              navegador aislado del servidor abre la dirección sin el fragmento y ejecuta el código de la
+              página, como lo haría tu celular, pero sin cookies, sin tu cuenta y sin poder entrar a redes
+              privadas. Vuelve la foto con el título, el nombre y el logo que se ven y qué datos pide la página,
+              y ese navegador se cierra y se borra. La foto no se guarda: queda en la memoria de tu navegador
+              mientras tenés SafeGuard abierto. En un mensaje, un correo o un archivo la foto se pide solo si
+              tocás «Sacarle una foto». Contamos cuántas pide cada cuenta para poner un tope: 20 cada 10 minutos
+              y 120 por día.
+            </p>
+            <p>
+              Las dos funciones abren la dirección de verdad. Si el enlace sirve una sola
+              vez, puede quedar usado.
+            </p>
+            <p>
+              Pendiente de definir. El texto del WhatsApp, el correo, el PDF y los otros archivos se leen en el
+              navegador. Si ahí aparece un enlace, esa dirección se manda a la misma función. De un correo se
+              puede mandar además el dominio de quien lo envía, sin la dirección completa, para saber desde
+              cuándo existe. El archivo y el mensaje completo no se suben; lo que se guarda después es el
+              resultado.
             </p>
             <p>
               Faro analiza el caso que ya está: nivel, motivos, dominio, puntaje, canal
               y la dirección revisada sin la parte de la consulta (lo que va después de ? o #).
               La función <code>safelink-faro</code> recibe eso, la
               pregunta, la forma de responder (simple, técnica o avanzada) y los últimos
-              turnos del chat. No recibe el mensaje de WhatsApp, el cuerpo del correo ni el
-              PDF. Si el modelo no responde, la respuesta se arma en el navegador con ese
+              turnos del chat. No recibe el mensaje de WhatsApp, el asunto ni el cuerpo del correo, ni el
+              archivo ni su nombre. Si el modelo no responde, la respuesta se arma en el navegador con ese
               mismo caso. Cada consulta al modelo guarda los tokens de esa respuesta
               (entrada, salida y total) y con eso se suma lo que consumió el usuario.
             </p>
@@ -134,7 +160,8 @@ function Privacidad() {
               nivel, los motivos, el dominio, el canal, lo que marcaste, el comentario si lo
               escribiste, la dirección sin la parte de la consulta (lo que va después de ? o #),
               el id del usuario si hay sesión y un identificador al azar del dispositivo. El
-              contenido de un QR que no es una dirección web no se manda. Una persona revisa cada
+              contenido de un QR que no es una dirección web no se manda, y tampoco el nombre de un
+              archivo ni el asunto de un correo. Una persona revisa cada
               caso; el reporte no cambia el veredicto ni agrega el sitio a ninguna lista.
             </p>
             </Seccion>
@@ -145,7 +172,8 @@ function Privacidad() {
               <code>safelink_analisis</code> el id del usuario, la URL analizada, el
               dominio, el nivel, la explicación (los motivos unidos), la puntuación
               y el canal (<code>web</code>, <code>whatsapp</code>, <code>pdf</code>,{' '}
-              <code>correo</code> o <code>qr</code>).
+              <code>correo</code>, <code>archivo</code> o <code>qr</code>). En un archivo, en lugar de la URL
+              se guarda su nombre; en un correo, el asunto.
             </p>
             <p>
               El texto de un mensaje de WhatsApp no va a la base. Para mostrarlo en la
@@ -242,7 +270,7 @@ function Privacidad() {
             <Seccion id="derechos" numero={7} titulo="Dónde están los datos y tus derechos">
               <p>
                 La base de datos y las funciones están en Supabase, en servidores de Estados Unidos (región us-west-2).
-                El sitio se sirve desde Vercel. Los avisos al celular pasan por Firebase Cloud Messaging (Google) y los
+                El sitio y la función que saca la foto de los sitios corren en Vercel. Los avisos al celular pasan por Firebase Cloud Messaging (Google) y los
                 pagos, por Mercado Pago.
               </p>
               <p>
