@@ -1,4 +1,4 @@
-import { analizar, esDominioOficial, FALLO_AL_SEGUIR, motivosLimpios, SIN_FORMATO } from './analisis.js'
+import { analizar, esDominioOficial, FALLO_AL_SEGUIR, motivosLimpios, POCO_TEXTO, SIN_FORMATO } from './analisis.js'
 
 export const SIN_ABRIR = 'No pudimos abrir el sitio para confirmarlo: puede que no exista o que no haya respondido.'
 export const SIN_BASE = 'No pudimos consultar la base de amenazas.'
@@ -31,6 +31,7 @@ export function notaSinContenido(resultado) {
 export function porQueSinVerificar(resultado) {
   if (!resultado || (!resultado.sinVerificar && resultado.nivel !== 'gris')) return null
   const motivos = motivosLimpios(resultado.motivos)
+  if (motivos.includes(POCO_TEXTO)) return POCO_TEXTO
   if (tieneSenal(resultado, 'otra_app')) return 'No es una dirección web: abre otra aplicación.'
   if (resultado.sinFormato || tieneSenal(resultado, 'sin_formato')) return 'El enlace no es válido.'
   if (resultado.demasiadoLarga) return 'La dirección es demasiado larga para revisarla.'
@@ -41,7 +42,7 @@ export function porQueSinVerificar(resultado) {
   return null
 }
 
-const REPITEN_LA_CAUSA = new Set([SIN_FORMATO])
+const REPITEN_LA_CAUSA = new Set([SIN_FORMATO, POCO_TEXTO])
 const REPITEN_LA_NOTA = new Set([
   SIN_ABRIR,
   FALLO_AL_SEGUIR.tiempo,

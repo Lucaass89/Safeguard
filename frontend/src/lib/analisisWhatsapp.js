@@ -1,4 +1,4 @@
-import { combinarConAmenaza, combinarConEnriquecimiento, nivelDesde } from './analisis.js'
+import { combinarConAmenaza, combinarConEnriquecimiento, nivelDesde, POCO_TEXTO } from './analisis.js'
 import { enlacesEn } from './enlacesTexto.js'
 import { leerMensaje } from './lecturaMensaje.js'
 import { nuevaSenal, puntajeFinal } from './puntaje.js'
@@ -10,6 +10,9 @@ export const MOTIVO_APK_MENSAJE =
   'Te manda una app para instalar (.apk). Los bancos, los organismos y las empresas no mandan apps por mensaje: no la instales, aunque diga que es un comprobante.'
 
 const SIN_NADA = 'No encontramos un pedido de plata, de claves ni de datos en el mensaje. Igual, si te piden un código que te llegó, no lo pases.'
+
+const PALABRAS_MINIMAS = 3
+const PALABRA = /\p{L}{2,}/gu
 
 export function extraerNumeros(texto) {
   return telefonosEn(texto).map((telefono) => telefono.texto)
@@ -29,7 +32,8 @@ export function analizarWhatsapp(crudo, { abierto = null } = {}) {
   const senales = [...propias, ...(peor?.senales ?? []).filter((senal) => senal.id !== 'tope_sin_senal_fuerte')]
   const puntos = propias.reduce((total, senal) => total + senal.puntos, 0) + (peor?.puntuacion ?? 0)
   const puntuacion = puntajeFinal(puntos, senales)
-  const sinVerificar = enlaces.some((enlace) => enlace.sinVerificar)
+  const textoCorto = !senales.length && !enlaces.length && (texto.match(PALABRA) ?? []).length < PALABRAS_MINIMAS
+  const sinVerificar = textoCorto || enlaces.some((enlace) => enlace.sinVerificar)
 
   const motivos = [
     ...(traeApk ? [MOTIVO_APK_MENSAJE] : []),
@@ -37,6 +41,7 @@ export function analizarWhatsapp(crudo, { abierto = null } = {}) {
     ...extras.map((senal) => senal.texto),
     ...enlaces.flatMap((enlace) => enlace.motivos.filter((motivo) => !sinSenales(motivo))),
   ]
+  if (textoCorto) motivos.push(POCO_TEXTO)
   if (motivos.length === 0) motivos.push(enlaces.length > 0 ? 'No aparecen señales fuertes en la dirección.' : SIN_NADA)
 
   return {

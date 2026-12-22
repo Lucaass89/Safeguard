@@ -1,4 +1,4 @@
-import { queHacer } from './analisis.js'
+import { faltaTexto, queHacer } from './analisis.js'
 import { REGLAS } from './reglasEngano.js'
 
 const HACER_ROJO = {
@@ -75,6 +75,7 @@ export function consejoDe(resultado) {
   const nivel = resultado?.nivel
   if (!generales) return queHacer(nivel)
   if (resultado.consejo) return resultado.consejo
+  if (faltaTexto(resultado)) return 'Pegá el mensaje entero, tal como te llegó, o el enlace completo. Con eso lo revisamos de nuevo.'
   const pedido = queConsejo(resultado)
   if (nivel === 'rojo') return (pedido && resultado.contenido !== 'archivo' && HACER_ROJO[pedido]) || generales.rojo
   if (nivel === 'amarillo') return (pedido && resultado.contenido !== 'archivo' && HACER_AMARILLO[pedido]) || generales.amarillo
@@ -111,5 +112,6 @@ export function fraseSegunPedido(resultado, clave) {
   const pedido = resultado.contenido === 'archivo' ? null : queConsejo(resultado)
   if (clave === 'peligroso') return FRASES_ROJO[pedido] ?? generales.peligroso
   if (clave === 'sospechoso') return FRASES_AMARILLO[pedido] ?? generales.sospechoso ?? null
+  if (clave === 'sin_verificar' && faltaTexto(resultado)) return 'Pegá el mensaje entero'
   return generales[clave] ?? null
 }

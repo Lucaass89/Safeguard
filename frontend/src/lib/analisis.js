@@ -836,6 +836,12 @@ export function motivosLimpios(lista) {
   return frases
 }
 
+export const POCO_TEXTO = 'Es muy poco texto para saber si es un engaño.'
+
+export function faltaTexto(resultado) {
+  return motivosLimpios(resultado?.motivos).includes(POCO_TEXTO)
+}
+
 export function queHacer(nivel) {
   if (nivel === 'rojo') {
     return 'No lo abras. No escribas claves, códigos, un CBU ni datos de una tarjeta. Si ya entraste, cerrá la página y no completes nada.'

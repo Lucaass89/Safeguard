@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { queHacer } from './analisis.js'
+import { POCO_TEXTO, queHacer } from './analisis.js'
 import { analizarWhatsapp } from './analisisWhatsapp.js'
 import { consejoDe, fraseSegunPedido, ORDEN_PEDIDOS, pedidoPrincipal } from './consejos.js'
 import { NOMBRE_PEDIDO } from './engano.js'
+import { casoGuardado, motivosCortos, porQueSinVerificar } from './veredicto.js'
 
 const NIVELES = ['rojo', 'amarillo', 'gris', 'verde']
 
@@ -61,6 +62,17 @@ describe('consejos según lo que te piden', () => {
     const base = { contenido: 'archivo', nivel: 'rojo' }
     assert.equal(consejoDe({ ...base, pide: ['plata'] }), consejoDe(base))
     assert.equal(fraseSegunPedido({ ...base, pide: ['plata'] }, 'peligroso'), 'No lo abras')
+  })
+
+  test('si el texto es muy corto pide el mensaje entero, también desde el historial', () => {
+    const caso = analizarWhatsapp('noesunaurl')
+    const guardado = casoGuardado({ entrada: 'whatsapp', url_analizada: caso.url, dominio: caso.dominio, nivel_riesgo: 'gris', explicacion: caso.motivos.join(' '), puntuacion_riesgo: 0 })
+    for (const uno of [caso, guardado]) {
+      assert.match(consejoDe(uno), /^Pegá el mensaje entero/)
+      assert.equal(fraseSegunPedido(uno, 'sin_verificar'), 'Pegá el mensaje entero')
+      assert.equal(porQueSinVerificar(uno), POCO_TEXTO)
+    }
+    assert.deepEqual(motivosCortos(caso.motivos, { conCausa: true }).lista, [])
   })
 
   test('un enlace no tiene frase propia: usa la del color', () => {
