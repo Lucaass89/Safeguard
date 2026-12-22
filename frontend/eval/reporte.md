@@ -69,6 +69,46 @@ Phishing real: de 418 enlaces detectados con la dirección sola, 117 pasan a No 
 
 Sitios populares: con los 50000 primeros de Tranco (`public/datos/populares.txt`), 0 enlaces de phishing real dejan de detectarse. Tiene que ser cero.
 
+## Mensajes de WhatsApp, SMS y correo
+
+Textos de `eval/datos/mensajes.json` leídos por el motor de engaños (`src/lib/engano.js`). Son inventados por el equipo a partir de estafas
+conocidas, tomados de notas de prensa o de las plantillas de PhishGuard (`fuente` lo dice en cada uno). Las reglas se ajustaron con estos
+mismos textos, así que esta tabla sirve para no volver atrás, no para saber cuánto acierta con un mensaje nuevo.
+
+| Medida | Valor | Umbral |
+| --- | --- | --- |
+| Estafas en Precaución o Peligroso | 99.33 % de 149 | ≥ 99.32 % |
+| Mensajes comunes en Precaución o Peligroso | 0.00 % de 147 | ≤ 0.00 % |
+| Dice bien qué te piden (código, clave, tarjeta, plata, datos o control) | 94.83 % | ≥ 93.96 % |
+| Mensajes dudosos en Peligroso | 0 | = 0 |
+
+| Esperado | verde | gris | amarillo | rojo |
+| --- | --- | --- | --- | --- |
+| estafa | 1 | 0 | 55 | 93 |
+| legitimo | 147 | 0 | 0 | 0 |
+| dudoso | 4 | 0 | 13 | 0 |
+
+| Salió mal | Esperado | Nivel | Señales |
+| --- | --- | --- | --- |
+| Familias, salió la circular de la salida educativa. Confirmen la autorización acá: circular-colegio.info/a | estafa | verde | - |
+
+## Correos completos
+
+Correos de `eval/datos/correos.json` armados con sus cabeceras, su HTML y sus adjuntos, y leídos por `src/lib/analisisCorreo.js`. Los escribió el
+equipo, con nombres inventados. Las reglas se ajustaron con estos mismos correos: la tabla sirve para no volver atrás.
+
+| Medida | Valor | Umbral |
+| --- | --- | --- |
+| Engaños en Precaución o Peligroso | 100.00 % de 30 | ≥ 100.00 % |
+| Engaños en Peligroso | 100.00 % de 30 |  |
+| Correos comunes en Precaución o Peligroso | 0.00 % de 34 | ≤ 0.00 % |
+| Dice bien qué te piden | 95.24 % | ≥ 95.20 % |
+
+| Esperado | verde | gris | amarillo | rojo |
+| --- | --- | --- | --- | --- |
+| engano | 0 | 0 | 0 | 30 |
+| legitimo | 32 | 2 | 0 | 0 |
+
 ## Matriz de confusión
 
 | Esperado | verde (Sin señales) | gris (No pudimos verificarlo) | amarillo (Precaución) | rojo (Peligroso) |

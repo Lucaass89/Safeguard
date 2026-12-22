@@ -1,0 +1,115 @@
+import { queHacer } from './analisis.js'
+import { REGLAS } from './reglasEngano.js'
+
+const HACER_ROJO = {
+  codigo: 'No pases ningún código, aunque te lo pida alguien que conocés. Si ya lo pasaste, cerrá las sesiones abiertas de esa cuenta y cambiá la clave ahora.',
+  clave: 'No des ninguna clave. Si ya la diste, cambiala ahora entrando vos a la app o al sitio oficial.',
+  tarjeta: 'No pases los datos de tu tarjeta. Si ya los pasaste, llamá a tu banco para bloquearla.',
+  control: 'No instales nada, no marques códigos y no compartas la pantalla. Si ya lo hiciste, cortá internet, borrá esa app y llamá a tu banco desde otro teléfono.',
+  plata: 'No mandes plata. Si dice ser alguien que conocés, llamalo al número de siempre. Si ya transferiste, avisá a tu banco cuanto antes y hacé la denuncia.',
+  pago: 'No pagues desde ahí. Si la deuda es de verdad, la vas a ver entrando vos a la app o al sitio oficial. Si ya pagaste, avisá a tu banco cuanto antes y hacé la denuncia.',
+  datos: 'No mandes tus datos ni fotos del DNI. Si ya los mandaste, avisá a tu banco y fijate en la Central de Deudores del BCRA que nadie saque un crédito a tu nombre.',
+}
+
+const HACER_AMARILLO = {
+  codigo: 'No pases códigos por mensaje. Si es para algo que pediste vos, usalo solo en la app o en el sitio oficial.',
+  clave: 'No escribas una clave en un mensaje. Si es un trámite de verdad, vas a poder hacerlo entrando vos a la app o al sitio oficial.',
+  tarjeta: 'No pases los datos de tu tarjeta por mensaje. Si tenés que pagar algo, entrá vos al sitio de siempre.',
+  control: 'No instales nada desde acá. Buscá la app en el Play Store o en el App Store.',
+  plata: 'Antes de mandar plata, llamá a esa persona al número de siempre y fijate a nombre de quién está la cuenta.',
+  pago: 'No pagues desde este enlace. Entrá vos a la app o al sitio de siempre y fijate si la deuda figura ahí.',
+  datos: 'No mandes tus datos desde acá. Si es un trámite de verdad, vas a poder hacerlo entrando vos a la app o al sitio oficial.',
+}
+
+const GENERALES = {
+  mensaje: {
+    rojo: 'No contestes ni toques los enlaces. Si dice ser alguien que conocés, llamalo al número de siempre; si dice ser una empresa, entrá vos a su app o a su sitio.',
+    amarillo: 'Hay algo raro, aunque no alcanza para decir que es una estafa. Antes de contestar con datos tuyos, confirmá por otro lado quién te escribe.',
+    gris: 'No pudimos ver a dónde lleva el enlace. No lo abras hasta confirmarlo con quien te lo mandó.',
+    verde: 'No encontramos un engaño conocido en el mensaje. Igual, antes de mandar plata, una clave o un código, confirmá por otro lado quién te escribe.',
+  },
+  correo: {
+    rojo: 'No contestes, no toques los enlaces ni abras los adjuntos. Si dice ser una empresa o un organismo, entrá vos a su sitio.',
+    amarillo: 'Hay algo raro, aunque no alcanza para decir que es una estafa. No toques los enlaces hasta confirmar por otro lado que lo mandó quien dice.',
+    gris: 'No pudimos ver a dónde lleva el enlace. No lo abras: si es de una empresa que conocés, entrá vos a su sitio.',
+    verde: 'No encontramos señales de riesgo. Igual, fijate que la dirección de quien lo manda sea la de siempre antes de contestar con datos.',
+  },
+  pdf: {
+    rojo: 'No lo abras ni toques sus enlaces. Si esperabas este documento, pedíselo de nuevo a quien te lo tenía que mandar por un canal que ya conozcas.',
+    amarillo: 'Abrilo solo si esperabas este archivo de alguien que conocés. No toques sus enlaces ni completes datos adentro.',
+    gris: 'No pudimos mirar todo lo que trae. No lo abras hasta confirmar con quien te lo mandó.',
+    verde: 'No encontramos nada raro en el PDF. Si es una factura, compará los datos de la cuenta con los de siempre antes de pagar.',
+  },
+  archivo: {
+    rojo: 'No lo abras ni lo instales: borralo. Si ya lo abriste, cortá internet, no entres a tu banco desde ese aparato y pasale un antivirus.',
+    amarillo: 'Abrilo solo si lo estabas esperando y sabés quién lo mandó. Si te pide habilitar contenido, macros o permisos, decí que no.',
+    gris: 'No pudimos mirar adentro del archivo. No lo abras hasta confirmar con quien te lo mandó.',
+    verde: 'No encontramos nada que se ejecute solo. Esto no reemplaza a un antivirus: si no lo esperabas, no lo abras.',
+  },
+  qr: {
+    rojo: 'No lo uses ni lo abras con otra app.',
+    amarillo: 'Seguí solo si sabés quién puso este código y para qué es.',
+    gris: 'No es un código que SafeLink sepa revisar. Si no sabés qué abre, no sigas.',
+    verde: 'No vimos nada raro en el código. Igual, fijate que no esté pegado arriba de otro.',
+  },
+}
+
+export const ORDEN_PEDIDOS = ['control', 'codigo', 'clave', 'tarjeta', 'plata', 'datos']
+
+export function pedidoPrincipal(resultado) {
+  const pide = new Set(resultado?.pide ?? [])
+  return ORDEN_PEDIDOS.find((id) => pide.has(id)) ?? null
+}
+
+const PLATA_PARA_ALGUIEN = new Set(REGLAS.filter((regla) => regla.pide === 'plata' && regla.id !== 'msj_pagar').map((regla) => regla.id))
+
+function queConsejo(resultado) {
+  const pedido = pedidoPrincipal(resultado)
+  if (pedido !== 'plata') return pedido
+  const ids = (resultado.senales ?? []).map((senal) => senal.id)
+  return ids.includes('msj_pagar') && !ids.some((id) => PLATA_PARA_ALGUIEN.has(id)) ? 'pago' : 'plata'
+}
+
+export function consejoDe(resultado) {
+  const generales = GENERALES[resultado?.contenido]
+  const nivel = resultado?.nivel
+  if (!generales) return queHacer(nivel)
+  if (resultado.consejo) return resultado.consejo
+  const pedido = queConsejo(resultado)
+  if (nivel === 'rojo') return (pedido && resultado.contenido !== 'archivo' && HACER_ROJO[pedido]) || generales.rojo
+  if (nivel === 'amarillo') return (pedido && resultado.contenido !== 'archivo' && HACER_AMARILLO[pedido]) || generales.amarillo
+  return generales[nivel] ?? generales.gris
+}
+
+const FRASES_ROJO = {
+  codigo: 'No pases el código',
+  clave: 'No des tu clave',
+  tarjeta: 'No pases tu tarjeta',
+  control: 'No instales nada',
+  plata: 'No mandes plata',
+  pago: 'No pagues desde ahí',
+  datos: 'No mandes tus datos',
+}
+
+const FRASES_AMARILLO = {
+  codigo: 'No pases códigos por mensaje',
+  plata: 'Llamá antes de mandar plata',
+  pago: 'Fijate antes de pagar',
+}
+
+const FRASES_GENERALES = {
+  mensaje: { peligroso: 'No contestes', sin_verificar: 'No toques el enlace todavía' },
+  correo: { peligroso: 'No toques los enlaces', sin_verificar: 'No toques el enlace todavía' },
+  pdf: { peligroso: 'No lo abras', sin_verificar: 'No lo abras hasta confirmarlo' },
+  archivo: { peligroso: 'No lo abras', sospechoso: 'Abrilo solo si lo esperabas', sin_verificar: 'No lo abras hasta confirmarlo' },
+  qr: { peligroso: 'No lo uses', sospechoso: 'Fijate de quién es', sin_verificar: 'No lo abras hasta confirmarlo' },
+}
+
+export function fraseSegunPedido(resultado, clave) {
+  const generales = FRASES_GENERALES[resultado?.contenido]
+  if (!generales) return null
+  const pedido = resultado.contenido === 'archivo' ? null : queConsejo(resultado)
+  if (clave === 'peligroso') return FRASES_ROJO[pedido] ?? generales.peligroso
+  if (clave === 'sospechoso') return FRASES_AMARILLO[pedido] ?? generales.sospechoso ?? null
+  return generales[clave] ?? null
+}

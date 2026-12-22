@@ -1,257 +1,273 @@
-import { analizar, dominioBase, dominioEsMarca, esApk, marcaEnTexto, nivelDesde, peorEnlace } from './analisis.js'
+import { analizar, dominioBase, dominioEsMarca, esDominioOficial } from './analisis.js'
+import { armarResultado } from './armarResultado.js'
+import { leerCorreo } from './correoMime.js'
+import { leerMsg } from './correoOutlook.js'
+import { sacarEnvoltorio } from './envoltorios.js'
+import { leerHtml } from './htmlCorreo.js'
+import { inspeccionarArchivo } from './inspeccionArchivo.js'
+import { leerMensaje } from './lecturaMensaje.js'
+import { marcaOficialDe } from './marcas.js'
+import { nuevaSenal, PUNTAJE } from './puntaje.js'
+import { codigoPeligroso } from './qrContenido.js'
+import { esCuentaPersonal, esRemitenteOficial, leerRemitente } from './remitente.js'
+import { telefonosEn } from './telefonos.js'
 
 export const MOTIVO_APK_CORREO =
   'Te manda una app para instalar (.apk). Un banco, un organismo o una empresa no te manda apps por correo: no la instales.'
 
-const URGENCIA = [
-  'urgente',
-  'inmediato',
-  'últimas horas',
-  'ultimas horas',
-  'su cuenta será',
-  'su cuenta sera',
-  'verifique ahora',
-  'verificá ahora',
-  'último aviso',
-  'ultimo aviso',
-]
-const GRATIS = new Set([
-  'gmail.com',
-  'hotmail.com',
-  'outlook.com',
-  'yahoo.com',
-  'icloud.com',
-  'live.com',
-  'hotmail.com.ar',
-  'outlook.es',
-])
-const AREAS = ['soporte', 'sistemas', 'rrhh', 'recursos humanos', 'gerencia', 'seguridad', 'facturación', 'facturacion']
-const EXT_ADJUNTO = /\.(apk|exe|scr|bat|cmd|msi|dll|hta|lnk|iso|dmg|js|jse|vbs|vbe|ps1|docm|xlsm|html|htm)(?=$|")/i
+const DE_ENVIOS =
+  /(?:^|\.)(?:sendgrid\.net|list-manage\.com|mailchi\.mp|mailchimp\.com|mandrillapp\.com|hubspot(?:email)?\.(?:com|net)|hs-sites\.com|hubspotlinks\.com|exct\.net|sfmc-content\.com|awstrack\.me|mailgun\.(?:org|net|com)|mjt\.lu|sendib(?:t\d|m\d)?\.com|brevo\.com|klclick\d?\.com|klaviyomail\.com|fromdoppler\.com|dopplerrelay\.com|embluemail\.com|embluejet\.com|icommarketing\.com|envialosimple\.com|rs6\.net|constantcontact\.com|createsend\d?\.com|cmail\d*\.com|activehosted\.com|acemlna\w\.com|pstmrk\.it|mlsend\d?\.com|mlsnd\.com|intercom-(?:mail|clicks)\.com|customeriomail\.com|substack\.com|sparkpostmail\w*\.com|emlnk\d?\.com|perfit\.cc|mailup\.com|zendesk\.com)$/i
 
-function desplegar(bloque) {
-  return bloque.replace(/\r\n[ \t]+/g, ' ').replace(/\n[ \t]+/g, ' ')
+const PIE =
+  /(?:^|\n)[^\n]{0,60}(?:este (?:mensaje|correo|e-?mail)[^\n]{0,60}(?:confidencial|privad|exclusiv|automatic|autom[aá]tic)|la informaci[oó]n contenida en este|this (?:e-?mail|message)[^\n]{0,80}(?:confidential|intended|privileged)|(?:si )?(?:no (?:quer[eé]s|quiere|deseas?|desea) (?:recibir|seguir)|para (?:darte|darse|dejar) de (?:baja|recibir))|darme de baja|unsubscribe|cancelar (?:la )?suscripci[oó]n|recib[ií]s? este (?:correo|mail|mensaje) porque|antes de imprimir|de conformidad con la ley (?:n[°º.]* ?)?25\.?326)/gi
+
+const CARGO_Y_LLAMADA =
+  /(?:cargo|compra|cobro|d[eé]bito|suscripci[oó]n|renovaci[oó]n|pago|factura|invoice|charged?|payment|subscription|order)[\s\S]{0,500}(?:no (?:reconoc|autoriz|realiz|fuiste|hiciste|ped)|desconoc|cancelar|anular|reembolso|did ?n[o']t|not (?:you|authori[sz]e)|cancel|refund)[\s\S]{0,260}(?:llam[aáeé]|comunic|marc[aá]|call|contact|dial)/i
+
+const CLAVE_DEL_ARCHIVO = /(?:contrase[nñ]a|clave|password|pass|pin)(?: (?:del|para (?:abrir )?el|de el) (?:archivo|adjunto|zip|rar|documento|comprobante|pdf))?\s*(?:(?:es|is)\s*[:=]?|[:=])\s*["'«]?[^\s"'»]{3,24}/i
+
+const HACE_ESCANEAR = /(?:escane|scan)[\s\S]{0,60}(?:qr|c[oó]digo|code)|(?:qr|c[oó]digo|code)[\s\S]{0,60}(?:c[aá]mara|celular|tel[eé]fono|phone|camera)/i
+
+const PASOS_DE_ACCION = /ingres|entr[aá]|acced|verific|confirm|actualiz|pag|descarg|ver |abr|revis|valid|log ?in|sign ?in|verify|update|download|view|open|click|continu|activ|reclam|cobr|segu/i
+
+const senal = (id, grupo, peso, fuerza, texto) => ({ id, grupo, peso, fuerza, texto })
+const DIRECCION_ESCRITA = /^(?:https?:\/\/)?((?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+[\p{L}]{2,24})(?::\d+)?(?:[/?#]\S*)?$/iu
+
+function direccionEscrita(texto) {
+  return String(texto ?? '').trim().match(DIRECCION_ESCRITA)?.[1]?.toLowerCase().replace(/^www\./, '') ?? null
 }
 
-function separar(crudo) {
-  const normal = crudo.replace(/\r\n/g, '\n')
-  const corte = normal.search(/\n\s*\n/)
-  const cabeza = corte === -1 ? normal : normal.slice(0, corte)
-  const cuerpo = corte === -1 ? '' : normal.slice(corte).trim()
-  const headers = {}
-  for (const linea of desplegar(cabeza).split('\n')) {
-    const i = linea.indexOf(':')
-    if (i === -1) continue
-    const clave = linea.slice(0, i).toLowerCase()
-    headers[clave] = (headers[clave] ? `${headers[clave]} ` : '') + linea.slice(i + 1).trim()
-  }
-  return { headers, cuerpo }
-}
-
-function direccion(valor) {
-  if (!valor) return { display: '', email: '', dominio: '' }
-  const m = valor.match(/<?([\w.+-]+@([\w.-]+))>?/)
-  const display = valor.replace(/<[^>]+>/, '').replace(/"/g, '').trim()
-  return { display, email: m?.[1] ?? '', dominio: (m?.[2] ?? '').toLowerCase() }
-}
-
-function hostDe(valor) {
-  const limpio = (valor ?? '').trim()
-  if (!limpio) return ''
+function hostDe(direccion) {
   try {
-    const url = new URL(limpio.includes('://') ? limpio : `https://${limpio}`)
-    return url.hostname.replace(/^www\./, '').toLowerCase()
+    return new URL(direccion).hostname.toLowerCase().replace(/^www\./, '')
   } catch {
-    return ''
+    return null
   }
 }
 
-function enlacesVisibles(cuerpo) {
+function deLaMismaMarca(uno, otro) {
+  const marca = marcaOficialDe(dominioBase(uno))
+  return Boolean(marca && dominioEsMarca(dominioBase(otro), marca.id))
+}
+
+export function enlacesQueMienten(enlaces, { dominio = '', verificado = false } = {}) {
   const hallados = []
-  const re = /<a\b[^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi
-  for (const match of cuerpo.matchAll(re)) {
-    const real = hostDe(match[1])
-    const visible = match[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
-    const visibleHost = hostDe(visible)
-    if (!real || !visibleHost) continue
-    if (dominioBase(real) !== dominioBase(visibleHost)) {
-      hallados.push({ visible: visibleHost, real })
+  for (const enlace of enlaces) {
+    if (!/^https?:/i.test(enlace.href)) continue
+    const visible = direccionEscrita(enlace.texto)
+    const real = hostDe(sacarEnvoltorio(enlace.href))
+    if (!visible || !real || dominioBase(visible) === dominioBase(real) || deLaMismaMarca(visible, real)) continue
+    if (verificado && dominioBase(real) === dominioBase(dominio) && !esDominioOficial(dominioBase(visible))) continue
+    hallados.push({ ...enlace, visible, real, deEnvios: DE_ENVIOS.test(real) })
+  }
+  return hallados
+}
+
+function largoSinPie(texto) {
+  let corte = texto.length
+  for (const hallado of texto.matchAll(PIE)) {
+    if (hallado.index > texto.length * 0.35 || texto.length - hallado.index < 1500) {
+      corte = hallado.index
+      break
     }
   }
-  return hallados.slice(0, 3)
+  return corte
 }
 
-function cuerpoLegible(headers, cuerpo) {
-  const cte = (headers['content-transfer-encoding'] ?? '').toLowerCase()
-  if (cte.includes('base64')) {
-    try {
-      const limpio = cuerpo.replace(/\s/g, '').slice(0, 80000)
-      const bin = atob(limpio)
-      return bin.slice(0, 20000)
-    } catch {
-      return cuerpo
+function palabrasPartidas(piezas) {
+  let previa = null
+  let escondido = false
+  let veces = 0
+  for (const pieza of piezas) {
+    if (pieza.tipo !== 'texto') continue
+    if (!('desde' in pieza)) {
+      if (!pieza.vacia && pieza.texto.trim()) escondido = true
+      continue
     }
+    if (previa && escondido && previa.hasta === pieza.desde && /[\p{L}\p{N}]$/u.test(previa.limpio) && /^[\p{L}\p{N}]/u.test(pieza.limpio)) veces += 1
+    previa = pieza
+    escondido = false
   }
-  if (cuerpo.includes('=3D') || /=[0-9A-F]{2}/i.test(cuerpo)) {
-    return cuerpo.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi, (todo, hex) => {
-      const n = Number.parseInt(hex, 16)
-      return n >= 32 && n <= 126 ? String.fromCharCode(n) : todo
-    })
-  }
-  return cuerpo
+  return veces
 }
 
-function nombreArchivo(valor) {
-  const limpio = valor.replace(/"/g, '').trim()
-  try {
-    return decodeURIComponent(limpio)
-  } catch {
-    return limpio
-  }
-}
-
-export function analizarCorreo(crudo) {
-  const texto = (crudo ?? '').trim()
-  if (!texto) return null
-
-  const separado = separar(texto)
-  const headers = separado.headers
-  const cuerpo = cuerpoLegible(headers, separado.cuerpo)
-  const from = direccion(headers.from)
-  const reply = direccion(headers['reply-to'])
-  const auth = (headers['authentication-results'] ?? '').toLowerCase()
+function delCuerpo(lectura, correo, { oficial, verificado }) {
   const senales = []
-  let puntos = 0
-
-  if (auth.includes('dmarc=fail')) {
-    puntos += 45
-    senales.push('DMARC falló: el dominio no autoriza este correo.')
+  const mentirosos = enlacesQueMienten(lectura.enlaces, { dominio: correo.de[0]?.dominio, verificado })
+  for (const enlace of mentirosos.filter((uno) => !uno.deEnvios).slice(0, 2)) {
+    senales.push(senal('cor_enlace_mentiroso', 'cor_enlace', esDominioOficial(dominioBase(enlace.visible)) ? 58 : 45, 'fuerte', `El texto muestra ${enlace.visible}, pero el enlace va a ${enlace.real}.`))
   }
-  if (auth.includes('spf=fail') || auth.includes('spf=softfail')) {
-    puntos += 35
-    senales.push('SPF falló: no salió del servidor que dice ser.')
-  }
-  if (auth.includes('dkim=fail')) {
-    puntos += 25
-    senales.push('La firma DKIM no coincide.')
+  if (!senales.length && !oficial && mentirosos.some((uno) => esDominioOficial(dominioBase(uno.visible)))) {
+    senales.push(senal('cor_enlace_mentiroso', 'cor_enlace', 14, 'debil', `El texto muestra ${mentirosos[0].visible}, pero el enlace pasa antes por ${mentirosos[0].real}, un servicio de envíos.`))
   }
 
-  const displayHost = from.display.match(/@([\w.-]+)/)?.[1]?.toLowerCase()
-  if (displayHost && from.dominio && displayHost !== from.dominio) {
-    puntos += 40
-    senales.push(`El nombre muestra ${displayHost} pero escribe desde ${from.dominio}.`)
+  const pide = lectura.campos.filter((campo) => !campo.oculto)
+  const clave = pide.some((campo) => campo.tipo === 'password' || /pass|clave|contrase/.test(campo.nombre))
+  const tarjeta = pide.some((campo) => /cvv|cvc|tarjeta|card.?num|cc-(?:number|csc|exp)/.test(campo.nombre))
+  if (clave || tarjeta) {
+    senales.push(senal('cor_formulario_clave', 'cor_formulario', 60, 'fuerte', `Tiene un formulario adentro del correo que pide ${clave ? 'tu clave' : 'los datos de tu tarjeta'}. Ninguna empresa lo hace así.`))
+  } else if (pide.length && lectura.formularios.length && !oficial) {
+    const deGoogle = lectura.formularios.every((formulario) => /^https:\/\/docs\.google\.com\//.test(formulario.accion))
+    senales.push(senal('cor_formulario', 'cor_formulario', deGoogle ? 8 : 20, deGoogle ? 'debil' : 'media', 'Te hace completar un formulario adentro del correo.'))
   }
+  if (lectura.refresco) senales.push(senal('cor_salta', 'cor_codigo', 40, 'fuerte', 'Trae una orden para mandarte solo a otro sitio.'))
+  else if (lectura.scripts) senales.push(senal('cor_codigo', 'cor_codigo', 14, 'debil', 'Trae código adentro. Un correo común no lo lleva.'))
 
-  if (reply.dominio && from.dominio && dominioBase(reply.dominio) !== dominioBase(from.dominio)) {
-    puntos += 25
-    senales.push(`Si contestás, la respuesta se va a ${reply.dominio}, no al remitente.`)
+  const escondido = lectura.oculto.replace(/[^\p{L}]/gu, '')
+  if (palabrasPartidas(lectura.piezas) >= 3) senales.push(senal('cor_letras_ocultas', 'cor_oculto', 32, 'media', 'Tiene letras escondidas en el medio de las palabras para que los filtros no lo lean.'))
+  else if (escondido.length > 700 && !verificado) senales.push(senal('cor_texto_oculto', 'cor_oculto', 12, 'debil', 'Trae mucho texto escondido que no se ve. Suele servir para confundir a los filtros.'))
+
+  const letras = lectura.texto.replace(/[^\p{L}]/gu, '').length
+  if (letras < 40 && lectura.imagenes.some((imagen) => imagen.enlace && !imagen.oculta) && !verificado) {
+    senales.push(senal('cor_solo_imagen', 'cor_imagen', 15, 'debil', 'Es casi todo una imagen con un enlace, así no se puede leer lo que dice.'))
   }
+  return { senales, mentirosos }
+}
 
-  const nombre = from.display.toLowerCase()
-  if (GRATIS.has(from.dominio) && AREAS.some((a) => nombre.includes(a))) {
-    puntos += 35
-    senales.push('Ningún área de sistemas, RRHH o gerencia real escribe desde una cuenta personal.')
+export const ADJUNTOS_LEIDOS = 20
+
+function correoAdentro(parte, archivo, nivel) {
+  const correo = archivo.tipo.id === 'msg' ? leerMsg(parte.bytes) : leerCorreo(parte.bytes)
+  const leido = correo ? analizarCorreoLeido(correo, { nivel: nivel + 1 }) : null
+  if (!leido || leido.puntuacion < PUNTAJE.umbrales.precaucion) return archivo
+  const rojo = leido.nivel === 'rojo'
+  const [motivo] = leido.motivos
+  const senales = [nuevaSenal(senal('cor_adentro', 'archivo', rojo ? 60 : 28, rojo ? 'fuerte' : 'media', `Trae otro correo adentro que ${rojo ? 'parece un engaño' : 'tiene algo raro'}. ${motivo ?? ''}`.trim()))]
+  return { ...archivo, senales, puntuacion: senales[0].puntos, nivel: leido.nivel }
+}
+
+function leerAdjunto(parte, nivel) {
+  const archivo = inspeccionarArchivo({ nombre: parte.nombre, bytes: parte.bytes }, { contexto: 'correo' })
+  return archivo.tipo.clase === 'correo' && parte.bytes?.length && nivel < 2 ? correoAdentro(parte, archivo, nivel) : archivo
+}
+
+function deLosAdjuntos(correo, leidos, texto, nivel) {
+  const adjuntos = correo.adjuntos.slice(0, ADJUNTOS_LEIDOS).map((parte, indice) => leidos?.[indice] ?? leerAdjunto(parte, nivel))
+  const senales = []
+  const enlaces = []
+  const peores = [...adjuntos].sort((a, b) => b.puntuacion - a.puntuacion)
+  const esDeApp = (adjunto) => adjunto.senales.some((una) => una.id === 'arc_apk')
+  const conApk = peores.some(esDeApp)
+  if (conApk) senales.push(senal('cor_apk', 'archivo', 60, 'fuerte', MOTIVO_APK_CORREO))
+  const [peor] = peores
+  if (peor?.puntuacion > 0 && !esDeApp(peor)) {
+    const propias = peor.senales.filter((una) => una.puntos > 0)
+    senales.push(...propias.map(({ id, grupo, peso, fuerza, texto: motivo }, indice) => ({ id, grupo, peso, fuerza, texto: indice ? motivo : `Adjunto «${peor.nombre}»: ${motivo.charAt(0).toLowerCase()}${motivo.slice(1)}` })))
   }
-
-  const marca = marcaEnTexto(from.display)
-  if (marca && from.dominio && !dominioEsMarca(from.dominio, marca.marca)) {
-    puntos += 50
-    senales.push(`El nombre se hace pasar por ${marca.nombre} y escribe desde ${from.dominio}.`)
-    if (auth.includes('dmarc=pass')) {
-      senales.push('DMARC pasa porque el correo sale de ese dominio trucho, no del oficial.')
-    }
-    if (!headers['authentication-results']) {
-      puntos += 12
-      senales.push('Se hace pasar por una marca y el correo no trae SPF, DKIM ni DMARC.')
-    }
+  const cerrado = adjuntos.find((adjunto) => adjunto.senales.some((una) => una.id === 'arc_zip_cifrado'))
+  if (cerrado && CLAVE_DEL_ARCHIVO.test(texto)) {
+    senales.push(senal('cor_clave_del_archivo', 'cor_cifrado', 40, 'fuerte', 'Manda un archivo cerrado y la contraseña en el mismo correo. Es el truco para que el antivirus no pueda mirarlo.'))
   }
+  for (const adjunto of adjuntos) enlaces.push(...adjunto.enlaces.slice(0, 8))
+  return { adjuntos, senales, enlaces, sinMirar: adjuntos.some((adjunto) => adjunto.sinMirar) }
+}
 
-  if ((headers.from ?? '').match(/@/g)?.length > 1) {
-    puntos += 20
-    senales.push('El remitente trae más de una dirección.')
-  }
-
-  const mensajeId = (headers['message-id'] ?? '').match(/@([\w.-]+)/)?.[1]?.toLowerCase()
-  if (mensajeId && from.dominio && dominioBase(mensajeId) !== dominioBase(from.dominio)) {
-    puntos += 18
-    senales.push(`El Message-ID sale de ${mensajeId}, no de ${from.dominio}.`)
-  }
-
-  const fecha = headers.date ? new Date(headers.date) : null
-  if (fecha && !Number.isNaN(fecha.getTime()) && fecha.getTime() > Date.now() + 86_400_000) {
-    puntos += 12
-    senales.push('La fecha del correo está en el futuro.')
-  }
-
-  if (/display\s*:\s*none|font-size\s*:\s*0|visibility\s*:\s*hidden/i.test(cuerpo)) {
-    puntos += 16
-    senales.push('Hay texto oculto. Suele servir para disfrazar el mensaje.')
-  }
-
-  const retorno = direccion(headers['return-path'])
-  if (retorno.dominio && from.dominio && dominioBase(retorno.dominio) !== dominioBase(from.dominio)) {
-    puntos += 25
-    senales.push(`El Return-Path es ${retorno.dominio}, distinto de quien dice enviar.`)
-  }
-
-  const archivos = [...texto.matchAll(/filename\*?=(?:UTF-8''|"?)([^";\n]+)/gi)].map((m) =>
-    nombreArchivo(m[1]),
-  )
-  const peligroso = archivos.find((nombreDeArchivo) => EXT_ADJUNTO.test(nombreDeArchivo.toLowerCase()))
-  const urls = [...(cuerpo.match(/https?:\/\/[^\s>]+/g) ?? [])].map((u) => u.replace(/[>)],]+$/, ''))
-  const apkAdjunto = archivos.some((nombreDeArchivo) => /\.apk$/i.test(nombreDeArchivo.trim()))
-  if (apkAdjunto || urls.some(esApk)) {
-    puntos += 55
-    senales.push(MOTIVO_APK_CORREO)
-  }
-
-  if (peligroso) {
-    puntos += apkAdjunto ? 0 : 45
-    const visible = peligroso.split(/[/\\]/).pop()
-    senales.push(`Trae un adjunto peligroso (${visible}).`)
-    if (/\.(pdf|jpg|jpeg|png|docx?|xlsx?)\.(apk|exe|scr|js|html|htm)$/i.test(visible)) {
-      puntos += 15
-      senales.push('El adjunto muestra una extensión inofensiva y otra que puede ejecutarse.')
-    }
-  }
-
-  for (const enlace of enlacesVisibles(cuerpo)) {
-    puntos += 45
-    senales.push(`El texto muestra ${enlace.visible}, pero el clic va a ${enlace.real}.`)
-  }
-
-  const plano = `${headers.subject ?? ''} ${cuerpo}`.toLowerCase()
-  if (URGENCIA.some((p) => plano.includes(p))) {
-    puntos += 10
-    senales.push('El texto apura para que no pienses.')
-  }
-
-  const enlaces = urls
-    .map((u) => analizar(u))
-    .filter(Boolean)
-    .sort((a, b) => b.puntuacion - a.puntuacion)
-  const peor = peorEnlace(enlaces)
-  const puntuacion = Math.min(100, puntos + (peor?.puntuacion ?? 0))
-
-  if (senales.length === 0 && enlaces.length === 0) {
-    senales.push(
-      auth.includes('dmarc=pass')
-        ? 'El dominio autoriza este envío y no aparecen otras señales fuertes.'
-        : 'No aparecen señales fuertes en los encabezados.',
-    )
-  }
-
+function deLosCodigos(codigos, texto) {
+  const direcciones = codigos.map((codigo) => codigo.texto).filter((contenido) => /^https?:\/\//i.test(contenido))
+  const ajenas = direcciones.filter((direccion) => {
+    const leida = analizar(sacarEnvoltorio(direccion))
+    return leida && !esDominioOficial(leida.dominio)
+  })
+  const peligroso = codigoPeligroso(codigos)
+  if (peligroso) return { direcciones, senales: [senal('cor_qr_acceso', 'cor_qr', 60, 'fuerte', peligroso.texto)] }
+  if (!ajenas.length) return { direcciones, senales: [] }
   return {
-    url: headers.subject || 'Correo sin asunto',
-    asunto: headers.subject,
-    dominio: from.dominio || enlaces[0]?.dominio || 'remitente-desconocido',
-    puntuacion,
-    nivel: nivelDesde(puntuacion, enlaces.some((enlace) => enlace.sinVerificar)),
-    sinVerificar: enlaces.some((enlace) => enlace.sinVerificar),
-    motivos: [
-      ...senales,
-      ...enlaces.flatMap((e) => e.motivos.filter((m) => !m.startsWith('No aparecen'))),
+    direcciones,
+    senales: [
+      HACE_ESCANEAR.test(texto)
+        ? senal('cor_qr', 'cor_qr', 45, 'fuerte', 'Te hace escanear un código QR para abrir un enlace. Se usa para que los filtros del correo no vean a dónde te lleva.')
+        : senal('cor_qr', 'cor_qr', 25, 'media', 'Trae un código QR con un enlace adentro. No lo escanees si no esperabas este correo.'),
     ],
-    senales,
-    enlaces,
   }
+}
+
+function sinRepetidos(lista) {
+  return [...new Set(lista.filter(Boolean))]
+}
+
+function enOrdenDeAccion(enlaces, lectura) {
+  const conAccion = new Set((lectura?.enlaces ?? []).filter((enlace) => PASOS_DE_ACCION.test(enlace.texto) && !/baja|unsubscribe|preferenc|privacidad|t[eé]rminos/i.test(enlace.texto)).map((enlace) => analizar(sacarEnvoltorio(enlace.href))?.url))
+  return enlaces
+    .map((enlace, indice) => ({ enlace, indice, accion: conAccion.has(enlace.url) ? 0 : 1 }))
+    .sort((a, b) => b.enlace.puntuacion - a.enlace.puntuacion || a.accion - b.accion || a.indice - b.indice)
+    .map(({ enlace }) => enlace)
+}
+
+export function analizarCorreoLeido(correo, { abierto = null, remitente = null, adjuntos: leidos = null, codigos = [], nivel = 0 } = {}) {
+  const lectura = correo.html ? leerHtml(correo.html) : null
+  const cuerpo = (lectura ? lectura.texto : correo.texto).trimEnd()
+  if (!cuerpo.trim() && !correo.de.length && !correo.asunto && !correo.adjuntos.length) return null
+  const inicio = correo.asunto ? `${correo.asunto}\n\n` : ''
+  const fuente = `${inicio}${cuerpo.slice(0, largoSinPie(cuerpo))}`
+
+  const quien = leerRemitente(correo, remitente)
+  const adjuntos = deLosAdjuntos(correo, leidos, cuerpo, nivel)
+  const deQr = deLosCodigos(codigos, cuerpo)
+  const visibles = (lectura?.enlaces ?? []).filter((enlace) => !enlace.oculto && /^https?:\/\//i.test(enlace.href)).map((enlace) => enlace.href)
+  const direcciones = sinRepetidos([
+    ...visibles,
+    ...(lectura?.formularios ?? []).map((formulario) => formulario.accion).filter((accion) => /^https?:\/\//i.test(accion)),
+    ...(lectura?.refresco ? [lectura.refresco] : []),
+    ...deQr.direcciones,
+    ...adjuntos.enlaces,
+  ]).slice(0, 60)
+  const oficial = quien.oficial && quien.verificado
+  const leido = leerMensaje(fuente, { abierto, direcciones, oficial, conHttp: false })
+  const { senales: delHtml, mentirosos } = lectura ? delCuerpo(lectura, correo, { oficial, verificado: quien.verificado }) : { senales: [], mentirosos: [] }
+
+  const propias = [...quien.senales, ...delHtml, ...deQr.senales, ...adjuntos.senales]
+  if (!oficial && CARGO_Y_LLAMADA.test(fuente) && telefonosEn(fuente).length) {
+    propias.push(senal('cor_llamada', 'cor_llamada', 28, 'media', 'Te avisa de un cobro y te hace llamar a un teléfono que viene en el correo. Buscá vos el número en el sitio oficial.'))
+    if (esCuentaPersonal(correo.de[0]?.dominio)) propias.push(senal('cor_cobro_personal', 'cor_nombre', 30, 'media', `Un aviso de cobro no sale de una cuenta gratuita de ${correo.de[0].dominio}.`))
+  }
+  if (leido.traeApk && !propias.some((una) => una.id === 'cor_apk')) propias.push(senal('cor_apk', 'archivo', 60, 'fuerte', MOTIVO_APK_CORREO))
+
+  const enlaces = enOrdenDeAccion(leido.enlaces, lectura)
+  const de = correo.de[0] ?? null
+  return armarResultado({
+    propias,
+    engano: leido.engano,
+    extras: leido.extras,
+    enlaces,
+    peor: leido.peor,
+    notas: quien.notas,
+    sinMirar: adjuntos.sinMirar,
+    siNada: quien.verificado
+      ? `El correo salió de verdad de ${de.dominio} y no encontramos un pedido de plata, de claves ni de datos.`
+      : 'No encontramos un pedido de plata, de claves ni de datos, ni enlaces raros.',
+    contenido: 'correo',
+    pide: propias.some((una) => una.id === 'cor_formulario_clave') ? [/tarjeta/.test(propias.find((una) => una.id === 'cor_formulario_clave').texto) ? 'tarjeta' : 'clave'] : [],
+    url: correo.asunto || 'Correo sin asunto',
+    asunto: correo.asunto,
+    dominio: de?.dominio || enlaces[0]?.dominio || 'remitente-desconocido',
+    texto: fuente,
+    correo: {
+      de,
+      para: correo.para[0] ?? null,
+      fecha: correo.fecha,
+      asunto: correo.asunto,
+      reenviado: correo.reenviado?.de ?? null,
+      verificado: quien.verificado,
+      oficial: quien.oficial,
+      lectura,
+      cuerpo,
+      desfase: inicio.length,
+      mentirosos,
+      adjuntos: adjuntos.adjuntos.map(({ nombre, tamano, tipo, nivel }) => ({ nombre, tamano, tipo: tipo?.nombre ?? '', nivel })),
+      imagenes: correo.imagenes,
+    },
+  })
+}
+
+export function analizarCorreo(entrada, opciones = {}) {
+  const vacio = typeof entrada === 'string' ? !entrada.trim() : !entrada?.length
+  if (vacio) return null
+  return analizarCorreoLeido(leerCorreo(typeof entrada === 'string' ? entrada.trim() : entrada), opciones)
+}
+
+export function remitenteParaConsultar(correo, peor = null) {
+  const dominio = (correo.reenviado?.de?.dominio ? correo.reenviado.de : correo.de[0])?.dominio
+  if (!dominio || !dominio.includes('.') || esCuentaPersonal(dominio) || esRemitenteOficial(dominio)) return null
+  if (peor && dominioBase(peor.host ?? '') === dominioBase(dominio)) return null
+  return dominioBase(dominio)
 }
