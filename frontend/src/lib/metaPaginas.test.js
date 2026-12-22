@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
-import { esPrivada, htmlDePagina, metaDe, normalizarRuta, PAGINAS, robots, sitemap, SITIO } from './metaPaginas.js'
+import { esPrivada, existeRuta, htmlDePagina, metaDe, normalizarRuta, PAGINAS, robots, sitemap, SITIO } from './metaPaginas.js'
 
 describe('meta de cada página', () => {
   test('cada página pública tiene título y descripción de largo razonable', () => {
@@ -28,6 +28,19 @@ describe('meta de cada página', () => {
     )
     assert.equal(metaDe('/empresas/').canonica, `${SITIO}/empresas`)
     assert.equal(metaDe('/').canonica, `${SITIO}/`)
+  })
+
+  test('una dirección que no existe muestra la página no encontrada y no se indexa', () => {
+    assert.equal(existeRuta('/no-existe'), false)
+    assert.equal(existeRuta('/personas/'), true)
+    assert.equal(existeRuta('/panel/historial'), true)
+    assert.equal(existeRuta('/funcion/qr'), true)
+    const datos = metaDe('/no-existe')
+    assert.equal(datos.indexar, false)
+    assert.match(datos.titulo, /^Página no encontrada/)
+    assert.equal(datos.canonica, `${SITIO}/`)
+    assert.equal(metaDe('/funcion/qr').indexar, true)
+    assert.equal(metaDe('/').indexar, true)
   })
 
   test('el sitemap y el robots publicados coinciden con la lista', () => {

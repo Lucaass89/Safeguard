@@ -22,6 +22,7 @@ import Terminos from './pages/Terminos.jsx'
 import Funcion from './pages/Funcion.jsx'
 import Contacto from './pages/Contacto.jsx'
 import Ingresar from './pages/Ingresar.jsx'
+import NoEncontrada from './pages/NoEncontrada.jsx'
 import Panel, { PanelHistorial } from './pages/Panel.jsx'
 import PanelQr from './pages/PanelQr.jsx'
 import Compartido from './pages/Compartido.jsx'
@@ -119,8 +120,8 @@ function App() {
 
       <Route element={<Layout />}>
         <Route path="c/:token" element={<Compartido />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
+      <Route path="*" element={<NoEncontrada />} />
       </Routes>
       <InstalarApp />
     </>

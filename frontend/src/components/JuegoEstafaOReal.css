@@ -180,9 +180,46 @@ html[data-tema='claro'] .eor-canal {
   margin-block: auto;
 }
 
-.eor .eor-pregunta > p {
-  margin: var(--sg-esp-2) 0 0;
+.eor-anfitrion {
+  display: flex;
+  align-items: center;
+  gap: var(--sg-esp-4);
+}
+
+.eor-anfitrion h3 {
+  margin: 0;
+}
+
+.eor .eor-anfitrion p {
+  margin: var(--sg-esp-1, 4px) 0 0;
   color: var(--sg-tinta-2);
+}
+
+.eor-faro {
+  --eor-faro-borde: color-mix(in srgb, var(--sg-primario) 55%, transparent);
+  display: grid;
+  flex: none;
+  place-items: end center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #0b192e, #152d50);
+  box-shadow: 0 0 0 3px var(--eor-faro-borde);
+}
+
+.eor-faro .faro-personaje {
+  width: 54px;
+  height: 73px;
+  margin-bottom: -9px;
+}
+
+.eor-faro-rojo {
+  --eor-faro-borde: color-mix(in srgb, var(--sg-peligro) 75%, transparent);
+}
+
+.eor-faro-verde {
+  --eor-faro-borde: color-mix(in srgb, var(--sg-seguro) 75%, transparent);
 }
 
 .eor-botones {

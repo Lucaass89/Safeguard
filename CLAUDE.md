@@ -10,7 +10,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `pages/Reconocimiento.jsx`) usa `components/LeccionSimulacion.jsx` (prefijo `lec-`): "Tranqui: era un ejercicio de tu
   organización", el mensaje que llegó con las pistas marcadas a mano y numeradas (`lib/pistasMensaje.js`: quién lo manda, el
   apuro, el pedido de plata o datos y el enlace; en WhatsApp y SMS no hay asunto), la pista del caso (`textoDeLeccion`), tres
-  consejos y "Entendido"; quien no tocó el enlace ve un festejo en verde con una medalla y las mismas señales.
+  consejos y "Entendido"; quien no tocó el enlace ve un festejo en verde con una medalla y las mismas señales. Faro saluda arriba de la
+  lección y festeja al lado de la medalla.
   La organización elige cuántas personas cubre el plan y paga en un pago
   único el primer mes según los tramos: USD 1,18 por persona de 1 a 100, USD 1,00 de 101 a 300, USD 0,83 de 301 a
   600 y USD 0,65 desde 601, con un mínimo de USD 29,42 por mes, pasado a pesos con USD 1 = ARS 1.690
@@ -38,8 +39,12 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
 - **SafeLink** (puerta Personas, `/personas`, gratis): detector propio que devuelve un semáforo
   (verde, amarillo, rojo, gris) con el motivo, para URL, QR, PDF, correo y WhatsApp. **Faro** es el chat que
   explica cada resultado (función `safelink-faro`), en la web y en la app; las preguntas listas y las escritas «¿a dónde me lleva?» y «¿qué era ese enlace?» (`pideResumen` en `lib/faro.js`) se contestan en el navegador con los datos del caso, sin la IA; su personaje es un faro con cara
-  (`components/FaroPersonaje.jsx`: `cara` para el avatar del chat, `sinLuz` y `pensando`), que también aparece en las pantallas vacías
-  del panel y de la app, la bienvenida, el inicio de la app, `/personas` e `/ingresar`. No consulta VirusTotal ni Google Safe Browsing en el veredicto.
+  (`components/FaroPersonaje.jsx`: `cara` para el avatar del chat, `sinLuz` y `pensando`; `animo` cambia la cara entre `contento`,
+  `feliz`, `alerta`, `dudando` y `guino`, y `brazos` le pone brazos que saludan, señalan o festejan, con los valores de `lib/animoFaro.js`).
+  En el chat y en el buscador sin cuenta pone la cara según el color (`animoDeNivel`: el verde no lo pone feliz, porque no ver señales no es
+  lo mismo que seguro). También aparece en las pantallas vacías del panel y de la app, la bienvenida, el inicio de la app, la portada, el pie
+  de las páginas, `/personas`, `/empresas`, `/ingresar`, el juego «¿Estafa o real?», la lección de PhishGuard y la página 404.
+  No consulta VirusTotal ni Google Safe Browsing en el veredicto.
   APK: un enlace a un `.apk` da rojo, salvo desde el sitio oficial de una marca de `marcas.json` o de `descargaConfiable`
   (F-Droid y el sitio de SafeGuard), que da amarillo; nunca verde. En un WhatsApp o un correo, un APK (enlace, adjunto o
   nombre de archivo) siempre da rojo. No se analiza el contenido del archivo.
@@ -58,15 +63,17 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   SafeLink. Menú: `components/Cabecera.jsx` (`Cabecera.css`, prefijo `cab-`), la misma que usa
   `Marco.jsx` en todas las demás páginas: Enfoque (`/#enfoque`), SafeLink, PhishGuard, Precios y Contacto al centro, el tema e
   Ingresar a la derecha; con sesión, en `Marco` muestra "Panel" y el menú de la cuenta, y en la portada "Mi panel". El pie de
-  `Marco` (`.pie`) está en el mismo CSS. Bloques: hero institucional en dos columnas (a la izquierda el título y los botones "Conocer SafeLink" → `/personas` y "Conocer PhishGuard" → `/empresas`; a la derecha una escena ilustrativa, sin funciones: un WhatsApp de un envío retenido bajo un haz de luz, con las tres trampas marcadas a mano y numeradas, el veredicto rojo y una tarjeta de PhishGuard, sobre una grilla de puntos, las barras del logo y el brillo azul y cian), "Para
-  quién es" (dos bloques con un dibujo cada uno: el chat de una familia con un mensaje reenviado que da rojo y una bandeja con la
-  simulación de PhishGuard), "Una estafa por dentro" (`components/EstafaPorDentro.jsx`, prefijo `epd-`, datos en `lib/estafaPorDentro.js`:
+  `Marco` (`.pie`) está en el mismo CSS y empieza con la cara de Faro y "Nunca te vamos a pedir claves ni códigos" (dentro del panel no
+  aparece). Bloques: hero institucional en dos columnas (a la izquierda el título y los botones "Conocer SafeLink" → `/personas` y "Conocer PhishGuard" → `/empresas`; a la derecha una escena ilustrativa, sin funciones: un WhatsApp de un envío retenido bajo un haz de luz, con las tres trampas marcadas a mano y numeradas, el veredicto rojo y una tarjeta de PhishGuard, sobre una grilla de puntos, las barras del logo y el brillo azul y cian, y Faro
+  abajo con su haz, que señala el mensaje y se alarma cuando sale el rojo), "Para quién es" (dos bloques con un dibujo cada uno: el chat de una familia con un mensaje reenviado que da rojo y una bandeja con la
+  simulación de PhishGuard), "Te presentamos a Faro" (`components/ConoceAFaro.jsx`, prefijo `caf-`: el cielo de la hora con el mar de
+  `Paisaje`, Faro sobre su roca y cinco preguntas de `lib/conoceAFaro.js` que contesta en un globo, con un gesto distinto cada una), "Una estafa por dentro" (`components/EstafaPorDentro.jsx`, prefijo `epd-`, datos en `lib/estafaPorDentro.js`:
   un mensaje con las partes marcadas y numeradas que explican la pista al pasar el mouse, tocarlas o enfocarlas), "Nuestro enfoque"
   (`#enfoque`: tres pilares con íconos), "Lo que hay detrás de cada color" (banda invertida con las cifras grandes de `marcas.json`, Tranco
   y OpenPhish, y la nota de qué datos se guardan), "Dos productos, un mismo objetivo" con vistas de ejemplo superpuestas de compu y celular
   (datos ficticios), "Quiénes estamos" (nombres e historia en `lib/equipo.js`, con iniciales en lugar de fotos; sin nombres la sección no
-  aparece), el cierre en banda azul con las luces del semáforo ("Revisar algo ahora" → `/personas#revisar` y "Entrenar a mi equipo") y el
-  pie, que empieza con "Nunca te vamos a pedir claves ni códigos".
+  aparece), el cierre en banda azul con las luces del semáforo y Faro saludando ("Revisar algo ahora" → `/personas#revisar` y "Entrenar a mi
+  equipo") y el pie, que empieza con "Nunca te vamos a pedir claves ni códigos" al lado de la cara de Faro.
   El buscador sin cuenta (`components/BuscadorPortada.jsx`) y las estafas que circulan hoy (`CarruselEstafas`) están en `/personas`.
 - **Sistema de diseño** (`src/Marca.css`, se carga último en `main.jsx`; desde el 12/12/2026 reemplaza al tema "ejecutivo" y al beige):
   tokens de tipografía (Inter para el texto, Plus Jakarta Sans para títulos y cifras grandes con `--sg-titulos` y `.sg-cifra-grande`,
@@ -99,10 +106,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   nuevo y los colores nativos nuevos de `res/values` llegan a los celulares con la 1.8.
 - **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): la página de cómo usar SafeLink a fondo, en secciones abiertas
   a todo el ancho (`pe-seccion`, alternando fondo). Hero con los botones de la app y la extensión, un celular dibujado (`components/Celular.jsx`) con un resultado rojo y, al
-  lado, el buscador sin cuenta (`#revisar`); qué significa cada color (tres paneles llenos de color y la nota del gris); las estafas que
+  lado, el buscador sin cuenta (`#revisar`, con la cara de Faro según el color); qué significa cada color (tres paneles llenos de color y la nota del gris); las estafas que
   circulan hoy (`CarruselEstafas` con `lib/carruselEstafas.js`: cada ejemplo dibujado como un chat, un SMS, un correo o un enlace con las
   trampas marcadas a mano y numeradas, y el color que da el detector); el juego "¿Estafa o real?" (`components/JuegoEstafaOReal.jsx`,
-  prefijo `eor-`, con los 13 mensajes de `lib/estafaOReal.js`: el mensaje dibujado como correo, WhatsApp o SMS con `dibujoDelMensaje`, dos
+  prefijo `eor-`, con Faro de anfitrión que duda al preguntar y se alegra o se preocupa según tu respuesta (`animoDeRespuesta`), con los 13 mensajes de `lib/estafaOReal.js`: el mensaje dibujado como correo, WhatsApp o SMS con `dibujoDelMensaje`, dos
   botones grandes y, al responder, las pistas marcadas a mano y numeradas, la lección, lo que daría SafeLink con el enlace
   (`safelinkDelMensaje`), la racha y los aciertos; en la web no manda nada, lo visto y la racha quedan en `localStorage`, y lo dice la
   sección 4 de Privacidad); el recorrido de la app (`PantallasApp` con `conBoton={false}`); la
@@ -124,7 +131,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   equipo, informe, mensajes listos y soporte, cada uno con un pedacito de pantalla); la banda de colegios e institutos con las dos plantillas
   de colegio; los precios con `components/CalculadoraPrecio.jsx` (precio grande en vivo, "Pago único · sin suscripción", los tramos como
   escalones y un deslizador cuyos cuartos son los tramos, hasta 2.000 personas, `lib/deslizadorPrecio.js`; el campo acepta hasta 10.000 y el
-  botón lleva a `/adquirir?personas=…`); preguntas frecuentes y un cierre en banda cian con "Escribinos". El soporte de los planes de hasta 100 personas es solo por correo (respuesta en 2 días hábiles y una guía escrita); desde 101 personas suma WhatsApp y la primera campaña juntos. Sale de `docs/Costos_y_equilibrio_PhishGuard.xlsx`: si cambia, revisar la tarjeta de soporte, la pregunta "¿Cómo es el soporte?" y esa planilla. Si cambian los precios o las
+  botón lleva a `/adquirir?personas=…`); preguntas frecuentes y un cierre en banda cian con Faro saludando y "Escribinos". El soporte de los planes de hasta 100 personas es solo por correo (respuesta en 2 días hábiles y una guía escrita); desde 101 personas suma WhatsApp y la primera campaña juntos. Sale de `docs/Costos_y_equilibrio_PhishGuard.xlsx`: si cambia, revisar la tarjeta de soporte, la pregunta "¿Cómo es el soporte?" y esa planilla. Si cambian los precios o las
   reglas del plan, revisar también los textos de esta página.
 - **Ingresar** (`/ingresar`, `pages/Ingresar.jsx`, `Ingresar.css`): a la izquierda qué da la cuenta en SafeLink y PhishGuard con una
   escena (`components/EscenaIngresar.jsx`, prefijo `ei-`): un celular con lo último revisado en SafeLink (los colores salen del detector,
@@ -154,6 +161,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
 - `frontend/` — la aplicación: React 19, Vite 8, react-router 8, supabase-js. JavaScript/JSX, un CSS por página.
   - `src/pages/` pantallas, `src/components/` piezas comunes, `src/lib/` lógica y pruebas, `src/data/` marcas y plataformas.
   - Rutas en `src/App.jsx`: `/panel/*` en la web; `/safelink`, `/phishguard/*` y `/perfil` solo dentro de la app Android (`esAppNativa`).
+    Una dirección que no existe muestra en la web `pages/NoEncontrada.jsx` (un 404 con Faro sin luz, sin indexar: `existeRuta` en
+    `metaPaginas.js`); en la app vuelve al inicio.
     En la app, `/safelink/enlaces`, `/whatsapp`, `/correo` y `/pdf` llevan a `/safelink` (con `?url=` pasa a revisarse solo, `destinoSafeLink`);
     `/safelink/qr` sigue siendo el lector (`pages/PanelQr.jsx`): con la cámara apagada muestra una escena dibujada (`DibujoEscanear`: un
     parquímetro con una calcomanía de QR y el celular que la lee) y tres pasos con íconos. La pantalla de revisar de la app tiene "Pegar lo

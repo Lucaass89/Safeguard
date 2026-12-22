@@ -209,6 +209,46 @@ html[data-tema] body .cab .cab-nav .cab-nav-ingresar.sg-boton {
   font-size: 1rem;
 }
 
+.pie-aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--sg-esp-3);
+  width: 100%;
+  max-width: calc(var(--sg-ancho) + 2 * var(--sg-margen));
+  margin: 0 auto var(--sg-esp-5);
+  padding: 0 var(--sg-margen) var(--sg-esp-5);
+  border-bottom: 1px solid var(--sg-divisor);
+  color: var(--sg-tinta-2);
+  font-size: var(--sg-texto-sm);
+  line-height: 1.5;
+}
+
+.pie-aviso strong {
+  color: var(--sg-peligro-texto);
+}
+
+.pie-faro {
+  display: grid;
+  flex: none;
+  place-items: end center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #0b192e, #152d50);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sg-peligro) 40%, transparent);
+}
+
+.pie-faro .faro-personaje {
+  width: 34px;
+  height: 46px;
+  margin-bottom: -5px;
+}
+
+.sg-landing:has(.panel-lienzo) .pie-aviso {
+  display: none;
+}
+
 .sg-landing:has(.panel-lienzo) .pie {
   padding: var(--sg-esp-3) 0 calc(var(--sg-esp-3) + env(safe-area-inset-bottom, 0px));
 }

@@ -2,11 +2,12 @@ import { Buildings } from '@phosphor-icons/react/dist/csr/Buildings'
 import { Eye } from '@phosphor-icons/react/dist/csr/Eye'
 import { LockKey } from '@phosphor-icons/react/dist/csr/LockKey'
 import { MapPin } from '@phosphor-icons/react/dist/csr/MapPin'
-import { ShieldWarning } from '@phosphor-icons/react/dist/csr/ShieldWarning'
 import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import ConoceAFaro from '../components/ConoceAFaro.jsx'
 import EstafaPorDentro from '../components/EstafaPorDentro.jsx'
+import FaroPersonaje from '../components/FaroPersonaje.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
 import Logo from '../components/Logo.jsx'
 import Cabecera from '../components/Cabecera.jsx'
@@ -69,8 +70,19 @@ const EJEMPLO_AREAS = [
   ['Dirección', 9],
 ]
 
+function movimientoReducido() {
+  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+}
+
 function Landing() {
   const { sesion } = useSesion()
+  const [animoHero, setAnimoHero] = useState(() => (movimientoReducido() ? 'alerta' : 'dudando'))
+
+  useEffect(() => {
+    if (movimientoReducido()) return undefined
+    const reloj = window.setTimeout(() => setAnimoHero('alerta'), 3100)
+    return () => window.clearTimeout(reloj)
+  }, [])
   const { hash } = useLocation()
   const destino = sesion ? '/panel' : '/ingresar'
   const etiqueta = sesion ? 'Mi panel' : 'Ingresar'
@@ -175,6 +187,10 @@ function Landing() {
                   <span className="sgp-veredicto-luz" />
                   Rojo · No lo abras
                 </p>
+              </div>
+              <div className="sgp-faro">
+                <div className="sgp-faro-haz" />
+                <FaroPersonaje sinLuz animo={animoHero} brazos="senala" />
               </div>
               <div className="sgp-mini">
                 <svg className="sgp-mini-anillo" viewBox="0 0 48 48">
@@ -309,6 +325,8 @@ function Landing() {
             </div>
           </div>
         </section>
+
+        <ConoceAFaro />
 
         <section className="sgp-seccion sgp-por-dentro" aria-labelledby="sgp-por-dentro-titulo">
           <div className="sgp-ancho">
@@ -521,6 +539,9 @@ function Landing() {
 
         <section className="sg-banda sgp-cierre" aria-labelledby="sgp-cierre-titulo">
           <Logo className="sg-banda-logo" />
+          <div className="sgp-cierre-faro" aria-hidden="true">
+            <FaroPersonaje sinLuz animo="feliz" brazos="saluda" />
+          </div>
           <div className="sgp-ancho sgp-cierre-centro">
             <div className="sgp-luces" aria-hidden="true">
               <span className="sgp-luz sgp-luz-verde" />
@@ -544,7 +565,9 @@ function Landing() {
       <footer className="sgp-pie">
         <div className="sgp-ancho">
           <p className="sgp-pie-aviso">
-            <ShieldWarning weight="duotone" aria-hidden="true" />
+            <span className="sgp-pie-faro" aria-hidden="true">
+              <FaroPersonaje cara animo="alerta" />
+            </span>
             <span>
               <strong>Nunca te vamos a pedir claves ni códigos.</strong> Ni por correo, ni por WhatsApp, ni por teléfono. Si
               alguien te los pide en nombre de SafeGuard, es un engaño.

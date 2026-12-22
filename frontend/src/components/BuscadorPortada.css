@@ -104,6 +104,24 @@ html[data-tema='claro'] .bp {
   --bp-color: var(--bp-verde);
 }
 
+.bp-faro {
+  display: grid;
+  flex: none;
+  place-items: end center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #0b192e, #152d50);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bp-color) 55%, transparent);
+}
+
+.bp-faro .faro-personaje {
+  width: 34px;
+  height: 46px;
+  margin-bottom: -5px;
+}
+
 .bp-resultado p {
   margin: 2px 0 0;
   color: var(--h-suave, var(--sg-muted));
@@ -161,7 +179,13 @@ html[data-tema='claro'] .bp {
   }
 
   .bp-resultado {
-    flex-direction: column;
-    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  .bp-resultado p {
+    flex-basis: 100%;
+    margin: 0;
   }
 }

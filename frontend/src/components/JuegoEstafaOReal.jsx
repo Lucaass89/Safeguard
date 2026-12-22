@@ -14,10 +14,11 @@ import {
   MENSAJES,
   safelinkDelMensaje,
 } from '../lib/estafaOReal.js'
+import { animoDeRespuesta } from '../lib/animoFaro.js'
 import { guardarRacha, leerRacha, siguienteRacha, textoRacha } from '../lib/racha.js'
 import { Mensaje, Notas } from './CarruselEstafas.jsx'
 import ChipEstado, { Chip } from './ChipEstado.jsx'
-import IconoDuo from './IconoDuo.jsx'
+import FaroPersonaje from './FaroPersonaje.jsx'
 import './JuegoEstafaOReal.css'
 
 const LLEGO = {
@@ -30,6 +31,14 @@ const MAXIMO_PUNTOS = 12
 
 function quieto() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function CaraFaro({ animo, tono }) {
+  return (
+    <span className={`eor-faro eor-faro-${tono}`} aria-hidden="true">
+      <FaroPersonaje cara animo={animo} />
+    </span>
+  )
 }
 
 function JuegoEstafaOReal() {
@@ -128,11 +137,7 @@ function JuegoEstafaOReal() {
         {respondio ? (
           <div className="eor-resultado">
             <div className="eor-resultado-cabeza">
-              <IconoDuo
-                icono={mensaje.estafa ? WarningOctagon : ShieldCheck}
-                tono={mensaje.estafa ? 'rojo' : 'verde'}
-                tamano="grande"
-              />
+              <CaraFaro animo={animoDeRespuesta(true, acerto)} tono={mensaje.estafa ? 'rojo' : 'verde'} />
               <Chip tono={acerto ? 'verde' : 'amarillo'} icono={acerto ? 'bien' : 'alerta'}>
                 {acerto ? 'Acertaste' : 'Esta vez no'}
               </Chip>
@@ -164,8 +169,13 @@ function JuegoEstafaOReal() {
           </div>
         ) : (
           <div className="eor-pregunta">
-            <h3 id={`${id}-pregunta`}>¿Qué te parece?</h3>
-            <p>Fijate quién lo manda, qué te pide y a dónde te lleva.</p>
+            <div className="eor-anfitrion">
+              <CaraFaro animo={animoDeRespuesta(false, false)} tono="neutro" />
+              <div>
+                <h3 id={`${id}-pregunta`}>¿Qué te parece?</h3>
+                <p>Fijate quién lo manda, qué te pide y a dónde te lleva.</p>
+              </div>
+            </div>
             <div className="eor-botones" role="group" aria-labelledby={`${id}-pregunta`}>
               <button
                 ref={primerBoton}
