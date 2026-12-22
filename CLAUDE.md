@@ -271,8 +271,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
 - `android/` — contenedor WebView en Java (`com.safeguard.app`) que carga el sitio publicado; usa la cámara para QR.
   `/personas` muestra `public/capturas/recorrido-{claro,oscuro}.mp4`, una grabación real de la app con capítulos
   (textos en `src/lib/recorridoApp.js`, segundos de inicio en `src/data/recorridoApp.json`). Se graba con
-  `npm run recorrido` (`scripts/recorrido/`, ver su README) y la cuenta de prueba `cuenta.demo@example.com`
-  ("Ana Prueba"); si cambian esas pantallas hay que volver a grabarla.
+  `npm run recorrido` (`scripts/recorrido/`, ver su README) con una cuenta y datos inventados ("Ana Prueba",
+  `scripts/recorrido/datos.js`), sin tocar la base y con el reloj a las 10:30 de Buenos Aires; la foto fija es el inicio
+  de la app. Si cambian esas pantallas hay que volver a grabarla.
 - `extension/` — extensión de Chrome (MV3) "SafeLink": sin resultado el ícono es el logo de SafeGuard; con resultado, un escudo del color con su símbolo
   (dibujado en `background.js` con `iconoDe`, `trazosSimbolo` y `barrasLogo`). Avisa, no bloquea. La ventanita (`popup.html`, `popup.css`
   y `popup.js`; versión 0.7.2 en `manifest.json`) se pinta arriba con el color del resultado: el símbolo, el sello y la frase grande de
