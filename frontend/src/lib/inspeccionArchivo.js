@@ -1,0 +1,282 @@
+import { esTar, leerDisco, leerGzip, leerRar, leerTar } from './comprimidos.js'
+import { leerDocumentoOle, leerDocumentoZip, leerOneNote, leerRtf, leerXmlDeOffice, sinRepetir } from './documentosOffice.js'
+import { leerManifiesto, poderesDe } from './manifiestoApk.js'
+import { direccionesEn, leerOrdenes, textosDelBinario } from './ordenes.js'
+import { leerPagina, leerSvg, textoDeBytes } from './paginaAdjunta.js'
+import { leerEstructura, senalesDeEstructura } from './pdfEstructura.js'
+import { senalesDePrograma } from './programas.js'
+import { nivelPorPuntaje, nuevaSenal, puntajeFinal } from './puntaje.js'
+import { extensionDe, nombreLegible, noCoincide, tipoPorExtension, tipoReal, trucosDelNombre } from './tipoArchivo.js'
+import { leerZip, sacarDelZip } from './zip.js'
+
+export const MOTIVO_APK_ARCHIVO =
+  'Es una app para instalar por fuera del Play Store. Así se instalan los virus que roban las cuentas del banco: si te la mandaron, no la instales.'
+
+const EICAR = 'X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'
+const LIMITE_NIVELES = 3
+const LIMITE_ADENTRO = 60
+const PESO_ABIERTO = 40_000_000
+const SE_EJECUTAN = new Set(['programa', 'orden', 'disco'])
+
+const senal = (id, grupo, peso, fuerza, texto) => ({ id, grupo, peso, fuerza, texto })
+
+const ORDENES_DE = {
+  descarga: 'Baja algo de internet sin preguntarte.',
+}
+
+function deOrdenes(texto, { cuentan = null } = {}) {
+  return leerOrdenes(texto)
+    .filter((orden) => !cuentan || cuentan.has(orden.id))
+    .map((orden) => senal(`arc_orden_${orden.id}`, `arc_${orden.id}`, orden.peso, orden.fuerza, ORDENES_DE[orden.id] ?? orden.texto))
+}
+
+function verPrograma({ bytes, tipo, llega }) {
+  const base = llega
+    ? senal('arc_programa', 'archivo', 60, 'fuerte', `Te mandan ${tipo.nombre}. Una factura, una foto o un comprobante nunca son un programa: no lo abras.`)
+    : senal('arc_programa', 'archivo', 35, 'media', `Es ${tipo.nombre}: si lo abrís, puede hacer cualquier cosa en tu equipo. Abrilo solo si lo buscaste vos en su sitio oficial.`)
+  return { senales: [base, ...senalesDePrograma(bytes, tipo.id)] }
+}
+
+function verApk({ bytes, zip }) {
+  const manifiesto = leerManifiesto(sacarDelZip(bytes, zip.entradas.find((entrada) => entrada.nombre === 'AndroidManifest.xml')) ?? new Uint8Array())
+  const poderes = poderesDe(manifiesto).map((poder) => senal(`arc_apk_${poder.id}`, `arc_poder_${poder.id}`, poder.peso, 'media', poder.texto))
+  const escondida = zip.entradas.some((entrada) => entrada.nombre !== 'AndroidManifest.xml' && /^(?:assets|res\/raw)\/.*\.(?:apk|dex|jar)$/i.test(entrada.nombre))
+  return {
+    senales: [
+      senal('arc_apk', 'archivo', 55, 'fuerte', MOTIVO_APK_ARCHIVO),
+      ...poderes,
+      ...(escondida ? [senal('arc_apk_otra', 'arc_adentro', 30, 'media', 'Trae otra app escondida adentro.')] : []),
+    ],
+    app: manifiesto ? { paquete: manifiesto.paquete, version: manifiesto.version } : null,
+  }
+}
+
+function verOrden({ bytes, nombre, tipo, llega, contexto }) {
+  const binario = ['lnk', 'chm'].includes(tipo.id)
+  const texto = binario ? textosDelBinario(bytes) : textoDeBytes(bytes.subarray(0, 3_000_000))
+  const extension = extensionDe(nombre)
+  const senales = []
+  if (tipo.id === 'lnk') senales.push(senal('arc_acceso', 'archivo', 55, 'fuerte', 'Es un acceso directo: parece un documento, pero al abrirlo ejecuta una orden en tu computadora.'))
+  else if (tipo.id === 'chm') senales.push(senal('arc_ayuda', 'archivo', 45, 'fuerte', 'Es un archivo de ayuda viejo de Windows, que puede ejecutar programas al abrirlo.'))
+  else if (tipo.id === 'reg') senales.push(senal('arc_registro', 'archivo', 45, 'fuerte', 'Cambia la configuración de Windows si lo abrís.'))
+  else if (tipo.id === 'rdp') senales.push(senal('arc_remoto', 'archivo', 58, 'fuerte', 'Conecta tu computadora con la de otra persona y puede compartirle tus archivos.'))
+  else if (tipo.id === 'mobileconfig') senales.push(senal('arc_perfil', 'archivo', 50, 'fuerte', 'Instala un perfil en tu iPhone o Mac. Puede hacer pasar tu conexión por otro lado y leer lo que hacés.'))
+  else if (tipo.id === 'consulta') senales.push(senal('arc_consulta', 'archivo', 45, 'fuerte', 'Al abrirlo, Excel baja datos de internet y puede ejecutar órdenes.'))
+  else if (tipo.id === 'url') {
+    const destino = texto.match(/^\s*(?:url|exec|basehref)\s*=\s*(.+)$/im)?.[1]?.trim() ?? ''
+    if (/^(?:file:|\\\\|\/\/)/i.test(destino)) senales.push(senal('arc_acceso_red', 'archivo', 58, 'fuerte', 'Es un acceso directo que abre un archivo de otra computadora.'))
+    else senales.push(senal('arc_acceso_sitio', 'archivo', 15, 'media', 'Es un acceso directo a un sitio. Fijate bien la dirección antes de abrirlo.'))
+    return { senales, enlaces: /^https?:/i.test(destino) ? [destino] : [] }
+  } else {
+    const directo = /^(?:hta|vbs|vbe|jse|wsf|wsh|scf|bat|cmd|ps1|scr|pif)$/.test(extension)
+    if (contexto === 'proyecto') return { senales: deOrdenes(texto, { cuentan: new Set(['defensas', 'roba', 'bot']) }), enlaces: [] }
+    if (llega || directo) senales.push(senal('arc_script', 'archivo', llega ? 58 : 40, 'fuerte', 'Es una lista de órdenes que tu computadora ejecuta al abrirlo. Nadie manda una factura o una foto así.'))
+    else senales.push(senal('arc_script', 'archivo', 10, 'media', 'Es código: abierto con el programa que no es, puede ejecutar órdenes en tu computadora.'))
+  }
+  return { senales: [...senales, ...deOrdenes(texto)], enlaces: direccionesEn(texto, 10) }
+}
+
+function verDisco({ bytes, tipo, llega, nivel }) {
+  const senales = [
+    llega
+      ? senal('arc_disco', 'archivo', 58, 'fuerte', 'Es una imagen de disco: se abre como un pendrive y adentro puede traer programas. Nadie manda documentos así.')
+      : senal('arc_disco', 'archivo', 30, 'media', 'Es una imagen de disco: se abre como un pendrive y adentro puede traer programas.'),
+  ]
+  if (tipo.id !== 'iso') return { senales, sinMirar: true }
+  const { entradas } = leerDisco(bytes)
+  const adentro = verAdentro(
+    entradas.map((entrada) => ({ ...entrada, sacar: () => bytes.subarray(entrada.desde, entrada.desde + entrada.tamano) })),
+    nivel,
+  )
+  return { senales: [...senales, ...adentro.senales], enlaces: adentro.enlaces, adentro: adentro.lista }
+}
+
+const DE_PROYECTO = /(?:^|\/)(?:package\.json|manifest\.json|readme(?:\.\w+)?|index\.html?|\.gitignore|requirements\.txt|pyproject\.toml|pom\.xml|composer\.json|\w+\.css)$/i
+
+function verAdentro(entradas, nivel) {
+  const lista = []
+  const senales = []
+  const enlaces = []
+  let gastado = 0
+  const utiles = entradas.filter((entrada) => !/\/$/.test(entrada.nombre) && !/(?:^|\/)(?:__MACOSX\/|\.DS_Store|Thumbs\.db)/i.test(entrada.nombre))
+  const porRiesgo = [...utiles].sort((a, b) => riesgoDelNombre(b.nombre) - riesgoDelNombre(a.nombre))
+  const contexto = utiles.length > 3 && utiles.some((entrada) => DE_PROYECTO.test(entrada.nombre)) ? 'proyecto' : 'adentro'
+  for (const entrada of porRiesgo.slice(0, LIMITE_ADENTRO)) {
+    const tipo = tipoPorExtension(entrada.nombre)
+    let leido = null
+    if (entrada.sacar && nivel < LIMITE_NIVELES && gastado < PESO_ABIERTO) {
+      const bytes = entrada.sacar()
+      if (bytes) {
+        gastado += bytes.length
+        leido = inspeccionarArchivo({ nombre: entrada.nombre, bytes }, { contexto, nivel: nivel + 1 })
+        enlaces.push(...leido.enlaces)
+      }
+    }
+    const malo = leido ? leido.nivel : SE_EJECUTAN.has(tipo?.clase) ? 'rojo' : 'verde'
+    lista.push({ nombre: nombreLegible(entrada.nombre.split('/').pop()), tamano: entrada.tamano, nivel: malo, tipo: leido?.tipo ?? tipo, senales: leido?.senales ?? [] })
+  }
+  const peor = lista.find((uno) => uno.nivel === 'rojo')
+  const dudoso = lista.find((uno) => uno.nivel === 'amarillo')
+  if (peor) {
+    senales.push(senal('arc_adentro_malo', 'arc_adentro', 62, 'fuerte', `Adentro viene ${peor.tipo?.nombre ?? 'un archivo'} (${peor.nombre}) que puede hacerle daño a tu equipo.`))
+    const causa = peor.senales.find((una) => una.fuerza === 'fuerte' && !['archivo', 'arc_adentro'].includes(una.grupo))
+    if (causa) senales.push({ ...causa, peso: 0 })
+  } else if (dudoso) {
+    senales.push(senal('arc_adentro_dudoso', 'arc_adentro', 28, 'media', `Adentro viene ${dudoso.tipo?.nombre ?? 'un archivo'} (${dudoso.nombre}) que conviene no abrir si no lo esperabas.`))
+    if (dudoso.senales[0]) senales.push({ ...dudoso.senales[0], peso: 0 })
+  }
+  return { senales, enlaces: [...new Set(enlaces)].slice(0, 20), lista: lista.map(({ nombre, tamano, nivel: color, tipo }) => ({ nombre, tamano, nivel: color, tipo })), total: utiles.length }
+}
+
+function riesgoDelNombre(nombre) {
+  const tipo = tipoPorExtension(nombre)
+  if (!tipo) return 1
+  if (SE_EJECUTAN.has(tipo.clase)) return 3
+  return ['pagina', 'documento', 'comprimido', 'pdf', 'correo'].includes(tipo.clase) ? 2 : 0
+}
+
+const CON_CLAVE = senal('arc_zip_cifrado', 'arc_cifrado', 25, 'media', 'Viene con contraseña, así que no podemos mirar adentro. Muchos virus se mandan así para que el antivirus no los vea.')
+
+function verZip({ bytes, zip, nivel }) {
+  const senales = []
+  const gigante = zip.total > 2_000_000_000 && zip.total > bytes.length * 100
+  if (gigante) senales.push(senal('arc_bomba', 'arc_bomba', 55, 'fuerte', 'Está armado para ocupar muchísimo lugar al abrirlo y trabarte el equipo.'))
+  const adentro = verAdentro(
+    zip.entradas.map((entrada) => ({ ...entrada, sacar: entrada.cifrada || gigante ? null : () => sacarDelZip(bytes, entrada, { limite: 12_000_000 }) })),
+    nivel,
+  )
+  if (zip.cifrado) senales.push(CON_CLAVE)
+  return { senales: [...senales, ...adentro.senales], enlaces: adentro.enlaces, adentro: adentro.lista, sinMirar: zip.cifrado }
+}
+
+function verRar({ bytes, nivel }) {
+  const { entradas, cifrado } = leerRar(bytes)
+  const adentro = verAdentro(entradas, nivel)
+  return { senales: [...(cifrado ? [CON_CLAVE] : []), ...adentro.senales], enlaces: [], adentro: adentro.lista, sinMirar: true }
+}
+
+function verGz({ bytes, nivel }) {
+  if (esTar(bytes)) return verTar(bytes, nivel)
+  const abierto = leerGzip(bytes)
+  if (!abierto) return { senales: [], sinMirar: true }
+  if (esTar(abierto.datos)) return verTar(abierto.datos, nivel)
+  const adentro = verAdentro([{ nombre: abierto.nombre || 'archivo', tamano: abierto.datos.length, sacar: () => abierto.datos }], nivel)
+  return { senales: adentro.senales, enlaces: adentro.enlaces, adentro: adentro.lista }
+}
+
+function verTar(bytes, nivel) {
+  const { entradas } = leerTar(bytes)
+  const adentro = verAdentro(entradas.map((entrada) => ({ ...entrada, sacar: () => bytes.subarray(entrada.desde, entrada.desde + entrada.tamano) })), nivel)
+  return { senales: adentro.senales, enlaces: adentro.enlaces, adentro: adentro.lista }
+}
+
+function verPagina({ bytes, llega, contexto }) {
+  const texto = textoDeBytes(bytes)
+  if (/<\?mso-application|<pkg:package|<w:worddocument|<workbook[^>]*office:spreadsheet/i.test(texto.slice(0, 4000))) return leerXmlDeOffice(texto)
+  const leida = leerPagina(texto)
+  const base = llega && contexto !== 'proyecto' ? [senal('arc_pagina', 'archivo', 25, 'media', 'Es una página web mandada como archivo. Se abre en tu navegador y puede copiar la de tu banco o la de tu correo.')] : []
+  return { ...leida, senales: [...base, ...leida.senales] }
+}
+
+function verPdf({ bytes, nivel }) {
+  const datos = leerEstructura(bytes)
+  const { senales, adjuntos } = senalesDeEstructura(datos, (adjunto) => (adjunto.bytes ? inspeccionarArchivo({ nombre: adjunto.nombre, bytes: adjunto.bytes }, { contexto: 'adentro', nivel: nivel + 1 }) : null))
+  return { senales, enlaces: [...datos.automaticos, ...datos.enlaces], adentro: adjuntos, estructura: datos }
+}
+
+function verTexto({ bytes, tipo }) {
+  const texto = textoDeBytes(bytes.subarray(0, 2_000_000))
+  if (/<\?mso-application|<pkg:package|<w:worddocument/i.test(texto.slice(0, 4000))) return leerXmlDeOffice(texto)
+  const senales = []
+  if (tipo.id === 'csv' && /(?:^|[\n,;\t"])[=+@-][^\n]{0,60}(?:cmd|powershell|mshta|dde|webservice|hyperlink)[^\n]{0,80}[|(!]/i.test(texto)) {
+    senales.push(senal('arc_formula', 'arc_dde', 55, 'fuerte', 'Trae una fórmula que ejecuta órdenes en tu computadora al abrirlo con Excel.'))
+  }
+  return { senales, texto: texto.slice(0, 20_000), enlaces: direccionesEn(texto, 15) }
+}
+
+const POR_TIPO = {
+  apk: verApk,
+  docx: ({ bytes, zip, tipo }) => leerDocumentoZip(bytes, zip, tipo.id),
+  xlsx: ({ bytes, zip, tipo }) => leerDocumentoZip(bytes, zip, tipo.id),
+  pptx: ({ bytes, zip, tipo }) => leerDocumentoZip(bytes, zip, tipo.id),
+  doc: ({ bytes }) => leerDocumentoOle(bytes),
+  xls: ({ bytes }) => leerDocumentoOle(bytes),
+  ppt: ({ bytes }) => leerDocumentoOle(bytes),
+  ole: ({ bytes }) => leerDocumentoOle(bytes),
+  rtf: ({ bytes }) => leerRtf(bytes),
+  onenote: ({ bytes }) => leerOneNote(bytes),
+  html: verPagina,
+  mht: verPagina,
+  svg: ({ bytes }) => leerSvg(textoDeBytes(bytes)),
+  zip: verZip,
+  rar: verRar,
+  gz: verGz,
+  pdf: verPdf,
+  sietez: () => ({ senales: [], sinMirar: true }),
+  cab: () => ({ senales: [], sinMirar: true }),
+  ace: () => ({ senales: [senal('arc_ace', 'archivo', 45, 'fuerte', 'Es un comprimido de un tipo viejo que hoy casi solo se usa para mandar virus.')], sinMirar: true }),
+}
+const POR_CLASE = { programa: verPrograma, orden: verOrden, disco: verDisco, texto: verTexto }
+const CON_ZIP = new Set(['zip', 'apk', 'docx', 'xlsx', 'pptx', 'jar', 'odt', 'epub', 'ipa', 'msix'])
+
+function delNombre(nombre, tipo, llega) {
+  const senales = []
+  const trucos = trucosDelNombre(nombre)
+  const extension = extensionDe(nombre)
+  const esperado = tipoPorExtension(nombre)
+  if (trucos.alReves) senales.push(senal('arc_al_reves', 'arc_nombre', 58, 'fuerte', 'El nombre trae un signo invisible que da vuelta las letras para esconder qué archivo es.'))
+  if (trucos.dobleExtension) senales.push(senal('arc_doble_extension', 'arc_nombre', 58, 'fuerte', `El nombre aparenta ser otra cosa, pero la terminación de verdad es .${extension}.`))
+  else if (trucos.espacios) senales.push(senal('arc_espacios', 'arc_nombre', 45, 'fuerte', `El nombre tiene muchos espacios para que no veas que termina en .${extension}.`))
+  if (SE_EJECUTAN.has(esperado?.clase) && ['texto', 'otro', 'vacio'].includes(tipo.id)) {
+    if (esperado.id === 'apk') senales.push(senal('arc_apk', 'archivo', 55, 'fuerte', MOTIVO_APK_ARCHIVO))
+    else if (llega) senales.push(senal('arc_ejecutable_raro', 'arc_disfraz', 56, 'fuerte', `Se llama como ${esperado.nombre}. Nadie manda una factura o un comprobante así: no lo abras.`))
+    else senales.push(senal('arc_ejecutable_raro', 'arc_disfraz', 30, 'media', `Se llama como ${esperado.nombre}, aunque por dentro no pudimos confirmarlo. No lo abras.`))
+  } else if (noCoincide(esperado, tipo)) {
+    const grave = SE_EJECUTAN.has(tipo.clase) && !SE_EJECUTAN.has(esperado.clase)
+    const pagina = tipo.clase === 'pagina' && ['imagen', 'pdf', 'medio', 'documento'].includes(esperado.clase)
+    if (grave) senales.push(senal('arc_no_coincide', 'arc_disfraz', 65, 'fuerte', `Dice ser ${esperado.nombre}, pero por dentro es ${tipo.nombre}.`))
+    else if (pagina) senales.push(senal('arc_no_coincide', 'arc_disfraz', 40, 'fuerte', `Dice ser ${esperado.nombre}, pero por dentro es ${tipo.nombre}.`))
+    else senales.push(senal('arc_no_coincide', 'arc_disfraz', 15, 'media', `Dice ser ${esperado.nombre}, pero por dentro es ${tipo.nombre}.`))
+  }
+  return { senales, esperado }
+}
+
+export function inspeccionarArchivo({ nombre = '', bytes = null }, { contexto = 'suelto', nivel = 0 } = {}) {
+  const llega = contexto !== 'suelto'
+  const esperado = tipoPorExtension(nombre)
+  const tipo = bytes ? tipoReal(bytes, nombre) : (esperado ?? { id: 'otro', nombre: 'un archivo', clase: 'otro' })
+  const senales = [...delNombre(nombre, tipo, llega).senales]
+  let leido = { senales: [], enlaces: [], texto: '' }
+
+  if (bytes && bytes.length < 400 && new TextDecoder('windows-1252').decode(bytes).includes(EICAR)) {
+    senales.unshift(senal('arc_eicar', 'archivo', 90, 'fuerte', 'Es EICAR, el archivo que se usa para probar si un antivirus funciona. No hace daño, y acá salió en rojo como corresponde.'))
+  } else if (bytes) {
+    const zip = CON_ZIP.has(tipo.id) ? leerZip(bytes) : null
+    const ver = POR_TIPO[tipo.id] ?? POR_CLASE[tipo.clase]
+    if (ver) leido = { ...leido, ...ver({ bytes, nombre, tipo, llega, contexto, nivel, zip }) }
+  } else if (tipo.id === 'apk') senales.push(senal('arc_apk', 'archivo', 55, 'fuerte', MOTIVO_APK_ARCHIVO))
+  else if (tipo.clase === 'programa') senales.push(...verPrograma({ bytes: new Uint8Array(), tipo: { ...tipo, id: 'otro' }, llega }).senales)
+  else if (SE_EJECUTAN.has(tipo.clase)) senales.push(senal('arc_peligroso', 'archivo', llega ? 58 : 40, 'fuerte', `Es ${tipo.nombre}, un tipo de archivo que puede ejecutar cosas en tu equipo.`))
+  else if (tipo.clase === 'pagina' && llega) senales.push(senal('arc_pagina', 'archivo', 25, 'media', 'Es una página web mandada como archivo. Se abre en tu navegador y puede copiar la de tu banco o la de tu correo.'))
+  else if (['docm', 'xlsm', 'pptm', 'dotm', 'xlam', 'xlsb', 'xltm'].includes(extensionDe(nombre))) senales.push(senal('arc_macros', 'arc_macros', 25, 'media', 'Es un documento que puede traer macros, que son programas. No toques «Habilitar contenido» si no lo esperabas.'))
+
+  const todas = sinRepetir([...senales, ...leido.senales]).map((una) => nuevaSenal(una))
+  const puntos = todas.reduce((total, una) => total + una.puntos, 0)
+  const puntuacion = puntajeFinal(puntos, todas)
+  const sinMirar = Boolean(leido.sinMirar || leido.cifrado || leido.ilegible || (!bytes && llega))
+  return {
+    nombre: nombreLegible(nombre),
+    tamano: bytes?.length ?? null,
+    tipo,
+    esperado,
+    senales: todas,
+    puntuacion,
+    sinMirar,
+    nivel: nivelPorPuntaje(puntuacion, sinMirar),
+    enlaces: leido.enlaces ?? [],
+    texto: leido.texto ?? '',
+    adentro: leido.adentro ?? [],
+    app: leido.app ?? null,
+    estructura: leido.estructura ?? null,
+  }
+}

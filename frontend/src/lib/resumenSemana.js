@@ -4,6 +4,7 @@ const NOMBRES = [
   ['whatsapp', 'mensaje', 'mensajes'],
   ['correo', 'correo', 'correos'],
   ['pdf', 'PDF', 'PDF'],
+  ['archivo', 'archivo', 'archivos'],
 ]
 
 export function inicioDeSemana(hoy = new Date()) {

@@ -24,7 +24,7 @@ function ElegirApp({ nombre, acceso, tablero, onElegir }) {
         <div className="ea-textos">
           <p className="ea-etiqueta">Para vos</p>
           <h2 className="ea-nombre">SafeLink</h2>
-          <p className="ea-texto">Revisá lo que te llega antes de abrirlo: enlaces, mensajes, PDF y correos.</p>
+          <p className="ea-texto">Revisá lo que te llega antes de abrirlo: enlaces, mensajes, correos y archivos.</p>
           <p className="ea-dato">{totales.cargando ? 'Contando tus revisiones…' : datoSafeLink(totales)}</p>
           <button type="button" className="ea-entrar" onClick={() => onElegir('safelink')}>
             Entrar a SafeLink

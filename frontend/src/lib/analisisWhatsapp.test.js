@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { POCO_TEXTO } from './analisis.js'
 import { analizarWhatsapp, extraerNumeros, sinCbu } from './analisisWhatsapp.js'
 
 const CBU = '0000003100012345678901'
@@ -41,4 +42,19 @@ test('un número de más de 15 dígitos no es un teléfono', () => {
 test('sinCbu deja intacto el resto del texto', () => {
   assert.equal(sinCbu('Llamá al 011 4321-5678'), 'Llamá al 011 4321-5678')
   assert.equal(sinCbu(`CBU ${CBU} ya`).replace(/\s+/g, ' '), 'CBU ya')
+})
+
+test('una palabra suelta no promete ningún color: sale gris y dice que falta texto', () => {
+  for (const texto of ['noesunaurl', 'hola', 'Hola mamá', 'http://', '¿?', '12345']) {
+    const resultado = analizarWhatsapp(texto)
+    assert.equal(resultado.nivel, 'gris', texto)
+    assert.deepEqual(resultado.motivos, [POCO_TEXTO], texto)
+  }
+})
+
+test('un mensaje corto pero entero se sigue leyendo, y uno corto con señales no se tapa', () => {
+  assert.equal(analizarWhatsapp('Hola, ¿cómo estás?').nivel, 'verde')
+  assert.equal(analizarWhatsapp('Estoy en una reunión, te llamo después').nivel, 'verde')
+  assert.notEqual(analizarWhatsapp('mirá mercadolibre.com.ar.secure-login.tk').nivel, 'gris')
+  assert.equal(analizarWhatsapp('comprobante.apk').nivel, 'rojo')
 })

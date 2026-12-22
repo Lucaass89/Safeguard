@@ -1,7 +1,12 @@
-import { analizar, esDominioOficial, FALLO_AL_SEGUIR, motivosLimpios, SIN_FORMATO } from './analisis.js'
+import { analizar, esDominioOficial, FALLO_AL_SEGUIR, motivosLimpios, POCO_TEXTO, SIN_FORMATO } from './analisis.js'
+import { comoAbrio } from './paginaTapada.js'
 
 export const SIN_ABRIR = 'No pudimos abrir el sitio para confirmarlo: puede que no exista o que no haya respondido.'
 export const SIN_BASE = 'No pudimos consultar la base de amenazas.'
+export const VISTO_A_MEDIAS = 'Pudimos ver la página, pero no averiguar desde cuándo existe el sitio ni quién lo registró.'
+export const SIN_DEJAR_VER =
+  'El sitio no dejó entrar a nuestro navegador, así que no pudimos ver la página: las páginas truchas también se esconden así.'
+export const CON_ERROR = 'El sitio contestó con un error, así que no pudimos ver la página.'
 
 export const MOTIVOS_VISIBLES = 3
 
@@ -11,7 +16,7 @@ export function veredictoDe(resultado) {
   if (nivel === 'amarillo') return { clave: 'sospechoso', titulo: 'Precaución' }
   if (nivel !== 'verde') return { clave: 'sin_verificar', titulo: 'No pudimos verificarlo' }
   const dominio = resultado.dominioDestino ?? resultado.dominio
-  const oficial = !resultado.sinVerificar && !resultado.plataforma && esDominioOficial(dominio)
+  const oficial = !resultado.contenido && !resultado.sinVerificar && !resultado.plataforma && esDominioOficial(dominio)
   return oficial ? { clave: 'seguro', titulo: 'Seguro' } : { clave: 'sin_senales', titulo: 'Sin señales de riesgo' }
 }
 
@@ -24,12 +29,15 @@ function tieneSenal(resultado, id) {
 
 export function notaSinContenido(resultado) {
   if (!resultado) return null
-  return resultado.falloAlSeguir || motivosLimpios(resultado.motivos).includes(SIN_ABRIR) ? SIN_CONTENIDO : null
+  const motivos = motivosLimpios(resultado.motivos)
+  if (motivos.includes(SIN_DEJAR_VER) || motivos.includes(CON_ERROR)) return null
+  return resultado.falloAlSeguir || motivos.includes(SIN_ABRIR) || comoAbrio(resultado.revision?.extra) ? SIN_CONTENIDO : null
 }
 
 export function porQueSinVerificar(resultado) {
   if (!resultado || (!resultado.sinVerificar && resultado.nivel !== 'gris')) return null
   const motivos = motivosLimpios(resultado.motivos)
+  if (motivos.includes(POCO_TEXTO)) return POCO_TEXTO
   if (tieneSenal(resultado, 'otra_app')) return 'No es una dirección web: abre otra aplicación.'
   if (resultado.sinFormato || tieneSenal(resultado, 'sin_formato')) return 'El enlace no es válido.'
   if (resultado.demasiadoLarga) return 'La dirección es demasiado larga para revisarla.'
@@ -40,7 +48,7 @@ export function porQueSinVerificar(resultado) {
   return null
 }
 
-const REPITEN_LA_CAUSA = new Set([SIN_FORMATO])
+const REPITEN_LA_CAUSA = new Set([SIN_FORMATO, POCO_TEXTO])
 const REPITEN_LA_NOTA = new Set([
   SIN_ABRIR,
   FALLO_AL_SEGUIR.tiempo,
@@ -49,12 +57,23 @@ const REPITEN_LA_NOTA = new Set([
   FALLO_AL_SEGUIR.dns,
 ])
 const ORDEN_FUERZA = { fuerte: 0, media: 1, debil: 2 }
+const TEMAS = {
+  msj_se_hace_pasar: 'marca',
+  pdf_marca_ajena: 'marca',
+  msj_carga_clave: 'datos',
+  msj_datos_por_enlace: 'datos',
+  msj_datos_a_un_enlace: 'datos',
+  msj_excusa_y_enlace: 'datos',
+  tld_barato: 'final',
+  nombre_senuelo: 'senuelo',
+}
+const temaDe = (senal) => TEMAS[senal.id] ?? (senal.grupo === 'marca' ? 'marca' : null)
 
-export function motivosOrdenados(motivos, senales = []) {
+function gruposOrdenados(motivos, senales) {
   const deFrase = new Map()
   ;(senales ?? []).forEach((senal, indice) => {
     if (!senal?.texto) return
-    const rango = { clave: `${senal.id}-${indice}`, fuerza: ORDEN_FUERZA[senal.fuerza] ?? 3, peso: senal.peso ?? 0 }
+    const rango = { clave: `${senal.id}-${indice}`, id: senal.id, tema: temaDe(senal), fuerza: ORDEN_FUERZA[senal.fuerza] ?? 3, peso: senal.peso ?? 0 }
     for (const frase of motivosLimpios([senal.texto])) {
       const previo = deFrase.get(frase)
       if (!previo || rango.fuerza < previo.fuerza || (rango.fuerza === previo.fuerza && rango.peso > previo.peso)) {
@@ -73,14 +92,35 @@ export function motivosOrdenados(motivos, senales = []) {
   return grupos
     .map((grupo, indice) => ({ ...grupo, indice }))
     .sort((a, b) => a.fuerza - b.fuerza || b.peso - a.peso || a.indice - b.indice)
-    .map((grupo) => grupo.texto)
+}
+
+export function motivosOrdenados(motivos, senales = []) {
+  return gruposOrdenados(motivos, senales).map((grupo) => grupo.texto)
+}
+
+function sinRepetirTema(grupos) {
+  const primeros = new Map()
+  const repetidos = new Map()
+  const lista = grupos.filter((grupo) => {
+    const primero = grupo.tema ? primeros.get(grupo.tema) : null
+    if (grupo.tema && !primero) primeros.set(grupo.tema, grupo)
+    if (!primero || (grupo.tema === 'marca' && primero.id === grupo.id)) return true
+    repetidos.set(grupo.texto, primero.texto)
+    return false
+  })
+  return { lista: lista.map((grupo) => grupo.texto), repetidos }
 }
 
 export function motivosCortos(motivos, { abierto = false, conCausa = false, senales = [], sinContenido = false } = {}) {
-  const lista = motivosOrdenados(motivos, senales).filter(
-    (motivo) => !(conCausa && REPITEN_LA_CAUSA.has(motivo)) && !(sinContenido && REPITEN_LA_NOTA.has(motivo)),
-  )
-  return { visibles: abierto ? lista : lista.slice(0, MOTIVOS_VISIBLES), ocultos: Math.max(0, lista.length - MOTIVOS_VISIBLES), lista }
+  const { lista: todos, repetidos } = sinRepetirTema(gruposOrdenados(motivos, senales))
+  const lista = todos.filter((motivo) => !(conCausa && REPITEN_LA_CAUSA.has(motivo)) && !(sinContenido && REPITEN_LA_NOTA.has(motivo)))
+  return { visibles: abierto ? lista : lista.slice(0, MOTIVOS_VISIBLES), ocultos: Math.max(0, lista.length - MOTIVOS_VISIBLES), lista, repetidos }
+}
+
+const CONTENIDO_DE = { whatsapp: 'mensaje', correo: 'correo', pdf: 'pdf', archivo: 'archivo' }
+
+export function contenidoDe(entrada) {
+  return CONTENIDO_DE[entrada] ?? null
 }
 
 export function casoGuardado(fila) {
@@ -94,6 +134,7 @@ export function casoGuardado(fila) {
   const guardada = Number(fila.puntuacion_riesgo)
   return {
     nivel: fila.nivel_riesgo,
+    contenido: contenidoDe(fila.entrada),
     url: fila.url_analizada,
     dominio: fila.dominio,
     motivos,
@@ -111,6 +152,6 @@ export function desarmar(dominio) {
 export function textoAlerta(resultado, titulo) {
   const dominio = resultado.dominioDestino ?? resultado.dominio
   const sitio = dominio && dominio.includes('.') ? ` Sitio: ${desarmar(dominio)}.` : ''
-  const motivos = motivosOrdenados(resultado.motivos, resultado.senales).slice(0, MOTIVOS_VISIBLES).join(' ')
+  const motivos = motivosCortos(resultado.motivos, { senales: resultado.senales }).visibles.join(' ')
   return `SafeLink: ${titulo}.${sitio}${motivos ? ` ${motivos}` : ''}`
 }

@@ -3,10 +3,10 @@ import tiempos from '../data/recorridoApp.json' with { type: 'json' }
 export const DURACION = tiempos.duracion
 
 export const CAPITULOS = [
-  { id: 'qr', titulo: 'Escaneá un QR', texto: 'Apuntás la cámara al cartel y te dice adónde lleva antes de abrirlo.', inicio: tiempos.inicios.qr },
-  { id: 'enlace', titulo: 'Revisá un enlace', texto: 'Pegás la dirección y te da el color, el motivo y qué hacer.', inicio: tiempos.inicios.enlace },
-  { id: 'mensaje', titulo: 'Revisá un mensaje', texto: 'Lee un WhatsApp o un SMS y marca el engaño.', inicio: tiempos.inicios.mensaje },
-  { id: 'pdf', titulo: 'Revisá un PDF', texto: 'Mira los enlaces que trae adentro antes de que lo abras.', inicio: tiempos.inicios.pdf },
+  { id: 'qr', titulo: 'Escaneá un QR', texto: 'Apuntás la cámara al cartel y te muestra el sitio al que lleva, sin que entres.', inicio: tiempos.inicios.qr },
+  { id: 'enlace', titulo: 'Revisá un enlace', texto: 'Pegás la dirección y te da el color, el motivo y una foto de la página.', inicio: tiempos.inicios.enlace },
+  { id: 'mensaje', titulo: 'Revisá un mensaje', texto: 'Lee un WhatsApp o un SMS, te dice qué te quieren sacar y marca dónde.', inicio: tiempos.inicios.mensaje },
+  { id: 'pdf', titulo: 'Revisá un PDF', texto: 'Te muestra cómo es por dentro, con lo raro marcado. También sirve para otros archivos.', inicio: tiempos.inicios.pdf },
   { id: 'faro', titulo: 'Preguntale a Faro', texto: 'Te explica el resultado con palabras simples.', inicio: tiempos.inicios.faro },
   { id: 'ingreso', titulo: 'Ingresá', texto: 'Con Google o con tu correo. Con cuenta guardás tu historial.', inicio: tiempos.inicios.ingreso },
   { id: 'perfil', titulo: 'Tu perfil', texto: 'Tu nivel de protección, lo que revisaste, tus avisos y cuidar a un familiar.', inicio: tiempos.inicios.perfil },

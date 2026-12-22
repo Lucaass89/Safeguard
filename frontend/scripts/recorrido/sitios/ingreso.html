@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home Banking</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 16px/1.45 Roboto, Arial, sans-serif; color: #0f172a; background: #f1f5f9; }
+      header { padding: 20px 24px; background: #0f3d5e; color: #fff; font-size: 20px; font-weight: 700; }
+      .aviso { display: block; padding: 16px 24px; background: #fef3c7; color: #78350f; font-size: 15px; }
+      main { margin: 20px 16px; padding: 24px 20px; border-radius: 14px; background: #fff; box-shadow: 0 6px 20px rgb(15 23 42 / 10%); }
+      h1 { margin: 0 0 4px; font-size: 24px; line-height: 1.2; }
+      main p { margin: 0; color: #475569; }
+      label { display: block; margin-top: 18px; font-size: 14px; font-weight: 700; }
+      input { width: 100%; margin-top: 6px; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; background: #f8fafc; }
+      button { width: 100%; margin-top: 24px; padding: 15px; border: 0; border-radius: 8px; background: #0f766e; color: #fff; font: 700 17px/1 Roboto, Arial, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <header>Home Banking</header>
+    <span class="aviso"><b>Tu clave venció.</b> Reactivala hoy para no perder el acceso.</span>
+    <main>
+      <h1>Ingresá a tu cuenta</h1>
+      <p>Completá tus datos para continuar.</p>
+      <form>
+        <label>DNI<input name="dni" placeholder="Sin puntos" disabled /></label>
+        <label>Clave<input name="clave" type="password" value="12345678" disabled /></label>
+        <button type="button" disabled>Reactivar mi clave</button>
+      </form>
+    </main>
+  </body>
+</html>

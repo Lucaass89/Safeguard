@@ -4,11 +4,14 @@ import { fileURLToPath } from 'node:url'
 import { analizar, combinarConEnriquecimiento, marcarSinAbrir } from '../src/lib/analisis.js'
 import { SIN_ABRIR } from '../src/lib/veredicto.js'
 import { construirCasos, leerPhishingReal, PHISHING_REAL, TRANCO } from './casos.js'
+import { evaluarCorreos, leerCorreos } from './correos.js'
+import { ESPERADOS, evaluarMensajes, leerMensajes } from './mensajes.js'
 
 const NIVELES = ['verde', 'gris', 'amarillo', 'rojo']
 const NOMBRE = { verde: 'Sin señales', gris: 'No pudimos verificarlo', amarillo: 'Precaución', rojo: 'Peligroso' }
 const DETECTA = new Set(['amarillo', 'rojo'])
 const SIN_VEREDICTO = 'sin_resultado'
+const PASADAS = JSON.parse(readFileSync(new URL('./datos/primeras_pasadas.json', import.meta.url), 'utf8'))
 
 const tasa = (parte, total) => (total ? parte / total : 0)
 const porciento = (valor) => `${(valor * 100).toFixed(2)} %`
@@ -94,7 +97,13 @@ export function evaluarCompleta(casos = leerRevisionCompleta(), real = leerPhish
   }
 }
 
-export function evaluar(casos = construirCasos(), real = evaluarReal(), completa = evaluarCompleta()) {
+export function evaluar(
+  casos = construirCasos(),
+  real = evaluarReal(),
+  completa = evaluarCompleta(),
+  mensajes = evaluarMensajes(leerMensajes(), leerPopulares()),
+  correos = evaluarCorreos(leerCorreos(), leerPopulares()),
+) {
   const filas = casos.map((caso) => {
     const resultado = analizar(caso.url)
     return {
@@ -141,7 +150,42 @@ export function evaluar(casos = construirCasos(), real = evaluarReal(), completa
     marcaEquivocada,
     real,
     completa,
+    mensajes,
+    correos,
   }
+}
+
+function fallasDeMensajes(mensajes, umbrales) {
+  if (!mensajes || umbrales.mensajesDeteccionMin === undefined) return []
+  const { tasas } = mensajes
+  const fallas = []
+  if (tasas.deteccion < umbrales.mensajesDeteccionMin) {
+    fallas.push(`Mensajes de estafa detectados ${porciento(tasas.deteccion)}: el mínimo es ${porciento(umbrales.mensajesDeteccionMin)}.`)
+  }
+  if (tasas.falsasAlarmas > umbrales.mensajesFalsasAlarmasMax) {
+    fallas.push(`Mensajes comunes marcados ${porciento(tasas.falsasAlarmas)}: el máximo es ${porciento(umbrales.mensajesFalsasAlarmasMax)}.`)
+  }
+  if (tasas.pedidos < umbrales.mensajesPedidosMin) {
+    fallas.push(`Qué te piden, bien leído ${porciento(tasas.pedidos)}: el mínimo es ${porciento(umbrales.mensajesPedidosMin)}.`)
+  }
+  for (const fila of mensajes.dudososEnRojo) fallas.push(`Un mensaje dudoso salió en rojo: ${fila.texto.slice(0, 90)}`)
+  return fallas
+}
+
+function fallasDeCorreos(correos, umbrales) {
+  if (!correos || umbrales.correosDeteccionMin === undefined) return []
+  const { tasas } = correos
+  const fallas = []
+  if (tasas.deteccion < umbrales.correosDeteccionMin) {
+    fallas.push(`Correos de engaño detectados ${porciento(tasas.deteccion)}: el mínimo es ${porciento(umbrales.correosDeteccionMin)}.`)
+  }
+  if (tasas.falsasAlarmas > umbrales.correosFalsasAlarmasMax) {
+    fallas.push(`Correos comunes marcados ${porciento(tasas.falsasAlarmas)}: el máximo es ${porciento(umbrales.correosFalsasAlarmasMax)}.`)
+  }
+  if (tasas.pedidos < umbrales.correosPedidosMin) {
+    fallas.push(`Qué te pide el correo, bien leído ${porciento(tasas.pedidos)}: el mínimo es ${porciento(umbrales.correosPedidosMin)}.`)
+  }
+  return fallas
 }
 
 export function verificarUmbrales(resultado, umbrales) {
@@ -175,6 +219,7 @@ export function verificarUmbrales(resultado, umbrales) {
   for (const fila of resultado.completa?.errores ?? []) {
     fallas.push(`Revisión completa: ${fila.url} (${fila.esperado}, ${fila.escenario}) salió ${fila.nivel}.`)
   }
+  fallas.push(...fallasDeMensajes(resultado.mensajes, umbrales), ...fallasDeCorreos(resultado.correos, umbrales))
   for (const fila of resultado.marcaEquivocada) {
     fallas.push(`${fila.url} debía imitar a ${fila.marca} y el motor marcó ${fila.marcaDetectada ?? 'ninguna marca'}.`)
   }
@@ -202,6 +247,95 @@ function porNivel(filas) {
 
 const celda = (texto) => String(texto).replace(/\|/g, '\\|')
 const listaSenales = (fila) => (fila.senales.length ? fila.senales.join(', ') : `sin puntos (${fila.anotaciones.join(', ') || 'nada'})`)
+
+const enUnaLinea = (texto) => celda(texto.replace(/\s+/g, ' '))
+
+export function sumarPasadas(grupos) {
+  const suma = { estafas: 0, avisa: 0, avisaAntes: 0, comunes: 0, marca: 0, marcaAntes: 0 }
+  for (const grupo of grupos) for (const clave of Object.keys(suma)) suma[clave] += grupo[clave]
+  return suma
+}
+
+function reporteDePasadas(grupos, que) {
+  const fila = (nombre, uno) => [
+    nombre,
+    `${uno.avisa} de ${uno.estafas} (${porciento(tasa(uno.avisa, uno.estafas))})`,
+    `${uno.avisaAntes} de ${uno.estafas} (${porciento(tasa(uno.avisaAntes, uno.estafas))})`,
+    `${uno.marca} de ${uno.comunes} (${porciento(tasa(uno.marca, uno.comunes))})`,
+    `${uno.marcaAntes} de ${uno.comunes} (${porciento(tasa(uno.marcaAntes, uno.comunes))})`,
+  ]
+  return [
+    `Primera vez que el motor leyó cada grupo de ${que}, antes de ajustar nada con ellos (\`eval/datos/primeras_pasadas.json\`). Es la medida que más se`,
+    'parece a lo que pasa con un texto nuevo, aunque los textos los escribió quien hizo las reglas y son pocos.',
+    '',
+    tabla(
+      ['Grupo', 'Engaños que avisa', 'Con el detector anterior', 'Comunes marcados por error', 'Con el detector anterior'],
+      [...grupos.map((uno, indice) => fila(`${indice + 1} (${uno.fecha})`, uno)), ...(grupos.length > 1 ? [fila('Total', sumarPasadas(grupos))] : [])],
+    ),
+    '',
+  ]
+}
+
+function reporteDeMensajes(mensajes, umbrales) {
+  if (!mensajes) return []
+  const { matriz, tasas, totales } = mensajes
+  return [
+    '## Mensajes de WhatsApp, SMS y correo',
+    '',
+    'Textos de `eval/datos/mensajes.json` leídos por el motor de engaños (`src/lib/engano.js`). Se escribieron para este set a partir de estafas',
+    'conocidas, tomados de notas de prensa o de las plantillas de PhishGuard (`fuente` lo dice en cada uno; `parecido` son mensajes comunes',
+    'escritos a propósito para hacer fallar las reglas). Las reglas se ajustaron con estos mismos textos, así que esta tabla sirve para no',
+    'volver atrás, no para saber cuánto acierta con un mensaje nuevo: eso está en `eval/datos/primeras_pasadas.json`.',
+    '',
+    tabla(
+      ['Medida', 'Valor', 'Umbral'],
+      [
+        ['Estafas en Precaución o Peligroso', `${porciento(tasas.deteccion)} de ${totales.estafa}`, `≥ ${porciento(umbrales.mensajesDeteccionMin)}`],
+        ['Mensajes comunes en Precaución o Peligroso', `${porciento(tasas.falsasAlarmas)} de ${totales.legitimo}`, `≤ ${porciento(umbrales.mensajesFalsasAlarmasMax)}`],
+        ['Dice bien qué te piden (código, clave, tarjeta, cuenta, plata, datos o control)', porciento(tasas.pedidos), `≥ ${porciento(umbrales.mensajesPedidosMin)}`],
+        ['Mensajes dudosos en Peligroso', mensajes.dudososEnRojo.length, '= 0'],
+      ],
+    ),
+    '',
+    tabla(
+      ['Esperado', ...NIVELES],
+      ESPERADOS.map((esperado) => [esperado, ...NIVELES.map((nivel) => matriz[esperado][nivel])]),
+    ),
+    '',
+    tabla(
+      ['Salió mal', 'Esperado', 'Nivel', 'Señales'],
+      [...mensajes.noAvisa, ...mensajes.falsasAlarmas].map((fila) => [enUnaLinea(fila.texto), fila.esperado, fila.nivel, fila.senales.join(', ') || '-']),
+    ),
+    '',
+  ]
+}
+
+function reporteDeCorreos(correos, umbrales) {
+  if (!correos) return []
+  const { matriz, tasas, totales } = correos
+  return [
+    '## Correos completos',
+    '',
+    'Correos de `eval/datos/correos.json` armados con sus cabeceras, su HTML y sus adjuntos, y leídos por `src/lib/analisisCorreo.js`. Se',
+    'escribieron para este set, con nombres inventados. Las reglas se ajustaron con estos mismos correos: la tabla sirve para no volver atrás.',
+    '',
+    tabla(
+      ['Medida', 'Valor', 'Umbral'],
+      [
+        ['Engaños en Precaución o Peligroso', `${porciento(tasas.deteccion)} de ${totales.engano}`, `≥ ${porciento(umbrales.correosDeteccionMin)}`],
+        ['Engaños en Peligroso', `${porciento(tasas.enRojo)} de ${totales.engano}`, ''],
+        ['Correos comunes en Precaución o Peligroso', `${porciento(tasas.falsasAlarmas)} de ${totales.legitimo}`, `≤ ${porciento(umbrales.correosFalsasAlarmasMax)}`],
+        ['Dice bien qué te piden', porciento(tasas.pedidos), `≥ ${porciento(umbrales.correosPedidosMin)}`],
+      ],
+    ),
+    '',
+    tabla(
+      ['Esperado', ...NIVELES],
+      Object.entries(matriz).map(([esperado, niveles]) => [esperado, ...NIVELES.map((nivel) => niveles[nivel])]),
+    ),
+    '',
+  ]
+}
 
 export function armarReporte(resultado, umbrales, fallas) {
   const { matriz, tasas, totales } = resultado
@@ -280,6 +414,10 @@ export function armarReporte(resultado, umbrales, fallas) {
     '',
     `Sitios populares: con los ${resultado.completa.populares} primeros de Tranco (\`public/datos/populares.txt\`), ${resultado.completa.tapadosPorLaLista.length} enlaces de phishing real dejan de detectarse. Tiene que ser cero.`,
     '',
+    ...reporteDeMensajes(resultado.mensajes, umbrales),
+    ...(resultado.mensajes ? reporteDePasadas(PASADAS.mensajes, 'mensajes') : []),
+    ...reporteDeCorreos(resultado.correos, umbrales),
+    ...(resultado.correos ? reporteDePasadas(PASADAS.correos, 'correos') : []),
     '## Matriz de confusión',
     '',
     tabla(['Esperado', ...columnas], ['legitimo', 'malicioso'].map((esperado) => [esperado, ...NIVELES.map((nivel) => matriz[esperado][nivel])])),
@@ -374,6 +512,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(`Detección: ${porciento(tasas.deteccion)} (mínimo ${porciento(umbrales.deteccionMin)})`)
   console.log(`Phishing real: ${porciento(resultado.real.deteccion)} detectado (mínimo ${porciento(umbrales.deteccionRealMin)})`)
   console.log(`Maliciosos sin verificar: ${porciento(tasas.maliciososSinVerificar)} (máximo ${porciento(umbrales.maliciososSinVerificarMax)})`)
+  console.log(
+    `Mensajes: ${porciento(resultado.mensajes.tasas.deteccion)} de las estafas avisadas, ${porciento(resultado.mensajes.tasas.falsasAlarmas)} de los comunes marcados, ${porciento(resultado.mensajes.tasas.pedidos)} con el pedido bien leído`,
+  )
+  console.log(
+    `Correos: ${porciento(resultado.correos.tasas.deteccion)} de los engaños avisados, ${porciento(resultado.correos.tasas.falsasAlarmas)} de los comunes marcados, ${porciento(resultado.correos.tasas.pedidos)} con el pedido bien leído`,
+  )
   console.log(`Revisión completa: ${resultado.completa.filas.length} escenarios, ${resultado.completa.errores.length} con error`)
   console.log('Reporte: eval/reporte.md')
   if (fallas.length) {

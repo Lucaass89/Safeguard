@@ -16,16 +16,22 @@
 .veredicto-sin_senales {
   --v-contenedor: #123a2a;
   --v-sobre: #8ee6b8;
+  --v-numero: var(--sg-seguro);
+  --v-numero-tinta: #052e22;
 }
 
 .veredicto-sospechoso {
   --v-contenedor: #3a2c06;
   --v-sobre: #fcd77a;
+  --v-numero: var(--sg-precaucion);
+  --v-numero-tinta: #2b1700;
 }
 
 .veredicto-peligroso {
   --v-contenedor: #44100d;
   --v-sobre: #ffb4ab;
+  --v-numero: var(--sg-peligro);
+  --v-numero-tinta: #ffffff;
 }
 
 html[data-tema='claro'] .veredicto {
@@ -135,30 +141,87 @@ html[data-tema='claro'] .veredicto-peligroso {
   line-height: 1.5;
 }
 
-.veredicto-motivos {
-  display: grid;
+.veredicto-pide {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.veredicto-motivos li {
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--sg-text) 6%, transparent);
-  color: var(--sg-text);
+.veredicto-pide li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  background: var(--v-contenedor);
+  color: var(--v-sobre);
   font-size: 15px;
-  line-height: 1.4;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.veredicto-pide svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.veredicto-porque {
+  display: grid;
+  gap: 12px;
+}
+
+.veredicto-porque h3 {
+  margin: 0;
+  font-family: var(--sg-titulos);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.veredicto-motivos {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: motivo;
+}
+
+.veredicto-motivos li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 12px;
+  color: var(--sg-text);
+  font-size: 16px;
+  line-height: 1.45;
+  counter-increment: motivo;
+  text-wrap: pretty;
+}
+
+.veredicto-motivos li::before {
+  content: counter(motivo);
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--v-numero, #94a3b8);
+  color: var(--v-numero-tinta, #0f172a);
+  font: 700 13px / 1 var(--sg-sans);
 }
 
 .veredicto-ver {
   justify-self: start;
   min-height: 48px;
-  margin: -6px 0 0;
-  padding: 0 12px;
+  margin: -6px 0 -8px;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
   background: none;
   color: var(--sg-accent);
   font: inherit;

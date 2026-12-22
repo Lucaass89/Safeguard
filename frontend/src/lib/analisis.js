@@ -1,3 +1,4 @@
+import { paginaConCodigo, vinculoDe } from './codigosDeAcceso.js'
 import { aLatin, decodificarEtiqueta, dominioRegistrable, HOMO, leerEnlace, partesDominio } from './enlace.js'
 import {
   hostParaComparar,
@@ -7,8 +8,10 @@ import {
   parecidoAMarca,
   plataformaDe,
 } from './marcas.js'
+import { comoAbrio } from './paginaTapada.js'
 import { esElSitioMismo, frasePopular, puestoValido } from './populares.js'
 import { nivelPorPuntaje, nuevaSenal, pesoConTope, PUNTAJE, puntajeFinal } from './puntaje.js'
+import { senalesDeLaPagina } from './senalesPagina.js'
 
 export { marcaEnTexto }
 
@@ -464,6 +467,11 @@ export function analizar(entrada) {
     sumar('barra_invertida', 30, `Usa una barra invertida (\\) para confundir: el navegador abre ${host}.`, 'fuerte', 'engano')
   }
 
+  const vinculo = vinculoDe(url.href)
+  if (vinculo) sumar('vincula_cuenta', 60, vinculo.texto, 'fuerte', 'acceso')
+  const conCodigo = vinculo ? null : paginaConCodigo(url.href)
+  if (conCodigo) sumar('conecta_con_codigo', 24, conCodigo.texto, 'media', 'acceso')
+
   if (lectura.tipoHost !== 'dominio') {
     sumar('ip', 40, `Lleva a ${host}, un número (dirección IP) en vez del nombre de un sitio.`, 'fuerte', 'engano')
     if (lectura.formaIp) {
@@ -829,6 +837,12 @@ export function motivosLimpios(lista) {
   return frases
 }
 
+export const POCO_TEXTO = 'Es muy poco texto para saber si es un engaño.'
+
+export function faltaTexto(resultado) {
+  return motivosLimpios(resultado?.motivos).includes(POCO_TEXTO)
+}
+
 export function queHacer(nivel) {
   if (nivel === 'rojo') {
     return 'No lo abras. No escribas claves, códigos, un CBU ni datos de una tarjeta. Si ya entraste, cerrá la página y no completes nada.'
@@ -958,7 +972,7 @@ export function combinarConEnriquecimiento(local, extra) {
   actual.registradoEn = fechaRegistro(extra.registrado_en)
   actual.edadDias =
     typeof extra.edad_dias === 'number' && Number.isFinite(extra.edad_dias) ? Math.max(0, Math.round(extra.edad_dias)) : null
-  actual.contenidoRevisado = !extra.fallo
+  actual.contenidoRevisado = !extra.fallo && !comoAbrio(extra)
   let puntos = actual.puntuacion
   let refuerzos = 0
   const sumar = (id, peso, texto, fuerza, grupo) => {
@@ -1093,27 +1107,25 @@ export function combinarConEnriquecimiento(local, extra) {
   }
 
   if (!oficial && iframeAjeno(extra.iframe_otro, dominioFinal)) {
-    sumar('incrusta_otro_sitio', 18, `La página incrusta otro sitio (${extra.iframe_otro}).`, 'debil', 'debiles')
+    const entero = extra.iframe_entero ? analizar(`https://${extra.iframe_otro}/`) : null
+    sumar(
+      'incrusta_otro_sitio',
+      18,
+      entero ? `Toda la página es otro sitio metido adentro (${extra.iframe_otro}).` : `La página incrusta otro sitio (${extra.iframe_otro}).`,
+      'debil',
+      'debiles',
+    )
+    if (entero && entero.puntuacion > 0) {
+      puntos = Math.max(puntos, entero.puntuacion)
+      actual.senales.push(...deOtroLado(entero.senales, 'incrustado'))
+      actual.motivos.push(...entero.motivos.filter((m) => !sinSenales(m)))
+    }
   }
 
-  if (!oficial && extra.pide_datos && !extra.formulario_clave) {
-    sumar('pide_datos', 14, 'El texto de la página pide una clave, un CBU o datos de una tarjeta.', 'debil', 'debiles')
-  }
-
-  if (!oficial && extra.formulario_clave) {
-    const marca = extra.titulo ? marcaEnTexto(extra.titulo) : null
-    if (marca) {
-      sumar(
-        'pide_clave_con_marca',
-        50,
-        `Pide una clave y el título menciona ${marca.nombre}, pero el sitio no es el oficial.`,
-        'fuerte',
-        'pagina_clave',
-      )
-    } else if (typeof extra.edad_dias === 'number' && extra.edad_dias < 120) {
-      sumar('pide_clave_dominio_nuevo', 35, 'Pide una clave en un dominio de menos de cuatro meses.', 'media', 'pagina_clave')
-    } else {
-      sumar('pide_clave', 18, 'La página pide una clave.', 'debil', 'debiles')
+  if (!oficial) {
+    const gratis = plataformaDe(hostFinal)
+    for (const senal of senalesDeLaPagina(extra, { deTerceros: deTerceros && gratis.tipo !== 'acortador' ? gratis.plataforma : null })) {
+      sumar(senal.id, senal.peso, senal.texto, senal.fuerza, senal.grupo)
     }
   }
 

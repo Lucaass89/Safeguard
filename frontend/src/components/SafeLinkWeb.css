@@ -528,6 +528,7 @@ html[data-tema='claro'] .slw-actividad {
 
 .slw-resultado {
   max-width: 640px;
+  scroll-margin-top: 96px;
 }
 
 .slw-resultado:has(> .vweb) {

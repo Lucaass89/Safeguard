@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { buscarEnRevisados, casoDeRevisado, conteoPorNivel, fechaDeTabla, motivoCorto, partesDeTotales, resumenDe, tramosDelAnillo } from './revisados.js'
+import {
+  buscarEnRevisados,
+  casoDeRevisado,
+  conteoPorNivel,
+  fechaDeTabla,
+  motivoCorto,
+  partesDeFila,
+  partesDeTotales,
+  resumenDe,
+  tipoRevisado,
+  tituloDeFila,
+  tramosDelAnillo,
+} from './revisados.js'
 
 const enlace = {
   id: 'a1',
@@ -14,12 +26,56 @@ const enlace = {
   diferencia: null,
 }
 
+describe('lo que se lee en cada fila', () => {
+  test('una dirección se separa en sitio y ruta', () => {
+    assert.deepEqual(partesDeFila({ entrada: 'web', url_analizada: 'https://pagos-aurora.xyz/validar?a=1' }), {
+      titulo: 'pagos-aurora.xyz',
+      ruta: '/validar?a=1',
+      host: 'pagos-aurora.xyz',
+    })
+    assert.equal(partesDeFila({ entrada: 'web', url_analizada: 'https://ejemplo.com.ar/' }).ruta, '')
+  })
+
+  test('el asunto de un correo con dos puntos no se toma por una dirección', () => {
+    const fila = { entrada: 'correo', url_analizada: 'URGENTE: su cuenta será suspendida', dominio: 'avisos-clientes.xyz' }
+    assert.deepEqual(partesDeFila(fila), { titulo: 'URGENTE: su cuenta será suspendida', ruta: '', host: '' })
+  })
+
+  test('un archivo, un PDF y un correo muestran su nombre; un mensaje o un enlace, el dominio', () => {
+    assert.equal(tituloDeFila({ entrada: 'archivo', url_analizada: 'Factura.pdf.exe', dominio: 'algo.com' }), 'Factura.pdf.exe')
+    assert.equal(tituloDeFila({ entrada: 'pdf', url_analizada: '', dominio: 'algo.com' }), 'algo.com')
+    assert.equal(tituloDeFila({ entrada: 'web', url_analizada: 'algo.com/x', dominio: 'algo.com' }), 'algo.com')
+    assert.ok(tituloDeFila({ entrada: 'archivo', url_analizada: 'a'.repeat(200) }).length <= 73)
+    assert.equal(tituloDeFila(null), '')
+  })
+
+  test('un archivo se guarda como lo que resultó ser', () => {
+    assert.equal(tipoRevisado('archivo', { contenido: 'correo' }), 'correo')
+    assert.equal(tipoRevisado('archivo', { contenido: 'pdf' }), 'pdf')
+    assert.equal(tipoRevisado('archivo', { contenido: 'archivo' }), 'archivo')
+    assert.equal(tipoRevisado('archivo', null), 'archivo')
+    assert.equal(tipoRevisado('enlace', { contenido: 'pdf' }), 'enlace')
+  })
+
+  test('de un correo se guarda el asunto y no el texto', () => {
+    assert.equal(resumenDe('correo', 'Return-Path: <a@b.c>', '', { correo: { asunto: 'Tu factura' } }), 'Tu factura')
+    assert.equal(resumenDe('archivo', '', 'fotos.zip'), 'fotos.zip')
+  })
+})
+
 describe('casoDeRevisado', () => {
   test('arma el caso de un enlace sin subtítulo', () => {
     const caso = casoDeRevisado(enlace)
     assert.equal(caso.canal, 'enlace')
     assert.equal(caso.caso.nivel, 'rojo')
     assert.equal(caso.subtitulo, undefined)
+  })
+
+  test('un archivo lleva su nombre como subtítulo y se lee como archivo', () => {
+    const caso = casoDeRevisado({ ...enlace, entrada: 'archivo', texto: 'Factura.pdf.exe' })
+    assert.equal(caso.canal, 'archivo')
+    assert.equal(caso.subtitulo, 'Factura.pdf.exe')
+    assert.equal(caso.caso.contenido, 'archivo')
   })
 
   test('un mensaje lleva su texto como subtítulo y va por el canal de WhatsApp', () => {

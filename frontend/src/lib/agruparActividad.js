@@ -1,4 +1,4 @@
-const PLURAL = { Enlace: 'enlaces', QR: 'QR', Mensaje: 'mensajes', PDF: 'PDF', Correo: 'correos' }
+const PLURAL = { Enlace: 'enlaces', QR: 'QR', Mensaje: 'mensajes', PDF: 'PDF', Archivo: 'archivos', Correo: 'correos' }
 
 function dia(fecha) {
   const d = new Date(fecha)

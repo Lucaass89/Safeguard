@@ -16,7 +16,7 @@ import { useApk } from '../lib/useApk.js'
 import { useSesion } from '../lib/useSesion.js'
 import './Personas.css'
 
-const QUE_REVISA = ['Enlaces', 'Códigos QR', 'Mensajes de WhatsApp o SMS', 'Correos', 'PDF']
+const QUE_REVISA = ['Enlaces', 'Códigos QR', 'Mensajes de WhatsApp o SMS', 'Correos', 'PDF y archivos']
 
 const semaforo = [
   {
@@ -69,9 +69,9 @@ function Personas() {
               </p>
               <h1 id="pe-titulo">Revisá antes de abrir.</h1>
               <p className="pe-sub">
-                Enlaces, QR, PDF y mensajes: te decimos con un color si parece un engaño y por qué. Probalo acá sin cuenta, o
-                llevalo donde te llegan las cosas: la app lee QR y lo que te comparten por WhatsApp, y la extensión te avisa
-                antes de hacer clic.
+                Enlaces, QR, mensajes, correos y archivos: te decimos con un color si parece un engaño, por qué y qué te
+                quieren sacar. Probalo acá sin cuenta, o llevalo donde te llegan las cosas: la app lee QR y lo que te comparten
+                por WhatsApp, y la extensión te avisa antes de hacer clic.
               </p>
               <div className="pe-acciones">
                 <a className="pe-boton" href={apk} download>

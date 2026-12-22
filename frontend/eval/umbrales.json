@@ -3,10 +3,18 @@
     "Límites que hacen fallar el build. Están en los valores medidos al armar el set: un solo caso que empeore los rompe.",
     "Si un cambio mejora las tasas, ajustalos a mano en el mismo commit para que no se pueda volver atrás.",
     "La regla dura (ninguna imitación de marca en Sin señales) no se configura: siempre es cero.",
-    "deteccionRealMin mide la muestra fija de phishing real (eval/datos/phishing-database-*.txt), aparte del resto."
+    "deteccionRealMin mide la muestra fija de phishing real (eval/datos/phishing-database-*.txt), aparte del resto.",
+    "mensajes* mide los textos de eval/datos/mensajes.json: estafas avisadas, mensajes comunes marcados y si dice bien qué te piden.",
+    "correos* mide lo mismo con los correos completos de eval/datos/correos.json (cabeceras, HTML y adjuntos)."
   ],
   "falsosPositivosMax": 0.0324,
   "deteccionMin": 0.9954,
   "maliciososSinVerificarMax": 0.0046,
-  "deteccionRealMin": 0.418
+  "deteccionRealMin": 0.418,
+  "mensajesDeteccionMin": 0.9932,
+  "mensajesFalsasAlarmasMax": 0,
+  "mensajesPedidosMin": 0.961,
+  "correosDeteccionMin": 1,
+  "correosFalsasAlarmasMax": 0,
+  "correosPedidosMin": 0.952
 }

@@ -27,6 +27,29 @@ describe('reportar un error', () => {
     assert.equal(armarReporteError({ ...caso, dominio: 'Un código que abre otra app' }, 'otro').p_dominio, null)
   })
 
+  test('un archivo se manda como archivo, sin su nombre', () => {
+    const datos = armarReporteError(
+      {
+        ...caso,
+        canal: 'archivo',
+        url: 'Recibo de Ana Prueba.pdf.exe',
+        dominio: 'archivo-sin-enlaces',
+        motivos: ['El archivo «Recibo de Ana Prueba.pdf.exe» es un programa.'],
+      },
+      'legitimo',
+    )
+    assert.equal(datos.p_canal, 'archivo')
+    assert.equal(datos.p_url, null)
+    assert.doesNotMatch(JSON.stringify(datos), /Ana Prueba/)
+  })
+
+  test('de un correo no viajan las direcciones de nadie', () => {
+    const datos = armarReporteError({ ...caso, canal: 'correo', url: 'URGENTE: tu cuenta', motivos: ['Lo manda ana.prueba@example.com y responde a otra@example.net.'] }, 'otro')
+    assert.equal(datos.p_canal, 'correo')
+    assert.equal(datos.p_url, null)
+    assert.doesNotMatch(JSON.stringify(datos), /@/)
+  })
+
   test('sin elegir qué está mal, o con un nivel raro, no arma nada', () => {
     assert.equal(armarReporteError(caso, ''), null)
     assert.equal(armarReporteError({ ...caso, nivel: 'seguro' }, 'legitimo'), null)

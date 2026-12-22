@@ -46,6 +46,16 @@ function Icono({ nombre }) {
     )
   }
 
+  if (nombre === 'archivo') {
+    return (
+      <svg {...trazo}>
+        <path d="M7 3.5h7l4 4v13H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z" />
+        <path d="M14 3.5v4h4" />
+        <path d="m10.2 11.8-2 2 2 2M13.8 11.8l2 2-2 2" />
+      </svg>
+    )
+  }
+
   if (nombre === 'correo') {
     return (
       <svg {...trazo}>

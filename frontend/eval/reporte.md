@@ -69,6 +69,68 @@ Phishing real: de 418 enlaces detectados con la dirección sola, 117 pasan a No 
 
 Sitios populares: con los 50000 primeros de Tranco (`public/datos/populares.txt`), 0 enlaces de phishing real dejan de detectarse. Tiene que ser cero.
 
+## Mensajes de WhatsApp, SMS y correo
+
+Textos de `eval/datos/mensajes.json` leídos por el motor de engaños (`src/lib/engano.js`). Se escribieron para este set a partir de estafas
+conocidas, tomados de notas de prensa o de las plantillas de PhishGuard (`fuente` lo dice en cada uno; `parecido` son mensajes comunes
+escritos a propósito para hacer fallar las reglas). Las reglas se ajustaron con estos mismos textos, así que esta tabla sirve para no
+volver atrás, no para saber cuánto acierta con un mensaje nuevo: eso está en `eval/datos/primeras_pasadas.json`.
+
+| Medida | Valor | Umbral |
+| --- | --- | --- |
+| Estafas en Precaución o Peligroso | 99.32 % de 295 | ≥ 99.32 % |
+| Mensajes comunes en Precaución o Peligroso | 0.00 % de 637 | ≤ 0.00 % |
+| Dice bien qué te piden (código, clave, tarjeta, cuenta, plata, datos o control) | 96.15 % | ≥ 96.10 % |
+| Mensajes dudosos en Peligroso | 0 | = 0 |
+
+| Esperado | verde | gris | amarillo | rojo |
+| --- | --- | --- | --- | --- |
+| estafa | 2 | 0 | 112 | 181 |
+| legitimo | 634 | 3 | 0 | 0 |
+| dudoso | 13 | 0 | 25 | 0 |
+
+| Salió mal | Esperado | Nivel | Señales |
+| --- | --- | --- | --- |
+| Familias, salió la circular de la salida educativa. Confirmen la autorización acá: circular-colegio.info/a | estafa | verde | - |
+| Registro Automotor: tiene un trámite de transferencia observado. Un gestor lo resuelve por 35 mil, coordine por este medio | estafa | verde | msj_transferir |
+
+Primera vez que el motor leyó cada grupo de mensajes, antes de ajustar nada con ellos (`eval/datos/primeras_pasadas.json`). Es la medida que más se
+parece a lo que pasa con un texto nuevo, aunque los textos los escribió quien hizo las reglas y son pocos.
+
+| Grupo | Engaños que avisa | Con el detector anterior | Comunes marcados por error | Con el detector anterior |
+| --- | --- | --- | --- | --- |
+| 1 (2026-12-21) | 39 de 54 (72.22 %) | 14 de 54 (25.93 %) | 1 de 46 (2.17 %) | 9 de 46 (19.57 %) |
+| 2 (2026-12-21) | 19 de 35 (54.29 %) | 13 de 35 (37.14 %) | 3 de 55 (5.45 %) | 7 de 55 (12.73 %) |
+| 3 (2026-12-22) | 25 de 32 (78.13 %) | 12 de 32 (37.50 %) | 2 de 33 (6.06 %) | 8 de 33 (24.24 %) |
+| 4 (2026-12-22) | 30 de 44 (68.18 %) | 13 de 44 (29.55 %) | 5 de 75 (6.67 %) | 16 de 75 (21.33 %) |
+| 5 (2026-12-22) | 20 de 30 (66.67 %) | 9 de 30 (30.00 %) | 0 de 60 (0.00 %) | 6 de 60 (10.00 %) |
+| 6 (2026-12-22) | 25 de 40 (62.50 %) | 11 de 40 (27.50 %) | 0 de 60 (0.00 %) | 4 de 60 (6.67 %) |
+| Total | 158 de 235 (67.23 %) | 72 de 235 (30.64 %) | 11 de 329 (3.34 %) | 50 de 329 (15.20 %) |
+
+## Correos completos
+
+Correos de `eval/datos/correos.json` armados con sus cabeceras, su HTML y sus adjuntos, y leídos por `src/lib/analisisCorreo.js`. Se
+escribieron para este set, con nombres inventados. Las reglas se ajustaron con estos mismos correos: la tabla sirve para no volver atrás.
+
+| Medida | Valor | Umbral |
+| --- | --- | --- |
+| Engaños en Precaución o Peligroso | 100.00 % de 30 | ≥ 100.00 % |
+| Engaños en Peligroso | 100.00 % de 30 |  |
+| Correos comunes en Precaución o Peligroso | 0.00 % de 34 | ≤ 0.00 % |
+| Dice bien qué te piden | 95.24 % | ≥ 95.20 % |
+
+| Esperado | verde | gris | amarillo | rojo |
+| --- | --- | --- | --- | --- |
+| engano | 0 | 0 | 0 | 30 |
+| legitimo | 32 | 2 | 0 | 0 |
+
+Primera vez que el motor leyó cada grupo de correos, antes de ajustar nada con ellos (`eval/datos/primeras_pasadas.json`). Es la medida que más se
+parece a lo que pasa con un texto nuevo, aunque los textos los escribió quien hizo las reglas y son pocos.
+
+| Grupo | Engaños que avisa | Con el detector anterior | Comunes marcados por error | Con el detector anterior |
+| --- | --- | --- | --- | --- |
+| 1 (2026-12-21) | 29 de 30 (96.67 %) | 14 de 30 (46.67 %) | 1 de 34 (2.94 %) | 2 de 34 (5.88 %) |
+
 ## Matriz de confusión
 
 | Esperado | verde (Sin señales) | gris (No pudimos verificarlo) | amarillo (Precaución) | rojo (Peligroso) |

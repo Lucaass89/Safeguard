@@ -6,18 +6,17 @@ import FaroPersonaje from './FaroPersonaje.jsx'
 import MisReportes from './MisReportes.jsx'
 import { agruparActividad, detalleDe } from '../lib/agruparActividad.js'
 import { ejemploEnMomento } from '../lib/ejemplosEscritos.js'
-import { guardarAnalisis } from '../lib/enriquecer.js'
 import { buscarEnRevisados, conteoPorNivel, FILTROS_HISTORIAL, horaDe, motivoCorto, partesDeTotales, tramosDelAnillo } from '../lib/revisados.js'
-import { CANAL_DE, casoDeRevisado, ENTRADA_DE, resumenDe, revisarTipo } from '../lib/revisarSafeLink.js'
+import { casoDeRevisado } from '../lib/revisarSafeLink.js'
 import { agruparPorDia, enlaceTraido, filtrarPorNivel, NOMBRE_TIPO, tipoDeEntrada, titularActividad } from '../lib/safelinkApp.js'
 import { borrarAnalisis, useAnalisisPropios, useTotalesPropios } from '../lib/useAnalisisPropios.js'
-import { useSesion } from '../lib/useSesion.js'
+import { useRevision } from '../lib/useRevision.js'
 import { PantallaResultado, Pasos } from '../pages/SafeLink.jsx'
 import './SafeLinkWeb.css'
 
 const TRAZOS = {
   pegar: ['M9 4.5h6a1 1 0 0 1 1 1V7H8V5.5a1 1 0 0 1 1-1Z', 'M8 7H6.5A1.5 1.5 0 0 0 5 8.5v10A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-10A1.5 1.5 0 0 0 17.5 7H16'],
-  pdf: ['M7 3.5h7l4 4V20.5H7v-17Z', 'M14 3.5V8h4', 'M12 11v6M9.5 14.5 12 17l2.5-2.5'],
+  archivo: ['M7 3.5h7l4 4V20.5H7v-17Z', 'M14 3.5V8h4', 'M12 17v-6M9.5 13.5 12 11l2.5 2.5'],
   qr: ['M4.5 9V6.5a2 2 0 0 1 2-2H9', 'M15 4.5h2.5a2 2 0 0 1 2 2V9', 'M19.5 15v2.5a2 2 0 0 1-2 2H15', 'M9 19.5H6.5a2 2 0 0 1-2-2V15', 'M8 12h8'],
   buscar: ['M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Z', 'm15.5 15.5 4 4'],
   otra: ['M19 12a7 7 0 1 1-2.05-4.95', 'M19 4.5V9h-4.5'],
@@ -35,45 +34,24 @@ function Icono({ nombre }) {
   )
 }
 
-function useRevisionWeb(alGuardar) {
-  const { sesion } = useSesion()
-  const [revisando, setRevisando] = useState(null)
-  const [resultado, setResultado] = useState(null)
-  const [aviso, setAviso] = useState('')
+function irAlResultado() {
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.requestAnimationFrame(() => document.querySelector('.slw-resultado')?.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }))
+}
 
-  async function ejecutar(tipo, texto, archivo = null) {
-    if (revisando) return
-    setAviso('')
-    setRevisando(tipo)
-    let final
-    try {
-      final = await revisarTipo(tipo, texto, archivo)
-    } catch {
-      final = null
-    }
-    setRevisando(null)
-    if (!final) {
-      setAviso(tipo === 'pdf' ? 'No se pudo leer el PDF.' : 'No se pudo revisar. Probá de nuevo en un momento.')
-      return
-    }
-    setResultado({
-      id: crypto.randomUUID(),
-      caso: final,
-      canal: CANAL_DE[tipo],
-      subtitulo: tipo === 'enlace' ? undefined : resumenDe(tipo, texto, archivo?.name ?? ''),
-    })
-    if (sesion) {
-      const { error } = await guardarAnalisis(sesion, final, ENTRADA_DE[tipo], ENTRADA_DE[tipo] === 'whatsapp' ? texto : null)
-      if (!error) alGuardar?.()
-    }
+function useRevisionWeb(alGuardar) {
+  const revision = useRevision({ alGuardar })
+
+  async function ejecutar(...pedido) {
+    if (await revision.ejecutar(...pedido)) irAlResultado()
   }
 
   function abrir(caso) {
-    setResultado(caso)
-    window.requestAnimationFrame(() => document.querySelector('.slw-resultado')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    revision.mostrar(caso)
+    irAlResultado()
   }
 
-  return { ejecutar, revisando, resultado, setResultado, abrir, aviso, setAviso }
+  return { ...revision, ejecutar, abrir }
 }
 
 function crecer(campo) {
@@ -134,9 +112,9 @@ function Buscador({ revision }) {
   function soltar(evento) {
     evento.preventDefault()
     setArrastrando(false)
-    const archivo = [...(evento.dataTransfer?.files ?? [])].find((uno) => /\.pdf$/i.test(uno.name) || uno.type === 'application/pdf')
+    const archivo = evento.dataTransfer?.files?.[0]
     if (archivo) {
-      ejecutar('pdf', '', archivo)
+      ejecutar('archivo', '', archivo)
       return
     }
     const texto = evento.dataTransfer?.getData('text')
@@ -197,8 +175,8 @@ function Buscador({ revision }) {
               Pegar lo copiado
             </button>
             <button type="button" onClick={() => archivoRef.current?.click()} disabled={Boolean(revisando)}>
-              <Icono nombre="pdf" />
-              Subir un PDF
+              <Icono nombre="archivo" />
+              Subir un archivo
             </button>
             <Link to="/panel/qr">
               <Icono nombre="qr" />
@@ -206,7 +184,7 @@ function Buscador({ revision }) {
             </Link>
           </div>
           <p className="slw-detectado" aria-live="polite">
-            {detectado ? `Parece ${NOMBRE_TIPO[detectado]} · Enter para revisar` : 'Enter para revisar · Shift + Enter, otra línea · soltá un PDF'}
+            {detectado ? `Parece ${NOMBRE_TIPO[detectado]} · Enter para revisar` : 'Enter para revisar · Shift + Enter, otra línea · soltá un archivo'}
           </p>
         </div>
       </div>
@@ -214,13 +192,12 @@ function Buscador({ revision }) {
         ref={archivoRef}
         className="slw-archivo"
         type="file"
-        accept="application/pdf,.pdf"
         tabIndex={-1}
         aria-hidden="true"
         onChange={(evento) => {
           const elegido = evento.target.files?.[0]
           evento.target.value = ''
-          if (elegido) ejecutar('pdf', '', elegido)
+          if (elegido) ejecutar('archivo', '', elegido)
         }}
       />
       {revisando ? <Pasos tipo={revisando} /> : null}
@@ -357,7 +334,7 @@ export function InicioSafeLinkWeb({ pie = null }) {
             SafeLink
           </p>
           <h1 id="slw-titulo">¿Qué te llegó?</h1>
-          <p className="slw-sub">Pegá un enlace, un WhatsApp o un correo. Te decimos si es seguro antes de que lo abras.</p>
+          <p className="slw-sub">Pegá un enlace, un WhatsApp o un correo, o subí un archivo. Te decimos si es seguro antes de que lo abras.</p>
           <Buscador revision={revision} />
           {revision.resultado ? null : (
             <p className="slw-faro">
@@ -374,7 +351,7 @@ export function InicioSafeLinkWeb({ pie = null }) {
       </section>
       {revision.resultado ? (
         <div className="slw-resultado">
-          <PantallaResultado web resultado={revision.resultado} onCerrar={() => revision.setResultado(null)} />
+          <PantallaResultado key={revision.resultado.id} web resultado={revision.resultado} alSubir={revision.alSubir} onCerrar={() => revision.mostrar(null)} />
         </div>
       ) : (
         <div className="slw-cuerpo">
@@ -392,6 +369,7 @@ const ICONO_ENTRADA = {
   qr: ['M4.5 9V6.5a2 2 0 0 1 2-2H9', 'M15 4.5h2.5a2 2 0 0 1 2 2V9', 'M19.5 15v2.5a2 2 0 0 1-2 2H15', 'M9 19.5H6.5a2 2 0 0 1-2-2V15', 'M8 12h8'],
   whatsapp: ['M5 18.5 6.2 15A7 7 0 1 1 9 17.8L5 18.5Z'],
   pdf: ['M7 3.5h7l4 4V20.5H7v-17Z', 'M14 3.5V8h4', 'M9.5 13h5M9.5 16h5'],
+  archivo: ['M7 3.5h7l4 4V20.5H7v-17Z', 'M14 3.5V8h4'],
   correo: ['M4 6.5h16v11H4z', 'm4.5 7 7.5 6 7.5-6'],
 }
 
@@ -469,7 +447,7 @@ export function HistorialWeb() {
           {revision.revisando ? (
             <Pasos tipo={revision.revisando} />
           ) : (
-            <PantallaResultado web resultado={revision.resultado} onCerrar={() => revision.setResultado(null)} />
+            <PantallaResultado key={revision.resultado.id} web resultado={revision.resultado} alSubir={revision.alSubir} onCerrar={() => revision.mostrar(null)} />
           )}
         </div>
       ) : (
@@ -500,7 +478,7 @@ export function HistorialWeb() {
               <FaroPersonaje className="slh-vacio-faro" brazos="saluda" />
               <div>
                 <h2>Todavía no revisaste nada</h2>
-                <p>Cuando revises un enlace, un mensaje, un correo o un PDF, va a aparecer acá, ordenado por día.</p>
+                <p>Cuando revises un enlace, un mensaje, un correo o un archivo, va a aparecer acá, ordenado por día.</p>
                 <Link className="slh-boton" to="/panel?app=safelink">
                   Revisar algo
                 </Link>
