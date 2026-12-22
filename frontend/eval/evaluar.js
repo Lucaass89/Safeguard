@@ -266,7 +266,7 @@ function reporteDePasadas(grupos, que) {
   ]
   return [
     `Primera vez que el motor leyó cada grupo de ${que}, antes de ajustar nada con ellos (\`eval/datos/primeras_pasadas.json\`). Es la medida que más se`,
-    'parece a lo que pasa con un texto nuevo, aunque los escribió el mismo equipo que hizo las reglas y son pocos.',
+    'parece a lo que pasa con un texto nuevo, aunque los textos los escribió quien hizo las reglas y son pocos.',
     '',
     tabla(
       ['Grupo', 'Engaños que avisa', 'Con el detector anterior', 'Comunes marcados por error', 'Con el detector anterior'],
@@ -282,7 +282,7 @@ function reporteDeMensajes(mensajes, umbrales) {
   return [
     '## Mensajes de WhatsApp, SMS y correo',
     '',
-    'Textos de `eval/datos/mensajes.json` leídos por el motor de engaños (`src/lib/engano.js`). Son inventados por el equipo a partir de estafas',
+    'Textos de `eval/datos/mensajes.json` leídos por el motor de engaños (`src/lib/engano.js`). Se escribieron para este set a partir de estafas',
     'conocidas, tomados de notas de prensa o de las plantillas de PhishGuard (`fuente` lo dice en cada uno). Las reglas se ajustaron con estos',
     'mismos textos, así que esta tabla sirve para no volver atrás, no para saber cuánto acierta con un mensaje nuevo.',
     '',
@@ -315,8 +315,8 @@ function reporteDeCorreos(correos, umbrales) {
   return [
     '## Correos completos',
     '',
-    'Correos de `eval/datos/correos.json` armados con sus cabeceras, su HTML y sus adjuntos, y leídos por `src/lib/analisisCorreo.js`. Los escribió el',
-    'equipo, con nombres inventados. Las reglas se ajustaron con estos mismos correos: la tabla sirve para no volver atrás.',
+    'Correos de `eval/datos/correos.json` armados con sus cabeceras, su HTML y sus adjuntos, y leídos por `src/lib/analisisCorreo.js`. Se',
+    'escribieron para este set, con nombres inventados. Las reglas se ajustaron con estos mismos correos: la tabla sirve para no volver atrás.',
     '',
     tabla(
       ['Medida', 'Valor', 'Umbral'],

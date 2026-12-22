@@ -36,13 +36,36 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `phishguard_org_id()` devuelve la organización con cualquier sesión (migración `20261127120000_phishguard_sin_dos_pasos.sql`).
   Los factores TOTP que alguien ya había creado quedan en `auth.mfa_factors` pero la app no los pide.
 - **SafeLink** (puerta Personas, `/personas`, gratis): detector propio que devuelve un semáforo
-  (verde, amarillo, rojo, gris) con el motivo, para URL, QR, PDF, correo y WhatsApp. **Faro** es el chat que
+  (verde, amarillo, rojo, gris) con el motivo, para URL, QR, PDF, correo, WhatsApp y cualquier otro archivo. **Faro** es el chat que
   explica cada resultado (función `safelink-faro`), en la web y en la app; las preguntas listas y las escritas «¿a dónde me lleva?» y «¿qué era ese enlace?» (`pideResumen` en `lib/faro.js`) se contestan en el navegador con los datos del caso, sin la IA; su personaje es un faro con cara
   (`components/FaroPersonaje.jsx`: `cara` para el avatar del chat, `sinLuz` y `pensando`), que también aparece en las pantallas vacías
   del panel y de la app, la bienvenida, el inicio de la app, `/personas` e `/ingresar`. No consulta VirusTotal ni Google Safe Browsing en el veredicto.
   APK: un enlace a un `.apk` da rojo, salvo desde el sitio oficial de una marca de `marcas.json` o de `descargaConfiable`
   (F-Droid y el sitio de SafeGuard), que da amarillo; nunca verde. En un WhatsApp o un correo, un APK (enlace, adjunto o
-  nombre de archivo) siempre da rojo. No se analiza el contenido del archivo.
+  nombre de archivo) siempre da rojo. Si subís el APK, se lee su manifiesto en el navegador (los permisos que pide, el nombre del paquete).
+  Mensajes: `lib/engano.js` dice qué te quieren sacar (`PIDE`: código, clave, tarjeta, plata, datos o control del aparato) y con qué cuento.
+  Las reglas están en `lib/reglasEngano.js` (y las de inglés en `reglasIngles.js`): cada una tiene id, peso, grupo, `pide`, patrones y
+  excepciones (`salvo`, `con`, `sin`, `si`), y se leen sobre el texto sin tildes (`aplanar` en `textoPlano.js`). `COMBINACIONES` suma cuando
+  se juntan dos o más. Lo usan los mensajes, los correos, los PDF, los documentos y los QR con texto. Qué conviene hacer sale de
+  `consejos.js`, según lo que piden. Un texto de menos de tres palabras y sin señales da gris y pide el mensaje entero (`POCO_TEXTO`). Los mensajes nunca se mandan a una IA. Una regla nueva va con su frase para Faro en `frasesFaro.js` (la
+  prueba falla si falta).
+  Correos: se pega el original o se sube el `.eml` o `.msg` (`correoMime.js`, `correoOutlook.js`, `htmlCorreo.js`); `remitente.js` compara
+  quién dice ser con el dominio, SPF, DKIM y DMARC, y los adjuntos pasan por el lector de archivos.
+  Archivos: `tipoArchivo.js` reconoce el tipo real por los bytes, y `inspeccionArchivo.js` mira por dentro sin ejecutar ni subir nada: programas
+  (`programas.js`), APK (`manifiestoApk.js`), Office con macros (`ole.js`, `documentosOffice.js`), comprimidos (`zip.js`,
+  `comprimidos.js`), accesos directos y scripts (`ordenes.js`), páginas HTML y SVG (`paginaAdjunta.js`) e imágenes con QR. PDF: `pdfCrudo.js` lee los
+  objetos aunque estén comprimidos y `pdfEstructura.js` busca JavaScript, acciones al abrir y adjuntos. No es un antivirus: marca
+  señales. El enlace a VirusTotal solo se abre si lo tocan, con la huella del archivo, y no cambia el color. Los APK propios
+  se reconocen por su huella (`src/data/apkPropios.json`).
+  QR: `qrContenido.js` reconoce lo que trae (web, pago, Wi-Fi, contacto, SMS, mapa, evento…) y `codigosDeAcceso.js`, los que le abren tu
+  cuenta o tu celular a otro (vincular WhatsApp, Telegram o Discord, llaves de acceso, `microsoft.com/devicelogin`): dan rojo o amarillo también
+  como enlace. En el historial solo quedan los QR que llevan a una web.
+  Vista previa: cada resultado muestra lo que revisaste (`components/VistaPrevia.jsx`, prefijo `vpr-`): el mensaje en su burbuja, el correo sin enlaces que
+  se puedan tocar (`iframe` con `sandbox`), las páginas del PDF, lo que trae el archivo o el código leído, con las partes raras
+  marcadas y los mismos números que los motivos (`marcasVista.js`). De un enlace muestra una foto del sitio con los campos que piden datos
+  marcados (`VistaSitio.jsx`, `useFotoDelSitio.js`) y una ficha con el dominio, la edad y lo que pide (`fichaSitio.js`). La foto sale sola en los
+  enlaces y los QR, y con "Sacarle una foto" en lo demás; pide una cuenta. Si la página pide algo que no se veía, el color puede subir, nunca
+  bajar (`resultadoConFoto`). La saca `api/vista-previa.js` (ver Estructura).
   Sitios populares: `public/datos/populares.txt` tiene los primeros 50.000 dominios de Tranco (lista `POPULARES` en
   `src/lib/populares.js`, se rearma con `npm run populares`). `safelink-enriquecer` la lee del sitio publicado y devuelve
   `puesto_popular`; en el dominio mismo o con `www.`, sin plataformas, imitación de marca, APK ni redirección a otro dominio,
@@ -156,7 +179,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   - Rutas en `src/App.jsx`: `/panel/*` en la web; `/safelink`, `/phishguard/*` y `/perfil` solo dentro de la app Android (`esAppNativa`).
     En la app, `/safelink/enlaces`, `/whatsapp`, `/correo` y `/pdf` llevan a `/safelink` (con `?url=` pasa a revisarse solo, `destinoSafeLink`);
     `/safelink/qr` sigue siendo el lector (`pages/PanelQr.jsx`): con la cámara apagada muestra una escena dibujada (`DibujoEscanear`: un
-    parquímetro con una calcomanía de QR y el celular que la lee) y tres pasos con íconos. La pantalla de revisar de la app tiene "Pegar lo
+    parquímetro con una calcomanía de QR y el celular que la lee) y tres pasos con íconos (en la web, tres consejos). La cámara
+    (`components/VisorQr.jsx`, prefijo `vqr-`, `lib/useEscaner.js`) marca el código cuando lo encuentra, tiene linterna, acercamiento y foco al tocar, y se abre sola en la
+    app si ya le diste permiso; al leer, la imagen queda congelada. Un QR web va a `PantallaResultado` con su recorte; lo demás se dibuja según el
+    tipo (`CodigoQr.jsx` y `DibujoDelCodigo.jsx`, prefijos `cqr-` y `dqr-`). Si hay varios códigos, se elige cuál. La pantalla de revisar de la app tiene "Pegar lo
     que copiaste" con un dibujo (`DibujoRevisar`), los tipos que reconoce la caja como chips (se marca el que detecta) y, con cuenta, la
     actividad en un anillo de tres colores (`tramosDelAnillo`, `titularActividad`). En la app, el resultado ocupa la pantalla con el color del semáforo (`PantallaResultado` en
     `pages/SafeLink.jsx`, `SafeLink.css`): el símbolo, el sello, la frase grande de `fraseDeNivel`, qué se revisó y el motivo principal
@@ -198,8 +224,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     búsqueda, avatares y el tono de cada área. SafeLink abre
     directo el diseño propio de compu (`components/SafeLinkWeb.jsx`, también con `?app=safelink` o `?url=`): una franja a todo
     el ancho con brillo azul, "¿Qué te llegó?" y una barra tipo buscador (Enter revisa, Shift+Enter agrega una línea, se puede
-    soltar un PDF; vacía y sin foco escribe sola ejemplos de lo que te puede llegar, `lib/ejemplosEscritos.js`, salvo con movimiento
-    reducido) con Pegar lo copiado, Subir un PDF y Foto de un QR dentro de la misma caja; abajo, lo último que revisaste
+    soltar cualquier archivo; vacía y sin foco escribe sola ejemplos de lo que te puede llegar, `lib/ejemplosEscritos.js`, salvo con movimiento
+    reducido) con Pegar lo copiado, Subir un archivo y Foto de un QR dentro de la misma caja; abajo, lo último que revisaste
     como tabla (resultado, qué, tipo y cuándo) y tu actividad en un anillo de tres colores con el total y "Frenaste N engaños"
     (`tramosDelAnillo`, `titularActividad`). El resultado usa `Resultado` con `variante="web"` (`ResultadoWeb.css`, prefijo `vweb-`):
     a todo el ancho, un campo del color con el veredicto y qué hacer, y al lado la dirección con las partes sospechosas marcadas y
@@ -211,6 +237,17 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     Aparte se mide una muestra fija de 1000 sitios de phishing real (`eval/datos/phishing-database-2026-11-29-1000.txt`,
     de Phishing.Database, uno por dominio) con su propio umbral `deteccionRealMin` (hoy 41,8 % en amarillo o rojo).
     Si se cambia la muestra, hay que actualizar `PHISHING_REAL` en `casos.js` y las cifras de la Propuesta.
+    También mide 381 mensajes (`eval/datos/mensajes.json`) y 64 correos completos (`eval/datos/correos.json`): cuántas estafas avisa,
+    cuántos mensajes comunes marca por error y si dice bien qué te piden. Las reglas se ajustaron con esos textos, así que esas cifras sirven
+    para no volver atrás. Lo que acierta con textos nuevos está en `eval/datos/primeras_pasadas.json` (la primera vez que leyó cada
+    grupo, sin ajustar nada): avisa 83 de 121 estafas y marca por error 6 de 134 mensajes comunes. Un grupo nuevo se mide una vez,
+    se anota ahí y recién después se usa para ajustar.
+- `api/` — función de Vercel (Node 22, con su propio `package.json`) que saca la foto del sitio: `vista-previa.js` recibe `POST {url}` con la
+  sesión, y `_lib/navegador.js` abre un Chromium (`puppeteer-core` y `@sparticuz/chromium`) que solo sale a internet por
+  `_lib/salida.js`, un intermediario que no deja llegar a redes internas. No guarda nada: devuelve la imagen, qué campos pide la página y dónde están.
+  Tope por cuenta con `safelink_vista_previa_pasar` (20 cada 10 minutos y 120 por día); sin la migración, cuenta en memoria. Usa
+  `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` de Vercel. `vercel.json` le da 30 segundos y suma el Chromium empaquetado. Con `npm run dev` no
+  existe: la vista previa muestra solo la ficha.
 - `supabase/` — `migrations/` (SQL) y `functions/` (edge functions en TypeScript/Deno).
 - Inicio de la app (`src/pages/Inicio.jsx`) no revisa nada: lo compartido desde WhatsApp (`/?compartido=…`) y el enlace
   copiado se mandan a SafeLink. Arriba de todo, el saludo sobre el cielo de la hora con el mar y Faro (`Paisaje` de `Bienvenida.jsx`) y el
@@ -244,7 +281,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `firmaDesde` en `version.json` (hoy 4) hace que solo a quien tiene una versión anterior a la firma propia se le pida
   desinstalar (`hayQueDesinstalar`). La última publicada es la 1.8 (`versionCode` 9, `SafeGuardApp/8`,
   `safeguard-1.8.apk`, desde el 15/12/2026), con la pantalla de arranque nueva; la 1.7 dejó la sesión y los datos fuera de la copia de
-  seguridad de Android. Al publicar una versión se cambian `version.json`, `APK_POR_DEFECTO` (`lib/apk.js`), `NOMBRES` de
+  seguridad de Android. Al publicar una versión se cambian `version.json`, `APK_POR_DEFECTO` (`lib/apk.js`), la huella SHA-256 del APK en `src/data/apkPropios.json`, `NOMBRES` de
   `actualizarApp.js` y el `SafeGuardApp/N` de `scripts/recorrido/grabar.js`.
   Firma: desde la 1.4 todas las versiones se firman con la clave de publicación propia (alias `safeguard`, huella SHA-256
   `26:BE:D1:08:…:44:B0:63`). La clave no está en el repo: está en los secretos de GitHub `SG_FIRMA_BASE64` (el `.jks` en
@@ -379,5 +416,6 @@ lleva su estado: "Implementada", "Implementada en el repositorio, falta aplicarl
 el ERS y los casos de prueba sigan coincidiendo, incluidos los conteos de pruebas y commits que cita el anexo
 (tag `entrega-tfc`). La revisión de un abogado sobre los términos y el convenio está pendiente
 (`docs/Revision_legal_pendiente.md`), y el dominio propio de envío con SPF, DKIM y DMARC es requisito antes del primer
-cliente pago (`docs/Dominio_de_envio.md`). Al 12/12/2026 todas las migraciones del repo están aplicadas en la base publicada; las nuevas se
+cliente pago (`docs/Dominio_de_envio.md`). Al 12/12/2026 todas las migraciones del repo están aplicadas en la base publicada. Falta aplicar
+`20261221120000_safelink_archivos_y_vista_previa.sql` (hasta entonces los archivos se guardan como `pdf` en el historial). Las nuevas se
 aplican a mano o con el MCP de Supabase (la integración de Supabase apunta a otro repositorio).
