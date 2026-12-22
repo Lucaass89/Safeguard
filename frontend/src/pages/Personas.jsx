@@ -208,7 +208,7 @@ function Personas() {
 
         <section className="sg-banda pe-cierre" aria-labelledby="pe-cierre-titulo">
           <Logo className="sg-banda-logo" />
-          <FaroPersonaje className="pe-cierre-faro" />
+          <FaroPersonaje className="pe-cierre-faro" animo="feliz" brazos="saluda" />
           <div className="pe-ancho pe-cierre-centro">
             <h2 id="pe-cierre-titulo">¿Querés guardar lo que revisás?</h2>
             <p>La cuenta es opcional. Solo guarda tu historial y tus reportes, para que los veas en la web y en la app.</p>

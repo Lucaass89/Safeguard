@@ -39,7 +39,7 @@ function Espera() {
 
   return (
     <div className="vpr-ventana vpr-espera">
-      <FaroPersonaje pensando />
+      <FaroPersonaje pensando animo="dudando" />
       <p>{textoDeEspera(pasado)}</p>
     </div>
   )

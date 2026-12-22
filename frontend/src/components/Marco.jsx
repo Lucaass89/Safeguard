@@ -6,6 +6,7 @@ import { useMembresia } from '../lib/useMembresia.js'
 import { useAvisoIngreso } from '../lib/useAvisoIngreso.js'
 import { useSesion } from '../lib/useSesion.js'
 import Avatar from './Avatar.jsx'
+import FaroPersonaje from './FaroPersonaje.jsx'
 import Logo from './Logo.jsx'
 import Cabecera from './Cabecera.jsx'
 import '../pages/Landing.css'
@@ -199,6 +200,15 @@ function Marco({ children, interior = false }) {
       {interior ? <div className="pagina-interior">{children}</div> : children}
 
       <footer className="pie">
+        <p className="pie-aviso">
+          <span className="pie-faro" aria-hidden="true">
+            <FaroPersonaje cara animo="alerta" />
+          </span>
+          <span>
+            <strong>Nunca te vamos a pedir claves ni códigos.</strong> Si alguien te los pide en nombre de SafeGuard, es un
+            engaño.
+          </span>
+        </p>
         <div className="pie-fila">
           <Link className="cab-marca" to="/" aria-label="SafeGuard, inicio">
             <Logo className="cab-escudo" />

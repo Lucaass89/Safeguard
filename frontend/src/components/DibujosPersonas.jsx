@@ -49,7 +49,7 @@ function PantallaRoja({ resultado, chica = false }) {
       )}
       <p className="dp-app-faro">
         <span className="dp-app-faro-cara">
-          <FaroPersonaje cara />
+          <FaroPersonaje cara animo="alerta" />
         </span>
         Preguntale a Faro
       </p>
@@ -136,7 +136,7 @@ export function ChatFaro() {
     <div className="dp-chat" aria-hidden="true">
       <div className="dp-chat-cabeza">
         <span className="dp-chat-avatar">
-          <FaroPersonaje cara />
+          <FaroPersonaje cara animo="alerta" />
         </span>
         <p>
           <strong>Faro</strong>

@@ -23,7 +23,16 @@ function Flecha() {
   )
 }
 
-export function Paisaje({ momento }) {
+export function Roca({ className = 'bienvenida-roca' }) {
+  return (
+    <svg className={className} viewBox="0 0 200 60" aria-hidden="true">
+      <path d="M10 60C18 34 40 20 70 16c22-3 44-10 66-4 30 8 48 26 56 48Z" />
+      <path className="bienvenida-roca-luz" d="M44 30c16-8 34-12 52-12" />
+    </svg>
+  )
+}
+
+export function Paisaje({ momento, faro = true }) {
   const agua = `bienvenida-agua-${useId().replace(/:/g, '')}`
   return (
     <div className="bienvenida-paisaje" aria-hidden="true">
@@ -60,14 +69,13 @@ export function Paisaje({ momento }) {
         <path className="bienvenida-ola" d="M60 52c60-8 120 8 180 0M420 44c70-9 140 9 210 0M820 60c60-8 120 8 180 0M1150 46c70-9 140 9 210 0" />
         <path className="bienvenida-ola" d="M200 88c60-8 120 8 180 0M620 96c70-9 140 9 210 0M1010 84c60-8 120 8 180 0" />
       </svg>
-      <div className="bienvenida-faro">
-        {momento === 'dia' ? null : <div className="bienvenida-haz" />}
-        <FaroPersonaje sinLuz />
-        <svg className="bienvenida-roca" viewBox="0 0 200 60">
-          <path d="M10 60C18 34 40 20 70 16c22-3 44-10 66-4 30 8 48 26 56 48Z" />
-          <path className="bienvenida-roca-luz" d="M44 30c16-8 34-12 52-12" />
-        </svg>
-      </div>
+      {faro ? (
+        <div className="bienvenida-faro">
+          {momento === 'dia' ? null : <div className="bienvenida-haz" />}
+          <FaroPersonaje sinLuz />
+          <Roca />
+        </div>
+      ) : null}
     </div>
   )
 }

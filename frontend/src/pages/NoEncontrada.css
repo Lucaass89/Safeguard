@@ -1,0 +1,54 @@
+.ne {
+  display: grid;
+  justify-items: center;
+  gap: var(--sg-esp-5);
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(40px, 8vw, 96px) 0 clamp(56px, 9vw, 120px);
+  text-align: center;
+}
+
+.ne-escena {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(8px, 2vw, 20px);
+}
+
+.ne-cuatro {
+  color: color-mix(in srgb, var(--sg-primario) 32%, transparent);
+  font-family: var(--sg-titulos);
+  font-size: clamp(6rem, 4rem + 9vw, 10rem);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+}
+
+.ne-faro.faro-personaje {
+  width: clamp(88px, 14vw, 120px);
+  height: auto;
+  aspect-ratio: 72 / 142;
+}
+
+.ne h1 {
+  margin: var(--sg-esp-4) 0 0;
+  font-family: var(--sg-titulos);
+  font-size: var(--sg-titulo-2);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.ne p {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--sg-tinta-2);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.ne-botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sg-esp-3);
+  margin-top: var(--sg-esp-3);
+}
