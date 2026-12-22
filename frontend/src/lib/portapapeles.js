@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { enlacesEn } from './analisisWhatsapp.js'
+import { enlacesEn } from './enlacesTexto.js'
 import { versionApp } from './esAppNativa.js'
 
 const PREFERENCIA = 'sg-portapapeles'

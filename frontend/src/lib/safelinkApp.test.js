@@ -43,7 +43,8 @@ describe('qué pegaron', () => {
 
 describe('pasos mientras revisa', () => {
   test('cada tipo tiene sus pasos y lo desconocido usa los de enlace', () => {
-    assert.equal(pasosRevision('pdf')[0], 'Abriendo el PDF en tu celular')
+    assert.equal(pasosRevision('pdf')[0], 'Abriendo el PDF en tu equipo')
+    assert.equal(pasosRevision('archivo')[1], 'Mirando qué es de verdad')
     assert.deepEqual(pasosRevision('otro'), pasosRevision('enlace'))
   })
 

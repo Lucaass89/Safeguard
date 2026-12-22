@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { analizar, combinarConEnriquecimiento } from './analisis.js'
+import { nuevaSenal } from './puntaje.js'
 import {
   casoGuardado,
   desarmar,
@@ -81,6 +82,26 @@ test('motivos cortos: tres a la vista y el resto plegado, sin repetir la nota', 
   assert.equal(motivosCortos(motivos).ocultos, 2)
   assert.equal(motivosCortos(motivos, { abierto: true }).visibles.length, 5)
   assert.equal(motivosCortos(motivos, { sinContenido: true }).lista.includes(SIN_ABRIR), false)
+})
+
+test('dos señales que dicen lo mismo se muestran una sola vez, la más fuerte', () => {
+  const senales = [
+    nuevaSenal({ id: 'pdf_marca_ajena', grupo: 'pdf_marca', peso: 25, fuerza: 'media', texto: 'El PDF habla de Banco Nación, pero el enlace va a otro lado.' }),
+    nuevaSenal({ id: 'msj_se_hace_pasar', grupo: 'msj_marca', peso: 45, fuerza: 'fuerte', texto: 'Se presenta como Banco Nación.' }),
+    nuevaSenal({ id: 'marca_nombre', grupo: 'marca', peso: 55, fuerza: 'fuerte', texto: 'Usa el nombre de Banco Nación.' }),
+    nuevaSenal({ id: 'msj_apuro', grupo: 'msj_presion', peso: 12, fuerza: 'media', texto: 'Te apura.' }),
+    nuevaSenal({ id: 'tld_barato', grupo: 'debiles', peso: 20, fuerza: 'debil', texto: 'El final .xyz se usa mucho.' }),
+    nuevaSenal({ id: 'tld_barato', grupo: 'debiles', peso: 10, fuerza: 'debil', texto: 'El final .top se usa mucho.' }),
+  ]
+  const { lista, repetidos } = motivosCortos(senales.map((senal) => senal.texto), { senales })
+  assert.deepEqual(lista, ['Usa el nombre de Banco Nación.', 'Te apura.', 'El final .xyz se usa mucho.'])
+  assert.equal(repetidos.get('Se presenta como Banco Nación.'), 'Usa el nombre de Banco Nación.')
+  assert.equal(repetidos.get('El final .top se usa mucho.'), 'El final .xyz se usa mucho.')
+})
+
+test('dos marcas distintas en la dirección se muestran las dos', () => {
+  const senales = ['Usa el nombre de Banco Nación.', 'Usa el nombre de Netflix.'].map((texto) => nuevaSenal({ id: 'marca_nombre', grupo: 'marca', peso: 55, fuerza: 'fuerte', texto }))
+  assert.equal(motivosCortos(senales.map((senal) => senal.texto), { senales }).lista.length, 2)
 })
 
 test('los motivos salen ordenados por fuerza y peso, con las frases de una señal juntas', () => {

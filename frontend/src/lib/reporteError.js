@@ -1,5 +1,6 @@
 import { motivosLimpios } from './analisis.js'
 import { sinConsulta } from './enlace.js'
+import { sinDatosPropios } from './frasesFaro.js'
 
 export const ESPERADOS = [
   { id: 'peligroso', etiqueta: 'Es peligroso' },
@@ -7,7 +8,7 @@ export const ESPERADOS = [
   { id: 'otro', etiqueta: 'Otra cosa' },
 ]
 
-const CANALES = new Set(['enlace', 'whatsapp', 'pdf', 'correo', 'qr'])
+const CANALES = new Set(['enlace', 'whatsapp', 'pdf', 'correo', 'archivo', 'qr'])
 const NIVELES = new Set(['verde', 'amarillo', 'rojo', 'gris'])
 export const TOPE_COMENTARIO = 500
 
@@ -31,7 +32,7 @@ export function armarReporteError(caso, esperado, comentario) {
     p_canal: CANALES.has(caso.canal) ? caso.canal : 'enlace',
     p_nivel: caso.nivel,
     p_esperado: esperado,
-    p_motivos: motivosLimpios(caso.motivos).slice(0, 20).map((motivo) => motivo.slice(0, 400)),
+    p_motivos: motivosLimpios(caso.motivos).slice(0, 20).map((motivo) => sinDatosPropios(motivo).slice(0, 400)),
     p_comentario: String(comentario ?? '').trim().slice(0, TOPE_COMENTARIO) || null,
   }
 }

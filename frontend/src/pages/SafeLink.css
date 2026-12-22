@@ -593,6 +593,32 @@ html[data-tema='oscuro'] .slapp {
   text-wrap: pretty;
 }
 
+.slapp-resultado-con-vista .slapp-resultado-hero {
+  gap: 10px;
+  min-height: max(340px, calc(100vh - 420px));
+  min-height: max(340px, calc(100svh - 420px));
+  padding: 4px 4px 18px;
+}
+
+.slapp-resultado-con-vista .slapp-resultado-simbolo {
+  width: 84px;
+  height: 84px;
+  margin: 14px 0 12px;
+  box-shadow:
+    0 0 0 10px var(--res-halo),
+    0 0 0 22px color-mix(in srgb, var(--res-halo) 50%, transparent),
+    0 18px 40px -16px rgb(0 0 0 / 40%);
+}
+
+.slapp-resultado-con-vista .slapp-resultado-simbolo svg {
+  width: 44px;
+  height: 44px;
+}
+
+.slapp-resultado-con-vista .slapp-resultado-mas {
+  display: none;
+}
+
 .slapp-resultado > .veredicto {
   position: relative;
   padding-top: 30px;
@@ -619,7 +645,7 @@ html[data-tema='oscuro'] .slapp {
 }
 
 .slapp-resultado .veredicto-cabeza:not(:has(.faro)) {
-  margin-bottom: -14px;
+  margin-bottom: -24px;
 }
 
 .slapp-resultado .veredicto-icono,

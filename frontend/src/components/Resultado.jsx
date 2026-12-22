@@ -1,12 +1,23 @@
+import { CreditCard } from '@phosphor-icons/react/dist/csr/CreditCard'
+import { DeviceMobileCamera } from '@phosphor-icons/react/dist/csr/DeviceMobileCamera'
+import { HandCoins } from '@phosphor-icons/react/dist/csr/HandCoins'
+import { IdentificationCard } from '@phosphor-icons/react/dist/csr/IdentificationCard'
+import { Key } from '@phosphor-icons/react/dist/csr/Key'
+import { Password } from '@phosphor-icons/react/dist/csr/Password'
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
-import { motivosLimpios, queHacer } from '../lib/analisis.js'
+import { motivosLimpios } from '../lib/analisis.js'
+import { consejoDe } from '../lib/consejos.js'
+import { pedidosDe } from '../lib/engano.js'
+import { numerosDe } from '../lib/marcasVista.js'
 import { pistasDominio } from '../lib/pistasDominio.js'
 import { claveReporte } from '../lib/reporteError.js'
 import { motivosCortos, notaSinContenido, porQueSinVerificar, textoAlerta, veredictoDe } from '../lib/veredicto.js'
+import { tipoDeVista } from '../lib/vistaPrevia.js'
 import CadenaEnlace from './CadenaEnlace.jsx'
 import DiferenciaDominio, { DominioMarcado } from './DiferenciaDominio.jsx'
 import Faro from './Faro.jsx'
 import ReportarError from './ReportarError.jsx'
+import VistaPrevia from './VistaPrevia.jsx'
 import './Resultado.css'
 import './ResultadoWeb.css'
 
@@ -90,7 +101,34 @@ function DireccionMarcada({ dominio, motivos }) {
   )
 }
 
-function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbrir, variante, children }) {
+const ICONO_PEDIDO = {
+  codigo: Password,
+  clave: Key,
+  tarjeta: CreditCard,
+  control: DeviceMobileCamera,
+  plata: HandCoins,
+  datos: IdentificationCard,
+}
+
+function Pedidos({ resultado, className }) {
+  const pedidos = pedidosDe(resultado)
+  if (!pedidos.length) return null
+  return (
+    <ul className={className} aria-label="Lo que te pide">
+      {pedidos.map(({ id, texto }) => {
+        const Icono = ICONO_PEDIDO[id]
+        return (
+          <li key={id}>
+            <Icono weight="duotone" aria-hidden="true" />
+            {texto}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbrir, otra = 'Revisar otra cosa', variante, captura, antes, children }) {
   const tituloId = useId()
   const titulo = useRef(null)
   const [verTodos, setVerTodos] = useState(false)
@@ -103,19 +141,22 @@ function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbr
   const causa = porQue ?? porQueSinVerificar(resultado)
   const nota = porQue ? null : notaSinContenido(resultado)
   const todos = motivosLimpios(resultado.motivos)
-  const { visibles, ocultos } = motivosCortos(todos, {
+  const { visibles, ocultos, repetidos } = motivosCortos(todos, {
     abierto: verTodos,
     conCausa: Boolean(causa),
     senales: resultado.senales,
     sinContenido: Boolean(nota),
   })
+  const numeros = numerosDe(visibles, repetidos)
+  const conDibujo = Boolean(tipoDeVista(resultado))
+  const previa = <VistaPrevia resultado={resultado} numeros={numeros} captura={captura} />
   const diferencia = resultado.diferencia && todos.includes(resultado.diferencia.frase) ? resultado.diferencia : null
   const dominio = resultado.dominioDestino ?? resultado.dominio
   const linea = subtitulo ?? dominio
   const caso = { nivel, url: resultado.url, dominio: dominio === 'whatsapp' ? null : dominio, canal, motivos: todos }
 
   useEffect(() => {
-    titulo.current?.focus()
+    titulo.current?.focus({ preventScroll: true })
   }, [])
 
   async function compartir() {
@@ -182,31 +223,34 @@ function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbr
     return (
       <article className={`vweb vweb-${veredicto.clave}`} aria-labelledby={tituloId}>
         <div className="vweb-campo">
-          <span className="vweb-sello">
-            <IconoVeredicto clave={veredicto.clave} />
-            {SELLO[veredicto.clave]}
-          </span>
-          <h2 id={tituloId} ref={titulo} tabIndex={-1} className="vweb-titulo">
-            {veredicto.titulo}
-          </h2>
-          {causa && veredicto.clave === 'sin_verificar' ? <p className="vweb-causa">{causa}</p> : null}
-          <p className="vweb-consejo">{queHacer(nivel)}</p>
-          <div className="vweb-acciones">
-            <button type="button" className="vweb-boton vweb-boton-claro" onClick={onNoAbrir}>
-              Revisar otra cosa
-            </button>
-            <button type="button" className="vweb-boton" onClick={compartir}>
-              Compartir alerta
-            </button>
-            <button
-              type="button"
-              className="vweb-boton"
-              aria-expanded={reportando}
-              disabled={reportado}
-              onClick={() => setReportando(!reportando)}
-            >
-              {reportado ? 'Reportado' : 'Reportar'}
-            </button>
+          <div className="vweb-campo-fijo">
+            <span className="vweb-sello">
+              <IconoVeredicto clave={veredicto.clave} />
+              {SELLO[veredicto.clave]}
+            </span>
+            <h2 id={tituloId} ref={titulo} tabIndex={-1} className="vweb-titulo">
+              {veredicto.titulo}
+            </h2>
+            {causa && veredicto.clave === 'sin_verificar' ? <p className="vweb-causa">{causa}</p> : null}
+            <Pedidos resultado={resultado} className="vweb-pide" />
+            <p className="vweb-consejo">{consejoDe(resultado)}</p>
+            <div className="vweb-acciones">
+              <button type="button" className="vweb-boton vweb-boton-claro" onClick={onNoAbrir}>
+                {otra}
+              </button>
+              <button type="button" className="vweb-boton" onClick={compartir}>
+                Compartir alerta
+              </button>
+              <button
+                type="button"
+                className="vweb-boton"
+                aria-expanded={reportando}
+                disabled={reportado}
+                onClick={() => setReportando(!reportando)}
+              >
+                {reportado ? 'Reportado' : 'Reportar'}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -217,12 +261,14 @@ function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbr
               {aviso}
             </p>
           ) : null}
-          {linea ? (
+          {antes}
+          {linea && !conDibujo && !(antes && subtitulo) ? (
             <div>
               <p className="vweb-rotulo">{subtitulo ? 'Lo que revisaste' : 'La dirección'}</p>
               {subtitulo ? <p className="vweb-resumen">{linea}</p> : <DireccionMarcada dominio={linea} motivos={visibles} />}
             </div>
           ) : null}
+          {previa}
           {diferencia ? <DiferenciaDominio diferencia={diferencia} /> : null}
           {visibles.length > 0 ? (
             <div>
@@ -268,17 +314,23 @@ function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbr
       </div>
 
       {causa && veredicto.clave === 'sin_verificar' && <p className="veredicto-causa">{causa}</p>}
-      <p className="veredicto-consejo">{queHacer(nivel)}</p>
+      <Pedidos resultado={resultado} className="veredicto-pide" />
+      <p className="veredicto-consejo">{consejoDe(resultado)}</p>
+      {antes}
+      {previa}
       {diferencia && <DiferenciaDominio diferencia={diferencia} />}
 
       {visibles.length > 0 && (
-        <ul className="veredicto-motivos">
-          {visibles.map((motivo) => (
-            <li key={motivo}>{motivo}</li>
-          ))}
-        </ul>
+        <div className="veredicto-porque">
+          <h3>{nivel === 'verde' ? 'Qué miramos' : 'Por qué'}</h3>
+          <ol className="veredicto-motivos">
+            {visibles.map((motivo) => (
+              <li key={motivo}>{motivo}</li>
+            ))}
+          </ol>
+          {verMas}
+        </div>
       )}
-      {verMas}
 
       {causa && veredicto.clave !== 'sin_verificar' && <p className="veredicto-nota">{causa}</p>}
       {nota && <p className="veredicto-nota">{nota}</p>}
@@ -288,7 +340,7 @@ function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbr
 
       <div className="veredicto-acciones">
         <button type="button" className="veredicto-boton veredicto-boton-principal" onClick={onNoAbrir}>
-          No abrir
+          {resultado.contenido === 'mensaje' || resultado.contenido === 'qr' ? 'Listo' : 'No abrir'}
         </button>
         <button
           type="button"

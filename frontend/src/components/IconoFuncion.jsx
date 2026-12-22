@@ -89,6 +89,14 @@ function IconoFuncion({ nombre, className = 'tarjeta-icono' }) {
       </svg>
     )
   }
+  if (nombre === 'archivo') {
+    return (
+      <svg {...comunes}>
+        <path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" />
+        <path d="M14 3.5V8h4.5M10.4 12l-2 2 2 2M13.6 12l2 2-2 2" />
+      </svg>
+    )
+  }
   if (nombre === 'pdf') {
     return (
       <svg {...comunes}>

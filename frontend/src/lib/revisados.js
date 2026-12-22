@@ -1,8 +1,11 @@
+import { contenidoDe } from './veredicto.js'
+
 export const ENTRADA_DE = {
   enlace: 'web',
   mensaje: 'whatsapp',
   correo: 'correo',
   pdf: 'pdf',
+  archivo: 'archivo',
 }
 
 export const CANAL_DE = {
@@ -10,6 +13,7 @@ export const CANAL_DE = {
   mensaje: 'whatsapp',
   correo: 'correo',
   pdf: 'pdf',
+  archivo: 'archivo',
   qr: 'qr',
 }
 
@@ -18,22 +22,41 @@ export const ENTRADA_A_TIPO = {
   whatsapp: 'mensaje',
   correo: 'correo',
   pdf: 'pdf',
+  archivo: 'archivo',
   qr: 'qr',
 }
 
-export function resumenDe(tipo, entrada, archivo) {
-  if (tipo === 'pdf') return archivo || 'PDF'
-  const linea = entrada.trim().split('\n')[0]
-  return linea.length > 72 ? `${linea.slice(0, 72)}…` : linea
+const TIPO_DE_CONTENIDO = { mensaje: 'mensaje', correo: 'correo', pdf: 'pdf', archivo: 'archivo' }
+
+export function tipoRevisado(tipo, resultado) {
+  return tipo === 'archivo' ? (TIPO_DE_CONTENIDO[resultado?.contenido] ?? tipo) : tipo
 }
 
+const recortar = (texto) => (texto.length > 72 ? `${texto.slice(0, 72)}…` : texto)
+
+export function resumenDe(tipo, entrada, archivo = '', resultado = null) {
+  if (tipo === 'pdf') return archivo || 'PDF'
+  if (tipo === 'archivo') return archivo || 'Archivo'
+  if (tipo === 'correo' && resultado?.correo?.asunto) return recortar(resultado.correo.asunto)
+  return recortar(String(entrada ?? '').trim().split('\n')[0] || archivo)
+}
+
+const CON_NOMBRE_PROPIO = new Set(['pdf', 'archivo', 'correo'])
+
+export function tituloDeFila(fila) {
+  const texto = String(fila?.url_analizada ?? '').trim()
+  const dominio = String(fila?.dominio ?? '').trim()
+  const titulo = CON_NOMBRE_PROPIO.has(fila?.entrada) ? texto || dominio : dominio || texto
+  return recortar(titulo)
+}
 
 export function casoDeRevisado(item) {
-  const textual = item.entrada === 'whatsapp' || item.entrada === 'pdf' || item.entrada === 'correo'
+  const textual = ['whatsapp', 'pdf', 'correo', 'archivo'].includes(item.entrada)
   return {
     id: item.id,
     caso: {
       nivel: item.nivelRiesgo,
+      contenido: contenidoDe(item.entrada),
       url: item.url,
       dominio: item.dominio,
       motivos: item.motivos,

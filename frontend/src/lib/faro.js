@@ -1,5 +1,6 @@
 import { motivosLimpios } from './analisis.js'
 import { sinConsulta } from './enlace.js'
+import { FRASES_DE_FARO, sinDatosPropios } from './frasesFaro.js'
 import { PUNTAJE } from './puntaje.js'
 
 export const FALLO_FARO = 'Faro no pudo responder ahora, probá de nuevo.'
@@ -271,8 +272,6 @@ function decirSenal(senal, caso) {
     if (dias != null) return `el dominio tiene ${dias} días`
     return 'el dominio es de los últimos días'
   }
-  if (id === 'pide_clave_dominio_nuevo') return 'piden una clave y el dominio todavía no llega a los cuatro meses'
-  if (id === 'pide_clave' || id === 'pide_datos') return 'la página pide una clave o un dato de pago'
   if (id === 'virustotal') {
     const n = caso?.virusTotal?.maliciosos
     const total = caso?.virusTotal?.total
@@ -295,6 +294,7 @@ function decirSenal(senal, caso) {
   if (id === 'muchos_subdominios') return 'hay varios subdominios uno detrás de otro'
   if (id === 'palabras_gancho') return 'la dirección usa una palabra de apuro o de premio'
   if (id === 'esquema_peligroso') return 'la dirección no es una página web común'
+  if (FRASES_DE_FARO[id]) return FRASES_DE_FARO[id]
   return 'hay otra revisión de la dirección que suma al resultado'
 }
 
@@ -349,8 +349,29 @@ function textoPorque(codigo, caso, modo, motivos) {
   return `Dio ${nombre} porque ${unir(partes)}.${extra}`
 }
 
+const COSA_DE = {
+  whatsapp: { que: 'el mensaje', no: 'No contestes ni hagas lo que te pide', clic: 'Si ya contestaste' },
+  correo: { que: 'el correo', no: 'No contestes ni abras los adjuntos', clic: 'Si ya contestaste' },
+  pdf: { que: 'el PDF', no: 'No lo abras ni completes nada adentro', clic: 'Si ya lo abriste' },
+  archivo: { que: 'el archivo', no: 'No lo abras ni lo instales', clic: 'Si ya lo abriste' },
+  qr: { que: 'el código', no: 'No lo uses ni lo abras con otra app', clic: 'Si ya lo usaste' },
+}
+
+function cosaSinEnlace(caso) {
+  return direccionWeb(caso?.url) || direccionWeb(caso?.destino) ? null : (COSA_DE[caso?.canal] ?? null)
+}
+
+function textoAbrirCosa(codigo, nombre, cosa) {
+  if (codigo === 'rojo') return `No. Quedó en ${nombre}. ${cosa.no}.`
+  if (codigo === 'amarillo') return `Mejor no todavía. Quedó en ${nombre}: confirmá por otro lado quién te lo mandó.`
+  if (codigo === 'gris') return `No hay forma de decirlo. Quedó en ${nombre}.`
+  return `El nivel es ${nombre}. En ${cosa.que} no vimos señales de riesgo, y eso no cierra el caso.`
+}
+
 function textoAbrir(codigo, caso) {
   const nombre = nombreNivel(codigo, caso?.titulo)
+  const cosa = cosaSinEnlace(caso)
+  if (cosa) return textoAbrirCosa(codigo, nombre, cosa)
   if (codigo === 'rojo') return `No. Quedó en ${nombre}, así que este enlace no es para entrar.`
   if (codigo === 'amarillo') return `Mejor no todavía. Quedó en ${nombre}: compará la dirección con la oficial, escrita por vos.`
   if (codigo === 'gris') return `No hay forma de decirlo. Quedó en ${nombre}.`
@@ -359,6 +380,10 @@ function textoAbrir(codigo, caso) {
 
 function textoClic(codigo, caso) {
   const nombre = nombreNivel(codigo, caso?.titulo)
+  const cosa = cosaSinEnlace(caso)
+  if (cosa) {
+    return `El nivel es ${nombre}. ${cosa.clic} y pasaste una clave o un código, cambiá esa clave desde el sitio oficial. Si mandaste plata o los datos de una tarjeta, llamá a tu banco cuanto antes.`
+  }
   if (codigo === 'rojo') {
     return `Si ya entraste en un caso ${nombre}, no completes nada en esa página. Si escribiste una clave, cambiala desde el sitio oficial, entrando vos.`
   }
@@ -532,9 +557,9 @@ function conNombreDeTarjeta(texto, nivel, caso) {
 function casoConsulta(caso) {
   const origen = caso && typeof caso === 'object' ? caso : {}
   const crudo = String(origen.url ?? '').replace(/\s+/g, ' ').trim()
-  const url = urlExterna(crudo)
+  const canal = ['enlace', 'whatsapp', 'pdf', 'correo', 'archivo', 'qr'].includes(origen.canal) ? origen.canal : ''
+  const url = COSA_DE[canal] && !direccionWeb(crudo) ? '' : urlExterna(crudo)
   const dominio = datoExterno(origen.dominio, 120)
-  const canal = ['enlace', 'whatsapp', 'pdf', 'correo', 'qr'].includes(origen.canal) ? origen.canal : ''
   const puntuacion = Number.isFinite(origen.puntuacion)
     ? Math.max(0, Math.min(100, Math.round(origen.puntuacion)))
     : null
@@ -550,7 +575,7 @@ function senalesConsulta(caso) {
       grupo: String(senal.grupo ?? '').slice(0, 30),
       fuerza: ['fuerte', 'media', 'debil'].includes(senal.fuerza) ? senal.fuerza : '',
       peso: Math.round(pesoDe(senal)),
-      texto: recortarTexto(senal.texto, 240),
+      texto: recortarTexto(sinDatosPropios(senal.texto), 240),
     }))
 }
 
@@ -625,7 +650,7 @@ export function armarConsulta(nivel, motivos, pregunta, turnos, modo = 'simple',
   if (!codigo || !preguntaLimpia || !/[a-z0-9]/i.test(plano(preguntaLimpia))) return null
 
   const lista = motivosLimpios(motivos)
-    .map((motivo) => recortarTexto(motivo, 240))
+    .map((motivo) => recortarTexto(sinDatosPropios(motivo), 240))
     .filter(Boolean)
     .slice(0, 8)
 

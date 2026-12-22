@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router'
 import FilaActividad, { ListaActividad } from '../components/FilaActividad.jsx'
 import Resultado from '../components/Resultado.jsx'
 import { agruparActividad } from '../lib/agruparActividad.js'
-import { guardarAnalisis } from '../lib/enriquecer.js'
 import { usePortapapeles } from '../lib/portapapeles.js'
 import {
   agruparPorDia,
@@ -16,9 +15,12 @@ import {
   textoProtegido,
   tipoDeEntrada,
 } from '../lib/safelinkApp.js'
+import { casoDeRevisado } from '../lib/revisarSafeLink.js'
 import { borrarAnalisis, useAnalisisPropios, useTotalesPropios } from '../lib/useAnalisisPropios.js'
+import { useFotoDelSitio } from '../lib/useFotoDelSitio.js'
+import { useRevision } from '../lib/useRevision.js'
 import { useSesion } from '../lib/useSesion.js'
-import { CANAL_DE, casoDeRevisado, ENTRADA_DE, resumenDe, revisarTipo } from '../lib/revisarSafeLink.js'
+import { tipoDeVista } from '../lib/vistaPrevia.js'
 import './SafeLink.css'
 
 function Icono({ nombre }) {
@@ -41,12 +43,12 @@ function Icono({ nombre }) {
     )
   }
 
-  if (nombre === 'pdf') {
+  if (nombre === 'archivo') {
     return (
       <svg {...trazo}>
         <path d="M7 3.5h7l4 4V20.5H7v-17Z" />
         <path d="M14 3.5V8h4" />
-        <path d="M12 11v6M9.5 14.5 12 17l2.5-2.5" />
+        <path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5" />
       </svg>
     )
   }
@@ -141,22 +143,24 @@ export function Pasos({ tipo }) {
   )
 }
 
-export function PantallaResultado({ resultado, onCerrar, web = false }) {
+export function PantallaResultado({ resultado, onCerrar, alSubir, otra = 'Revisar otra cosa', antes = null, web = false }) {
   const contenedor = useRef(null)
-  const aviso = avisoDelResultado(resultado.caso, resultado.subtitulo)
-
-  if (web) {
-    return (
-      <Resultado
-        variante="web"
-        casoId={resultado.id}
-        resultado={resultado.caso}
-        canal={resultado.canal}
-        subtitulo={resultado.subtitulo}
-        onNoAbrir={onCerrar}
-      />
-    )
+  const captura = useFotoDelSitio(resultado.caso, { alSubir })
+  const { resultado: caso } = captura
+  const aviso = avisoDelResultado(caso, resultado.subtitulo)
+  const conVista = Boolean(antes || captura.direccion || tipoDeVista(caso))
+  const detalle = {
+    casoId: resultado.id,
+    resultado: caso,
+    canal: resultado.canal,
+    subtitulo: resultado.subtitulo,
+    onNoAbrir: onCerrar,
+    otra,
+    captura,
+    antes,
   }
+
+  if (web) return <Resultado variante="web" {...detalle} />
 
   function abrirFaro() {
     const raiz = contenedor.current
@@ -165,7 +169,7 @@ export function PantallaResultado({ resultado, onCerrar, web = false }) {
   }
 
   return (
-    <div ref={contenedor} className={`slapp slapp-resultado slapp-resultado-${aviso.clave}`}>
+    <div ref={contenedor} className={`slapp slapp-resultado slapp-resultado-${aviso.clave}${conVista ? ' slapp-resultado-con-vista' : ''}`}>
       <div className="slapp-resultado-hero" aria-hidden="true">
         <span className="slapp-resultado-simbolo">
           <SimboloNivel clave={aviso.clave} />
@@ -185,20 +189,14 @@ export function PantallaResultado({ resultado, onCerrar, web = false }) {
           </svg>
         </span>
       </div>
-      <Resultado
-        casoId={resultado.id}
-        resultado={resultado.caso}
-        canal={resultado.canal}
-        subtitulo={resultado.subtitulo}
-        onNoAbrir={onCerrar}
-      />
+      <Resultado {...detalle} />
       <div className="slapp-resultado-barra">
         <button type="button" className="slapp-resultado-faro" onClick={abrirFaro}>
           <Icono nombre="faro" />
           Preguntale a Faro
         </button>
         <button type="button" className="slapp-resultado-otro" onClick={onCerrar}>
-          Revisar otra cosa
+          {otra}
         </button>
       </div>
     </div>
@@ -208,55 +206,24 @@ export function PantallaResultado({ resultado, onCerrar, web = false }) {
 function SafeLink() {
   const archivoRef = useRef(null)
   const [entrada, setEntrada] = useState('')
-  const [aviso, setAviso] = useState('')
-  const [resultado, setResultado] = useState(null)
-  const [revisando, setRevisando] = useState(null)
   const [filtro, setFiltro] = useState('todos')
   const { sesion, cargando: cargandoSesion } = useSesion()
   const [parametros, setParametros] = useSearchParams()
   const compartido = parametros.get('compartido')
   const revisados = useAnalisisPropios({ limite: 60 })
   const totales = useTotalesPropios()
+  const { ejecutar, revisando, resultado, mostrar, alSubir, aviso, setAviso } = useRevision({
+    alGuardar: () => {
+      revisados.recargar()
+      totales.recargar()
+    },
+  })
   const portapapeles = usePortapapeles()
   const detectado = tipoDeEntrada(entrada)
   const agrupados = agruparActividad(revisados.items, 40)
   const filtrados = filtrarPorNivel(agrupados, filtro)
   const dias = agruparPorDia(filtrados)
   const protegido = sesion ? textoProtegido(totales) : ''
-
-  async function ejecutar(tipo, texto, archivo = null) {
-    if (revisando) return
-    setAviso('')
-    setRevisando(tipo)
-    let final
-    try {
-      final = await revisarTipo(tipo, texto, archivo)
-    } catch {
-      final = null
-    }
-    setRevisando(null)
-
-    if (!final) {
-      setAviso(tipo === 'pdf' ? 'No se pudo leer el PDF.' : 'No se pudo revisar. Probá de nuevo en un momento.')
-      return
-    }
-
-    setResultado({
-      id: crypto.randomUUID(),
-      caso: final,
-      canal: CANAL_DE[tipo],
-      subtitulo: tipo === 'enlace' ? undefined : resumenDe(tipo, texto, archivo?.name ?? ''),
-    })
-
-    if (sesion) {
-      const guardar = ENTRADA_DE[tipo] === 'whatsapp' ? texto : null
-      const { error } = await guardarAnalisis(sesion, final, ENTRADA_DE[tipo], guardar)
-      if (!error) {
-        revisados.recargar()
-        totales.recargar()
-      }
-    }
-  }
 
   function revisarTexto(texto) {
     const tipo = tipoDeEntrada(texto)
@@ -294,11 +261,6 @@ function SafeLink() {
     revisarTexto(entrada)
   }
 
-  function abrirRevisado(item) {
-    setAviso('')
-    setResultado(casoDeRevisado(item))
-  }
-
   async function borrar(item) {
     const listo = await borrarAnalisis(item.ids ?? [item.id])
     if (!listo) {
@@ -322,10 +284,11 @@ function SafeLink() {
   if (resultado) {
     return (
       <PantallaResultado
+        key={resultado.id}
         resultado={resultado}
+        alSubir={alSubir}
         onCerrar={() => {
-          setResultado(null)
-          setAviso('')
+          mostrar(null)
           setEntrada('')
         }}
       />
@@ -383,18 +346,17 @@ function SafeLink() {
             ref={archivoRef}
             className="slapp-archivo-input"
             type="file"
-            accept="application/pdf,.pdf"
             aria-hidden="true"
             tabIndex={-1}
             onChange={(evento) => {
               const elegido = evento.target.files?.[0]
               evento.target.value = ''
-              if (elegido) ejecutar('pdf', '', elegido)
+              if (elegido) ejecutar('archivo', '', elegido)
             }}
           />
           <button type="button" className="slapp-subir" onClick={() => archivoRef.current?.click()}>
-            <Icono nombre="pdf" />
-            Subir un PDF
+            <Icono nombre="archivo" />
+            Subir un archivo
           </button>
         </div>
       )}
@@ -425,7 +387,7 @@ function SafeLink() {
             <p className="slapp-vacio-titulo">
               {sesion ? 'Todavía no revisaste nada.' : 'Sin cuenta, lo que revisás no se guarda.'}
             </p>
-            <p>Probá con algo que te llegó: el enlace de un SMS, un WhatsApp que te pide datos o un PDF adjunto.</p>
+            <p>Probá con algo que te llegó: el enlace de un SMS, un WhatsApp que te pide datos o un archivo adjunto.</p>
           </div>
         ) : filtrados.length === 0 ? (
           <p className="slapp-vacio">No hay revisiones con ese color.</p>
@@ -439,7 +401,7 @@ function SafeLink() {
                     <FilaActividad
                       key={item.id}
                       item={item}
-                      onClick={() => abrirRevisado(item)}
+                      onClick={() => mostrar(casoDeRevisado(item))}
                       acciones={accionesDe(item)}
                     />
                   ))}

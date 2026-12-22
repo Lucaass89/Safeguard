@@ -10,8 +10,9 @@
   --vweb-marca-texto: var(--sg-peligro-texto);
   --vweb-numero-tinta: #ffffff;
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-columns: minmax(0, 9fr) minmax(0, 13fr);
   overflow: hidden;
+  overflow: clip;
   border-radius: 28px;
   background: var(--sg-brillo-sup), var(--sg-elevado);
   box-shadow: var(--sg-sombra), 0 40px 80px -48px rgb(2 6 23 / 70%);
@@ -57,14 +58,49 @@ html[data-tema='claro'] .vweb {
 .vweb-campo {
   position: relative;
   isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  padding: clamp(24px, 3vw, 40px);
+  background: var(--vweb-campo);
+  color: var(--vweb-tinta);
+}
+
+.vweb-campo-fijo {
+  position: sticky;
+  top: 104px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--sg-esp-4);
-  overflow: hidden;
-  padding: clamp(24px, 3vw, 40px);
-  background: var(--vweb-campo);
-  color: var(--vweb-tinta);
+}
+
+.vweb-pide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sg-esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vweb-pide li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 10px;
+  border-radius: var(--sg-radio-pill);
+  background: var(--vweb-velo);
+  box-shadow: 0 0 0 1px var(--vweb-velo-borde) inset;
+  font-size: var(--sg-texto-sm);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.vweb-pide svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
 }
 
 .vweb-campo::after {
@@ -129,8 +165,7 @@ html[data-tema] body .vweb .vweb-titulo {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sg-esp-3);
-  margin-top: auto;
-  padding-top: var(--sg-esp-6);
+  padding-top: var(--sg-esp-4);
 }
 
 .vweb-boton {
@@ -332,6 +367,10 @@ html[data-tema] body .vweb .vweb-titulo {
 @media (max-width: 900px) {
   .vweb {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vweb-campo-fijo {
+    position: static;
   }
 }
 

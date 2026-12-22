@@ -27,6 +27,7 @@ describe('resumen de la semana', () => {
       resumenSemana([...varias(2, 'web'), fila('whatsapp', 'rojo'), ...varias(2, 'qr', 'amarillo')]),
       'Esta semana revisaste 2 enlaces, 2 QR y 1 mensaje, y detectaste 1 peligroso.',
     )
+    assert.equal(resumenSemana([fila('archivo', 'rojo')]), 'Esta semana revisaste 1 archivo y detectaste 1 peligroso.')
   })
 
   test('sospechosos y sin verificar no cuentan como peligrosos', () => {

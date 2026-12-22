@@ -20,7 +20,9 @@ function ReportarError({ caso, onCancelar, onEnviado }) {
     const datos = armarReporteError(caso, esperado, comentario)
     if (!datos || estado === 'enviando') return
     setEstado('enviando')
-    const { data, error } = await supabase.rpc('safelink_reportar_error', { p_dispositivo: dispositivo(), ...datos })
+    const mandar = (con) => supabase.rpc('safelink_reportar_error', { p_dispositivo: dispositivo(), ...datos, ...con })
+    let { data, error } = await mandar()
+    if (!error && data !== true && datos.p_canal === 'archivo') ({ data, error } = await mandar({ p_canal: 'pdf' }))
     if (!error && data === true) onEnviado()
     else setEstado('fallo')
   }

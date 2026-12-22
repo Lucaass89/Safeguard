@@ -1,4 +1,5 @@
 import { analizar, dominioBase, motivosLimpios } from './analisis.js'
+import { fraseSegunPedido } from './consejos.js'
 import { marcaOficialDe } from './marcas.js'
 import { motivosOrdenados, porQueSinVerificar, veredictoDe } from './veredicto.js'
 
@@ -18,13 +19,15 @@ export const NOMBRE_TIPO = {
   mensaje: 'un mensaje',
   correo: 'un correo',
   pdf: 'un PDF',
+  archivo: 'el archivo',
 }
 
 const PASOS = {
   enlace: ['Mirando la dirección', 'Siguiendo a dónde lleva', 'Revisando la página', 'Armando el resultado'],
   mensaje: ['Leyendo el mensaje', 'Buscando engaños comunes', 'Revisando los enlaces', 'Armando el resultado'],
   correo: ['Mirando quién lo mandó', 'Comprobando el remitente', 'Revisando los enlaces', 'Armando el resultado'],
-  pdf: ['Abriendo el PDF en tu celular', 'Buscando lo que esconde', 'Revisando los enlaces', 'Armando el resultado'],
+  pdf: ['Abriendo el PDF en tu equipo', 'Buscando lo que esconde', 'Revisando los enlaces', 'Armando el resultado'],
+  archivo: ['Abriendo el archivo en tu equipo', 'Mirando qué es de verdad', 'Buscando lo que esconde', 'Armando el resultado'],
 }
 
 export function pasosRevision(tipo) {
@@ -127,7 +130,7 @@ export function avisoDelResultado(caso, subtitulo = '') {
     clave,
     titulo,
     sello: SELLOS[clave],
-    frase: fraseDeNivel(clave),
+    frase: fraseSegunPedido(caso, clave) ?? fraseDeNivel(clave),
     que,
     porque: causa ?? primero ?? porqueSinMotivos(clave, dominio),
   }

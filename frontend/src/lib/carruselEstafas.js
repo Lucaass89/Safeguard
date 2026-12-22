@@ -89,7 +89,7 @@ export const EJEMPLOS = [
     remitente: '+1 (555) 201-4433',
     mensaje:
       'Hola! Soy de Recursos Humanos. Tenemos un trabajo desde casa: ganás $40.000 por día dando me gusta a videos. Escribime al +1 (555) 201-4433',
-    esperado: 'amarillo',
+    esperado: 'rojo',
     marcas: [
       { campo: 'remitente', texto: '+1 (555) 201-4433', nota: 'un número de afuera' },
       { texto: 'ganás $40.000 por día', nota: 'plata demasiado fácil' },
