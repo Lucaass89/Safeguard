@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { animoValido, brazosValidos } from '../lib/animoFaro.js'
+import { animoValido, brazosValidos, faseDe } from '../lib/animoFaro.js'
 import './FaroPersonaje.css'
 
 const TINTA = '#071120'
@@ -98,6 +98,7 @@ function FaroPersonaje({ className = '', pensando = false, sinLuz = false, cara 
   const recorte = `faro-recorte-${base}`
   const gesto = animoValido(animo)
   const pose = cara ? null : brazosValidos(brazos)
+  const ritmo = { '--faro-fase': `${faseDe(base)}s` }
   const clases = [
     'faro-personaje',
     cara ? 'faro-personaje-cara' : '',
@@ -109,7 +110,7 @@ function FaroPersonaje({ className = '', pensando = false, sinLuz = false, cara 
     .join(' ')
 
   return (
-    <svg className={clases} viewBox={vistaDe(cara, sinLuz, Boolean(pose))} aria-hidden="true" focusable="false">
+    <svg className={clases} style={ritmo} viewBox={vistaDe(cara, sinLuz, Boolean(pose))} aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id={cuerpo} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#2ad4ee" />
@@ -124,29 +125,31 @@ function FaroPersonaje({ className = '', pensando = false, sinLuz = false, cara 
           <path d="M43 52h34l6 84H37z" />
         </clipPath>
       </defs>
-      {sinLuz || cara ? null : <polygon className="faro-personaje-haz" points="69,40.5 120,20 120,61" fill={`url(#${haz})`} />}
-      {pose ? <Brazo lado="izquierdo" posicion={POSES[pose].izquierdo} /> : null}
-      {pose ? <Brazo lado="derecho" posicion={POSES[pose].derecho} /> : null}
-      <g className="faro-personaje-figura">
-        <circle cx="60" cy="13.5" r="3" fill="#1a52be" />
-        <path d="M41 33 60 15.5 79 33z" fill="#1a52be" />
-        <rect x="45" y="32" width="30" height="17" rx="5" fill="#e0f2fe" />
-        <rect className="faro-personaje-lampara" x="50.5" y="36" width="19" height="9" rx="3.5" fill="#67e8f9" />
-        <rect x="39" y="48" width="42" height="5" rx="2.5" fill="#1a1c8c" />
-        <path d="M43 52h34l6 84H37z" fill={`url(#${cuerpo})`} />
-        <g clipPath={`url(#${recorte})`} fill="#f8fafc" opacity="0.92">
-          <polygon points="30,74 90,98 90,110 30,86" />
-          <polygon points="30,102 90,126 90,138 30,114" />
+      <g className={cara ? undefined : 'faro-personaje-meceo'}>
+        {sinLuz || cara ? null : <polygon className="faro-personaje-haz" points="69,40.5 120,20 120,61" fill={`url(#${haz})`} />}
+        {pose ? <Brazo lado="izquierdo" posicion={POSES[pose].izquierdo} /> : null}
+        {pose ? <Brazo lado="derecho" posicion={POSES[pose].derecho} /> : null}
+        <g className="faro-personaje-figura">
+          <circle cx="60" cy="13.5" r="3" fill="#1a52be" />
+          <path d="M41 33 60 15.5 79 33z" fill="#1a52be" />
+          <rect x="45" y="32" width="30" height="17" rx="5" fill="#e0f2fe" />
+          <rect className="faro-personaje-lampara" x="50.5" y="36" width="19" height="9" rx="3.5" fill="#67e8f9" />
+          <rect x="39" y="48" width="42" height="5" rx="2.5" fill="#1a1c8c" />
+          <path d="M43 52h34l6 84H37z" fill={`url(#${cuerpo})`} />
+          <g clipPath={`url(#${recorte})`} fill="#f8fafc" opacity="0.92">
+            <polygon points="30,74 90,98 90,110 30,86" />
+            <polygon points="30,102 90,126 90,138 30,114" />
+          </g>
+          <g key={gesto} className="faro-personaje-gesto">
+            <Cejas animo={gesto} />
+            <Ojos animo={gesto} />
+            <Boca animo={gesto} />
+          </g>
+          <circle cx="48.5" cy="68" r="2.4" fill="#f9a8d4" opacity="0.55" />
+          <circle cx="71.5" cy="68" r="2.4" fill="#f9a8d4" opacity="0.55" />
+          <rect x="55" y="118" width="10" height="18" rx="5" fill="#12306a" />
+          <rect x="28" y="134" width="64" height="10" rx="5" fill="#152d50" />
         </g>
-        <g key={gesto} className="faro-personaje-gesto">
-          <Cejas animo={gesto} />
-          <Ojos animo={gesto} />
-          <Boca animo={gesto} />
-        </g>
-        <circle cx="48.5" cy="68" r="2.4" fill="#f9a8d4" opacity="0.55" />
-        <circle cx="71.5" cy="68" r="2.4" fill="#f9a8d4" opacity="0.55" />
-        <rect x="55" y="118" width="10" height="18" rx="5" fill="#12306a" />
-        <rect x="28" y="134" width="64" height="10" rx="5" fill="#152d50" />
       </g>
     </svg>
   )

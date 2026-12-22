@@ -5,7 +5,10 @@
   -webkit-backdrop-filter: saturate(140%) blur(12px);
   backdrop-filter: saturate(140%) blur(12px);
   font-family: var(--sg-sans);
-  transition: border-color var(--sg-ease);
+  transition:
+    border-color var(--sg-ease),
+    background-color var(--sg-ease),
+    box-shadow var(--sg-ease);
 }
 
 .cab-pegada {
@@ -23,6 +26,11 @@
 .cab-baja,
 .cab-fija {
   border-bottom-color: var(--sg-divisor);
+}
+
+.cab-baja {
+  background: color-mix(in srgb, var(--sg-canvas) 90%, transparent);
+  box-shadow: 0 12px 32px -26px rgb(2 6 23 / 60%);
 }
 
 .cab-fila {

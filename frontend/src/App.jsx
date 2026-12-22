@@ -33,6 +33,7 @@ import PanelInforme from './pages/PanelInforme.jsx'
 import PanelPerfil from './pages/PanelPerfil.jsx'
 import Simulacion from './pages/Simulacion.jsx'
 import MetaPagina from './components/MetaPagina.jsx'
+import Revelar from './components/Revelar.jsx'
 import Reconocimiento from './pages/Reconocimiento.jsx'
 
 function MarcoApp() {
@@ -65,6 +66,7 @@ function App() {
   return (
     <>
       <MetaPagina />
+      <Revelar />
       <Routes>
       <Route path="simulacion/:token" element={<Simulacion />} />
       <Route path="bien/:token" element={<Reconocimiento />} />

@@ -40,7 +40,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   (verde, amarillo, rojo, gris) con el motivo, para URL, QR, PDF, correo y WhatsApp. **Faro** es el chat que
   explica cada resultado (función `safelink-faro`), en la web y en la app; las preguntas listas y las escritas «¿a dónde me lleva?» y «¿qué era ese enlace?» (`pideResumen` en `lib/faro.js`) se contestan en el navegador con los datos del caso, sin la IA; su personaje es un faro con cara
   (`components/FaroPersonaje.jsx`: `cara` para el avatar del chat, `sinLuz` y `pensando`; `animo` cambia la cara entre `contento`,
-  `feliz`, `alerta`, `dudando` y `guino`, y `brazos` le pone brazos que saludan, señalan o festejan, con los valores de `lib/animoFaro.js`).
+  `feliz`, `alerta`, `dudando` y `guino`, y `brazos` le pone brazos que saludan, señalan o festejan, con los valores de `lib/animoFaro.js`;
+  cada Faro se mece y parpadea con su propio ritmo, `faseDe` según su `useId`, salvo la `cara`).
   En el chat y en el buscador sin cuenta pone la cara según el color (`animoDeNivel`: el verde no lo pone feliz, porque no ver señales no es
   lo mismo que seguro). También aparece en las pantallas vacías del panel y de la app, la bienvenida, el inicio de la app, la portada, el pie
   de las páginas, `/personas`, `/empresas`, `/ingresar`, el juego «¿Estafa o real?», la lección de PhishGuard y la página 404.
@@ -70,7 +71,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `Paisaje`, Faro sobre su roca y cinco preguntas de `lib/conoceAFaro.js` que contesta en un globo, con un gesto distinto cada una), "Una estafa por dentro" (`components/EstafaPorDentro.jsx`, prefijo `epd-`, datos en `lib/estafaPorDentro.js`:
   un mensaje con las partes marcadas y numeradas que explican la pista al pasar el mouse, tocarlas o enfocarlas), "Nuestro enfoque"
   (`#enfoque`: tres pilares con íconos), "Lo que hay detrás de cada color" (banda invertida con las cifras grandes de `marcas.json`, Tranco
-  y OpenPhish, y la nota de qué datos se guardan), "Dos productos, un mismo objetivo" con vistas de ejemplo superpuestas de compu y celular
+  y OpenPhish, que cuentan hasta su valor al aparecer con `components/CifraAlVerse.jsx` y `lib/cifras.js`, y la nota de qué datos se guardan), "Dos productos, un mismo objetivo" con vistas de ejemplo superpuestas de compu y celular
   (datos ficticios), "Quiénes estamos" (nombres e historia en `lib/equipo.js`, con iniciales en lugar de fotos; sin nombres la sección no
   aparece), el cierre en banda azul con las luces del semáforo y Faro saludando ("Revisar algo ahora" → `/personas#revisar` y "Entrenar a mi
   equipo") y el pie, que empieza con "Nunca te vamos a pedir claves ni códigos" al lado de la cara de Faro.
@@ -99,6 +100,11 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   Las tarjetas no llevan tintes ni degradados propios; el rojo, el amarillo y el verde quedan para resultados y respuestas.
   Los dibujos son imágenes con sus propios colores y no cuentan para la regla: están en `components/Ilustraciones.jsx` (prefijo
   `ilu-`, SVG hechos a mano, sin emojis ni imágenes generadas; se animan solo sin movimiento reducido).
+  Movimiento (`src/Movimiento.css`, `components/Revelar.jsx` y `lib/revelar.js`): en las páginas públicas (no en el panel, las privadas
+  ni la app) cada bloque de `SELECTORES_REVELAR` aparece al llegar a la pantalla, subiendo y aclarándose de a 80 ms (como mucho 480 ms),
+  y lo que se anima adentro espera a que aparezca; la prueba falla si una clase de la lista ya no existe. Los brillos de los hero derivan,
+  el celular de `/personas` y la tarjeta de PhishGuard de la portada flotan, el semáforo del cierre de la portada se enciende por turnos,
+  la cabecera toma sombra al bajar y los botones se hunden al tocarlos. Todo eso se apaga con movimiento reducido y al imprimir se ve todo.
   Letra de 15 px como mínimo en textos de lectura, áreas táctiles de 48 px, sin mayúsculas espaciadas. Mientras la app carga
   el sitio se ve la pantalla de arranque de `index.html` (`.sg-arranque` dentro de `#root`, solo con `SafeGuardApp` en el user agent):
   el degradado cian, azul y añil con las barras del logo. En Android, `drawable/arranque.xml` (fondo de la ventana), la vista
@@ -147,7 +153,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
 - **Guía de PhishGuard** (`/guia`, `pages/Guia.jsx`, usa `Legal.css` y `components/Legal.jsx`): la guía escrita que promete el soporte
   por correo, paso a paso desde contratar hasta el informe. El texto está en `lib/guiaPhishguard.js`; la prueba falla si un botón que
   nombra (`botones`) ya no existe en las pantallas o si el soporte que promete deja de coincidir con Empresas. Si cambian esas pantallas,
-  actualizar la guía. Enlazada desde las preguntas de `/empresas` y el pie.
+  actualizar la guía. Enlazada desde las preguntas de `/empresas` y el pie. Los puntos de "En corto" llevan su ícono en `Guia.jsx`
+  (`EnCorto` necesita `{ icono, texto }`).
 - **Términos** (`/terminos`, `pages/Terminos.jsx`, `Legal.css`): franja con la descarga del convenio
   (`public/convenio-piloto-safeguard.pdf`), índice fijo al costado, "En corto" con un ícono grande en duotono por cada punto (`EnCorto`
   recibe `{ icono, texto }`) y las secciones numeradas, separadas por una línea y sin caja.
