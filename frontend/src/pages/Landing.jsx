@@ -5,6 +5,7 @@ import { MapPin } from '@phosphor-icons/react/dist/csr/MapPin'
 import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import CifraAlVerse from '../components/CifraAlVerse.jsx'
 import ConoceAFaro from '../components/ConoceAFaro.jsx'
 import EstafaPorDentro from '../components/EstafaPorDentro.jsx'
 import FaroPersonaje from '../components/FaroPersonaje.jsx'
@@ -376,7 +377,9 @@ function Landing() {
               {DATOS.map(([cifra, rotulo, detalle]) => (
                 <div key={rotulo}>
                   <dt>
-                    <span className="sg-cifra-grande">{cifra}</span>
+                    <span className="sg-cifra-grande">
+                      <CifraAlVerse texto={cifra} />
+                    </span>
                     <span className="sgp-dato-rotulo">{rotulo}</span>
                   </dt>
                   <dd>{detalle}</dd>

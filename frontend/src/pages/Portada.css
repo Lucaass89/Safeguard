@@ -437,6 +437,7 @@ html[data-tema='claro'] .sgp-mini {
 }
 
 .sgp-seccion {
+  overflow-x: clip;
   padding: var(--sg-seccion) 0;
 }
 
@@ -1793,6 +1794,35 @@ html[data-tema='claro'] .sgp-pie-final {
 
   .sgp-veredicto-luz {
     animation: sgp-late 2.4s ease-in-out 3.8s infinite;
+  }
+
+  .sgp-luz {
+    animation: sgp-luz-turno 4.2s ease-in-out infinite backwards;
+  }
+
+  .sgp-luz-amarilla {
+    animation-delay: 1.4s;
+  }
+
+  .sgp-luz-roja {
+    animation-delay: 2.8s;
+  }
+}
+
+@keyframes sgp-luz-turno {
+  0%,
+  34%,
+  100% {
+    opacity: 0.6;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--luz) 18%, transparent);
+  }
+
+  10%,
+  24% {
+    opacity: 1;
+    box-shadow:
+      0 0 0 5px color-mix(in srgb, var(--luz) 34%, transparent),
+      0 0 30px 6px color-mix(in srgb, var(--luz) 75%, transparent);
   }
 }
 

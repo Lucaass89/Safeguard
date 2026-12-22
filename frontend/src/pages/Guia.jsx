@@ -1,9 +1,18 @@
+import { EnvelopeSimple } from '@phosphor-icons/react/dist/csr/EnvelopeSimple'
+import { GraduationCap } from '@phosphor-icons/react/dist/csr/GraduationCap'
+import { HandHeart } from '@phosphor-icons/react/dist/csr/HandHeart'
+import { Info } from '@phosphor-icons/react/dist/csr/Info'
+import { LockKey } from '@phosphor-icons/react/dist/csr/LockKey'
+import { Tag } from '@phosphor-icons/react/dist/csr/Tag'
 import { Link } from 'react-router'
 import { EnCorto, Indice, Seccion } from '../components/Legal.jsx'
 import Marco from '../components/Marco.jsx'
 import { CONTACTO, enlaceCorreo } from '../lib/contacto.js'
 import { EN_CORTO_GUIA, INDICE_GUIA, SECCIONES_GUIA } from '../lib/guiaPhishguard.js'
 import './Legal.css'
+
+const ICONOS_EN_CORTO = [GraduationCap, LockKey, Tag, HandHeart, EnvelopeSimple]
+const EN_CORTO = EN_CORTO_GUIA.map((texto, indice) => ({ icono: ICONOS_EN_CORTO[indice] ?? Info, texto }))
 
 function Guia() {
   return (
@@ -32,7 +41,7 @@ function Guia() {
           <Indice items={INDICE_GUIA} />
 
           <div className="lg-texto">
-            <EnCorto items={EN_CORTO_GUIA} />
+            <EnCorto items={EN_CORTO} />
 
             {SECCIONES_GUIA.map((seccion, indice) => (
               <Seccion key={seccion.id} id={seccion.id} numero={indice + 1} titulo={seccion.titulo}>
