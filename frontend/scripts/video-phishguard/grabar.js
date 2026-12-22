@@ -45,12 +45,12 @@ const CAPAS = `
     const estilo = document.createElement('style')
     estilo.textContent = \`
       #demo-cartel{position:fixed;left:50%;bottom:34px;transform:translate(-50%,12px);z-index:2147483647;max-width:min(880px,86vw);
-        padding:14px 26px;border-radius:14px;background:rgb(16 32 31 / 90%);color:#f2f7f6;font:600 21px/1.35 'Instrument Sans',system-ui,sans-serif;
-        text-align:center;box-shadow:0 10px 30px rgb(0 0 0 / 25%);opacity:0;transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+        padding:14px 26px;border-radius:16px;background:rgb(7 17 32 / 92%);color:#f1f5f9;font:600 21px/1.35 var(--sg-sans,'Inter',system-ui,sans-serif);
+        text-align:center;box-shadow:0 0 0 1px rgb(56 189 248 / 18%) inset,0 12px 32px rgb(2 6 23 / 30%);opacity:0;transition:opacity .35s ease,transform .35s ease;pointer-events:none}
       #demo-cartel.ver{opacity:1;transform:translate(-50%,0)}
-      html[data-tema='oscuro'] #demo-cartel{background:rgb(242 247 246 / 94%);color:#0b1f1e;box-shadow:0 10px 30px rgb(0 0 0 / 45%)}
+      html[data-tema='oscuro'] #demo-cartel{background:rgb(241 245 249 / 95%);color:#071120;box-shadow:0 12px 32px rgb(0 0 0 / 45%)}
       #demo-cursor{position:fixed;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;z-index:2147483647;pointer-events:none;
-        background:rgb(255 255 255 / 55%);border:2px solid rgb(16 32 31 / 75%);box-shadow:0 2px 8px rgb(0 0 0 / 25%);transition:transform .15s ease;opacity:0}
+        background:rgb(255 255 255 / 55%);border:2px solid rgb(7 17 32 / 75%);box-shadow:0 2px 8px rgb(0 0 0 / 25%);transition:transform .15s ease;opacity:0}
       #demo-cursor.toca{transform:scale(.7)}
       html{scroll-behavior:auto!important}\`
     document.head.appendChild(estilo)
@@ -245,7 +245,8 @@ async function grabar(navegador, tema) {
   await clave.pressSequentially('MiClave2026', { delay: 110 })
   await espera(400)
   await tocar(p.getByRole('button', { name: 'Ingresar' }))
-  await espera(600)
+  await p.mouse.move(1180, 470, { steps: 30 })
+  await espera(400)
   await cartel('…ve en el momento que era una simulación. Sin sanciones.', 2600)
   await deslizar(470, 1400)
   await cartel('Con las pistas del mensaje marcadas, para que la próxima la vea venir.', 3400)

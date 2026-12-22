@@ -1,10 +1,10 @@
 {
-  "duracion": 83.9,
+  "duracion": 84.4,
   "inicios": {
     "panel": 0,
     "campana": 11.1,
-    "empleado": 38.8,
-    "tablero": 56.3,
-    "informe": 72.5
+    "empleado": 39,
+    "tablero": 56.8,
+    "informe": 73
   }
 }

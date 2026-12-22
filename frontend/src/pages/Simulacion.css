@@ -132,6 +132,10 @@
   color: #475569;
 }
 
+html[data-tema] body :is(.sim-mail, .tienda, .pago) h1 {
+  color: inherit;
+}
+
 .sim-mail input {
   background: white;
   color: #0f172a;
