@@ -115,7 +115,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `.sg-boton-chico` (filas y listas) y `.sg-enlace`; en las páginas públicas (`.sgp`, `.sg-landing`) son píldoras y dentro del
   panel (`.panel-lienzo`) tienen 12 px (`--sg-radio-boton`). `.sg-tarjeta` para el único nivel de elevación. Rótulos: `.sg-chip`
   (`-pg`, `-verde`, y `-amarillo`, `-rojo` y `-gris` para los estados de `ChipEstado`), sin mayúsculas espaciadas ni numeración 01–04. Íconos: Phosphor en duotono (`@phosphor-icons/react`, cada uno
-  importado desde `dist/csr/`) en un círculo tintado con `components/IconoDuo.jsx` (`.sg-icono-duo`, tonos `pg`, `verde`,
+  importado desde `dist/csr/`, que es lo que deja recortar sus variantes al compilar) en un círculo tintado con `components/IconoDuo.jsx` (`.sg-icono-duo`, tonos `pg`, `verde`,
   `amarillo` y `rojo`, tamaños `grande` y `chico`). Cierres: `.sg-banda` (azul) y `.sg-banda-cian`, con `.sg-boton-blanco` y
   `.sg-boton-vidrio`; `.sg-invertida` usa la paleta del otro tema para alternar bandas claras y oscuras. Áreas de PhishGuard: cada área
   tiene uno de cinco tonos (`.sg-tono-area-0` a `-4` y `.sg-avatar-area`), según su lugar en orden alfabético (`tonoDeArea` y
@@ -203,7 +203,17 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     `TemaOscuro.css`, `Noche.css`, `Diseno.css`, `Marca.css` y `Movimiento.css` sigan pisando a las de cada página. Lo arma
     `npm run estilos` (`lib/ordenEstilos.js`) y la prueba falla si quedó atrasado. Lo que usan solo las rutas va en archivos livianos
     (`lib/redirecciones.js`, `components/Paisaje.jsx`) para no traer el detector a la carga inicial. Una página nueva se suma con
-    `alAbrir`; si trae CSS, hay que correr `npm run estilos`. La portada baja 557 KB de JavaScript (164 KB comprimidos) en vez de 1.558 KB (486 KB comprimidos).
+    `alAbrir`; si trae CSS, hay que correr `npm run estilos`. La portada baja 544 KB de JavaScript (161 KB comprimidos) en vez de 1.558 KB (486 KB comprimidos).
+  - Íconos (desde el 22/12/2026): cada ícono de Phosphor trae seis variantes (`bold`, `duotone`, `fill`, `light`, `regular` y `thin`) y la
+    app dibuja una o dos. Al compilar, `soloVariantesUsadas` (en `vite.config.js`) deja en cada uno solo las que se dibujan:
+    `lib/variantesIconos.js` sigue cada ícono desde que se importa (etiquetas, props, listas, objetos, funciones que lo devuelven y lo que se
+    exporta) hasta la etiqueta que lo dibuja y lee su `weight` (sin `weight` es `regular`). Si en algún punto no puede seguirlo, a ese ícono
+    le deja todas las variantes que aparecen escritas en el código, y a todos si la app usa `cloneElement`, `Children`, `isValidElement` o
+    `createElement` de React (no sigue un ícono ya dibujado que se vuelve a armar leyendo su `.type`). Mira solo los archivos que usa la
+    app desde `src/main.jsx`; si un ícono se importa de otra forma que `@phosphor-icons/react/dist/csr/<Nombre>` no recorta nada, y con
+    `npm run dev` tampoco. La variante se escribe en el código: no puede salir de datos que se bajan. La prueba falla si el análisis deja de
+    seguir los íconos de la app o si el recorte cambia alguna variante que queda. Saca 225 KB del JavaScript: el panel de SafeLink baja
+    1.322 KB en vez de 1.417 KB.
   - Rutas en `src/App.jsx`: `/panel/*` en la web; `/safelink`, `/phishguard/*` y `/perfil` solo dentro de la app Android (`esAppNativa`).
     Una dirección que no existe muestra en la web `pages/NoEncontrada.jsx` (un 404 con Faro sin luz, sin indexar: `existeRuta` en
     `metaPaginas.js`); en la app vuelve al inicio.
