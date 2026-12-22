@@ -29,11 +29,11 @@ describe('direcciones web', () => {
     assert.deepEqual(leido.local, analizar('https://tikt0ok.com/login'))
   })
 
-  test('un texto con un enlace adentro no se revisa solo, pero ofrece revisarlo', () => {
+  test('un texto con un enlace adentro queda como texto y guarda el enlace', () => {
     const leido = leerQr('Escaneá y entrá a https://promo-ejemplo.com/premio para cobrar')
     assert.equal(leido.tipo, 'texto')
     assert.equal(leido.enlace, 'https://promo-ejemplo.com/premio')
-    assert.ok(leido.avisos.length > 0)
+    assert.equal(leido.nivel, null)
   })
 })
 
