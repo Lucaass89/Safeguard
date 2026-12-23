@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { ANIMOS, BRAZOS } from './animoFaro.js'
 import { PREGUNTAS_FARO, preguntaFaro } from './conoceAFaro.js'
 
@@ -13,6 +14,11 @@ test('cada pregunta para Faro tiene su respuesta, su gesto y no se repite', () =
     assert.ok(ANIMOS.includes(p.animo), p.id)
     assert.ok(p.brazos === null || BRAZOS.includes(p.brazos), p.id)
   }
+})
+
+test('el título toma el color del cielo de la hora y no el del tema', () => {
+  const css = readFileSync(new URL('../components/ConoceAFaro.css', import.meta.url), 'utf8')
+  assert.match(css, /\.caf\.bienvenida-cielo \{[^}]*--sg-titulo: var\(--cielo-tinta\);/)
 })
 
 test('la primera respuesta presenta a Faro', () => {

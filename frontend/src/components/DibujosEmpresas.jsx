@@ -354,7 +354,7 @@ export function BentoTablero() {
           {resumen.barras.map((barra, indice) => (
             <div key={barra.nombre} className={indice === resumen.barras.length - 1 ? 'de-evolucion-ultima' : undefined}>
               <span className="de-evolucion-valor">{barra.porcentaje} %</span>
-              <i style={{ height: `${barra.alto}%` }} />
+              <i style={{ '--alto': barra.alto / 100 }} />
               <span className="de-evolucion-nombre">{barra.nombre}</span>
             </div>
           ))}

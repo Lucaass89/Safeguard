@@ -102,6 +102,13 @@ test('el resumen compara con la campaña anterior y escala las barras', () => {
   assert.equal(resumenDeEjemplo([{ nombre: 'A', porcentaje: 10 }]).comparacion, '')
 })
 
+test('cada barra mide según su porcentaje, sin un tope que deje iguales a las más altas', () => {
+  const barra = leer('../components/DibujosEmpresas.css').match(/\.de-evolucion i \{([^}]+)\}/)[1]
+  assert.match(barra, /[^-]height: calc\(\(100% - \d+px\) \* var\(--alto\)\);/)
+  assert.doesNotMatch(barra, /max-height/)
+  assert.ok(leer('../components/DibujosEmpresas.jsx').includes("<i style={{ '--alto': barra.alto / 100 }} />"))
+})
+
 test('las filas usan las mismas etiquetas que el tablero', () => {
   const filas = filasDeEjemplo()
   assert.deepEqual(filas[0].resultado, { etiqueta: 'Cayó', tono: 'rojo' })
