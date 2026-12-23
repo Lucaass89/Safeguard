@@ -504,7 +504,7 @@ lleva su estado: "Implementada", "Implementada en el repositorio, falta aplicarl
 el ERS y los casos de prueba sigan coincidiendo, incluidos los conteos de pruebas y commits que cita el anexo
 (tag `entrega-tfc`). La revisión de un abogado sobre los términos y el convenio está pendiente
 (`docs/Revision_legal_pendiente.md`), y el dominio propio de envío con SPF, DKIM y DMARC es requisito antes del primer
-cliente pago (`docs/Dominio_de_envio.md`). Al 23/12/2026 todas las migraciones del repo están aplicadas en la base publicada. Las nuevas se
+cliente pago (`docs/Dominio_de_envio.md`; ahí también está por qué conviene pasar la página de la práctica a otro dominio). Al 23/12/2026 todas las migraciones del repo están aplicadas en la base publicada. Las nuevas se
 aplican a mano o con el MCP de Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo
 porque los números de versión de las migraciones publicadas no son los de los archivos: no hay que borrar el historial, y
 conviene dejar apagado "Deploy to production".
