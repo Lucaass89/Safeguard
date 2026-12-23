@@ -8,9 +8,17 @@ para que quien revise sepa qué mirar.
 ## Qué hace el producto con los datos
 
 - PhishGuard guarda de cada persona del equipo el nombre, el correo, el área y el resultado de la simulación:
-  si abrió la página, si tocó el botón, si envió el formulario (sin el texto escrito), si terminó la lección.
+  si se abrió la página, si la persona tocó el enlace, si envió el formulario (sin el texto escrito), si terminó
+  la lección.
+- Desde el 23/12/2026 la página que se abre al tocar el enlace imita la de una marca inventada y no dice de entrada
+  que es una práctica. Lo dice, con la lección, cuando la persona envía el formulario, toca Cancelar o vuelve a la
+  página. Si la cierra antes no ve la explicación, y quien administra se la puede mandar desde Campañas.
 - Quien administra ve esos resultados con nombre, en el tablero y en el informe.
-- SafeLink guarda lo que revisa una persona con cuenta (enlace, color y motivo) y sus reportes.
+- SafeLink guarda lo que revisa una persona con cuenta (enlace, color y motivo) y sus reportes. Desde el 23/12/2026
+  también se puede revisar sin cuenta en la web, como ya pasaba en la app: ahí no se guarda lo que se revisa.
+- Con cuenta o sin cuenta, para frenar abusos queda la dirección IP con la fecha y la hora de cada consulta al
+  servidor, sin lo que se revisó, y se borra pasados unos dos días.
+- De cada pregunta escrita a Faro quedan la respuesta, los tokens usados, la cuenta y la dirección IP.
 - SafeLink baja la lista pública de phishing de OpenPhish cada 6 horas. No manda datos de nadie para eso.
 - SafeLink lee los mensajes, los correos, los PDF y los demás archivos en el equipo de la persona. No los sube.
 - Desde el 22/12/2026, con una cuenta, una función en Vercel abre la dirección revisada y le saca
@@ -78,6 +86,11 @@ Eso no reemplaza la revisión: el abogado tiene que confirmar si está bien reda
     persona revisó y le muestra una foto. Esa foto puede tener la marca o el contenido de otro, y no se guarda.
     - ¿Hace falta avisar algo en los Términos?
     - ¿Alcanza con lo que ya dice la Privacidad?
+12. **La explicación "en el momento".** El convenio (cláusula 5.4) y los Términos dicen que quien toca el enlace o
+    ingresa datos ve en el momento que era una simulación. Desde el 23/12/2026 la ve al enviar el formulario, al tocar
+    Cancelar o al volver a la página, y quien la cierra antes depende de que quien administra se la mande.
+    - ¿Hay que cambiar esas dos frases antes de firmar con una organización?
+    - ¿Conviene que el convenio obligue a quien administra a mandar la explicación en un plazo?
 
 ## Cuando esté hecha
 
