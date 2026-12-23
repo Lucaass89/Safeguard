@@ -41,10 +41,19 @@ describe('ojo hoy', () => {
   })
 
   test('una estafa sin marcas se dibuja igual, sin notas', () => {
-    const { ejemplo, marcado } = dibujoDeEstafa(EDICION.estafas[0])
-    assert.equal(ejemplo.mensaje, EDICION.estafas[0].ejemplo)
+    const estafa = { quien: 'Banco', canal: 'WhatsApp', ejemplo: 'Pasame el código que te llegó.' }
+    const { ejemplo, marcado } = dibujoDeEstafa(estafa)
+    assert.equal(ejemplo.mensaje, estafa.ejemplo)
     assert.equal(marcado.notas.length, 0)
-    assert.equal(marcado.mensaje.map((parte) => parte.texto).join(''), EDICION.estafas[0].ejemplo)
+    assert.equal(marcado.mensaje.map((parte) => parte.texto).join(''), estafa.ejemplo)
+  })
+
+  test('las marcas de las estafas de la semana están en su mensaje y son cortas', () => {
+    for (const estafa of EDICION.estafas) {
+      const { marcado } = dibujoDeEstafa(estafa)
+      assert.equal(marcado.notas.length, estafa.marcas?.length ?? 0, estafa.id)
+      for (const { nota } of marcado.notas) assert.ok(nota.length <= 40, `${estafa.id}: ${nota}`)
+    }
   })
 
   test('dice por dónde llega', () => {
