@@ -81,7 +81,7 @@ export const SECCIONES_GUIA = [
       'Si cierra la página antes de ver la explicación, mandásela vos: en Tus campañas, abrí la campaña y tocá Copiar la explicación.',
       'En WhatsApp y SMS, a quien no cayó le podés mandar el enlace de felicitación con Copiar “lo hiciste bien”.',
     ],
-    nota: 'Algunos antivirus de correo abren los enlaces para revisarlos. Si no hay señales de una persona, no cuenta como clic: en la campaña lo ves aparte. Tampoco se registra nada si abrís la página vos, con tu cuenta de administración.',
+    nota: 'Algunos antivirus de correo abren los enlaces para revisarlos. Si no hay señales de una persona, no cuenta como clic: en la campaña lo ves aparte. Tampoco cuenta si abrís la página vos, con tu cuenta de administración.',
     botones: ['Cancelar', 'Entendido', 'Tus campañas', 'Copiar la explicación', 'Copiar “lo hiciste bien”'],
   },
   {

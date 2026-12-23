@@ -42,8 +42,8 @@ export function VistaDeAdministracion() {
     <p className="lec-administra" role="note">
       <Eye weight="duotone" aria-hidden="true" />
       <span>
-        <strong>Así la ve la persona de tu equipo.</strong> Entraste con tu cuenta de administración: acá no se
-        registra nada.
+        <strong>Así la ve la persona de tu equipo.</strong> Entraste con tu cuenta de administración: lo que hagas acá
+        no cuenta.
       </span>
     </p>
   )

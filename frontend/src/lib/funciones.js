@@ -166,7 +166,7 @@ export const funciones = {
     ],
     preguntas: [
       ['¿Abren el enlace por mí?', 'Seguimos la dirección para ver a dónde lleva y qué contiene, sin que vos lo abras en tu equipo.'],
-      ['¿Necesito cuenta?', 'No. Sin cuenta ves el resultado completo y no se guarda. Con cuenta queda en tu historial.'],
+      ['¿Necesito cuenta?', 'No. Sin cuenta ves el color, los motivos y qué te conviene hacer, y no se guarda. Con cuenta, además, ves una foto del sitio y queda en tu historial.'],
       ['¿Sirve para links de WhatsApp?', 'Sí. Y si tenés el mensaje entero, pegalo completo: así revisa también el texto.'],
     ],
     nota: 'Un verde dice que no hubo señales fuertes en esa revisión. Una clave, un código o un pago igual no se hacen desde un enlace que llegó en un mensaje.',

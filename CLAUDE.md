@@ -21,7 +21,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `pagina_abierta`. Por eso `api/_lib/capturar.js` tiene que seguir anunciándose como automático (la prueba falla si no): si no, pegar el
   enlace en SafeLink contaría como clic. Enviar el formulario o pagar en la tienda deja `datos`; eso, "Cancelar" o volver a la pestaña sin haber escrito
   llevan a la explicación, y quien abre el enlace otra vez va directo a ella. Lo que escribe la persona no sale del navegador. Con la sesión
-  de quien administra no se registra nada y arriba lo dice una barra (`VistaDeAdministracion`); las dos páginas comparten `lib/useSimulacion.js`.
+  de quien administra nada cuenta (queda solo `pagina_abierta`) y arriba lo dice una barra (`VistaDeAdministracion`); las dos páginas comparten `lib/useSimulacion.js`.
   Campañas (`lib/enviosCampana.js`) muestra aparte los enlaces que se abrieron sin señales de una persona y ofrece "Copiar la explicación"
   para quien tocó el enlace y no la terminó. No es infalible, y así lo dicen las preguntas de `/empresas`.
   La organización elige cuántas personas cubre el plan y paga en un pago
@@ -50,7 +50,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   Los factores TOTP que alguien ya había creado quedan en `auth.mfa_factors` pero la app no los pide.
 - **SafeLink** (puerta Personas, `/personas`, gratis): detector propio que devuelve un semáforo
   (verde, amarillo, rojo, gris) con el motivo, para URL, QR, PDF, correo, WhatsApp y cualquier otro archivo.
-  Sin cuenta (desde el 23/12/2026): `/revisar` y `/revisar/qr` dan el resultado completo sin iniciar sesión, en la web y en la app, y no guardan
+  Sin cuenta (desde el 23/12/2026): `/revisar` y `/revisar/qr` dan el color, los motivos y qué hacer sin iniciar sesión, en la web y en la app, y no guardan
   nada. La cuenta suma el historial, la foto del sitio y escribirle a Faro; sin cuenta Faro solo contesta las preguntas listas
   (`SALUDO_SIN_CUENTA`). La caja "¿Qué te llegó?" es `components/CajaRevisar.jsx` (no importa el detector); en la portada y en `/personas` la usa
   `components/CajaPublica.jsx`, que deja lo pegado en memoria (`dejarParaRevisar` en `lib/revisionPendiente.js`) y abre `/revisar`, que lo revisa
