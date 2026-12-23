@@ -342,6 +342,15 @@ html[data-tema] body .sg-landing .acceso-reenviar:disabled {
   cursor: wait;
 }
 
+html[data-tema] body .sg-landing .acceso-sin-cuenta {
+  margin: var(--sg-esp-6) 0 0;
+  padding-top: var(--sg-esp-5);
+  border-top: 1px solid var(--sg-divisor);
+  color: var(--sg-tinta-2);
+  font-size: var(--sg-texto-sm);
+  line-height: 1.5;
+}
+
 @media (max-width: 880px) {
   html[data-tema] body .sg-landing .acceso {
     grid-template-columns: minmax(0, 1fr);

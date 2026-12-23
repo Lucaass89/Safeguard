@@ -4,6 +4,8 @@ const RUTAS_APP = {
   '/panel': '/',
   '/panel?app=safelink': '/safelink',
   '/panel?app=phishguard': '/phishguard',
+  '/revisar': '/safelink/enlaces',
+  '/revisar/qr': '/safelink/qr',
   '/panel/historial': '/safelink',
   '/panel/enlaces': '/safelink/enlaces',
   '/panel/whatsapp': '/safelink/whatsapp',

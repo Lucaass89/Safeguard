@@ -56,8 +56,8 @@ function Compartido() {
       />
 
       <p>
-        <Link to={sesion ? '/panel/historial' : '/ingresar'}>
-          {sesion ? 'Mis enlaces' : 'Quiero revisar otro enlace'}
+        <Link to={sesion ? '/panel/historial' : '/revisar'}>
+          {sesion ? 'Mis enlaces' : 'Revisar algo que me llegó'}
         </Link>
       </p>
     </div>

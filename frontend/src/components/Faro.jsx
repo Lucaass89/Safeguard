@@ -1,7 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import { animoDeNivel } from '../lib/animoFaro.js'
 import { consultarFaro } from '../lib/consultarFaro.js'
-import { MODOS, PREGUNTAS_LISTAS, SALUDO, bloquesRespuesta, modoValido, partesTexto, plano, recortarTexto, textoTokens } from '../lib/faro.js'
+import { MODOS, PREGUNTAS_LISTAS, SALUDO, SALUDO_SIN_CUENTA, bloquesRespuesta, modoValido, partesTexto, plano, recortarTexto, textoTokens } from '../lib/faro.js'
+import { ingresoDesde } from '../lib/revisionPendiente.js'
+import { useSesion } from '../lib/useSesion.js'
 import FaroPersonaje from './FaroPersonaje.jsx'
 import './Faro.css'
 
@@ -28,6 +31,10 @@ function Lista({ bloque }) {
 function Faro({ casoId, nivel, motivos, caso }) {
   const campoId = useId()
   const entrada = useRef(null)
+  const charla = useRef(null)
+  const lugar = useLocation()
+  const { sesion, cargando } = useSesion()
+  const sinCuenta = !sesion && !cargando
   const casoActual = useRef(casoId)
   const [abierto, setAbierto] = useState(false)
   const [modo, setModo] = useState('simple')
@@ -46,12 +53,12 @@ function Faro({ casoId, nivel, motivos, caso }) {
   }, [casoId])
 
   useEffect(() => {
-    if (abierto) entrada.current?.focus()
+    if (abierto) (entrada.current ?? charla.current)?.focus()
   }, [abierto])
 
   function abrir() {
     setAbierto(true)
-    setMensajes([{ rol: 'faro', texto: SALUDO }])
+    setMensajes([{ rol: 'faro', texto: sinCuenta ? SALUDO_SIN_CUENTA : SALUDO }])
   }
 
   async function preguntar(texto) {
@@ -93,7 +100,7 @@ function Faro({ casoId, nivel, motivos, caso }) {
   }
 
   return (
-    <section className="faro" aria-label="Faro">
+    <section ref={charla} className="faro" aria-label="Faro" tabIndex={-1}>
       <div className="faro-panel">
         <p className="faro-nota">
           Faro analiza este caso. No cambia el semáforo.
@@ -146,29 +153,35 @@ function Faro({ casoId, nivel, motivos, caso }) {
               </li>
             ))}
           </ul>
-          <form
-            className="faro-form"
-            onSubmit={(evento) => {
-              evento.preventDefault()
-              preguntar(borrador)
-            }}
-          >
-            <label className="faro-campo" htmlFor={campoId}>
-              Otra pregunta
-            </label>
-            <input
-              id={campoId}
-              ref={entrada}
-              value={borrador}
-              maxLength={600}
-              disabled={pensando}
-              autoComplete="off"
-              onChange={(evento) => setBorrador(evento.target.value)}
-            />
-            <button type="submit" className="faro-enviar" disabled={pensando || !borrador.trim()}>
-              Preguntar
-            </button>
-          </form>
+          {sinCuenta ? (
+            <p className="faro-sin-cuenta">
+              Para escribirle otra pregunta, <Link to={ingresoDesde(lugar)}>entrá con tu cuenta</Link>. Es gratis.
+            </p>
+          ) : (
+            <form
+              className="faro-form"
+              onSubmit={(evento) => {
+                evento.preventDefault()
+                preguntar(borrador)
+              }}
+            >
+              <label className="faro-campo" htmlFor={campoId}>
+                Otra pregunta
+              </label>
+              <input
+                id={campoId}
+                ref={entrada}
+                value={borrador}
+                maxLength={600}
+                disabled={pensando}
+                autoComplete="off"
+                onChange={(evento) => setBorrador(evento.target.value)}
+              />
+              <button type="submit" className="faro-enviar" disabled={pensando || !borrador.trim()}>
+                Preguntar
+              </button>
+            </form>
+          )}
           </div>
         </div>
       </div>

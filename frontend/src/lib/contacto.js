@@ -49,6 +49,6 @@ export const MOTIVOS_CONTACTO = [
     titulo: 'Me llegó algo sospechoso',
     texto: 'Revisalo primero con SafeLink: te dice el color y el motivo al instante. Si te sigue haciendo ruido, escribinos.',
     mensaje: 'Hola, me llegó algo sospechoso y quiero consultarlo.',
-    pagina: { ruta: '/personas', texto: 'Revisarlo con SafeLink' },
+    pagina: { ruta: '/revisar', texto: 'Revisarlo con SafeLink' },
   },
 ]

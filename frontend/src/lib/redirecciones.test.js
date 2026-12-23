@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { destinoPanel, destinoSafeLink } from './redirecciones.js'
+import { destinoRevisar, destinoSafeLink } from './redirecciones.js'
 
 describe('destinoSafeLink', () => {
   test('sin nada va a SafeLink', () => {
@@ -22,12 +22,13 @@ describe('destinoSafeLink', () => {
   })
 })
 
-describe('destinoPanel', () => {
-  test('sin enlace va al inicio del panel', () => {
-    assert.equal(destinoPanel(''), '/panel')
+describe('destinoRevisar', () => {
+  test('sin enlace va a la caja para revisar, que no pide cuenta', () => {
+    assert.equal(destinoRevisar(''), '/revisar')
+    assert.equal(destinoRevisar('?url=%20'), '/revisar')
   })
 
   test('conserva el enlace que manda la extensión', () => {
-    assert.equal(destinoPanel('?url=https%3A%2F%2Fejemplo.com%2Fa'), '/panel?url=https%3A%2F%2Fejemplo.com%2Fa')
+    assert.equal(destinoRevisar('?url=https%3A%2F%2Fejemplo.com%2Fa'), '/revisar?url=https%3A%2F%2Fejemplo.com%2Fa')
   })
 })

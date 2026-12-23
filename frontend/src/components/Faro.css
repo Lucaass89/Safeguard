@@ -228,6 +228,22 @@
   font: inherit;
 }
 
+.faro:focus {
+  outline: none;
+}
+
+.faro-sin-cuenta {
+  margin: 0;
+  color: #c3ccd8;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.faro-sin-cuenta a {
+  color: #67e8f9;
+  font-weight: 600;
+}
+
 .faro-enviar {
   padding: 0 16px;
   border: 0;

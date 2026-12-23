@@ -210,6 +210,15 @@ html[data-tema] body .vpr .vpr-titulo {
   grid-column: 1 / -1;
 }
 
+.vpr-sin-cuenta .vpr-ficha {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.vpr-nota a {
+  color: var(--vpr-acento);
+  font-weight: 600;
+}
+
 .vpr-sitio {
   display: grid;
   grid-template-columns: minmax(180px, 236px) minmax(0, 1fr);

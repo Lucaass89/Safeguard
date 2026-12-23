@@ -10,7 +10,7 @@ import ErrorDeCarga from './components/ErrorDeCarga.jsx'
 import { conRecarga, exportado } from './lib/cargaDiferida.js'
 import { esAppNativa } from './lib/esAppNativa.js'
 import { paginaPara } from './lib/precarga.js'
-import { destinoPanel, destinoSafeLink } from './lib/redirecciones.js'
+import { destinoRevisar, destinoSafeLink } from './lib/redirecciones.js'
 import MetaPagina from './components/MetaPagina.jsx'
 import Revelar from './components/Revelar.jsx'
 
@@ -41,6 +41,7 @@ const NoEncontrada = alAbrir(() => import('./pages/NoEncontrada.jsx'))
 const Panel = alAbrir(() => import('./pages/Panel.jsx'))
 const PanelHistorial = alAbrir(() => import('./pages/Panel.jsx'), 'PanelHistorial')
 const PanelQr = alAbrir(() => import('./pages/PanelQr.jsx'))
+const Revisar = alAbrir(() => import('./pages/Revisar.jsx'))
 const Compartido = alAbrir(() => import('./pages/Compartido.jsx'))
 const PanelEmpresa = alAbrir(() => import('./pages/PanelEmpresa.jsx'))
 const PanelCampanas = alAbrir(() => import('./pages/PanelCampanas.jsx'))
@@ -77,9 +78,9 @@ function AlSafeLink() {
   return <Navigate to={destinoSafeLink(search)} replace />
 }
 
-function AlPanel() {
+function AlRevisar() {
   const { search } = useLocation()
-  return <Navigate to={destinoPanel(search)} replace />
+  return <Navigate to={destinoRevisar(search)} replace />
 }
 
 function Entrada() {
@@ -108,6 +109,11 @@ function App() {
             <Route element={<MarcoApp />}>
               <Route path="phishguard" element={<PhishGuard />} />
               <Route path="safelink" element={<SafeLink />} />
+              <Route path="safelink/enlaces" element={<AlSafeLink />} />
+              <Route path="safelink/whatsapp" element={<AlSafeLink />} />
+              <Route path="safelink/pdf" element={<AlSafeLink />} />
+              <Route path="safelink/correo" element={<AlSafeLink />} />
+              <Route path="safelink/qr" element={<PanelQr />} />
               <Route element={<PhishGuardAcceso />}>
                 <Route path="phishguard/empresa" element={<PanelEmpresa />} />
                 <Route path="phishguard/campanas" element={<PanelCampanas />} />
@@ -117,11 +123,6 @@ function App() {
               <Route element={<RutaPrivada />}>
                 <Route path="perfil" element={<PerfilApp />} />
                 <Route path="perfil/:seccion" element={<PerfilSeccionApp />} />
-                <Route path="safelink/enlaces" element={<AlSafeLink />} />
-                <Route path="safelink/whatsapp" element={<AlSafeLink />} />
-                <Route path="safelink/pdf" element={<AlSafeLink />} />
-                <Route path="safelink/correo" element={<AlSafeLink />} />
-                <Route path="safelink/qr" element={<PanelQr />} />
               </Route>
             </Route>
             <Route path="empresas" element={<Empresas />} />
@@ -136,14 +137,16 @@ function App() {
             <Route path="ingresar" element={<Ingresar />} />
 
             <Route element={<PanelShell />}>
+              <Route path="revisar" element={<Revisar />} />
+              <Route path="revisar/qr" element={<PanelQr />} />
+              <Route path="panel/enlaces" element={<AlRevisar />} />
+              <Route path="panel/whatsapp" element={<AlRevisar />} />
+              <Route path="panel/pdf" element={<AlRevisar />} />
+              <Route path="panel/correo" element={<AlRevisar />} />
+              <Route path="panel/qr" element={<Navigate to="/revisar/qr" replace />} />
               <Route path="panel" element={<RutaPrivada />}>
                 <Route index element={<Panel />} />
                 <Route path="historial" element={<PanelHistorial />} />
-                <Route path="enlaces" element={<AlPanel />} />
-                <Route path="whatsapp" element={<AlPanel />} />
-                <Route path="pdf" element={<AlPanel />} />
-                <Route path="correo" element={<AlPanel />} />
-                <Route path="qr" element={<PanelQr />} />
                 <Route element={<PhishGuardAcceso />}>
                   <Route path="empresa" element={<PanelEmpresa />} />
                   <Route path="campanas" element={<PanelCampanas />} />

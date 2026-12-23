@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { LockSimple } from '@phosphor-icons/react/dist/csr/LockSimple'
 import EscenaIngresar from '../components/EscenaIngresar.jsx'
 import Marco from '../components/Marco.jsx'
 import { puedeReenviar, resultadoAlta, traducirError } from '../lib/altaCuenta.js'
 import { LARGO_MINIMO, problemaDeClave } from '../lib/claveSegura.js'
-import { destinoTrasIngreso } from '../lib/esAppNativa.js'
+import { destinoTrasIngreso, rutaEnApp } from '../lib/esAppNativa.js'
 import { supabase } from '../lib/supabase.js'
+import { guardarRevision, recordarRevision, retomarRevision, RUTA_REVISAR, vuelveARevisar } from '../lib/revisionPendiente.js'
 import { useSesion } from '../lib/useSesion.js'
 import { elegirDestino, guardarVolver, leerVolver, olvidarVolver } from '../lib/volverTrasIngreso.js'
 import './Ingresar.css'
@@ -51,11 +52,11 @@ function LogoGoogle() {
 }
 
 function Ingresar() {
-  const [modo, setModo] = useState('entrar')
   const [correo, setCorreo] = useState('')
   const [clave, setClave] = useState('')
   const [error, setError] = useState(errorDeRedirect)
   const [params] = useSearchParams()
+  const [modo, setModo] = useState(() => (params.get('crear') === '1' ? 'crear' : 'entrar'))
   const [aviso, setAviso] = useState(() => avisosConocidos[params.get('aviso')] ?? null)
   const [acepta, setAcepta] = useState(false)
   const [enviando, setEnviando] = useState(false)
@@ -65,7 +66,14 @@ function Ingresar() {
   const navegar = useNavigate()
 
   const crearCuenta = modo === 'crear'
-  const destino = destinoTrasIngreso(elegirDestino(params.get('volver'), leerVolver()))
+  const [vuelta] = useState(() => elegirDestino(params.get('volver'), leerVolver()))
+  const destino = destinoTrasIngreso(vuelta)
+
+  function cerrarIngreso() {
+    olvidarVolver()
+    if (vuelveARevisar(vuelta)) retomarRevision()
+    else recordarRevision()
+  }
 
   async function manejarEnvio(evento) {
     evento.preventDefault()
@@ -105,7 +113,7 @@ function Ingresar() {
 
     const resultado = crearCuenta ? resultadoAlta(data, credenciales.email) : { tipo: 'entrar' }
     if (resultado.tipo === 'entrar') {
-      olvidarVolver()
+      cerrarIngreso()
       navegar(destino)
       return
     }
@@ -140,6 +148,7 @@ function Ingresar() {
     }
 
     guardarVolver(params.get('volver'))
+    if (vuelveARevisar(params.get('volver'))) guardarRevision()
     const { error: fallo } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/ingresar` },
@@ -167,7 +176,7 @@ function Ingresar() {
   }
 
   if (sesion) {
-    olvidarVolver()
+    cerrarIngreso()
     return <Navigate to={destino} replace />
   }
 
@@ -180,7 +189,7 @@ function Ingresar() {
         <ul>
           <li>
             <strong>SafeLink</strong>
-            Tu historial de lo que revisaste y Faro para entender cada resultado. Gratis.
+            Tu historial de lo que revisaste, la foto de cada sitio y Faro para contestar tus dudas. Gratis.
           </li>
           <li>
             <strong>PhishGuard</strong>
@@ -315,6 +324,12 @@ function Ingresar() {
                 : 'Ingresar'}
           </button>
         </form>
+        <p className="acceso-sin-cuenta">
+          ¿Solo querés revisar algo?{' '}
+          <Link className="sg-enlace" to={rutaEnApp(RUTA_REVISAR)} onClick={cerrarIngreso}>
+            Hacelo sin cuenta
+          </Link>
+        </p>
       </div>
     </div>
     </Marco>

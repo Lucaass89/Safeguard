@@ -39,7 +39,7 @@ function ConoceAFaro() {
               </button>
             ))}
           </div>
-          <Link className="sg-boton caf-boton" to="/personas#revisar">
+          <Link className="sg-boton caf-boton" to="/revisar">
             Probar con algo que me llegó
           </Link>
         </div>

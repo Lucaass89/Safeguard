@@ -9,8 +9,8 @@ import { useEffect, useId, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { convieneRepetir, textoDeFallo } from '../lib/capturaSitio.js'
 import { fichaDelSitio, zonasDeLaFoto } from '../lib/fichaSitio.js'
+import { ingresoDesde } from '../lib/revisionPendiente.js'
 import { partesDelHost, textoDeEspera } from '../lib/vistaPrevia.js'
-import { rutaParaVolver } from '../lib/volverTrasIngreso.js'
 import FaroPersonaje from './FaroPersonaje.jsx'
 import VisorGrande from './VisorGrande.jsx'
 import Zonas from './Zonas.jsx'
@@ -63,7 +63,7 @@ function Ventana({ captura, zonas, onAmpliar }) {
       <Aviso icono={CameraSlash}>
         <p>{textoDeFallo(fallo)}</p>
         {fallo === 'sesion' ? (
-          <Link className="vpr-boton" to={rutaParaVolver(lugar)}>
+          <Link className="vpr-boton" to={ingresoDesde(lugar)}>
             Ingresar
           </Link>
         ) : convieneRepetir(fallo) ? (
@@ -130,12 +130,32 @@ function loQuePasa({ fase, fallo, aviso }) {
   return fase === 'fallo' && !SIN_SERVICIO.has(fallo) ? textoDeFallo(fallo) : ''
 }
 
+function SinCuenta({ resultado, donde, deUnMensaje }) {
+  const tituloId = useId()
+  const lugar = useLocation()
+  const filas = deUnMensaje ? [] : fichaDelSitio(resultado)
+  return (
+    <section className="vpr vpr-sin-cuenta" aria-labelledby={tituloId}>
+      <h3 id={tituloId} className="vpr-titulo">
+        {deUnMensaje ? 'A dónde lleva el enlace' : 'Qué hay del otro lado'}
+      </h3>
+      {filas.length ? <Ficha filas={filas} /> : <Host direccion={donde} />}
+      <p className="vpr-nota">
+        <Link to={ingresoDesde(lugar)}>Entrá con tu cuenta</Link> y ves también una foto del sitio. La sacamos nosotros: tu
+        aparato no entra.
+      </p>
+    </section>
+  )
+}
+
 function VistaSitio({ captura, resultado, numeros }) {
   const tituloId = useId()
   const [grande, setGrande] = useState(false)
-  const { fase, foto, fallo, aviso, direccion, pedir } = captura
+  const { fase, foto, fallo, aviso, direccion, pedir, sinCuenta } = captura
   const donde = foto?.url || resultado.destino || direccion
   const deUnMensaje = Boolean(resultado.contenido)
+
+  if (sinCuenta) return <SinCuenta resultado={resultado} donde={donde} deUnMensaje={deUnMensaje} />
 
   if (fase === 'quieta') {
     return (

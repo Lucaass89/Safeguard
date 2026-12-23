@@ -126,7 +126,7 @@ function PanelQr() {
   return (
     <div ref={arriba} className={enApp ? 'qr qr-app' : 'qr qr-web'}>
       {!codigo && !codigos && !enApp ? (
-        <Link className="slw-volver" to="/panel">
+        <Link className="slw-volver" to="/revisar">
           ← Volver a SafeLink
         </Link>
       ) : null}
@@ -175,7 +175,7 @@ function PanelQr() {
           </header>
           {escaner.sinLector ? (
             <p className="qr-aviso" role="alert">
-              No se pudo cargar el lector de QR en este dispositivo. Pegá el enlace en <Link to={rutaEnApp('/panel')}>SafeLink</Link>.
+              No se pudo cargar el lector de QR en este dispositivo. Pegá el enlace en <Link to={rutaEnApp('/revisar')}>SafeLink</Link>.
             </p>
           ) : (
             <VisorQr escaner={escaner} camara={camara} onElegirImagen={elegirImagen} />

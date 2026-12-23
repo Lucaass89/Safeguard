@@ -1,27 +1,30 @@
+import { Camera } from '@phosphor-icons/react/dist/csr/Camera'
+import { ChatCircleText } from '@phosphor-icons/react/dist/csr/ChatCircleText'
+import { ClockCounterClockwise } from '@phosphor-icons/react/dist/csr/ClockCounterClockwise'
 import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useEffectEvent, useState } from 'react'
+import { Link, useNavigationType } from 'react-router'
+import CajaRevisar from './CajaRevisar.jsx'
 import ChipEstado from './ChipEstado.jsx'
 import FaroPersonaje from './FaroPersonaje.jsx'
+import IconoDuo from './IconoDuo.jsx'
 import MisReportes from './MisReportes.jsx'
 import { agruparActividad, detalleDe } from '../lib/agruparActividad.js'
-import { ejemploEnMomento } from '../lib/ejemplosEscritos.js'
+import { EJEMPLOS_PARA_PROBAR, textoDeEjemplo } from '../lib/carruselEstafas.js'
 import { buscarEnRevisados, conteoPorNivel, FILTROS_HISTORIAL, horaDe, motivoCorto, partesDeTotales, tramosDelAnillo } from '../lib/revisados.js'
 import { casoDeRevisado } from '../lib/revisarSafeLink.js'
+import { ingresoDesde, RUTA_REVISAR, tomarParaRevisar } from '../lib/revisionPendiente.js'
 import { agruparPorDia, enlaceTraido, filtrarPorNivel, NOMBRE_TIPO, tipoDeEntrada, titularActividad } from '../lib/safelinkApp.js'
 import { borrarAnalisis, useAnalisisPropios, useTotalesPropios } from '../lib/useAnalisisPropios.js'
 import { useRevision } from '../lib/useRevision.js'
+import { useSesion } from '../lib/useSesion.js'
 import { PantallaResultado, Pasos } from '../pages/SafeLink.jsx'
 import './SafeLinkWeb.css'
 
 const TRAZOS = {
-  pegar: ['M9 4.5h6a1 1 0 0 1 1 1V7H8V5.5a1 1 0 0 1 1-1Z', 'M8 7H6.5A1.5 1.5 0 0 0 5 8.5v10A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-10A1.5 1.5 0 0 0 17.5 7H16'],
-  archivo: ['M7 3.5h7l4 4V20.5H7v-17Z', 'M14 3.5V8h4', 'M12 17v-6M9.5 13.5 12 11l2.5 2.5'],
-  qr: ['M4.5 9V6.5a2 2 0 0 1 2-2H9', 'M15 4.5h2.5a2 2 0 0 1 2 2V9', 'M19.5 15v2.5a2 2 0 0 1-2 2H15', 'M9 19.5H6.5a2 2 0 0 1-2-2V15', 'M8 12h8'],
   buscar: ['M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Z', 'm15.5 15.5 4 4'],
   otra: ['M19 12a7 7 0 1 1-2.05-4.95', 'M19 4.5V9h-4.5'],
   borrar: ['M5 7h14', 'M9.5 7V5h5v2', 'M7 7l1 12.5h8L17 7'],
-  ir: ['M5 12h14', 'm13 6 6 6-6 6'],
 }
 
 function Icono({ nombre }) {
@@ -51,163 +54,24 @@ function useRevisionWeb(alGuardar) {
     irAlResultado()
   }
 
-  return { ...revision, ejecutar, abrir }
-}
-
-function crecer(campo) {
-  if (!campo) return
-  campo.style.height = 'auto'
-  campo.style.height = `${Math.min(campo.scrollHeight, 220)}px`
-}
-
-function EjemploEscrito() {
-  const [quieto] = useState(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches))
-  const [transcurrido, setTranscurrido] = useState(0)
-
-  useEffect(() => {
-    if (quieto) return undefined
-    const inicio = performance.now()
-    const reloj = window.setInterval(() => setTranscurrido(performance.now() - inicio), 50)
-    return () => window.clearInterval(reloj)
-  }, [quieto])
-
-  if (quieto) return null
-  return (
-    <span className="slw-ejemplo" aria-hidden="true">
-      Pegá <span className="slw-ejemplo-texto">{ejemploEnMomento(transcurrido).texto}</span>
-    </span>
-  )
-}
-
-function Buscador({ revision }) {
-  const archivoRef = useRef(null)
-  const campoRef = useRef(null)
-  const [entrada, setEntrada] = useState(() => enlaceTraido(window.location.search))
-  const [arrastrando, setArrastrando] = useState(false)
-  const [enfocado, setEnfocado] = useState(false)
-  const { ejecutar, revisando, aviso, setAviso } = revision
-  const detectado = tipoDeEntrada(entrada)
-
-  function revisarTexto(texto) {
-    const tipo = tipoDeEntrada(texto)
-    if (!tipo) {
-      setAviso('Pegá o escribí algo para revisarlo.')
-      campoRef.current?.focus()
-      return
-    }
-    ejecutar(tipo, texto.trim())
+  function revisar({ texto, archivo }) {
+    if (archivo) return ejecutar('archivo', '', archivo)
+    return ejecutar(tipoDeEntrada(texto), texto)
   }
 
-  async function pegar() {
-    const texto = await navigator.clipboard.readText().catch(() => '')
-    if (!texto.trim()) {
-      setAviso('No encontramos nada copiado. Copiá el enlace o el mensaje y volvé a probar.')
-      return
-    }
-    setEntrada(texto.trim())
-    window.requestAnimationFrame(() => crecer(campoRef.current))
-    revisarTexto(texto)
-  }
+  return { ...revision, ejecutar, revisar, abrir }
+}
 
-  function soltar(evento) {
-    evento.preventDefault()
-    setArrastrando(false)
-    const archivo = evento.dataTransfer?.files?.[0]
-    if (archivo) {
-      ejecutar('archivo', '', archivo)
-      return
-    }
-    const texto = evento.dataTransfer?.getData('text')
-    if (texto?.trim()) setEntrada(texto.trim())
-  }
+function pistaDe(texto) {
+  const tipo = tipoDeEntrada(texto)
+  return tipo ? `Parece ${NOMBRE_TIPO[tipo]} · Enter para revisar` : 'Enter para revisar · Shift + Enter, otra línea · soltá un archivo'
+}
 
-  return (
-    <form
-      className={arrastrando ? 'slw-buscador slw-buscador-arrastrando' : 'slw-buscador'}
-      onSubmit={(evento) => {
-        evento.preventDefault()
-        revisarTexto(entrada)
-      }}
-      onDragOver={(evento) => {
-        evento.preventDefault()
-        setArrastrando(true)
-      }}
-      onDragLeave={() => setArrastrando(false)}
-      onDrop={soltar}
-    >
-      <div className="slw-caja">
-        <div className="slw-barra-busqueda">
-          <label className="visualmente-oculto" htmlFor="slw-entrada">
-            Lo que te llegó
-          </label>
-          <textarea
-            id="slw-entrada"
-            ref={campoRef}
-            value={entrada}
-            rows={1}
-            onChange={(evento) => {
-              setEntrada(evento.target.value)
-              crecer(evento.target)
-              if (aviso) setAviso('')
-            }}
-            onKeyDown={(evento) => {
-              if (evento.key === 'Enter' && !evento.shiftKey) {
-                evento.preventDefault()
-                revisarTexto(entrada)
-              }
-            }}
-            onFocus={() => setEnfocado(true)}
-            onBlur={() => setEnfocado(false)}
-            placeholder="Pegá un enlace, un mensaje o un correo…"
-            autoComplete="off"
-            spellCheck="false"
-            disabled={Boolean(revisando)}
-          />
-          {!entrada && !enfocado && !revisando ? <EjemploEscrito /> : null}
-          <button type="submit" className="slw-boton" disabled={Boolean(revisando)}>
-            {revisando ? 'Revisando…' : 'Revisar'}
-          </button>
-        </div>
-        <div className="slw-herramientas-barra">
-          <div className="slw-opciones" role="group" aria-label="Otras formas de revisar">
-            <button type="button" onClick={pegar} disabled={Boolean(revisando)}>
-              <Icono nombre="pegar" />
-              Pegar lo copiado
-            </button>
-            <button type="button" onClick={() => archivoRef.current?.click()} disabled={Boolean(revisando)}>
-              <Icono nombre="archivo" />
-              Subir un archivo
-            </button>
-            <Link to="/panel/qr">
-              <Icono nombre="qr" />
-              Foto de un QR
-            </Link>
-          </div>
-          <p className="slw-detectado" aria-live="polite">
-            {detectado ? `Parece ${NOMBRE_TIPO[detectado]} · Enter para revisar` : 'Enter para revisar · Shift + Enter, otra línea · soltá un archivo'}
-          </p>
-        </div>
-      </div>
-      <input
-        ref={archivoRef}
-        className="slw-archivo"
-        type="file"
-        tabIndex={-1}
-        aria-hidden="true"
-        onChange={(evento) => {
-          const elegido = evento.target.files?.[0]
-          evento.target.value = ''
-          if (elegido) ejecutar('archivo', '', elegido)
-        }}
-      />
-      {revisando ? <Pasos tipo={revisando} /> : null}
-      {aviso ? (
-        <p className="slw-aviso" role="status">
-          {aviso}
-        </p>
-      ) : null}
-    </form>
-  )
+function volverALaCaja() {
+  window.requestAnimationFrame(() => {
+    window.scrollTo(0, 0)
+    document.getElementById('slw-entrada')?.focus({ preventScroll: true })
+  })
 }
 
 function Actividad({ totales }) {
@@ -316,14 +180,93 @@ function Ultimos({ items, cargando, onAbrir }) {
   )
 }
 
+const CON_CUENTA = [
+  { icono: ClockCounterClockwise, titulo: 'Tu historial', texto: 'Lo que revisás queda guardado y lo ves también en la app.' },
+  { icono: Camera, titulo: 'La foto del sitio', texto: 'Ves cómo es la página sin tener que entrar.' },
+  { icono: ChatCircleText, titulo: 'Faro contesta tus preguntas', texto: 'Le escribís la duda que tengas sobre cada caso.' },
+]
+
+function CrearCuenta({ className }) {
+  return (
+    <Link className={className} to={ingresoDesde({ pathname: RUTA_REVISAR }, { crear: true })}>
+      Crear cuenta gratis
+    </Link>
+  )
+}
+
+function SinCuenta({ onProbar }) {
+  return (
+    <div className="slw-cuerpo">
+      <section aria-labelledby="slw-probar-titulo">
+        <h2 id="slw-probar-titulo">¿No tenés nada a mano? Probá con uno de estos</h2>
+        <p className="slw-nota">Tocá uno y mirá qué color da y por qué.</p>
+        <ul className="slw-probar">
+          {EJEMPLOS_PARA_PROBAR.map((ejemplo) => (
+            <li key={ejemplo.id}>
+              <button type="button" onClick={() => onProbar(textoDeEjemplo(ejemplo))}>
+                <span className="slw-probar-canal">
+                  <IconoEntrada entrada={ENTRADA_DE_EJEMPLO[ejemplo.tipo]} />
+                  {ejemplo.canal}
+                </span>
+                <span className="slw-probar-mensaje">{ejemplo.mensaje}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="slw-con-cuenta" aria-labelledby="slw-cuenta-titulo">
+        <h2 id="slw-cuenta-titulo">Con una cuenta, además</h2>
+        <ul>
+          {CON_CUENTA.map(({ icono, titulo, texto }) => (
+            <li key={titulo}>
+              <IconoDuo icono={icono} tamano="chico" />
+              <span>
+                <strong>{titulo}</strong>
+                {texto}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <CrearCuenta className="sg-boton" />
+        <p className="slw-nota">Sin cuenta, lo que revisás no se guarda.</p>
+      </section>
+    </div>
+  )
+}
+
 export function InicioSafeLinkWeb({ pie = null }) {
+  const { sesion, cargando: cargandoSesion } = useSesion()
+  const sinCuenta = !sesion && !cargandoSesion
   const revisados = useAnalisisPropios({ limite: 20 })
   const totales = useTotalesPropios()
   const revision = useRevisionWeb(() => {
     revisados.recargar()
     totales.recargar()
   })
+  const alVolver = useNavigationType() === 'POP'
+  const [texto, setTexto] = useState(() => enlaceTraido(window.location.search))
   const ultimos = agruparActividad(revisados.items, 6)
+
+  function revisar(pedido) {
+    setTexto(pedido.texto)
+    revision.revisar(pedido)
+  }
+
+  function otraCosa() {
+    setTexto('')
+    revision.mostrar(null)
+    volverALaCaja()
+  }
+
+  const alLlegar = useEffectEvent(() => {
+    const pedido = tomarParaRevisar({ alVolver })
+    if (pedido) revisar(pedido)
+  })
+  useEffect(() => {
+    if (cargandoSesion) return undefined
+    const espera = window.setTimeout(() => alLlegar(), 0)
+    return () => window.clearTimeout(espera)
+  }, [cargandoSesion])
 
   return (
     <div className="slw-inicio">
@@ -331,11 +274,24 @@ export function InicioSafeLinkWeb({ pie = null }) {
         <div className="slw-hero-adentro">
           <p className="slw-eti sg-chip">
             <ShieldCheck weight="duotone" aria-hidden="true" />
-            SafeLink
+            {sinCuenta ? 'SafeLink · Gratis y sin cuenta' : 'SafeLink'}
           </p>
           <h1 id="slw-titulo">¿Qué te llegó?</h1>
-          <p className="slw-sub">Pegá un enlace, un WhatsApp o un correo, o subí un archivo. Te decimos si es seguro antes de que lo abras.</p>
-          <Buscador revision={revision} />
+          <p className="slw-sub">
+            Pegá un enlace, un WhatsApp o un correo, o subí un archivo. Te decimos con un color si parece un engaño, por qué
+            y qué te conviene hacer.
+          </p>
+          <CajaRevisar
+            texto={texto}
+            onTexto={setTexto}
+            onRevisar={revisar}
+            ocupada={Boolean(revision.revisando)}
+            aviso={revision.aviso}
+            onAviso={revision.setAviso}
+            pista={pistaDe(texto)}
+          >
+            {revision.revisando ? <Pasos tipo={revision.revisando} /> : null}
+          </CajaRevisar>
           {revision.resultado ? null : (
             <p className="slw-faro">
               <span className="slw-faro-personaje">
@@ -343,7 +299,7 @@ export function InicioSafeLinkWeb({ pie = null }) {
               </span>
               <span>
                 <strong>Faro te acompaña.</strong> Después de cada revisión te explica el color en palabras simples y
-                le podés preguntar lo que no entiendas.
+                qué conviene hacer.
               </span>
             </p>
           )}
@@ -351,8 +307,19 @@ export function InicioSafeLinkWeb({ pie = null }) {
       </section>
       {revision.resultado ? (
         <div className="slw-resultado">
-          <PantallaResultado key={revision.resultado.id} web resultado={revision.resultado} alSubir={revision.alSubir} onCerrar={() => revision.mostrar(null)} />
+          <PantallaResultado key={revision.resultado.id} web resultado={revision.resultado} alSubir={revision.alSubir} onCerrar={otraCosa} />
+          {sinCuenta ? (
+            <p className="slw-sin-guardar">
+              <span>
+                <strong>Este resultado no se guarda.</strong> Con una cuenta, lo que revisás queda en tu historial, acá y en la
+                app.
+              </span>
+              <CrearCuenta className="sg-boton-sec" />
+            </p>
+          ) : null}
         </div>
+      ) : sinCuenta ? (
+        <SinCuenta onProbar={(ejemplo) => revisar({ texto: ejemplo, archivo: null })} />
       ) : (
         <div className="slw-cuerpo">
           <Ultimos items={ultimos} cargando={revisados.cargando} onAbrir={(item) => revision.abrir(casoDeRevisado(item))} />
@@ -363,6 +330,8 @@ export function InicioSafeLinkWeb({ pie = null }) {
     </div>
   )
 }
+
+const ENTRADA_DE_EJEMPLO = { mensaje: 'whatsapp', correo: 'correo', enlace: 'web' }
 
 const ICONO_ENTRADA = {
   web: ['M10 13.5 13.5 10', 'M8.4 11.6 7 13a3.4 3.4 0 0 0 4.8 4.8l1.4-1.4', 'M15.6 12.4 17 11a3.4 3.4 0 0 0-4.8-4.8L10.8 7.6'],
