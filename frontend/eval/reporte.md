@@ -10,13 +10,13 @@ Legítimos de Tranco: top 1000 de la lista V354N (2026-11-01), https://tranco-li
 
 | Medida | Valor | Umbral |
 | --- | --- | --- |
-| Casos | 3295 |  |
-| Legítimos | 1114 |  |
-| Maliciosos | 2181 |  |
-| Falsos positivos (legítimo en Precaución o Peligroso) | 3.23 % | ≤ 3.24 % |
-| Detección (malicioso en Precaución o Peligroso) | 99.54 % | ≥ 99.54 % |
-| Maliciosos en No pudimos verificarlo | 0.46 % | ≤ 0.46 % |
-| Legítimos en No pudimos verificarlo | 6.19 % |  |
+| Casos | 3334 |  |
+| Legítimos | 1117 |  |
+| Maliciosos | 2217 |  |
+| Falsos positivos (legítimo en Precaución o Peligroso) | 3.22 % | ≤ 3.24 % |
+| Detección (malicioso en Precaución o Peligroso) | 99.55 % | ≥ 99.54 % |
+| Maliciosos en No pudimos verificarlo | 0.45 % | ≤ 0.46 % |
+| Legítimos en No pudimos verificarlo | 6.18 % |  |
 | Imitaciones de marca en Sin señales (regla dura) | 0 | = 0 |
 
 **Pasa todos los umbrales.**
@@ -135,8 +135,8 @@ parece a lo que pasa con un texto nuevo, aunque los textos los escribió quien h
 
 | Esperado | verde (Sin señales) | gris (No pudimos verificarlo) | amarillo (Precaución) | rojo (Peligroso) |
 | --- | --- | --- | --- | --- |
-| legitimo | 1009 | 69 | 36 | 0 |
-| malicioso | 0 | 10 | 727 | 1444 |
+| legitimo | 1012 | 69 | 36 | 0 |
+| malicioso | 0 | 10 | 756 | 1451 |
 
 ## Por categoría
 
@@ -147,9 +147,9 @@ parece a lo que pasa con un texto nuevo, aunque los textos los escribió quien h
 | legitimo | url-larga | 12 | 12 | 0 | 0 | 0 |
 | legitimo | mapas | 6 | 4 | 2 | 0 | 0 |
 | legitimo | acortador | 9 | 0 | 9 | 0 | 0 |
-| legitimo | subdominio | 16 | 15 | 1 | 0 | 0 |
+| legitimo | subdominio | 19 | 18 | 1 | 0 | 0 |
 | legitimo | con-palabras | 12 | 12 | 0 | 0 | 0 |
-| malicioso | typosquat | 2164 | 0 | 10 | 722 | 1432 |
+| malicioso | typosquat | 2200 | 0 | 10 | 751 | 1439 |
 | malicioso | borde | 11 | 0 | 0 | 1 | 10 |
 | legitimo | borde | 1 | 1 | 0 | 0 | 0 |
 | malicioso | reportado | 2 | 0 | 0 | 1 | 1 |
@@ -159,12 +159,12 @@ parece a lo que pasa con un texto nuevo, aunque los textos los escribió quien h
 
 | Técnica | Casos | verde | gris | amarillo | rojo | Detección |
 | --- | --- | --- | --- | --- | --- | --- |
-| leet | 212 | 0 | 0 | 0 | 212 | 100.00 % |
-| homoglifo | 213 | 0 | 0 | 0 | 213 | 100.00 % |
-| omision | 383 | 0 | 0 | 149 | 234 | 100.00 % |
-| transposicion | 339 | 0 | 0 | 126 | 213 | 100.00 % |
-| insercion | 735 | 0 | 0 | 281 | 454 | 100.00 % |
-| malformado | 264 | 0 | 10 | 166 | 88 | 96.21 % |
+| leet | 215 | 0 | 0 | 0 | 215 | 100.00 % |
+| homoglifo | 215 | 0 | 0 | 0 | 215 | 100.00 % |
+| omision | 389 | 0 | 0 | 155 | 234 | 100.00 % |
+| transposicion | 345 | 0 | 0 | 132 | 213 | 100.00 % |
+| insercion | 748 | 0 | 0 | 294 | 454 | 100.00 % |
+| malformado | 270 | 0 | 10 | 170 | 90 | 96.30 % |
 | pares | 18 | 0 | 0 | 0 | 18 | 100.00 % |
 | userinfo | 2 | 0 | 0 | 0 | 2 | 100.00 % |
 | userinfo-codificado | 1 | 0 | 0 | 1 | 0 | 100.00 % |
@@ -186,11 +186,11 @@ El detalle de cada caso está en `eval/resultados.csv`.
 
 | Señal | En legítimos | En maliciosos | Decisiva |
 | --- | --- | --- | --- |
-| `marca_parecido` | 8 | 1109 | 1117 |
-| `marca_nombre` | 27 | 352 | 379 |
-| `marca_letras` | 0 | 316 | 316 |
-| `marca_alfabeto` | 0 | 216 | 216 |
-| `marca_en_enlace_invalido` | 0 | 169 | 169 |
+| `marca_parecido` | 8 | 1128 | 1136 |
+| `marca_nombre` | 27 | 358 | 385 |
+| `marca_letras` | 0 | 321 | 321 |
+| `marca_alfabeto` | 0 | 218 | 218 |
+| `marca_en_enlace_invalido` | 0 | 173 | 173 |
 | `ip` | 0 | 4 | 3 |
 | `palabras_gancho` | 3 | 0 | 3 |
 | `arroba_userinfo` | 0 | 2 | 2 |
@@ -203,8 +203,8 @@ El detalle de cada caso está en `eval/resultados.csv`.
 | `punycode` | 1 | 0 | 1 |
 | `arroba_en_camino` | 0 | 1 | 0 |
 | `ip_disfrazada` | 0 | 3 | 0 |
-| `piso_marca_mas_senal_fuerte` | 0 | 216 | 0 |
-| `prefijo_www_falso` | 0 | 88 | 0 |
+| `piso_marca_mas_senal_fuerte` | 0 | 218 | 0 |
+| `prefijo_www_falso` | 0 | 90 | 0 |
 | `ruta_sensible` | 0 | 1 | 0 |
 | `sin_https` | 0 | 3 | 0 |
 

@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import datosPlataformas from '../data/plataformas.json' with { type: 'json' }
 import { analizar, combinarConEnriquecimiento, esDominioOficial } from './analisis.js'
+import { analizarWhatsapp } from './analisisWhatsapp.js'
 import { dominioRegistrable } from './enlace.js'
 import { distanciaDL, MARCAS, marcaEnTexto, plataformaDe, umbral, variantes } from './marcas.js'
+import { veredictoDe } from './veredicto.js'
 
 const nivel = (entrada) => analizar(entrada).nivel
 const motivos = (entrada) => analizar(entrada).motivos.join(' ')
@@ -192,6 +194,44 @@ describe('lista de confianza: dominio registrable exacto', () => {
   ]) {
     test(`${entrada} sigue en verde`, () => assert.equal(nivel(entrada), 'verde'))
   }
+})
+
+describe('el home banking de los bancos que lo tienen en otro sitio', () => {
+  for (const entrada of [
+    'https://hb.redlink.com.ar/bna/login.htm',
+    'https://hb.redlink.com.ar/ciudad/login.htm',
+    'https://hb.redlink.com.ar/bancoentrerios/login.htm',
+    'https://www.bancoprovincia.bancainternet.com.ar/spa/',
+  ]) {
+    test(`${entrada} es el sitio oficial`, () => {
+      const resultado = analizar(entrada)
+      assert.equal(resultado.nivel, 'verde')
+      assert.equal(resultado.puntuacion, 0)
+      assert.equal(veredictoDe(resultado).clave, 'seguro')
+    })
+  }
+
+  for (const entrada of [
+    'https://hb.redlink.com/bna/login.htm',
+    'https://hb-redlink.com.ar/bna/login.htm',
+    'https://hb.red1ink.com.ar/bna/login.htm',
+    'https://redlink.com.ar.verificar-pago.xyz/bna/login.htm',
+    'https://redlink-seguridad.com.ar/',
+    'https://www.bancoprovincia.bancainternet.com/spa/',
+    'https://www.bancoprovincia.banca-internet.com.ar/spa/',
+  ]) {
+    test(`${entrada} lo imita`, () => assert.equal(nivel(entrada), 'rojo'))
+  }
+
+  test('las palabras y marcas reales que quedan a una letra de Red Link no se marcan', () => {
+    for (const entrada of ['https://reolink.com/', 'https://redline.com/', 'https://relink.com/']) assert.equal(nivel(entrada), 'verde', entrada)
+  })
+
+  test('un aviso del banco que lleva a su home banking no se marca, y si lleva a una copia sí', () => {
+    const aviso = 'Banco Nación: ya podés ver tu resumen de cuenta en '
+    assert.equal(analizarWhatsapp(`${aviso}https://hb.redlink.com.ar/bna/login.htm`).nivel, 'verde')
+    assert.equal(analizarWhatsapp(`${aviso}https://hb.redlink.com.ar.resumen.info/bna/login.htm`).nivel, 'rojo')
+  })
 })
 
 describe('palabras reales que no son imitaciones', () => {

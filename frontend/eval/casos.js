@@ -83,6 +83,8 @@ const SUBDOMINIOS = [
   'https://auth.afip.gob.ar/contribuyente_/login.xhtml', 'https://developer.mozilla.org/es/docs/Web/HTTP',
   'https://store.steampowered.com/app/730/', 'https://help.netflix.com/es/', 'https://www.mercadolibre.com.ar/ayuda',
   'https://docs.google.com/document/d/1AbCdEf/edit', 'https://www.bna.com.ar/Personas',
+  'https://hb.redlink.com.ar/bna/login.htm', 'https://hb.redlink.com.ar/ciudad/login.htm',
+  'https://www.bancoprovincia.bancainternet.com.ar/spa/',
 ]
 
 const CON_PALABRAS = [

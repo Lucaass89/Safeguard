@@ -1,4 +1,4 @@
-import { analizar, dominioEsMarca, esApk, esDominioOficial, esSitioPropio, peorEnlace } from './analisis.js'
+import { analizar, dominioEsMarca, esApk, esDominioOficial, esPaginaPropia, peorEnlace } from './analisis.js'
 import { leerEngano, tipoDeEnlaces } from './engano.js'
 import { destapar, enlacesDelTexto } from './enlacesTexto.js'
 import { sacarEnvoltorio } from './envoltorios.js'
@@ -20,7 +20,7 @@ export function enlaceConfiable(enlace, abierto = null) {
   const suyo = abierto && !abierto.fallo && abierto.de === enlace.url ? abierto : null
   const destino = suyo?.destino ? analizar(suyo.destino) : null
   const final = destino && !destino.sinSitio ? destino : enlace
-  if (esSitioPropio(final.host)) return true
+  if (esPaginaPropia(final.url)) return true
   if (plataformaDe(final.host)) return false
   if (final.parecido || enlace.parecido) return false
   if (esDominioOficial(final.dominio) || ORGANISMO.test(final.host)) return true

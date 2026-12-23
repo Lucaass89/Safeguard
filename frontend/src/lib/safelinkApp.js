@@ -1,7 +1,6 @@
-import { analizar, dominioBase, motivosLimpios } from './analisis.js'
+import { analizar, motivosLimpios } from './analisis.js'
 import { fraseSegunPedido } from './consejos.js'
-import { marcaOficialDe } from './marcas.js'
-import { motivosOrdenados, porQueSinVerificar, veredictoDe } from './veredicto.js'
+import { fraseOficial, motivosOrdenados, porQueSinVerificar, veredictoDe } from './veredicto.js'
 
 const CABECERA_CORREO =
   /^(from|de|to|para|subject|asunto|return-path|received|reply-to|responder a|authentication-results|delivered-to|message-id|dkim-signature):/im
@@ -104,10 +103,7 @@ const SELLOS = {
 }
 
 function porqueSinMotivos(clave, dominio) {
-  if (clave === 'seguro') {
-    const marca = marcaOficialDe(dominioBase(dominio))
-    return marca ? `Es la dirección oficial de ${marca.nombre}.` : 'Es una dirección oficial.'
-  }
+  if (clave === 'seguro') return `${fraseOficial(dominio)}.`
   if (clave === 'sin_senales') return 'Igual, fijate que sea el sitio que buscabas.'
   return ''
 }

@@ -1,4 +1,5 @@
-import { analizar, esDominioOficial, FALLO_AL_SEGUIR, motivosLimpios, POCO_TEXTO, SIN_FORMATO } from './analisis.js'
+import { analizar, dominioBase, esDominioOficial, FALLO_AL_SEGUIR, motivosLimpios, POCO_TEXTO, SIN_FORMATO } from './analisis.js'
+import { marcaOficialDe } from './marcas.js'
 import { comoAbrio } from './paginaTapada.js'
 
 export const SIN_ABRIR = 'No pudimos abrir el sitio para confirmarlo: puede que no exista o que no haya respondido.'
@@ -10,14 +11,26 @@ export const CON_ERROR = 'El sitio contestó con un error, así que no pudimos v
 
 export const MOTIVOS_VISIBLES = 3
 
+const dominioDe = (resultado) => resultado.dominioDestino ?? resultado.dominio
+
+function esSitioOficial(resultado) {
+  return !resultado.contenido && !resultado.plataforma && esDominioOficial(dominioDe(resultado))
+}
+
+export function fraseOficial(dominio) {
+  const marca = marcaOficialDe(dominioBase(dominio))
+  if (!marca) return 'Es una dirección oficial'
+  return `Es la dirección oficial de ${[marca.nombre, marca.aclaracion].filter(Boolean).join(', ')}`
+}
+
 export function veredictoDe(resultado) {
   const nivel = resultado?.nivel
   if (nivel === 'rojo') return { clave: 'peligroso', titulo: 'Peligroso' }
   if (nivel === 'amarillo') return { clave: 'sospechoso', titulo: 'Precaución' }
   if (nivel !== 'verde') return { clave: 'sin_verificar', titulo: 'No pudimos verificarlo' }
-  const dominio = resultado.dominioDestino ?? resultado.dominio
-  const oficial = !resultado.contenido && !resultado.sinVerificar && !resultado.plataforma && esDominioOficial(dominio)
-  return oficial ? { clave: 'seguro', titulo: 'Seguro' } : { clave: 'sin_senales', titulo: 'Sin señales de riesgo' }
+  return !resultado.sinVerificar && esSitioOficial(resultado)
+    ? { clave: 'seguro', titulo: 'Seguro' }
+    : { clave: 'sin_senales', titulo: 'Sin señales de riesgo' }
 }
 
 export const SIN_CONTENIDO =
@@ -45,6 +58,9 @@ export function porQueSinVerificar(resultado) {
   if (resultado.plataforma?.tipo === 'temporal') return 'Es una dirección temporal: no se sabe quién la armó.'
   if (resultado.plataforma?.tipo === 'contenido') return 'El sitio es conocido, pero lo que se abre lo subió otra persona.'
   if (motivos.includes(SIN_BASE)) return 'No pudimos consultar la base de amenazas.'
+  if (resultado.nivel === 'gris' && motivos.some((motivo) => REPITEN_LA_NOTA.has(motivo)) && esSitioOficial(resultado)) {
+    return `${fraseOficial(dominioDe(resultado))}, pero no pudimos abrir la página para confirmarlo.`
+  }
   return null
 }
 

@@ -1,35 +1,16 @@
 import { useId, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { analizar, motivosLimpios, SIN_FORMATO } from '../lib/analisis.js'
 import { animoDeNivel } from '../lib/animoFaro.js'
+import { respuestaDelBuscador } from '../lib/buscadorPortada.js'
 import FaroPersonaje from './FaroPersonaje.jsx'
 import './BuscadorPortada.css'
 
 const EJEMPLO = 'https://mercadolibre-pagos-verificar.com/login'
 
-const NIVELES = {
-  verde: { etiqueta: 'Seguro', frase: 'No vimos nada raro en la dirección.' },
-  amarillo: { etiqueta: 'Precaución', frase: 'Hay algo dudoso. Mirá bien antes de seguir.' },
-  rojo: { etiqueta: 'Peligroso', frase: 'No lo abras.' },
-  gris: { etiqueta: 'Sin verificar', frase: 'No lo podemos revisar solo con la dirección.' },
-}
-
 function BuscadorPortada() {
   const id = useId()
   const [texto, setTexto] = useState(EJEMPLO)
-  const resultado = useMemo(() => {
-    const limpio = texto.trim()
-    if (!limpio) return null
-    try {
-      const analisis = analizar(limpio)
-      return analisis?.motivos?.includes(SIN_FORMATO) ? null : analisis
-    } catch {
-      return null
-    }
-  }, [texto])
-  const nivel = resultado?.nivel
-  const datos = NIVELES[nivel]
-  const motivo = resultado ? motivosLimpios(resultado.motivos ?? [])[0] : null
+  const respuesta = useMemo(() => respuestaDelBuscador(texto), [texto])
   const completo = `/panel/enlaces?url=${encodeURIComponent(texto.trim())}`
 
   return (
@@ -56,20 +37,20 @@ function BuscadorPortada() {
             if (texto === EJEMPLO) evento.target.select()
           }}
         />
-        <Link className="bp-boton" to={resultado ? completo : '/personas'}>
+        <Link className="bp-boton" to={respuesta ? completo : '/personas'}>
           Revisar
         </Link>
       </form>
 
-      <div className={`bp-resultado bp-${nivel ?? 'vacio'}`} aria-live="polite">
+      <div className={`bp-resultado bp-${respuesta?.nivel ?? 'vacio'}`} aria-live="polite">
         <span className="bp-faro" aria-hidden="true">
-          <FaroPersonaje cara animo={animoDeNivel(nivel)} />
+          <FaroPersonaje cara animo={animoDeNivel(respuesta?.nivel)} />
         </span>
-        {datos ? (
+        {respuesta ? (
           <>
-            <span className="bp-chip">{datos.etiqueta}</span>
+            <span className="bp-chip">{respuesta.etiqueta}</span>
             <p>
-              <strong>{datos.frase}</strong> {motivo && !/^no aparecen/i.test(motivo) ? motivo : ''}
+              <strong>{respuesta.frase}</strong> {respuesta.detalle}
             </p>
           </>
         ) : (

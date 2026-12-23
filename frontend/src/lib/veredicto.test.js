@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { analizar, combinarConEnriquecimiento } from './analisis.js'
+import { analizar, combinarConEnriquecimiento, marcarSinAbrir } from './analisis.js'
 import { nuevaSenal } from './puntaje.js'
 import {
   casoGuardado,
   desarmar,
+  fraseOficial,
   motivosCortos,
   motivosOrdenados,
   notaSinContenido,
@@ -74,6 +75,32 @@ test('si el sitio no responde, no va arriba como error: va abajo como nota infor
 
   const acortado = combinarConEnriquecimiento(analizar('https://bit.ly/abc123'), { fallo: 'tiempo', cadena: [] })
   assert.equal(porQueSinVerificar(acortado), 'Es un acortador y no pudimos ver a dónde lleva.')
+})
+
+test('un sitio oficial que no pudimos abrir sigue en gris, pero dice que la dirección es la oficial', () => {
+  const banco = analizar('https://hb.redlink.com.ar/bna/login.htm')
+  assert.equal(veredictoDe(banco).titulo, 'Seguro')
+  for (const fallo of ['tls', 'tiempo', 'conexion']) {
+    const final = combinarConEnriquecimiento(banco, { fallo, cadena: [banco.url], destino: banco.url })
+    assert.equal(final.nivel, 'gris', fallo)
+    assert.equal(
+      porQueSinVerificar(final),
+      'Es la dirección oficial de Red Link, donde varios bancos tienen su home banking, pero no pudimos abrir la página para confirmarlo.',
+    )
+  }
+  assert.match(porQueSinVerificar(marcarSinAbrir(analizar('https://www.google.com'), SIN_ABRIR)), /^Es la dirección oficial de Google, pero/)
+
+  const inexistente = combinarConEnriquecimiento(analizar('https://no-existe.bna.com.ar/'), { fallo: 'no_resuelve', cadena: [] })
+  assert.equal(porQueSinVerificar(inexistente), null)
+  const conClaveALaVista = combinarConEnriquecimiento(analizar('https://www.google.com/?clave=1234'), { fallo: 'tiempo', cadena: [] })
+  assert.equal(conClaveALaVista.nivel, 'amarillo')
+  assert.equal(porQueSinVerificar(conClaveALaVista), null)
+})
+
+test('la frase del sitio oficial nombra la marca y aclara cuál es si el nombre solo no alcanza', () => {
+  assert.equal(fraseOficial('www.mercadolibre.com.ar'), 'Es la dirección oficial de Mercado Libre')
+  assert.equal(fraseOficial('hb.redlink.com.ar'), 'Es la dirección oficial de Red Link, donde varios bancos tienen su home banking')
+  assert.equal(fraseOficial('safeguard-ar.vercel.app'), 'Es una dirección oficial')
 })
 
 test('motivos cortos: tres a la vista y el resto plegado, sin repetir la nota', () => {
