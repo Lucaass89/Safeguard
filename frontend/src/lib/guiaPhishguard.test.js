@@ -45,6 +45,12 @@ describe('guía de PhishGuard', () => {
     }
   })
 
+  test('dice lo mismo que el paso de pago sobre cómo se habilita PhishGuard', () => {
+    const adquirir = readFileSync(new URL('../pages/Adquirir.jsx', import.meta.url), 'utf8').replace(/\s+/g, ' ')
+    const pasos = SECCIONES_GUIA.find((seccion) => seccion.id === 'contratar').pasos
+    assert.ok(adquirir.includes(pasos.at(-1)))
+  })
+
   test('promete el mismo soporte que la página Empresas', () => {
     const empresas = readFileSync(new URL('../pages/Empresas.jsx', import.meta.url), 'utf8')
     const ayuda = SECCIONES_GUIA.find((seccion) => seccion.id === 'ayuda').intro
