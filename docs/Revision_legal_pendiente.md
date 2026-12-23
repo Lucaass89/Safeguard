@@ -1,6 +1,6 @@
 # Revisión legal pendiente
 
-Estado al 14/12/2026: **pendiente**. Ningún abogado revisó todavía los Términos (`/terminos`), la Privacidad
+Estado al 23/12/2026: **pendiente**. Ningún abogado revisó todavía los Términos (`/terminos`), la Privacidad
 (`/privacidad`) ni el convenio de piloto (`frontend/public/convenio-piloto-safeguard.pdf`). La revisión es
 requisito antes de cobrar a una organización. Esta lista no es asesoramiento legal: junta lo que hace el producto
 para que quien revise sepa qué mirar.
@@ -13,7 +13,7 @@ para que quien revise sepa qué mirar.
 - SafeLink guarda lo que revisa una persona con cuenta (enlace, color y motivo) y sus reportes.
 - SafeLink baja la lista pública de phishing de OpenPhish cada 6 horas. No manda datos de nadie para eso.
 - SafeLink lee los mensajes, los correos, los PDF y los demás archivos en el equipo de la persona. No los sube.
-- Escrito el 22/12/2026, falta publicarlo: con una cuenta, una función en Vercel abre la dirección revisada y le saca
+- Desde el 22/12/2026, con una cuenta, una función en Vercel abre la dirección revisada y le saca
   una foto para mostrarla. No la guarda. Al sitio le llega solo la dirección, sin cookies y sin la IP de la persona.
 - "Cuidar a un familiar" avisa al celular de quien cuida cuando la persona cuidada guarda un análisis rojo.
 - Las notificaciones usan Firebase Cloud Messaging (Google).
@@ -74,7 +74,7 @@ Eso no reemplaza la revisión: el abogado tiene que confirmar si está bien reda
     - ¿Ese uso entra en "no comercial"?
     - Si no entra, hay que sacar la lista (`LISTAS` en `supabase/functions/safelink-listas/listas.js`) o contratar el plan
       comercial antes de cobrar.
-11. **Foto del sitio.** Con el cambio del 22/12/2026, que falta publicar, SafeLink abre en su servidor el sitio que la
+11. **Foto del sitio.** Desde el 22/12/2026, SafeLink abre en su servidor el sitio que la
     persona revisó y le muestra una foto. Esa foto puede tener la marca o el contenido de otro, y no se guarda.
     - ¿Hace falta avisar algo en los Términos?
     - ¿Alcanza con lo que ya dice la Privacidad?
