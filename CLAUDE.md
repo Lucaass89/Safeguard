@@ -11,8 +11,19 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   organización", el mensaje que llegó con las pistas marcadas a mano y numeradas (`lib/pistasMensaje.js`: quién lo manda, el
   apuro, el pedido de plata o datos y el enlace; en WhatsApp y SMS no hay asunto), la pista del caso (`textoDeLeccion`), tres
   consejos y "Entendido"; quien no tocó el enlace ve un festejo en verde con una medalla y las mismas señales. Faro saluda arriba de la
-  lección y festeja al lado de la medalla. Las páginas de práctica que imitan otro sitio (correo, tienda y pago) mantienen sus propios colores
-  en los dos temas (`Simulacion.css`).
+  lección y festeja al lado de la medalla.
+  El clic (desde el 23/12/2026) se cuenta al abrir el enlace, no al tocar un botón de adentro. El enlace abre una página trampa según la
+  categoría de la plantilla (`components/PaginaTrampa.jsx`, datos en `lib/paginaTrampa.js`: banco, organismo, envío, colegio, portal interno,
+  pagos, centro de ayuda o la tienda Vitrina), con el nombre del remitente y sus propios colores en los dos temas (`Simulacion.css`), y nunca
+  dice que es una práctica. `clic` se registra con la primera señal de una persona (`lib/senalPersona.js`): un gesto real (`isTrusted`) del
+  mouse, el teclado o la pantalla, volver a la pestaña después de 10 segundos o, en un celular, 5 segundos a la vista. En una compu el tiempo
+  solo no alcanza, porque los antivirus de correo abren los enlaces, y un navegador automático nunca cuenta: ahí queda solo
+  `pagina_abierta`. Por eso `api/_lib/capturar.js` tiene que seguir anunciándose como automático (la prueba falla si no): si no, pegar el
+  enlace en SafeLink contaría como clic. Enviar el formulario o pagar en la tienda deja `datos`; eso, "Cancelar" o volver a la pestaña sin haber escrito
+  llevan a la explicación, y quien abre el enlace otra vez va directo a ella. Lo que escribe la persona no sale del navegador. Con la sesión
+  de quien administra no se registra nada y arriba lo dice una barra (`VistaDeAdministracion`); las dos páginas comparten `lib/useSimulacion.js`.
+  Campañas (`lib/enviosCampana.js`) muestra aparte los enlaces que se abrieron sin señales de una persona y ofrece "Copiar la explicación"
+  para quien tocó el enlace y no la terminó. No es infalible, y así lo dicen las preguntas de `/empresas`.
   La organización elige cuántas personas cubre el plan y paga en un pago
   único el primer mes según los tramos: USD 1,18 por persona de 1 a 100, USD 1,00 de 101 a 300, USD 0,83 de 301 a
   600 y USD 0,65 desde 601, con un mínimo de USD 29,42 por mes, pasado a pesos con USD 1 = ARS 1.690
@@ -485,4 +496,6 @@ el ERS y los casos de prueba sigan coincidiendo, incluidos los conteos de prueba
 (tag `entrega-tfc`). La revisión de un abogado sobre los términos y el convenio está pendiente
 (`docs/Revision_legal_pendiente.md`), y el dominio propio de envío con SPF, DKIM y DMARC es requisito antes del primer
 cliente pago (`docs/Dominio_de_envio.md`). Al 23/12/2026 todas las migraciones del repo están aplicadas en la base publicada. Las nuevas se
-aplican a mano o con el MCP de Supabase (la integración de Supabase apunta a otro repositorio).
+aplican a mano o con el MCP de Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo
+porque los números de versión de las migraciones publicadas no son los de los archivos: no hay que borrar el historial, y
+conviene dejar apagado "Deploy to production".

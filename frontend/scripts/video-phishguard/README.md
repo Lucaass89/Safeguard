@@ -9,7 +9,8 @@
    ni escribe la base.
 2. Recorre cinco capítulos con un cartel abajo que explica cada paso: el panel, armar una campaña (sin crearla), lo que
    ve la persona que toca el enlace, el tablero y el informe. Los títulos de los capítulos están en
-   `src/lib/videoPhishguard.js`.
+   `src/lib/videoPhishguard.js`. Como la sesión es de quien administra, el guion esconde la barra "Así la ve la
+   persona de tu equipo", que la persona no ve.
 3. Deja `public/capturas/phishguard-{claro,oscuro}.mp4`, la foto fija `.webp` y escribe en
    `src/data/videoPhishguard.json` el segundo en el que arranca cada capítulo.
 

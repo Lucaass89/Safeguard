@@ -210,16 +210,25 @@ function Privacidad() {
 
             <Seccion id="phishguard" numero={5} titulo="PhishGuard: qué se registra">
             <p>
-              Por cada persona de la simulación el código guarda si hizo clic, si
+              Por cada persona de la simulación el código guarda si tocó el enlace, si
               ingresó datos, si completó la capacitación y si vio el reconocimiento.
               La persona tiene nombre, correo y departamento, y el tablero los
               muestra uno por uno.
             </p>
             <p>
-              Abrir la página de la simulación deja <code>pagina_abierta</code>. Ese
-              campo es la página, no la bandeja del correo. Tocar el botón de adentro
-              deja <code>hizo_clic</code>. Enviar el formulario deja <code>ingreso_datos</code>,
-              sin el valor escrito. El botón Entendido deja <code>completo_capacitacion</code>.
+              Abrir la página de la simulación deja <code>pagina_abierta</code>, la abra
+              quien la abra: también un antivirus de correo que revisa los enlaces. Ese
+              campo es la página, no la bandeja del correo. Queda <code>hizo_clic</code>{' '}
+              cuando además hay señales de que la abrió una persona: que mueva el mouse,
+              deslice, toque la pantalla o escriba, que vuelva a esa pestaña después de un
+              rato o, en un celular, que la tenga a la vista unos segundos. Esas señales
+              las mira el navegador en el momento: no se guardan ni se mandan.
+            </p>
+            <p>
+              Enviar el formulario, o tocar pagar en la tienda inventada, deja{' '}
+              <code>ingreso_datos</code>, sin el valor escrito. El botón Entendido deja{' '}
+              <code>completo_capacitacion</code>. Si abre la página quien administra, con
+              su cuenta, solo queda <code>pagina_abierta</code>.
             </p>
             <p>
               Si la persona toca el enlace, <code>phishguard-avisar-caida</code> manda un

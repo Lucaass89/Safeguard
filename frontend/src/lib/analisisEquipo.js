@@ -68,8 +68,8 @@ export function recomendaciones({ areas, porPersona, evolucion: todas, ahora = D
       tono: 'rojo',
       titulo: una ? '1 persona cayó y no terminó la explicación.' : `${faltan} personas cayeron y no terminaron la explicación.`,
       texto: una
-        ? 'Hablá con esa persona o sumala a la próxima campaña: así aprende a reconocer el engaño.'
-        : 'Hablá con ellas o sumalas a la próxima campaña: así aprenden a reconocer el engaño.',
+        ? 'Mandásela desde Campañas, con «Copiar la explicación». Es corta y le sirve para la próxima.'
+        : 'Mandásela a cada una desde Campañas, con «Copiar la explicación». Es corta y les sirve para la próxima.',
       accion: { texto: una ? 'Ver quién es' : 'Ver quiénes son', destino: 'falta' },
     })
   }

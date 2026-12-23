@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { ChalkboardTeacher } from '@phosphor-icons/react/dist/csr/ChalkboardTeacher'
 import { Equals } from '@phosphor-icons/react/dist/csr/Equals'
 import { HourglassMedium } from '@phosphor-icons/react/dist/csr/HourglassMedium'
@@ -18,6 +19,7 @@ import {
   resultadoPersona,
   vecesPersona,
 } from '../lib/analisisEquipo.js'
+import { rutaEnApp } from '../lib/esAppNativa.js'
 import { embudoCampana, textoDiferencia } from '../lib/resumenPhishguard.js'
 import { DIAS_PARA_CERRAR, notaDeQuienesNoEstan } from '../lib/tableroEquipo.js'
 import './AnalisisEquipo.css'
@@ -386,6 +388,15 @@ export function TablaPersonas({ porPersona, fuera = 0, conFiltros = true, filtro
           </table>
         </div>
       )}
+      {conFiltros && filtro === 'falta' && visibles.length > 0 ? (
+        <p className="ae-nota">
+          Para mandar la explicación, entrá a{' '}
+          <Link className="sg-enlace" to={rutaEnApp('/panel/campanas')} state={{ vista: 'lista' }}>
+            Tus campañas
+          </Link>
+          , abrí la última que recibió la persona y tocá «Copiar la explicación».
+        </p>
+      ) : null}
       {fuera > 0 ? <p className="ae-nota">{notaDeQuienesNoEstan(fuera)}</p> : null}
     </section>
   )

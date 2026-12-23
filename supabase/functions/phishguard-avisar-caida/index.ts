@@ -108,7 +108,7 @@ Deno.serve(conCors(async (req) => {
     try {
       const resultado = await enviarAvisos(cuenta, tokens, {
         titulo: `PhishGuard: ${persona.nombre} tocó el enlace`,
-        texto: `${areaDe(persona.departamento)}. No es una sanción: ya vio la explicación en el momento.`,
+        texto: `${areaDe(persona.departamento)}. No es una sanción: en el tablero ves si ya terminó la explicación.`,
         ruta: '/phishguard/tablero',
       })
       alCelular = resultado.enviados
@@ -165,7 +165,7 @@ Deno.serve(conCors(async (req) => {
   const texto = [
     `${persona.nombre}, de ${area}, tocó el enlace de ${pieza} «${nombreCampana}».`,
     cuantos,
-    'No es una sanción. La persona ve la explicación en el momento.',
+    'No es una sanción. En el tablero ves si ya terminó la explicación.',
   ].join('\n\n')
   const html = texto
     .split('\n\n')

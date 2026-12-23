@@ -129,7 +129,7 @@ export function avisoDeCaida({ nombre, area, campana = CAMPANA_EJEMPLO, enArea =
       enArea === 1
         ? `En ${area} es la primera persona de esta campaña.`
         : `En ${area}, ${enArea} personas tocaron el enlace en esta campaña.`,
-    cierre: 'No es una sanción. La persona ve la explicación en el momento.',
+    cierre: 'No es una sanción. En el tablero ves si ya terminó la explicación.',
   }
 }
 

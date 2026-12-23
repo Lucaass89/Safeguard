@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import { ChatCircleText } from '@phosphor-icons/react/dist/csr/ChatCircleText'
 import { Chats } from '@phosphor-icons/react/dist/csr/Chats'
 import { DeviceMobile } from '@phosphor-icons/react/dist/csr/DeviceMobile'
+import { Eye } from '@phosphor-icons/react/dist/csr/Eye'
 import { EnvelopeSimple } from '@phosphor-icons/react/dist/csr/EnvelopeSimple'
 import { HandPalm } from '@phosphor-icons/react/dist/csr/HandPalm'
 import { Lightbulb } from '@phosphor-icons/react/dist/csr/Lightbulb'
@@ -35,6 +36,18 @@ const CONSEJOS = [
     texto: 'Llamá o escribile a quien dice mandarlo, a un contacto que ya tengas.',
   },
 ]
+
+export function VistaDeAdministracion() {
+  return (
+    <p className="lec-administra" role="note">
+      <Eye weight="duotone" aria-hidden="true" />
+      <span>
+        <strong>Así la ve la persona de tu equipo.</strong> Entraste con tu cuenta de administración: acá no se
+        registra nada.
+      </span>
+    </p>
+  )
+}
 
 export function MarcoLeccion({ variante = 'calma', portada, children }) {
   return (

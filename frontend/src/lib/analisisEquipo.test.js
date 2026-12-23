@@ -103,10 +103,10 @@ describe('recomendaciones', () => {
 
   test('habla de una persona o de varias, según cuántas sean', () => {
     const [una] = recomendaciones({ areas: [], porPersona, evolucion: [] })
-    assert.match(una.texto, /^Hablá con esa persona/)
+    assert.match(una.texto, /^Mandásela desde Campañas, con «Copiar la explicación»/)
     const [varias] = recomendaciones({ areas: [], porPersona: [{ falta: true }, { falta: true }], evolucion: [] })
     assert.equal(varias.titulo, '2 personas cayeron y no terminaron la explicación.')
-    assert.match(varias.texto, /^Hablá con ellas/)
+    assert.match(varias.texto, /^Mandásela a cada una desde Campañas/)
   })
 
   test('la cantidad que avisa es la misma que muestra el filtro', () => {

@@ -52,6 +52,7 @@ const CAPAS = `
       #demo-cursor{position:fixed;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;z-index:2147483647;pointer-events:none;
         background:rgb(255 255 255 / 55%);border:2px solid rgb(7 17 32 / 75%);box-shadow:0 2px 8px rgb(0 0 0 / 25%);transition:transform .15s ease;opacity:0}
       #demo-cursor.toca{transform:scale(.7)}
+      .lec-administra{display:none!important}
       html{scroll-behavior:auto!important}\`
     document.head.appendChild(estilo)
     const cartel = document.createElement('div')
@@ -237,17 +238,18 @@ async function grabar(navegador, tema) {
   await cartel('')
   await ir('/simulacion/tok-c3-4')
   capitulo('empleado')
-  await cartel('Si alguien de tu equipo toca el enlace…', 2200)
-  await tocar(p.getByRole('button', { name: 'Acceder' }))
-  await espera(700)
-  const clave = p.locator('input[type=password]')
+  await cartel('Si alguien de tu equipo toca el enlace, se abre una página que parece de verdad.', 2600)
+  const correo = p.getByLabel('Correo de la empresa')
+  await tocar(correo)
+  await correo.pressSequentially('lucia.benitez@ejemplo.com', { delay: 45 })
+  const clave = p.getByLabel('Contraseña')
   await tocar(clave)
-  await clave.pressSequentially('MiClave2026', { delay: 110 })
+  await clave.pressSequentially('MiClave2026', { delay: 90 })
   await espera(400)
   await tocar(p.getByRole('button', { name: 'Ingresar' }))
   await p.mouse.move(1180, 470, { steps: 30 })
   await espera(400)
-  await cartel('…ve en el momento que era una simulación. Sin sanciones.', 2600)
+  await cartel('Enseguida ve que era una simulación. Sin sanciones.', 2600)
   await deslizar(470, 1400)
   await cartel('Con las pistas del mensaje marcadas, para que la próxima la vea venir.', 3400)
 

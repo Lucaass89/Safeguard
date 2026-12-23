@@ -15,6 +15,7 @@ import {
   remitenteDelCorreo,
   textoDeLasPartes,
 } from './asiLeLlega.js'
+import { textoSimulacion } from './enviosCampana.js'
 
 const leer = (ruta) => readFileSync(new URL(ruta, import.meta.url), 'utf8')
 const ENLACE = 'https://safeguard-ar.vercel.app/simulacion/…'
@@ -44,7 +45,10 @@ describe('remitente y asunto del correo', () => {
     for (const texto of [REMITENTE_POR_DEFECTO, ASUNTO_POR_DEFECTO, CUERPO_CORREO_POR_DEFECTO, BOTON_DEL_CORREO, PIE_DEL_CORREO]) {
       assert.ok(funcion.includes(texto), `falta «${texto}» en phishguard-avisar-campana`)
     }
-    assert.ok(leer('../pages/PanelCampanas.jsx').includes(`'${CUERPO_CHAT_POR_DEFECTO}'`))
+    assert.equal(
+      textoSimulacion({ canal: 'sms' }, { token_unico: 'tok-1' }, 'https://ejemplo.com'),
+      CUERPO_CHAT_POR_DEFECTO.replace('{link}', 'https://ejemplo.com/simulacion/tok-1'),
+    )
   })
 })
 

@@ -75,11 +75,14 @@ export const SECCIONES_GUIA = [
     intro: 'Nadie queda expuesto: la práctica es entre la persona y la página.',
     pasos: [
       'Recibe el mensaje como uno más.',
-      'Si toca el enlace, ve una página de práctica. Si escribe algo, no se guarda: solo queda que lo hizo.',
-      'Enseguida ve que era un ejercicio, con las señales del mensaje marcadas y tres consejos. Al tocar Entendido, queda que se capacitó.',
+      'Si toca el enlace, se abre una página de práctica que parece de verdad y le pide datos. Ahí ya queda que lo tocó.',
+      'Si escribe algo y lo envía, no se guarda: solo queda que cargó datos.',
+      'Al enviarlo, al tocar Cancelar o al volver a la página, ve que era un ejercicio, con las señales del mensaje marcadas y tres consejos. Al tocar Entendido, queda que se capacitó.',
+      'Si cierra la página antes de ver la explicación, mandásela vos: en Tus campañas, abrí la campaña y tocá Copiar la explicación.',
       'En WhatsApp y SMS, a quien no cayó le podés mandar el enlace de felicitación con Copiar “lo hiciste bien”.',
     ],
-    botones: ['Entendido', 'Copiar “lo hiciste bien”'],
+    nota: 'Algunos antivirus de correo abren los enlaces para revisarlos. Si no hay señales de una persona, no cuenta como clic: en la campaña lo ves aparte. Tampoco se registra nada si abrís la página vos, con tu cuenta de administración.',
+    botones: ['Cancelar', 'Entendido', 'Tus campañas', 'Copiar la explicación', 'Copiar “lo hiciste bien”'],
   },
   {
     id: 'avisos',
@@ -87,6 +90,7 @@ export const SECCIONES_GUIA = [
     intro: 'Te avisamos por correo y, si tenés la app con los avisos activos, también al celular.',
     pasos: [
       'Cuando alguien toca el enlace por primera vez, te llega un correo corto con su nombre y su área. Llega una sola vez por persona y por campaña.',
+      'El aviso sale apenas toca el enlace, así que puede que todavía no haya visto la explicación. Si ya la terminó, lo ves en Tablero.',
       'Si tu cuenta entra desde una computadora o un celular nuevo, te llega un aviso. Si no fuiste vos, cambiá la contraseña desde Perfil.',
     ],
     botones: [],

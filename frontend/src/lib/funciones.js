@@ -24,7 +24,7 @@ export const funciones = {
       ['Elegís la plantilla', 'Hay modelos en español: banco, organismo fiscal, envío, colegio, tienda y más, con marcas ficticias. Cada uno trae el texto y la página de prueba.'],
       ['Elegís el canal', 'Correo, WhatsApp o SMS. El correo llega a la bandeja de cada persona como un mensaje común.'],
       ['Elegís a quién', 'Marcás personas de tu lista o pedís una cantidad al azar, para que nadie sepa de antemano a quién le toca.'],
-      ['Seguís los resultados', 'En el tablero ves quién lo abrió, quién tocó el enlace y quién cargó datos. Cada caída queda en el historial.'],
+      ['Seguís los resultados', 'En el tablero ves quién tocó el enlace, quién cargó datos y quién terminó la explicación. Cada caída queda en el historial.'],
     ],
     consejos: [
       'Empezá con una plantilla fácil y subí la dificultad de a poco.',
@@ -57,8 +57,8 @@ export const funciones = {
       ],
     },
     pasos: [
-      ['La persona toca el enlace', 'En vez de una página falsa que roba datos, llega a la explicación de SafeGuard.'],
-      ['Ve qué pasó', 'Le contamos que era una prueba interna y que no se guardó nada de lo que escribió.'],
+      ['La persona toca el enlace', 'Se abre una página de práctica que imita a la del engaño. No roba nada: lo que se escribe ahí no se guarda.'],
+      ['Ve qué pasó', 'Al enviar sus datos, al cancelar o al volver a la página, le contamos que era una prueba interna.'],
       ['Ve las pistas', 'Le mostramos las señales de ese mensaje: el remitente, la urgencia, el enlace que no coincidía.'],
       ['Se lleva un consejo', 'Una regla corta para la próxima vez, por ejemplo: entrá al banco escribiendo la dirección vos.'],
     ],
@@ -69,7 +69,7 @@ export const funciones = {
     ],
     preguntas: [
       ['¿El jefe ve quién cayó?', 'Sí, en el tablero y en el historial de la campaña, para planificar la capacitación. No es una evaluación de desempeño.'],
-      ['¿La persona se entera de que era una prueba?', 'Sí, en el mismo momento. Así no queda con miedo ni con dudas.'],
+      ['¿La persona se entera de que era una prueba?', 'Sí, apenas envía sus datos, cancela o vuelve a la página. Si la cierra antes, quien administra le puede mandar la explicación desde la campaña.'],
       ['¿Se guarda lo que escribió?', 'No. La página de prueba no guarda contraseñas ni datos de pago.'],
     ],
     nota: 'Los resultados sirven para enseñar. No se usan para sancionar ni para evaluar el desempeño de nadie.',

@@ -1,145 +1,181 @@
-.sim-pagina {
-  min-height: 100vh;
-  margin: 0;
-  padding: 24px 16px 48px;
-  font-family: inherit;
-  background: #111b21;
-  color: #e9edef;
+html[data-tema] body :is(.trampa, .tienda, .pago) h1 {
+  color: inherit;
 }
 
-.sim-error {
-  color: #f87171;
+.trampa-espera {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  background: #fff;
+  color: #64748b;
+  font-family: var(--sg-sans);
 }
 
-.sim-boton {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 6px;
-  background: #2563eb;
-  color: white;
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
+.trampa {
+  --trampa: #1e4e8c;
+  --trampa-suave: #e8eef6;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: var(--trampa-suave);
+  color: #1f2937;
+  font-family: var(--sg-sans);
+  font-size: 16px;
+  line-height: 1.5;
 }
 
-.sim-wa {
-  max-width: 28rem;
-  margin-inline: auto;
-  background: #0b141a;
+.trampa-organismo {
+  --trampa: #23405f;
+  --trampa-suave: #edf1f4;
 }
 
-.wa-barra {
+.trampa-envio {
+  --trampa: #b4380b;
+  --trampa-suave: #fbf0ea;
+}
+
+.trampa-colegio {
+  --trampa: #1f6b45;
+  --trampa-suave: #ebf4ee;
+}
+
+.trampa-interno,
+.trampa-pagos {
+  --trampa: #374151;
+  --trampa-suave: #f1f2f4;
+}
+
+.trampa-ayuda {
+  --trampa: #4b3f9e;
+  --trampa-suave: #f0eff8;
+}
+
+.trampa-barra {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  background: #1f2c34;
+  padding: 14px clamp(16px, 5vw, 48px);
+  background: var(--trampa);
+  color: #fff;
 }
 
-.wa-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #00a884;
+.trampa-inicial {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--trampa);
+  font-size: 20px;
+  font-weight: 800;
 }
 
-.wa-nombre {
+.trampa-marca,
+.trampa-seccion {
   margin: 0;
+}
+
+.trampa-marca {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.trampa-seccion {
+  margin-left: auto;
+  font-size: 15px;
+  text-align: right;
+}
+
+.trampa-cuerpo {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  justify-items: center;
+  padding: clamp(24px, 7vh, 72px) 16px 48px;
+}
+
+.trampa-caja {
+  display: grid;
+  gap: 16px;
+  width: min(420px, 100%);
+  padding: clamp(24px, 5vw, 36px);
+  border-top: 4px solid var(--trampa);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgb(15 23 42 / 10%);
+}
+
+.trampa-caja h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.trampa-caja p {
+  margin: -8px 0 4px;
+  color: #4b5563;
+}
+
+.trampa-caja label {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
   font-weight: 600;
 }
 
-.wa-estado {
-  margin: 0;
-  font-size: 13px;
-  color: #8696a0;
-}
-
-.wa-chat {
-  padding: 16px;
-  min-height: 40vh;
-  background: #0b141a;
-}
-
-.wa-burbuja {
-  display: grid;
-  gap: 8px;
-  max-width: 85%;
-  padding: 10px 12px;
-  border-radius: 8px 8px 8px 2px;
-  background: #005c4b;
-}
-
-.wa-link,
-.sms-link {
-  border: 0;
-  background: none;
-  color: #53bdeb;
-  text-align: left;
+.trampa-caja input {
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid #b6bec9;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2937;
   font: inherit;
-  text-decoration: underline;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.trampa-caja input:focus-visible {
+  border-color: var(--trampa);
+  outline: 2px solid var(--trampa);
+  outline-offset: 1px;
+}
+
+.trampa-boton {
+  min-height: 48px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--trampa);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.wa-form,
-.sms-form {
-  display: grid;
-  gap: 8px;
-  padding: 16px;
-}
-
-.wa-form input,
-.sms-form input,
-.sim-mail input {
-  min-height: 44px;
-  padding: 8px 12px;
+.trampa-cancelar {
+  min-height: 48px;
+  border: 0;
   border-radius: 8px;
-  border: 1px solid #334155;
-  background: #1e293b;
-  color: inherit;
+  background: none;
+  color: #4b5563;
   font: inherit;
-}
-
-.sim-sms {
-  max-width: 26rem;
-  margin-inline: auto;
-  background: #000;
-}
-
-.sms-barra {
-  padding: 16px;
-  text-align: center;
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
-.sms-burbuja {
-  margin: 16px;
-  padding: 12px 14px;
-  border-radius: 18px;
-  background: #1c1c1e;
-}
-
-.sim-mail {
-  max-width: 36rem;
-  margin: 0 auto;
-  padding: 48px 24px;
-  background: #f8fafc;
-  color: #0f172a;
-  min-height: 100vh;
-}
-
-.mail-de {
-  color: #475569;
-}
-
-html[data-tema] body :is(.sim-mail, .tienda, .pago) h1 {
-  color: inherit;
-}
-
-.sim-mail input {
-  background: white;
-  color: #0f172a;
-  border-color: #cbd5e1;
+.trampa-pie {
+  margin: 0;
+  padding: 16px;
+  color: #6b7280;
+  font-size: 15px;
+  text-align: center;
 }
 
 .tienda {
@@ -181,68 +217,44 @@ html[data-tema] body :is(.sim-mail, .tienda, .pago) h1 {
   margin: 24px auto 48px;
 }
 
-.tienda-caja,
 .tienda-producto {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
   padding: 24px;
   border-radius: 6px;
   background: #fff;
   box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
 }
 
-.tienda-caja {
-  display: grid;
-  gap: 12px;
-  max-width: 420px;
-  margin-inline: auto;
-}
-
-.tienda-caja h1,
 .tienda-producto h1 {
   margin: 0;
   font-size: 24px;
   letter-spacing: -0.02em;
 }
 
-.tienda-caja p,
 .tienda-estado,
 .tienda-envio {
   margin: 0;
   color: #666;
 }
 
-.tienda-caja label {
+.tienda-acciones {
   display: grid;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.tienda-caja input {
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  font: inherit;
-  font-weight: 400;
+  gap: 10px;
+  margin-top: 20px;
 }
 
 .tienda-boton {
   min-height: 48px;
-  margin-top: 8px;
   border: 0;
   border-radius: 6px;
-  background: #3483fa;
+  background: #1f66d6;
   color: #fff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-}
-
-.tienda-producto {
-  display: grid;
-  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
-  gap: 28px;
-  align-items: center;
 }
 
 .tienda-foto {
@@ -274,10 +286,6 @@ html[data-tema] body :is(.sim-mail, .tienda, .pago) h1 {
   font-weight: 400;
 }
 
-.tienda-pagar {
-  width: 100%;
-}
-
 @media (max-width: 700px) {
   .tienda-producto {
     grid-template-columns: 1fr;
@@ -299,7 +307,7 @@ html[data-tema] body :is(.sim-mail, .tienda, .pago) h1 {
 
 .pago-marca {
   margin: 0;
-  color: #2f9e6b;
+  color: #1f7a50;
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -342,7 +350,7 @@ html[data-tema] body :is(.sim-mail, .tienda, .pago) h1 {
   gap: 10px;
   min-height: 48px;
   padding: 0 12px;
-  border: 1px solid #2f9e6b;
+  border: 1px solid #1f7a50;
   border-radius: 6px;
   background: #e8f7fd;
 }
@@ -362,21 +370,16 @@ html[data-tema] body :is(.sim-mail, .tienda, .pago) h1 {
   min-height: 18px;
   margin: 0;
   padding: 0;
-  accent-color: #2f9e6b;
+  accent-color: #1f7a50;
 }
 
 .pago-boton {
   min-height: 48px;
-  margin-top: 8px;
   border: 0;
   border-radius: 6px;
-  background: #2f9e6b;
+  background: #1f7a50;
   color: #fff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-}
-
-html[data-tema='claro'] .sim-boton {
-  background: #1d4ed8;
 }
