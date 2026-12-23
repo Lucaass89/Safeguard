@@ -97,6 +97,7 @@ export const SECCIONES_GUIA = [
     intro: 'Para ver cómo viene tu equipo y contárselo a la gerencia.',
     pasos: [
       'En Tablero ves qué porcentaje tocó el enlace contra la campaña anterior, cuántas personas lo recibieron, tocaron el enlace, cargaron datos y terminaron la explicación, qué hacer ahora, cada área en colores de calor y la tabla por persona.',
+      'La tabla muestra el último resultado de cada persona: Cayó, No cayó o, si había caído antes y la última vez no, Mejoró. Una campaña nueva cuenta a los 3 días, o antes si la persona ya tocó el enlace.',
       'Quien tocó el enlace recibe otra práctica, un poco más difícil, tres semanas después. Si no querés esperar, tocá Lanzar refuerzo ahora.',
       'En Informe, tocá Guardar o imprimir y elegí tu impresora o Guardar como PDF. Usalo desde la computadora.',
       'Para borrar una campaña con sus resultados, abrila en Campañas, tocá Eliminar campaña y confirmá con Sí, borrar. No se puede deshacer.',

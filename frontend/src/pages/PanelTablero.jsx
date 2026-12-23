@@ -1,24 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { rutaEnApp } from '../lib/esAppNativa.js'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
 import { nombreEmpresa } from '../lib/formato.js'
-import { resumirEquipo } from '../lib/tableroEquipo.js'
+import { areasConPorcentaje, fueraDelEquipo, resumirEquipo } from '../lib/tableroEquipo.js'
 import { supabase } from '../lib/supabase.js'
 import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight'
 import { ComoLeer, Evolucion, MapaCalor, Protagonista, Recomendaciones, TablaPersonas } from '../components/AnalisisEquipo.jsx'
-import { areasConPorcentaje, cifrasEquipo, evolucionCampanas, mapaDeCalor, recomendaciones } from '../lib/analisisEquipo.js'
+import { cifrasEquipo, evolucionCampanas, filtroPedido, mapaDeCalor, recomendaciones } from '../lib/analisisEquipo.js'
 import { ultimaCampana } from '../lib/resumenPhishguard.js'
 import './Panel.css'
 
+function irALasPersonas(tabla) {
+  const titulo = tabla?.querySelector('#ae-personas')
+  const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  titulo?.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' })
+  titulo?.focus({ preventScroll: true })
+}
+
 function PanelTablero() {
+  const pedido = filtroPedido(useLocation().state)
   const [organizacion, setOrganizacion] = useState(undefined)
   const [empleados, setEmpleados] = useState([])
   const [eventos, setEventos] = useState([])
   const [campanas, setCampanas] = useState([])
   const [error, setError] = useState(null)
   const [cargando, setCargando] = useState(true)
-  const [filtro, setFiltro] = useState('todos')
+  const [filtro, setFiltro] = useState(pedido)
   const tabla = useRef(null)
 
   useEffect(() => {
@@ -72,14 +80,15 @@ function PanelTablero() {
   const mapa = mapaDeCalor({ areas, empleados, eventos, campanas })
   const sinEquipo = porPersona.length === 0
 
+  useEffect(() => {
+    if (cargando || pedido === 'todos') return undefined
+    const cuadro = requestAnimationFrame(() => irALasPersonas(tabla.current))
+    return () => cancelAnimationFrame(cuadro)
+  }, [cargando, pedido])
+
   function verFalta() {
     setFiltro('falta')
-    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    requestAnimationFrame(() => {
-      const titulo = tabla.current?.querySelector('#ae-personas')
-      titulo?.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' })
-      titulo?.focus({ preventScroll: true })
-    })
+    requestAnimationFrame(() => irALasPersonas(tabla.current))
   }
 
   function accion(item) {
@@ -102,7 +111,7 @@ function PanelTablero() {
       </Link>
     )
   }
-  const sinResultados = !porPersona.some((p) => p.participo)
+  const sinResultados = cifras.evaluadas === 0
 
   if (cargando) return <p className="panel-estado">Armando el tablero…</p>
 
@@ -169,7 +178,7 @@ function PanelTablero() {
           </div>
           <ComoLeer />
           <div ref={tabla}>
-            <TablaPersonas porPersona={porPersona} filtro={filtro} onFiltro={setFiltro} />
+            <TablaPersonas porPersona={porPersona} fuera={fueraDelEquipo(empleados, eventos)} filtro={filtro} onFiltro={setFiltro} />
           </div>
         </div>
       )}

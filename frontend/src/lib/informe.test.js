@@ -38,6 +38,16 @@ describe('resumenDelInforme', () => {
     assert.equal(resumenDelInforme([]), 'Todavía no hay campañas con resultados.')
   })
 
+  test('no cuenta como mejora una campaña que recién salió', () => {
+    const ahora = new Date('2026-12-04T12:00:00Z').getTime()
+    const hoy = { porcentaje: 0, fecha: '2026-12-04T09:00:00Z' }
+    assert.equal(resumenDelInforme([hoy], ahora), 'La primera campaña recién salió: todavía puede cambiar.')
+    assert.equal(
+      resumenDelInforme([{ porcentaje: 42, fecha: '2026-10-01T09:00:00Z' }, hoy], ahora),
+      'En la primera campaña, 42 % tocó el enlace.',
+    )
+  })
+
   test('cantidad de campañas', () => {
     assert.equal(cantidadCampanas([{}]), '1 campaña')
     assert.equal(cantidadCampanas([{}, {}, {}]), '3 campañas')

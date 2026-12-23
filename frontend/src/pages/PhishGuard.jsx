@@ -10,8 +10,9 @@ import CifraQueCuenta from '../components/CifraQueCuenta.jsx'
 import { DibujoAnzuelo } from '../components/Ilustraciones.jsx'
 import { PhishGuardPago } from '../components/PhishGuardAcceso.jsx'
 import { iniciales } from '../lib/analisisEquipo.js'
+import { toco } from '../lib/tableroEquipo.js'
 import { areasOrdenadas, tonoDeArea } from '../lib/tonoArea.js'
-import { cayo, useCampanas } from '../lib/useCampanas.js'
+import { useCampanas } from '../lib/useCampanas.js'
 import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
 import { useSesion } from '../lib/useSesion.js'
 import './PhishGuard.css'
@@ -29,7 +30,7 @@ function porcentaje(parte, total) {
 
 function armarReforzar(ultima) {
   return ultima.eventos
-    .filter(cayo)
+    .filter(toco)
     .map((evento, indice) => ({
       id: evento.empleados?.id ?? `${ultima.id}-${indice}`,
       nombre: evento.empleados?.nombre || 'Sin nombre',
@@ -93,7 +94,7 @@ function CampanaActiva({ campana, previa }) {
             </strong>{' '}
             {campana.clics === 1 ? 'tocó' : 'tocaron'} el enlace
           </p>
-          <Tendencia diferencia={diferencia} />
+          <Tendencia diferencia={diferencia} reciente={campana.reciente} />
         </div>
       </div>
       <Embudo

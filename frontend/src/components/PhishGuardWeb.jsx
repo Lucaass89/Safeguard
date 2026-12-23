@@ -13,7 +13,7 @@ import {
 import './PhishGuardWeb.css'
 
 const FECHA = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' })
-const CANALES = { correo: 'Correo', whatsapp: 'WhatsApp', sms: 'SMS' }
+const CANALES = { correo: 'Correo', email: 'Correo', whatsapp: 'WhatsApp', sms: 'SMS' }
 
 const TRAZOS = {
   empresa: ['M4.5 20.5V7.2L12 4l7.5 3.2v13.3', 'M4.5 20.5h15', 'M9.5 20.5v-4h5v4'],
@@ -35,10 +35,10 @@ function Icono({ nombre, tam = 20 }) {
   )
 }
 
-function Anillo({ porcentaje, diferencia }) {
+function Anillo({ porcentaje, diferencia, reciente }) {
   const radio = 17
   const largo = 2 * Math.PI * radio
-  const cambio = textoDiferencia(diferencia)
+  const cambio = textoDiferencia(diferencia, reciente)
   return (
     <div className="pgw-anillo">
       <div className="pgw-anillo-circulo">
@@ -114,7 +114,7 @@ function PhishGuardWeb({ tablero, pendientes = [] }) {
                 </Link>
               </div>
             </div>
-            {ultima ? <Anillo porcentaje={ultima.porcentaje} diferencia={ultima.diferencia} /> : null}
+            {ultima ? <Anillo porcentaje={ultima.porcentaje} diferencia={ultima.diferencia} reciente={ultima.reciente} /> : null}
           </div>
         </div>
       </section>
@@ -135,7 +135,7 @@ function PhishGuardWeb({ tablero, pendientes = [] }) {
                       {item.tono === 'urgente' ? <span className="pgw-urgente">Urgente</span> : null}
                       {item.texto}
                     </p>
-                    <Link className="pgw-pendiente-boton" to={item.to}>
+                    <Link className="pgw-pendiente-boton" to={item.to} state={item.estado}>
                       {item.accion}
                       <Icono nombre="ir" tam={16} />
                     </Link>
@@ -185,7 +185,7 @@ function PhishGuardWeb({ tablero, pendientes = [] }) {
             <section className="pgw-tarjeta" aria-labelledby="pgw-areas">
               <div className="pgw-cabeza">
                 <h2 id="pgw-areas">Áreas para reforzar</h2>
-                <small>Tocaron el enlace, en todas las campañas</small>
+                <small>Según el último resultado de cada persona</small>
               </div>
               <ul className="pgw-calor">
                 {areas.map((area) => (
@@ -193,13 +193,13 @@ function PhishGuardWeb({ tablero, pendientes = [] }) {
                     <span className="pgw-calor-area">{area.area}</span>
                     <strong>{area.porcentaje} %</strong>
                     <small>
-                      {area.cayeron} de {area.personas}
+                      {area.cayo} de {area.evaluadas}
                     </small>
                     {area.reforzar ? <span className="pgw-calor-reforzar">Reforzar</span> : null}
                   </li>
                 ))}
               </ul>
-              <p className="pgw-calor-nota">Más rojo, más gente tocó el enlace.</p>
+              <p className="pgw-calor-nota">Más rojo, más gente cayó la última vez.</p>
             </section>
           </div>
         ) : null}

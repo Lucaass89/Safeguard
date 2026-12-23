@@ -46,6 +46,6 @@ export function cifraPhishGuard(tablero) {
     cifra: `${ultima.porcentaje} %`,
     unidad: 'tocó el enlace',
     detalle: `en «${ultima.nombre}»`,
-    diferencia: textoDiferencia(ultima.diferencia),
+    diferencia: textoDiferencia(ultima.diferencia, ultima.reciente),
   }
 }

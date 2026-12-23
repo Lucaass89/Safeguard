@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChalkboardTeacher } from '@phosphor-icons/react/dist/csr/ChalkboardTeacher'
 import { Equals } from '@phosphor-icons/react/dist/csr/Equals'
+import { HourglassMedium } from '@phosphor-icons/react/dist/csr/HourglassMedium'
 import { Medal } from '@phosphor-icons/react/dist/csr/Medal'
 import { Target } from '@phosphor-icons/react/dist/csr/Target'
 import { TrendDown } from '@phosphor-icons/react/dist/csr/TrendDown'
@@ -12,20 +13,23 @@ import {
   filtrarPersonas,
   FILTROS_PERSONAS,
   iniciales,
+  lecturaEvolucion,
   NIVELES_CALOR,
   resultadoPersona,
+  vecesPersona,
 } from '../lib/analisisEquipo.js'
 import { embudoCampana, textoDiferencia } from '../lib/resumenPhishguard.js'
+import { DIAS_PARA_CERRAR, notaDeQuienesNoEstan } from '../lib/tableroEquipo.js'
 import './AnalisisEquipo.css'
 
 const FECHA = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' })
 
 const ICONO_TENDENCIA = { mejor: TrendDown, peor: TrendUp, igual: Equals }
 
-export function Tendencia({ diferencia }) {
-  const cambio = textoDiferencia(diferencia)
+export function Tendencia({ diferencia, reciente = false }) {
+  const cambio = textoDiferencia(diferencia, reciente)
   if (!cambio) return <span className="ae-tendencia">Es la primera campaña</span>
-  const Icono = ICONO_TENDENCIA[cambio.tono]
+  const Icono = reciente ? HourglassMedium : ICONO_TENDENCIA[cambio.tono]
   return (
     <span className={`ae-tendencia ae-tendencia-${cambio.tono}`}>
       <Icono weight="bold" aria-hidden="true" />
@@ -71,7 +75,7 @@ export function Protagonista({ ultima, cifras, animar = true }) {
           <span> %</span>
         </p>
         <p className="ae-prota-texto">tocó el enlace</p>
-        <Tendencia diferencia={ultima.diferencia} />
+        <Tendencia diferencia={ultima.diferencia} reciente={ultima.reciente} />
         <dl className="ae-chicas">
           <div>
             <dt>Recibieron alguna simulación</dt>
@@ -87,6 +91,12 @@ export function Protagonista({ ultima, cifras, animar = true }) {
             <dt>De quienes cayeron, terminó la explicación</dt>
             <dd>{cifras.pctCapacitados} %</dd>
           </div>
+          <div>
+            <dt>De quienes cayeron, no volvió a caer</dt>
+            <dd>
+              {cifras.mejoraron} de {cifras.cayeron}
+            </dd>
+          </div>
         </dl>
       </div>
       <Embudo campana={ultima} />
@@ -101,7 +111,17 @@ export function ComoLeer() {
       <dl>
         <div>
           <dt>Cayó</dt>
-          <dd>Tocó el enlace o cargó datos en un mensaje de prueba. No pasó nada malo: era una simulación.</dd>
+          <dd>En la última simulación que recibió, tocó el enlace o cargó datos. No pasó nada malo: era una práctica.</dd>
+        </div>
+        <div>
+          <dt>Mejoró</dt>
+          <dd>Había caído antes y en la última simulación no.</dd>
+        </div>
+        <div>
+          <dt>Último resultado</dt>
+          <dd>
+            Una simulación nueva cuenta a los {DIAS_PARA_CERRAR} días, o antes si la persona ya tocó el enlace o reconoció el engaño.
+          </dd>
         </div>
         <div>
           <dt>Explicación</dt>
@@ -113,7 +133,7 @@ export function ComoLeer() {
         </div>
         <div>
           <dt>Área para reforzar</dt>
-          <dd>El sector donde más gente cayó. Ahí conviene la próxima campaña o una charla.</dd>
+          <dd>El sector donde más gente cayó la última vez. Ahí conviene la próxima campaña o una charla.</dd>
         </div>
       </dl>
     </details>
@@ -136,14 +156,6 @@ export function Evolucion({ puntos }) {
   const maximo = Math.max(50, Math.ceil(Math.max(...puntos.map((p) => p.porcentaje)) / 10) * 10)
   const x = (i) => margen.izq + aire + (i * (ancho - margen.izq - margen.der - 2 * aire)) / (puntos.length - 1)
   const y = (v) => margen.arr + (1 - v / maximo) * (alto - margen.arr - margen.aba)
-  const primera = puntos[0].porcentaje
-  const ultima = puntos[puntos.length - 1].porcentaje
-  const lectura =
-    ultima < primera
-      ? 'Cada vez cae menos gente: el equipo está aprendiendo.'
-      : ultima > primera
-        ? 'Cae más gente que al principio: conviene reforzar.'
-        : 'Se mantiene igual que en la primera campaña.'
 
   return (
     <section className="ae-tarjeta ae-evolucion" aria-labelledby="ae-evolucion">
@@ -170,7 +182,7 @@ export function Evolucion({ puntos }) {
           </g>
         ))}
       </svg>
-      <p className="ae-nota">% que cayó en cada campaña. {lectura}</p>
+      <p className="ae-nota">% que cayó en cada campaña. {lecturaEvolucion(puntos)}</p>
     </section>
   )
 }
@@ -190,7 +202,11 @@ export function MapaCalor({ mapa }) {
         <p className="ae-nota">Todavía ningún área recibió una simulación.</p>
       ) : (
         <>
-          <p className="ae-calor-ayuda">% que tocó el enlace{conColumnas ? ', campaña a campaña' : ''}.</p>
+          <p className="ae-calor-ayuda">
+            {conColumnas
+              ? '% que tocó el enlace, campaña a campaña. La última columna junta el último resultado de cada persona.'
+              : '% que tocó el enlace.'}
+          </p>
           <div className="ae-calor-wrap">
             <table className="ae-calor-tabla">
               <thead>
@@ -205,7 +221,7 @@ export function MapaCalor({ mapa }) {
                       ))
                     : null}
                   <th scope="col" className="ae-calor-total">
-                    {conColumnas ? 'En total' : 'Tocaron el enlace'}
+                    {conColumnas ? 'Último resultado' : 'Tocaron el enlace'}
                   </th>
                 </tr>
               </thead>
@@ -250,7 +266,7 @@ export function MapaCalor({ mapa }) {
             ))}
           </ul>
           <p className="ae-nota">
-            {peor ? `${peor.area} es el área donde más gente cayó.` : 'Nadie cayó en ningún área. ¡Muy bien!'}
+            {peor ? `${peor.area} es el área donde más gente cayó la última vez.` : 'Nadie cayó la última vez. ¡Muy bien!'}
           </p>
         </>
       )}
@@ -286,7 +302,7 @@ export function Recomendaciones({ lista, accion }) {
   )
 }
 
-export function TablaPersonas({ porPersona, conFiltros = true, filtro: filtroPedido, onFiltro }) {
+export function TablaPersonas({ porPersona, fuera = 0, conFiltros = true, filtro: filtroPedido, onFiltro }) {
   const [filtroPropio, setFiltroPropio] = useState('todos')
   const [busqueda, setBusqueda] = useState('')
   const filtro = filtroPedido ?? filtroPropio
@@ -329,14 +345,20 @@ export function TablaPersonas({ porPersona, conFiltros = true, filtro: filtroPed
             <thead>
               <tr>
                 <th scope="col">Nombre</th>
-                <th scope="col">Área</th>
-                <th scope="col">Resultado</th>
-                <th scope="col">Después</th>
+                <th scope="col" className="ae-columna-area">
+                  Área
+                </th>
+                <th scope="col">Último resultado</th>
+                <th scope="col" className="ae-despues">
+                  Después
+                </th>
               </tr>
             </thead>
             <tbody>
               {visibles.map((persona) => {
                 const resultado = resultadoPersona(persona)
+                const veces = vecesPersona(persona)
+                const despues = despuesPersona(persona)
                 return (
                   <tr key={persona.id}>
                     <td>
@@ -344,14 +366,19 @@ export function TablaPersonas({ porPersona, conFiltros = true, filtro: filtroPed
                         <span className="ae-iniciales" aria-hidden="true">
                           {iniciales(persona.nombre)}
                         </span>
-                        {persona.nombre}
+                        <span>
+                          {persona.nombre}
+                          <small className="ae-persona-area">{persona.departamento || 'General'}</small>
+                        </span>
                       </span>
                     </td>
-                    <td>{persona.departamento || 'General'}</td>
+                    <td className="ae-columna-area">{persona.departamento || 'General'}</td>
                     <td>
                       <span className={`ae-pastilla ae-pastilla-${resultado.tono}`}>{resultado.etiqueta}</span>
+                      {veces ? <small className="ae-veces">{veces}</small> : null}
+                      {despues !== '—' ? <small className="ae-despues-chica">{despues}</small> : null}
                     </td>
-                    <td className="ae-despues">{despuesPersona(persona)}</td>
+                    <td className="ae-despues">{despues}</td>
                   </tr>
                 )
               })}
@@ -359,6 +386,7 @@ export function TablaPersonas({ porPersona, conFiltros = true, filtro: filtroPed
           </table>
         </div>
       )}
+      {fuera > 0 ? <p className="ae-nota">{notaDeQuienesNoEstan(fuera)}</p> : null}
     </section>
   )
 }

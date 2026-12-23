@@ -1,29 +1,36 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import {
-  areasConPorcentaje,
   cifrasEquipo,
   despuesPersona,
   evolucionCampanas,
   filtrarPersonas,
+  filtroPedido,
+  FILTROS_PERSONAS,
   iniciales,
+  lecturaEvolucion,
   mapaDeCalor,
   nivelDeCalor,
   NIVELES_CALOR,
   recomendaciones,
   resultadoPersona,
+  vecesPersona,
 } from './analisisEquipo.js'
+import { areasConPorcentaje } from './tableroEquipo.js'
+
+const AHORA = new Date('2026-12-04T12:00:00Z').getTime()
+const HOY = '2026-12-04T09:00:00Z'
 
 const porPersona = [
-  { id: 'a', nombre: 'Ana Gómez', departamento: 'Administración', participo: true, cayo: true, capacitado: true, mejoro: true },
-  { id: 'b', nombre: 'Bruno Paz', departamento: 'Administración', participo: true, cayo: true, capacitado: false },
-  { id: 'c', nombre: 'Carla Ruiz', departamento: 'Docentes', participo: true, cayo: false, reconocio: true },
-  { id: 'd', nombre: 'Dante', departamento: 'Docentes', participo: false, cayo: false },
+  { id: 'a', nombre: 'Ana Gómez', departamento: 'Administración', resultado: 'mejoro', recibio: 2, veces: 1, falta: false },
+  { id: 'b', nombre: 'Bruno Paz', departamento: 'Administración', resultado: 'cayo', recibio: 2, veces: 2, falta: true },
+  { id: 'c', nombre: 'Carla Ruiz', departamento: 'Docentes', resultado: 'nocayo', recibio: 1, veces: 0, falta: false, reconocio: true },
+  { id: 'd', nombre: 'Dante', departamento: 'Docentes', resultado: 'sin', recibio: 0, veces: 0, falta: false },
 ]
 
 const porArea = [
-  { area: 'Docentes', total: 2, cayo: 0, noCayo: 1, cap: 0, mejoro: 0 },
-  { area: 'Administración', total: 2, cayo: 2, noCayo: 0, cap: 1, mejoro: 1 },
+  { area: 'Docentes', total: 2, cayo: 0, noCayo: 1 },
+  { area: 'Administración', total: 2, cayo: 1, noCayo: 1 },
 ]
 
 describe('cifrasEquipo', () => {
@@ -33,24 +40,16 @@ describe('cifrasEquipo', () => {
       evaluadas: 3,
       cayeron: 2,
       pctCayeron: 67,
-      capacitados: 1,
+      faltan: 1,
       pctCapacitados: 50,
       mejoraron: 1,
     })
   })
-})
 
-describe('areasConPorcentaje', () => {
-  test('ordena de la peor a la mejor y marca la peor', () => {
-    const areas = areasConPorcentaje(porArea)
-    assert.equal(areas[0].area, 'Administración')
-    assert.equal(areas[0].porcentaje, 100)
-    assert.equal(areas[0].reforzar, true)
-    assert.equal(areas[1].reforzar, false)
-  })
-
-  test('saca las áreas que todavía no recibieron nada', () => {
-    assert.equal(areasConPorcentaje([{ area: 'Nueva', total: 3, cayo: 0, noCayo: 0 }]).length, 0)
+  test('si a nadie le falta la explicación, la terminó el 100 %', () => {
+    const cifras = cifrasEquipo(porPersona.map((persona) => ({ ...persona, falta: false })))
+    assert.equal(cifras.faltan, 0)
+    assert.equal(cifras.pctCapacitados, 100)
   })
 })
 
@@ -73,6 +72,21 @@ describe('evolucionCampanas', () => {
   })
 })
 
+describe('lecturaEvolucion', () => {
+  test('compara la primera con la última', () => {
+    assert.match(lecturaEvolucion([{ porcentaje: 50 }, { porcentaje: 25 }]), /está aprendiendo/)
+    assert.match(lecturaEvolucion([{ porcentaje: 25 }, { porcentaje: 50 }]), /conviene reforzar/)
+    assert.match(lecturaEvolucion([{ porcentaje: 25 }, { porcentaje: 25 }]), /^Se mantiene igual/)
+  })
+
+  test('no saca conclusiones de una campaña que recién salió', () => {
+    const puntos = [{ porcentaje: 50, fecha: '2026-10-01T10:00:00Z' }, { porcentaje: 0, fecha: HOY }]
+    assert.equal(lecturaEvolucion(puntos, AHORA), 'La última recién salió: todavía puede cambiar.')
+    const tres = [{ porcentaje: 50, fecha: '2026-09-01T10:00:00Z' }, { porcentaje: 60, fecha: '2026-10-01T10:00:00Z' }, { porcentaje: 0, fecha: HOY }]
+    assert.match(lecturaEvolucion(tres, AHORA), /conviene reforzar/)
+  })
+})
+
 describe('recomendaciones', () => {
   test('propone refuerzo, explicación pendiente y cómo viene', () => {
     const lista = recomendaciones({
@@ -82,8 +96,29 @@ describe('recomendaciones', () => {
     })
     assert.deepEqual(lista.map((item) => item.id), ['refuerzo', 'capacitacion', 'evolucion'])
     assert.equal(lista[0].titulo, 'Mandá un refuerzo a Administración.')
+    assert.equal(lista[0].texto, 'Es el área donde más gente cayó la última vez: 1 de 2 (50 %).')
     assert.match(lista[1].titulo, /^1 persona cayó/)
     assert.match(lista[2].texto, /de 50 % a 25 %/)
+  })
+
+  test('habla de una persona o de varias, según cuántas sean', () => {
+    const [una] = recomendaciones({ areas: [], porPersona, evolucion: [] })
+    assert.match(una.texto, /^Hablá con esa persona/)
+    const [varias] = recomendaciones({ areas: [], porPersona: [{ falta: true }, { falta: true }], evolucion: [] })
+    assert.equal(varias.titulo, '2 personas cayeron y no terminaron la explicación.')
+    assert.match(varias.texto, /^Hablá con ellas/)
+  })
+
+  test('la cantidad que avisa es la misma que muestra el filtro', () => {
+    const lista = recomendaciones({ areas: [], porPersona, evolucion: [] })
+    const aviso = lista.find((item) => item.id === 'capacitacion')
+    assert.ok(aviso.titulo.startsWith(`${filtrarPersonas(porPersona, 'falta').length} persona`))
+    assert.equal(aviso.accion.destino, 'falta')
+  })
+
+  test('una campaña que recién salió con 0 % no cuenta como mejora ni pide algo más difícil', () => {
+    const evolucion = [{ porcentaje: 50, fecha: '2026-10-01T10:00:00Z' }, { porcentaje: 0, fecha: HOY }]
+    assert.deepEqual(recomendaciones({ areas: [], porPersona: [], evolucion, ahora: AHORA }), [])
   })
 
   test('si nadie cayó en la última, sugiere algo más difícil', () => {
@@ -170,10 +205,26 @@ describe('mapaDeCalor', () => {
 
 describe('filtrarPersonas', () => {
   test('filtra por resultado', () => {
-    assert.deepEqual(filtrarPersonas(porPersona, 'cayo').map((p) => p.id), ['a', 'b'])
+    assert.deepEqual(filtrarPersonas(porPersona, 'todos').map((p) => p.id), ['a', 'b', 'c', 'd'])
+    assert.deepEqual(filtrarPersonas(porPersona, 'cayo').map((p) => p.id), ['b'])
+    assert.deepEqual(filtrarPersonas(porPersona, 'mejoro').map((p) => p.id), ['a'])
     assert.deepEqual(filtrarPersonas(porPersona, 'nocayo').map((p) => p.id), ['c'])
     assert.deepEqual(filtrarPersonas(porPersona, 'falta').map((p) => p.id), ['b'])
     assert.deepEqual(filtrarPersonas(porPersona, 'sin').map((p) => p.id), ['d'])
+  })
+
+  test('cada filtro trae a quienes tienen ese mismo rótulo en la tabla', () => {
+    for (const { id, etiqueta } of FILTROS_PERSONAS.filter((opcion) => !['todos', 'falta'].includes(opcion.id))) {
+      const personas = filtrarPersonas(porPersona, id)
+      assert.ok(personas.length > 0, id)
+      assert.ok(personas.every((persona) => resultadoPersona(persona).etiqueta === etiqueta), id)
+    }
+  })
+
+  test('el inicio del panel puede pedir un filtro que exista', () => {
+    assert.equal(filtroPedido({ filtro: 'falta' }), 'falta')
+    assert.equal(filtroPedido({ filtro: 'otro' }), 'todos')
+    assert.equal(filtroPedido(null), 'todos')
   })
 
   test('busca por nombre o área sin importar mayúsculas', () => {
@@ -189,10 +240,19 @@ describe('textos por persona', () => {
   })
 
   test('resultado y lo que pasó después', () => {
-    assert.equal(resultadoPersona(porPersona[0]).etiqueta, 'Cayó')
-    assert.equal(despuesPersona(porPersona[0]), 'Terminó la explicación y no cayó en el refuerzo')
+    assert.deepEqual(resultadoPersona(porPersona[0]), { etiqueta: 'Mejoró', tono: 'verde' })
+    assert.equal(despuesPersona(porPersona[0]), 'Terminó la explicación')
+    assert.deepEqual(resultadoPersona(porPersona[1]), { etiqueta: 'Cayó', tono: 'rojo' })
     assert.equal(despuesPersona(porPersona[1]), 'Le falta terminar la explicación')
+    assert.deepEqual(resultadoPersona(porPersona[2]), { etiqueta: 'No cayó', tono: 'verde' })
     assert.equal(despuesPersona(porPersona[2]), 'Reconoció el engaño')
+    assert.deepEqual(resultadoPersona(porPersona[3]), { etiqueta: 'Sin campaña', tono: 'gris' })
     assert.equal(despuesPersona(porPersona[3]), 'Todavía no recibió ninguna simulación')
+  })
+
+  test('las veces que cayó, cuando recibió más de una', () => {
+    assert.equal(vecesPersona({ veces: 1, recibio: 3 }), 'Cayó 1 de 3 veces')
+    assert.equal(vecesPersona({ veces: 1, recibio: 1 }), '')
+    assert.equal(vecesPersona({ veces: 0, recibio: 3 }), '')
   })
 })

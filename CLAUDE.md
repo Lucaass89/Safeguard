@@ -263,11 +263,18 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     usan `components/CabeceraPhishGuard.jsx` (franja de PhishGuard con un degradado azul y cian con "← Volver a PhishGuard"; dentro de la app, la cabecera de siempre) y sus
     estilos de tarjetas, tablas, campos y botones; al imprimir el informe se ve sobre blanco, sin la franja de color ni los botones.
     Tablero e Informe usan `components/AnalisisEquipo.jsx` y `lib/analisisEquipo.js`: la última campaña en grande (`Protagonista`: el %
-    que cuenta hasta su valor con `components/CifraQueCuenta.jsx` y `lib/contar.js`, salvo con movimiento reducido, la tendencia, tres cifras
+    que cuenta hasta su valor con `components/CifraQueCuenta.jsx` y `lib/contar.js`, salvo con movimiento reducido, la tendencia, cuatro cifras
     chicas y el embudo de `embudoCampana`: lo recibieron, tocaron el enlace, cargaron datos y terminaron la explicación), "Qué hacer ahora" en
     tarjetas con ícono y su botón (recomendaciones armadas con los datos; el refuerzo abre Campañas con `state.area`), evolución por
-    campaña, "Por área" como mapa de calor (`mapaDeCalor`: el % que tocó el enlace en cada área en las últimas cuatro campañas y en total,
-    con los niveles de `NIVELES_CALOR` y el rótulo "Reforzar") y la tabla por persona con filtros y búsqueda (el informe, sin filtros).
+    campaña, "Por área" como mapa de calor (`mapaDeCalor`: el % que tocó el enlace en cada área en las últimas cuatro campañas y,
+    en la última columna, según el último resultado de cada persona, con los niveles de `NIVELES_CALOR` y el rótulo "Reforzar") y la tabla
+    por persona con filtros y búsqueda (el informe, sin filtros). Cómo le fue a cada persona sale de una sola cuenta, `resumirEquipo` en
+    `lib/tableroEquipo.js`, que usan el tablero, el informe, los pendientes, las áreas y las recomendaciones: `resultado` es el de la última
+    campaña que recibió (`cayo`, `mejoro` si había caído antes y esa vez no, `nocayo` o `sin`), `veces` y `recibio` guardan el historial y
+    `falta` dice si no terminó la explicación de la última vez que cayó. Una campaña con menos de `DIAS_PARA_CERRAR` (3) días solo cuenta para quien
+    ya tocó el enlace o reconoció el engaño, y no se compara con la anterior (`recienSalio`). Las campañas también cuentan a quien ya no está en
+    el equipo, así que debajo de la tabla sale una nota (`notaDeQuienesNoEstan`). El pendiente "no terminó la explicación" abre el tablero con ese filtro
+    (`state.filtro`); la prueba falla si el pendiente y el filtro no cuentan a las mismas personas.
     El informe empieza con una portada (`PortadaInforme` en `pages/PanelInforme.jsx`, `pages/Informe.css`, textos de `lib/informe.js`): la
     organización, el período, cuántas campañas, el % de la última y dos cifras, que al imprimir ocupa sola la primera hoja.
     Campañas (`lib/armarCampana.js`, `pages/Campanas.css`) tiene dos pestañas: "Nueva campaña" y "Tus campañas". La nueva se arma de a

@@ -1,4 +1,5 @@
-import { campanasConDatos, ultimaCampana } from './resumenPhishguard.js'
+import { ultimaCampana } from './resumenPhishguard.js'
+import { resumirEquipo } from './tableroEquipo.js'
 
 const DIA_MS = 86_400_000
 export const DIAS_SIN_CAMPANA = 30
@@ -25,14 +26,18 @@ function plural(cantidad, singular, varias) {
   return cantidad === 1 ? `1 ${singular}` : `${cantidad} ${varias}`
 }
 
-function sinTerminar(tablero, campanaId) {
-  const personas = new Set()
-  for (const evento of tablero?.eventos ?? []) {
-    if (evento.campana_id === campanaId && evento.hizo_clic && !evento.completo_capacitacion) {
-      personas.add(evento.empleado_id)
-    }
+function pendienteDeExplicacion({ empleados, eventos = [], campanas = [] }, ahora) {
+  const faltan = resumirEquipo(empleados, eventos, campanas, ahora).porPersona.filter((persona) => persona.falta)
+  if (faltan.length === 0) return null
+  const una = faltan.length === 1
+  return {
+    id: 'explicacion',
+    tono: faltan.some((persona) => persona.resultado === 'cayo') ? 'urgente' : 'normal',
+    texto: `${plural(faltan.length, 'persona tocó', 'personas tocaron')} el enlace y no ${una ? 'terminó' : 'terminaron'} la explicación.`,
+    accion: una ? 'Ver quién es' : 'Ver quiénes son',
+    to: '/panel/tablero',
+    estado: { filtro: 'falta' },
   }
-  return personas.size
 }
 
 function pendienteDelPlan(plan) {
@@ -73,7 +78,8 @@ export function pendientesPhishguard(tablero, plan = null, ahora = Date.now()) {
   }
 
   const lista = []
-  if ((tablero.campanas?.length ?? 0) === 0 || campanasConDatos(tablero).length === 0) {
+  const ultima = ultimaCampana(tablero, ahora)
+  if (!ultima) {
     lista.push({
       id: 'primera',
       tono: 'urgente',
@@ -82,17 +88,8 @@ export function pendientesPhishguard(tablero, plan = null, ahora = Date.now()) {
       to: '/panel/campanas',
     })
   } else {
-    const ultima = ultimaCampana(tablero)
-    const faltan = sinTerminar(tablero, ultima.id)
-    if (faltan > 0) {
-      lista.push({
-        id: 'explicacion',
-        tono: 'urgente',
-        texto: `En «${ultima.nombre}», ${plural(faltan, 'persona tocó', 'personas tocaron')} el enlace y no ${faltan === 1 ? 'terminó' : 'terminaron'} la explicación.`,
-        accion: 'Ver quiénes',
-        to: '/panel/tablero',
-      })
-    }
+    const deExplicacion = pendienteDeExplicacion(tablero, ahora)
+    if (deExplicacion) lista.push(deExplicacion)
     const dias = Math.floor((ahora - new Date(ultima.fecha).getTime()) / DIA_MS)
     if (dias >= DIAS_SIN_CAMPANA) {
       lista.push({

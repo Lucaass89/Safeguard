@@ -1,6 +1,7 @@
-import { areasConPorcentaje, despuesPersona, iniciales, recomendaciones, resultadoPersona } from './analisisEquipo.js'
+import { despuesPersona, iniciales, recomendaciones, resultadoPersona } from './analisisEquipo.js'
 import { CANALES_CAMPANA, etiquetaCategoria, etiquetaDificultad } from './armarCampana.js'
 import { pistasDelMensaje, separarRemitente } from './pistasMensaje.js'
+import { areasConPorcentaje } from './tableroEquipo.js'
 
 export const CAMPANA_EJEMPLO = 'Aviso del banco'
 
@@ -61,10 +62,10 @@ export const AREAS_EJEMPLO = [
 ]
 
 export const PERSONAS_EJEMPLO = [
-  { nombre: 'Ana López', departamento: 'Administración', participo: true, cayo: true, capacitado: true, evento: 'Tocó el enlace', hora: '10:42' },
-  { nombre: 'Diego Paz', departamento: 'Ventas', participo: true, cayo: false, reconocio: true, evento: 'No tocó el enlace', hora: '' },
-  { nombre: 'Sofía Ruiz', departamento: 'Depósito', participo: true, cayo: true, capacitado: false, evento: 'Cargó datos', hora: '11:05' },
-  { nombre: 'Martín Gómez', departamento: 'Ventas', participo: true, cayo: false, evento: 'No tocó el enlace', hora: '' },
+  { nombre: 'Ana López', departamento: 'Administración', resultado: 'cayo', veces: 1, falta: false, evento: 'Tocó el enlace', hora: '10:42' },
+  { nombre: 'Diego Paz', departamento: 'Ventas', resultado: 'nocayo', veces: 0, falta: false, reconocio: true, evento: 'No tocó el enlace', hora: '' },
+  { nombre: 'Sofía Ruiz', departamento: 'Depósito', resultado: 'cayo', veces: 1, falta: true, evento: 'Cargó datos', hora: '11:05' },
+  { nombre: 'Martín Gómez', departamento: 'Ventas', resultado: 'nocayo', veces: 0, falta: false, evento: 'No tocó el enlace', hora: '' },
 ]
 
 function nombreDeCanal(canal) {
