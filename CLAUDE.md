@@ -47,6 +47,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   lo mismo que seguro). También aparece en las pantallas vacías del panel y de la app, la bienvenida, el inicio de la app, la portada, el pie
   de las páginas, `/personas`, `/empresas`, `/ingresar`, el juego «¿Estafa o real?», la lección de PhishGuard y la página 404.
   No consulta VirusTotal ni Google Safe Browsing en el veredicto.
+  Marcas: las direcciones oficiales están en `src/data/marcas.json`. Red Link (`redlink.com.ar`) es una más, porque ahí tienen su home
+  banking el Nación, el Ciudad y otros bancos, y el del Provincia es `bancainternet.com.ar`; `aclaracion` explica una marca que por el nombre no
+  se reconoce. Un sitio oficial que no se pudo abrir sigue en gris, pero el motivo dice que la dirección es la oficial (`fraseOficial` y
+  `porQueSinVerificar` en `veredicto.js`).
   APK: un enlace a un `.apk` da rojo, salvo desde el sitio oficial de una marca de `marcas.json` o de `descargaConfiable`
   (F-Droid y el sitio de SafeGuard), que da amarillo; nunca verde. En un WhatsApp o un correo, un APK (enlace, adjunto o
   nombre de archivo) siempre da rojo. Si subís el APK, se lee su manifiesto en el navegador (los permisos que pide, el nombre del paquete).
@@ -149,7 +153,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   nuevo y los colores nativos nuevos de `res/values` llegan a los celulares con la 1.8.
 - **Personas** (`/personas`, `pages/Personas.jsx`, `Personas.css`): la página de cómo usar SafeLink a fondo, en secciones abiertas
   a todo el ancho (`pe-seccion`, alternando fondo). Hero con los botones de la app y la extensión, un celular dibujado (`components/Celular.jsx`) con un resultado rojo y, al
-  lado, el buscador sin cuenta (`#revisar`, con la cara de Faro según el color); qué significa cada color (tres paneles llenos de color y la nota del gris); las estafas que
+  lado, el buscador sin cuenta (`#revisar`, con la cara de Faro según el color; `respuestaDelBuscador` en `lib/buscadorPortada.js` dice "Seguro" solo si es
+  el sitio oficial de una marca, como el resultado completo; los demás verdes dicen "Sin señales de riesgo" o, si vio algo chico, "Sin señales
+  fuertes" con el motivo, y un enlace envuelto por Google, Outlook o Facebook se revisa por el sitio al que lleva); qué significa cada color (tres paneles llenos de color y la nota del gris); las estafas que
   circulan hoy (`CarruselEstafas` con `lib/carruselEstafas.js`: cada ejemplo dibujado como un chat, un SMS, un correo o un enlace con las
   trampas marcadas a mano y numeradas, y el color que da el detector); el juego "¿Estafa o real?" (`components/JuegoEstafaOReal.jsx`,
   prefijo `eor-`, con Faro de anfitrión que duda al preguntar y se alegra o se preocupa según tu respuesta (`animoDeRespuesta`), con los 13 mensajes de `lib/estafaOReal.js`: el mensaje dibujado como correo, WhatsApp o SMS con `dibujoDelMensaje`, dos
@@ -454,7 +460,7 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
 - Sitio publicado en Vercel: https://safeguard-ar.vercel.app (desde el 28/11/2026). La dirección vieja
   https://safeguardd.vercel.app tiene que seguir conectada al mismo proyecto, sin redirección, porque la app 1.5 o anterior la
   carga. La dirección está en `SITIO` de `metaPaginas.js`, `extension.js`, `MainActivity`, `phishguard-mercadopago` y en
-  `index.html`; las dos van en `SITIOS_PROPIOS` (`analisis.js`: el detector las da como sitio oficial, en verde y "Seguro", y no como página de Vercel; también cuentan como `DESCARGAS_CONFIABLES`) y en `_shared/seguridad.ts`.
+  `index.html`; las dos van en `SITIOS_PROPIOS` (`analisis.js`: el detector las da como sitio oficial, en verde y "Seguro", y no como página de Vercel, salvo `/simulacion/…`, que `esPaginaPropia` deja como cualquier página de Vercel para que una práctica de PhishGuard nunca salga "Seguro"; también cuentan como `DESCARGAS_CONFIABLES`) y en `_shared/seguridad.ts`.
 
 ## Convenciones
 

@@ -226,8 +226,8 @@ function Adquirir() {
                   </p>
                 ) : null}
                 <p className="adq-nota">
-                  El botón abre el checkout de Mercado Pago. Cerrá antes la sesión de la cuenta que cobra y pagá como
-                  invitado con una tarjeta. Cuando el pago queda aprobado, se desbloquea PhishGuard.
+                  Pagás en el sitio de Mercado Pago. Cuando el pago queda aprobado, PhishGuard se habilita en tu cuenta. Si
+                  no se habilitó, volvé a entrar a PhishGuard: el sitio revisa el pago.
                 </p>
               </section>
             </li>

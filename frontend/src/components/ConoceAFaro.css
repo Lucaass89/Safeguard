@@ -1,5 +1,6 @@
 .caf.bienvenida-cielo {
   --mar-alto: 96px;
+  --sg-titulo: var(--cielo-tinta);
   display: block;
   flex: none;
   min-height: 0;
@@ -32,7 +33,6 @@
 .caf h2 {
   max-width: 14ch;
   margin: 0;
-  color: var(--cielo-tinta);
   font-family: var(--sg-titulos);
   font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
   line-height: 1.02;

@@ -22916,6 +22916,7 @@ var marcas_default = {
 		"nombres: cómo se escribe la marca. Si tiene varias palabras, separalas con un espacio ('mercado libre'). Se comparan contra el nombre del dominio con letras cambiadas y errores de tipeo.",
 		"comunes: palabras de la marca que también se usan en el habla diaria ('macro', 'claro'). Solo cuentan si el dominio las junta con palabras de anzuelo como 'login' o 'seguridad'.",
 		"excepciones: palabras reales que quedan a una letra de la marca y no son imitaciones ('finance' para Binance).",
+		"aclaracion (opcional): qué es, si el nombre solo no alcanza para reconocerla. Se lee después de 'Es la dirección oficial de Red Link, '.",
 		"revision: todos los dominios oficiales están sin revisar. Antes de usarlos en serio, confirmalos a mano en el sitio de cada marca; los que tienen todo, con más cuidado."
 	],
 	marcas: [
@@ -23183,7 +23184,7 @@ var marcas_default = {
 			"revision": "verificar a mano antes de usar",
 			"todo": "TODO: verificar dominios oficiales a mano",
 			"nombre": "Banco Provincia",
-			"oficiales": ["bancoprovincia.com.ar"],
+			"oficiales": ["bancoprovincia.com.ar", "bancainternet.com.ar"],
 			"nombres": ["banco provincia"],
 			"comunes": ["provincia"]
 		},
@@ -23236,6 +23237,20 @@ var marcas_default = {
 			"nombre": "Credicoop",
 			"oficiales": ["bancocredicoop.coop"],
 			"nombres": ["credicoop", "banco credicoop"]
+		},
+		{
+			"id": "redlink",
+			"revision": "verificar a mano antes de usar",
+			"todo": "TODO: verificar dominios oficiales a mano",
+			"nombre": "Red Link",
+			"aclaracion": "donde varios bancos tienen su home banking",
+			"oficiales": ["redlink.com.ar"],
+			"nombres": ["redlink"],
+			"excepciones": [
+				"reolink",
+				"redline",
+				"relink"
+			]
 		},
 		{
 			"id": "modo",
@@ -23471,6 +23486,7 @@ function plano(texto) {
 var MARCAS = marcas_default.marcas.map((marca) => ({
 	id: marca.id,
 	nombre: marca.nombre,
+	aclaracion: marca.aclaracion ?? "",
 	oficiales: marca.oficiales,
 	principal: marca.oficiales[0],
 	nombres: (marca.nombres ?? []).map((nombre) => {
@@ -24136,8 +24152,17 @@ var EXT_PELIGROSA = /\.(apk|exe|scr|bat|cmd|msi|dll|hta|lnk|iso|dmg|jse|vbs|vbe|
 var EXT_APK = /\.apk(?=$|[?#])/i;
 var SITIOS_PROPIOS = /* @__PURE__ */ new Set(["safeguard-ar.vercel.app", "safeguardd.vercel.app"]);
 var DESCARGAS_CONFIABLES = /* @__PURE__ */ new Set(["f-droid.org", ...SITIOS_PROPIOS]);
+var SIMULACION = /^\/+simulacion(?:\/|$)/i;
 function esSitioPropio(host) {
 	return SITIOS_PROPIOS.has(String(host ?? "").toLowerCase().replace(/\.$/, ""));
+}
+function esPaginaPropia(direccion) {
+	try {
+		const { hostname, pathname } = new URL(direccion);
+		return esSitioPropio(hostname) && !SIMULACION.test(decodificarSeguro(pathname));
+	} catch {
+		return false;
+	}
 }
 function esApk(direccion) {
 	try {
@@ -24469,7 +24494,7 @@ function analizar(entrada) {
 	if (lectura.estado !== "web") return sinSitio(lectura);
 	const { url, host, dominio: base } = lectura;
 	const tld = host.split(".").pop();
-	const plataforma = esSitioPropio(host) ? null : plataformaDe(host);
+	const plataforma = esPaginaPropia(url.href) ? null : plataformaDe(host);
 	const oficial = esDominioOficial(base) && !plataforma;
 	const motivos = [];
 	const senales = [];
@@ -24817,7 +24842,7 @@ function combinarConEnriquecimiento(local, extra) {
 	}
 	const dominioFinal = extra.dominio || actual.dominioDestino || actual.dominio;
 	const hostFinal = hostDe(extra.destino) || local.host;
-	const deTerceros = !esSitioPropio(hostFinal) && Boolean(plataformaDe(hostFinal));
+	const deTerceros = !esPaginaPropia(hostDe(extra.destino) ? extra.destino : local.url) && Boolean(plataformaDe(hostFinal));
 	const oficial = esDominioOficial(dominioFinal) && !deTerceros;
 	const juzgaDominio = !oficial && !deTerceros;
 	const edad = typeof extra.edad_dias === "number" && juzgaDominio ? riesgoPorEdad(extra.edad_dias) : null;

@@ -21,9 +21,9 @@ const QUE_REVISA = ['Enlaces', 'Códigos QR', 'Mensajes de WhatsApp o SMS', 'Cor
 const semaforo = [
   {
     nivel: 'verde',
-    titulo: 'Seguro',
+    titulo: 'Sin señales de riesgo',
     icono: CheckCircle,
-    texto: 'No aparecieron señales de riesgo. Igual, mirá que la dirección sea la del sitio oficial.',
+    texto: 'No vimos nada raro. Solo dice “Seguro” si es el sitio oficial de una marca conocida; si no, fijate que sea la dirección que buscabas.',
   },
   {
     nivel: 'amarillo',

@@ -122,6 +122,10 @@ describe('avisoDelResultado', () => {
 
   test('verde sin motivos: nombra la marca oficial o pide fijarse', () => {
     assert.equal(avisoDelResultado(analizar('https://www.google.com')).porque, 'Es la dirección oficial de Google.')
+    assert.equal(
+      avisoDelResultado(analizar('https://hb.redlink.com.ar/bna/login.htm')).porque,
+      'Es la dirección oficial de Red Link, donde varios bancos tienen su home banking.',
+    )
     const comun = avisoDelResultado(analizar('https://www.argentina.gob.ar/'))
     assert.equal(comun.sello, 'Verde')
     assert.equal(comun.frase, 'No vimos señales de riesgo')

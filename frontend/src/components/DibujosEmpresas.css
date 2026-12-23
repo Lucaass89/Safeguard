@@ -938,7 +938,7 @@ html[data-tema='oscuro'] .sg-invertida .de {
 
 .de-evolucion i {
   width: 100%;
-  max-height: calc(100% - 58px);
+  height: calc((100% - 58px) * var(--alto));
   border-radius: 8px 8px 3px 3px;
   background: var(--de-pista);
 }

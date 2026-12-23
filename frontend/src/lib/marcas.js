@@ -13,6 +13,7 @@ function plano(texto) {
 export const MARCAS = datosMarcas.marcas.map((marca) => ({
   id: marca.id,
   nombre: marca.nombre,
+  aclaracion: marca.aclaracion ?? '',
   oficiales: marca.oficiales,
   principal: marca.oficiales[0],
   nombres: (marca.nombres ?? []).map((nombre) => {

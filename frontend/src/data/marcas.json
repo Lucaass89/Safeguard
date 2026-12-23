@@ -5,6 +5,7 @@
     "nombres: cómo se escribe la marca. Si tiene varias palabras, separalas con un espacio ('mercado libre'). Se comparan contra el nombre del dominio con letras cambiadas y errores de tipeo.",
     "comunes: palabras de la marca que también se usan en el habla diaria ('macro', 'claro'). Solo cuentan si el dominio las junta con palabras de anzuelo como 'login' o 'seguridad'.",
     "excepciones: palabras reales que quedan a una letra de la marca y no son imitaciones ('finance' para Binance).",
+    "aclaracion (opcional): qué es, si el nombre solo no alcanza para reconocerla. Se lee después de 'Es la dirección oficial de Red Link, '.",
     "revision: todos los dominios oficiales están sin revisar. Antes de usarlos en serio, confirmalos a mano en el sitio de cada marca; los que tienen todo, con más cuidado."
   ],
   "marcas": [
@@ -139,7 +140,7 @@
     {
       "id": "provincia", "revision": "verificar a mano antes de usar", "todo": "TODO: verificar dominios oficiales a mano",
       "nombre": "Banco Provincia",
-      "oficiales": ["bancoprovincia.com.ar"],
+      "oficiales": ["bancoprovincia.com.ar", "bancainternet.com.ar"],
       "nombres": ["banco provincia"],
       "comunes": ["provincia"]
     },
@@ -165,6 +166,14 @@
       "nombre": "Credicoop",
       "oficiales": ["bancocredicoop.coop"],
       "nombres": ["credicoop", "banco credicoop"]
+    },
+    {
+      "id": "redlink", "revision": "verificar a mano antes de usar", "todo": "TODO: verificar dominios oficiales a mano",
+      "nombre": "Red Link",
+      "aclaracion": "donde varios bancos tienen su home banking",
+      "oficiales": ["redlink.com.ar"],
+      "nombres": ["redlink"],
+      "excepciones": ["reolink", "redline", "relink"]
     },
     { "id": "modo", "revision": "verificar a mano antes de usar", "todo": "TODO: verificar dominios oficiales a mano", "nombre": "MODO", "oficiales": ["modo.com.ar"], "nombres": [], "comunes": ["modo"] },
     { "id": "claro", "revision": "verificar a mano antes de usar", "todo": "TODO: verificar dominios oficiales a mano", "nombre": "Claro", "oficiales": ["claro.com.ar", "claro.com"], "nombres": [], "comunes": ["claro"] },
