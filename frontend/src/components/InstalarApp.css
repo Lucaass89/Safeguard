@@ -16,6 +16,18 @@
   font-family: var(--sg-sans);
   font-size: 15px;
   line-height: 1.4;
+  transition: transform 220ms ease, visibility 220ms;
+}
+
+.instalar-app-espera {
+  visibility: hidden;
+  transform: translateY(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .instalar-app {
+    transition: none;
+  }
 }
 
 .instalar-app p {

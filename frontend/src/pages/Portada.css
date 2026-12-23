@@ -1618,6 +1618,16 @@ html[data-tema='claro'] .sgp-pie-final {
   .sgp-eti-extra {
     display: none;
   }
+
+  .sgp-hero-sub {
+    margin-top: var(--sg-esp-4);
+    font-size: var(--sg-texto-base);
+    line-height: 1.5;
+  }
+
+  .sgp-hero-caja {
+    margin-top: var(--sg-esp-6);
+  }
 }
 
 @media (max-width: 640px) {
