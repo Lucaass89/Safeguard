@@ -7,6 +7,12 @@ test('en la web el menú lleva a las páginas públicas', () => {
   assert.deepEqual(destinos, ['/#enfoque', '/personas', '/empresas', '/empresas#precios', '/contacto'])
 })
 
+test('en la web, SafeLink queda marcado también en la página que revisa', () => {
+  const activos = (pathname) => enlacesCabecera(false).filter((enlace) => enlace.activo(pathname, '')).map((enlace) => enlace.texto)
+  for (const pathname of ['/personas', '/revisar', '/revisar/qr']) assert.deepEqual(activos(pathname), ['SafeLink'], pathname)
+  assert.deepEqual(activos('/'), [])
+})
+
 test('en la app SafeLink y PhishGuard abren las pantallas de la app, no la web', () => {
   const enlaces = enlacesCabecera(true)
   const destino = (texto) => enlaces.find((enlace) => enlace.texto === texto)?.destino

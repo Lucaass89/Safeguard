@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { analizar, combinarConEnriquecimiento } from './analisis.js'
 import {
   FALLO_FARO,
+  PREGUNTAS_LISTAS,
   armarConsulta,
   contextoDe,
   bloquesRespuesta,
@@ -199,6 +200,14 @@ test('la lista numerada sale como lista, aunque venga pegada en un párrafo', ()
     { tipo: 'fuerte', texto: 'débil' },
     { tipo: 'texto', texto: ' y <b>no</b> es HTML.' },
   ])
+})
+
+test('las preguntas de la lista se contestan en el navegador, así que también andan sin cuenta', () => {
+  const { r, caso } = casoDe('https://stakelotemax7.click/')
+  for (const pregunta of PREGUNTAS_LISTAS) {
+    assert.ok(pideResumen(pregunta), pregunta)
+    assert.notEqual(cerrarConsulta(r.nivel, r.motivos, pregunta, '', 'simple', caso, false), FALLO_FARO, pregunta)
+  }
 })
 
 test('el resumen armado solo sale con los dos pedidos, y una pregunta libre no lo dispara', () => {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
+import { recienSalio, toco } from './tableroEquipo.js'
 
 const CANALES = {
   whatsapp: 'WhatsApp',
@@ -7,12 +8,8 @@ const CANALES = {
   email: 'Correo',
 }
 
-export function cayo(evento) {
-  return Boolean(evento.hizo_clic || evento.ingreso_datos)
-}
-
 function termino(evento) {
-  return Boolean(evento.completo_capacitacion || (evento.vio_reconocimiento && !cayo(evento)))
+  return Boolean(evento.completo_capacitacion || (evento.vio_reconocimiento && !toco(evento)))
 }
 
 function resumir(campana) {
@@ -21,12 +18,13 @@ function resumir(campana) {
     id: campana.id,
     nombre: campana.nombre_campana || 'Campaña sin nombre',
     canal: CANALES[campana.canal] ?? 'Correo',
+    reciente: recienSalio(campana.creado_en),
     eventos,
     enviados: eventos.length,
-    clics: eventos.filter(cayo).length,
+    clics: eventos.filter(toco).length,
     datos: eventos.filter((e) => e.ingreso_datos).length,
-    reconocieron: eventos.filter((e) => e.vio_reconocimiento && !cayo(e)).length,
-    capacitados: eventos.filter((e) => e.completo_capacitacion).length,
+    reconocieron: eventos.filter((e) => e.vio_reconocimiento && !toco(e)).length,
+    capacitados: eventos.filter((e) => toco(e) && e.completo_capacitacion).length,
     completaron: eventos.filter(termino).length,
   }
 }

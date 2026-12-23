@@ -13,6 +13,16 @@ export const PAGINAS = {
     descripcion:
       'Pegá un enlace, un QR, un mensaje de WhatsApp, un correo o un archivo y SafeLink te dice con un color si conviene abrirlo y por qué. Gratis y sin cuenta.',
   },
+  '/revisar': {
+    titulo: 'Revisá un enlace, un WhatsApp o un correo gratis — SafeGuard',
+    descripcion:
+      'Pegá lo que te llegó y SafeLink te dice con un color si parece un engaño, por qué y qué te conviene hacer. Sin cuenta y sin guardar lo que revisás.',
+  },
+  '/revisar/qr': {
+    titulo: 'Leer un código QR y saber a dónde lleva — SafeGuard',
+    descripcion:
+      'Apuntá la cámara o subí la foto de un código QR y SafeLink te dice qué trae y si conviene abrirlo, antes de entrar. Gratis y sin cuenta.',
+  },
   '/empresas': {
     titulo: 'PhishGuard: simulaciones de phishing para tu equipo — SafeGuard',
     descripcion:
@@ -33,7 +43,7 @@ export const PAGINAS = {
   },
   '/privacidad': {
     titulo: 'Privacidad: qué hacemos con los datos — SafeGuard',
-    descripcion: 'Qué analiza SafeLink, qué sale de tu navegador, qué se guarda con cuenta y qué registra PhishGuard.',
+    descripcion: 'Qué analiza SafeLink, qué sale de tu navegador, qué se guarda con cuenta y sin cuenta, y qué registra PhishGuard.',
   },
 }
 

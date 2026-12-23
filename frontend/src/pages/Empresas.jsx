@@ -97,6 +97,10 @@ const preguntas = [
     'No. Es un ejercicio de capacitación: la persona ve en el momento por qué era riesgoso y a las 3 semanas recibe un refuerzo. Los resultados no se usan para sancionar.',
   ],
   [
+    '¿Y si el antivirus del correo abre el enlace solo?',
+    'No cuenta como clic. Esperamos una señal de que hay una persona: que mueva el mouse, toque la pantalla o escriba. Las aperturas sin esas señales las ves aparte en la campaña. No es infalible: si un resultado te llama la atención, hablá con la persona antes de sacar conclusiones.',
+  ],
+  [
     '¿Hay que instalar algo en las computadoras?',
     'No. Todo funciona en la web. Quien administra entra con su cuenta de SafeGuard.',
   ],

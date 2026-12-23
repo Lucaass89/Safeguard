@@ -9,7 +9,7 @@ export const pasosCampana = [
   },
   {
     titulo: 'Se registra qué pasó',
-    texto: 'Queda guardado si la persona hizo clic en el enlace o llegó a cargar sus datos.',
+    texto: 'Queda guardado si la persona tocó el enlace y si llegó a cargar sus datos, nunca lo que escribió.',
   },
   {
     titulo: 'Se explica en el momento',

@@ -5,10 +5,10 @@ import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
 import Logo from '../components/Logo.jsx'
 import { cantidadCampanas, periodoDelInforme, resumenDelInforme } from '../lib/informe.js'
 import { nombreEmpresa } from '../lib/formato.js'
-import { historialCaidas, resumirEquipo } from '../lib/tableroEquipo.js'
+import { areasConPorcentaje, fueraDelEquipo, historialCaidas, resumirEquipo } from '../lib/tableroEquipo.js'
 import { supabase } from '../lib/supabase.js'
 import { MapaCalor, Protagonista, Recomendaciones, TablaPersonas } from '../components/AnalisisEquipo.jsx'
-import { areasConPorcentaje, cifrasEquipo, evolucionCampanas, mapaDeCalor, recomendaciones } from '../lib/analisisEquipo.js'
+import { cifrasEquipo, evolucionCampanas, mapaDeCalor, recomendaciones } from '../lib/analisisEquipo.js'
 import { ultimaCampana } from '../lib/resumenPhishguard.js'
 import './Panel.css'
 import './Informe.css'
@@ -129,7 +129,7 @@ function PanelInforme() {
   const consejos = recomendaciones({ areas, porPersona, evolucion })
   const mapa = mapaDeCalor({ areas, empleados, eventos, campanas })
   const sinEquipo = porPersona.length === 0
-  const sinResultados = !porPersona.some((p) => p.participo)
+  const sinResultados = cifras.evaluadas === 0
 
   if (cargando) return <p className="panel-estado">Armando el informe…</p>
 
@@ -151,7 +151,7 @@ function PanelInforme() {
       <CabeceraPhishGuard
         seccion={`Informe · ${fecha}`}
         titulo={`Informe de ${nombreEmpresa(organizacion.nombre_empresa)}`}
-        texto="Quién tocó el enlace, quién se capacitó y quién mejoró en el refuerzo. Es para la empresa o la escuela. No es una sanción."
+        texto="Quién tocó el enlace, quién terminó la explicación y quién mejoró. Es para la empresa o la escuela. No es una sanción."
       >
         <div className="panel-acciones pgc-acciones informe-no-imprimir">
           <button type="button" className="pgc-boton" onClick={() => window.print()}>
@@ -198,7 +198,7 @@ function PanelInforme() {
             <Protagonista ultima={ultima} cifras={cifras} animar={false} />
             <Recomendaciones lista={consejos} />
             <MapaCalor mapa={mapa} />
-            <TablaPersonas porPersona={porPersona} conFiltros={false} />
+            <TablaPersonas porPersona={porPersona} fuera={fueraDelEquipo(empleados, eventos)} conFiltros={false} />
           </div>
 
           {historial.length > 0 && (

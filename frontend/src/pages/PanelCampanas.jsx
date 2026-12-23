@@ -10,6 +10,17 @@ import GenerarPlantillaIA from '../components/GenerarPlantillaIA.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
 import { destinatarios } from '../lib/asiLeLlega.js'
 import { copiarTexto } from '../lib/copiar.js'
+import {
+  copiasDelEnvio,
+  cuentaDeEnvios,
+  enlaceDePractica,
+  estadoDelEnvio,
+  fraseDeEnvios,
+  textoBien,
+  textoExplicacion,
+  textoKit,
+  textoSimulacion,
+} from '../lib/enviosCampana.js'
 import { etiquetaEstado } from '../lib/estados.js'
 import { supabase } from '../lib/supabase.js'
 import { useSesion } from '../lib/useSesion.js'
@@ -75,103 +86,48 @@ function fecha(valor) {
   })
 }
 
-function enlace(token, tipo) {
-  const base = window.location.origin
-  return tipo === 'bien' ? `${base}/bien/${token}` : `${base}/simulacion/${token}`
-}
-
-function plantillaDe(campana) {
-  const p = campana.plantillas_phishing
-  return Array.isArray(p) ? p[0] : p
-}
-
-function textoSimulacion(campana, token) {
-  const plantilla = plantillaDe(campana)
-  const link = enlace(token, 'sim')
-  const cuerpo = (plantilla?.cuerpo_html ?? 'Entrá acá: {link}').replaceAll('{link}', link)
-  if (campana.canal === 'email') {
-    const de = plantilla?.remitente_falso ? `De: ${plantilla.remitente_falso}\n` : ''
-    const asunto = plantilla?.asunto_mail ? `Asunto: ${plantilla.asunto_mail}\n\n` : ''
-    return `${de}${asunto}${cuerpo}`
-  }
-  return cuerpo
-}
-
-function textoBien(ev) {
-  const nombre = (ev.empleados?.nombre ?? '').split(' ')[0]
-  const saludo = nombre ? `${nombre}, ` : ''
-  return `${saludo}esto era una simulación de PhishGuard. No tenías que tocar el enlace. La explicación está acá: ${enlace(ev.token_unico, 'bien')}`
-}
-
-function textoKit(campana) {
-  const evs = campana.eventos_simulacion ?? []
-  return [
-    `Campaña: ${campana.nombre_campana}`,
-    `Canal: ${campana.canal}`,
-    '',
-    ...evs.flatMap((ev) => [
-      ev.empleados?.nombre ?? 'Empleado',
-      `Simulación: ${enlace(ev.token_unico, 'sim')}`,
-      `Lo hiciste bien: ${enlace(ev.token_unico, 'bien')}`,
-      '',
-    ]),
-  ].join('\n')
-}
-
 function claseCampana(estado) {
   if (estado === 'en_proceso') return 'persona-badge persona-badge-activo'
   if (estado === 'programada') return 'persona-badge persona-badge-aprobacion'
   return 'persona-badge persona-badge-inactivo'
 }
 
-function porcentaje(parte, total) {
-  if (total <= 0) return 0
-  return Math.round((parte / total) * 100)
+const COPIAS = {
+  simulacion: { boton: 'Copiar simulación', texto: textoSimulacion },
+  bien: { boton: 'Copiar “lo hiciste bien”', texto: (campana, evento, origen) => textoBien(evento, origen) },
+  explicacion: { boton: 'Copiar la explicación', texto: (campana, evento, origen) => textoExplicacion(evento, origen) },
 }
 
-function metricas(eventos) {
-  const total = eventos.length
-  const clic = eventos.filter((e) => e.hizo_clic).length
-  const datos = eventos.filter((e) => e.ingreso_datos).length
-  const cap = eventos.filter((e) => e.completo_capacitacion).length
-  const bien = eventos.filter((e) => e.vio_reconocimiento && !e.hizo_clic).length
-  const enviados = eventos.filter((e) => e.mail_enviado).length
-  const abiertos = eventos.filter((e) => e.pagina_abierta).length
-  return {
-    total,
-    clic,
-    datos,
-    cap,
-    bien,
-    enviados,
-    abiertos,
-    pctClic: porcentaje(clic, total),
-    pctDatos: porcentaje(datos, total),
-    pctCap: porcentaje(cap, total),
-    pctBien: porcentaje(bien, total),
-  }
-}
-
-function fraseEstadistica(m, canal) {
-  if (m.total === 0) return 'Todavía no hay destinatarios en esta campaña.'
-  const clic = m.clic === 1 ? '1 persona tocó el enlace' : `${m.clic} tocaron el enlace`
-  const datos = m.datos === 1 ? '1 cargó datos' : `${m.datos} cargaron datos`
-  const cap = m.cap === 1 ? '1 se capacitó' : `${m.cap} se capacitaron`
-  const bien = m.bien === 1 ? '1 no tocó el enlace y vio el reconocimiento' : `${m.bien} no tocaron el enlace y vieron el reconocimiento`
-  const correo =
-    canal === 'email' && m.enviados > 0
-      ? ` El correo salió a ${m.enviados}${m.abiertos > 0 ? ` y ${m.abiertos} ${m.abiertos === 1 ? 'abrió la página' : 'abrieron la página'}` : ''}.`
-      : ''
-  return `De ${m.total}, ${clic} (${m.pctClic}%). ${datos}. ${cap}. ${bien}.${correo}`
-}
-
-function estadoPersona(ev) {
-  if (ev.ingreso_datos) return 'Cargó datos'
-  if (ev.hizo_clic) return 'Tocó el enlace'
-  if (ev.vio_reconocimiento) return 'Reconoció el mensaje'
-  if (ev.completo_capacitacion) return 'Se capacitó'
-  if (ev.mail_enviado) return 'Correo enviado'
-  return 'Pendiente'
+function Envio({ campana, evento, copiado, onCopiar }) {
+  const origen = window.location.origin
+  const estado = estadoDelEnvio(evento)
+  const copias = copiasDelEnvio(evento)
+  return (
+    <li>
+      <p>
+        {evento.empleados?.nombre ?? 'Empleado'}
+        {' · '}
+        {estado.texto}
+        {evento.hizo_clic && evento.fecha_evento ? ` · ${fecha(evento.fecha_evento)}` : ''}
+      </p>
+      {estado.nota && <p className="historial-meta">{estado.nota}</p>}
+      <p className="historial-meta">{enlaceDePractica(origen, evento.token_unico)}</p>
+      {copias.length > 0 && (
+        <div className="panel-acciones">
+          {copias.map((tipo) => (
+            <button
+              key={tipo}
+              type="button"
+              className="panel-boton panel-boton-borde"
+              onClick={() => onCopiar(`${evento.id}-${tipo}`, COPIAS[tipo].texto(campana, evento, origen))}
+            >
+              {copiado === `${evento.id}-${tipo}` ? 'Copiado' : COPIAS[tipo].boton}
+            </button>
+          ))}
+        </div>
+      )}
+    </li>
+  )
 }
 
 async function inspirarDesdeSafeLink() {
@@ -261,7 +217,7 @@ function PanelCampanas() {
   const [mailtoKit, setMailtoKit] = useState(null)
   const [confirmarBorrar, setConfirmarBorrar] = useState(null)
   const [borrando, setBorrando] = useState(null)
-  const [vista, setVista] = useState(() => (location.state?.abrir ? 'lista' : 'nueva'))
+  const [vista, setVista] = useState(() => (location.state?.abrir || location.state?.vista === 'lista' ? 'lista' : 'nueva'))
   const [paso, setPaso] = useState(0)
   const [areaPedida] = useState(() => (location.state?.abrir ? '' : (location.state?.area ?? '')))
 
@@ -430,7 +386,7 @@ function PanelCampanas() {
       const correo = sesion?.user?.email ?? ''
       if (creada && correo) {
         setMailtoKit(
-          `mailto:${correo}?subject=${encodeURIComponent(`Campaña lista: ${creada.nombre_campana}`)}&body=${encodeURIComponent(textoKit(creada))}`,
+          `mailto:${correo}?subject=${encodeURIComponent(`Campaña lista: ${creada.nombre_campana}`)}&body=${encodeURIComponent(textoKit(creada, window.location.origin))}`,
         )
       }
       const motivo = mail?.error || falloMail?.message || 'No se pudo enviar por Gmail.'
@@ -503,7 +459,7 @@ function PanelCampanas() {
       <CabeceraPhishGuard
         seccion="Campañas"
         titulo="Mandá una simulación"
-        texto="Elegí por dónde, qué mensaje y a quiénes. Quien toque el enlace ve en el momento por qué era un engaño, y a las 3 semanas recibe un refuerzo un poco más difícil."
+        texto="Elegí por dónde, qué mensaje y a quiénes. Quien toque el enlace ve una página de práctica y después la explicación. A las 3 semanas recibe un refuerzo un poco más difícil."
       />
 
       {error && <p className="panel-error">{error}</p>}
@@ -841,7 +797,7 @@ function PanelCampanas() {
               <ul className="campanas nc-lista">
                 {campanas.map((campana) => {
                   const evs = campana.eventos_simulacion ?? []
-                  const m = metricas(evs)
+                  const m = cuentaDeEnvios(evs)
                   const fila = resumenFila(evs)
                   const abiertaEsta = abierta === campana.id
                   return (
@@ -925,7 +881,7 @@ function PanelCampanas() {
                                   <span>Se capacitaron · {m.cap}</span>
                                 </li>
                               </ul>
-                              <p className="campana-lectura">{fraseEstadistica(m, campana.canal)}</p>
+                              <p className="campana-lectura">{fraseDeEnvios(m, campana.canal)}</p>
                               <p className="panel-acciones">
                                 <Link className="text-link" to={rutaEnApp('/panel/informe')}>
                                   Ver el informe del equipo
@@ -937,40 +893,17 @@ function PanelCampanas() {
                                 {campana.canal === 'email'
                                   ? 'El correo ya salió. Si alguien no lo recibió, podés copiar el mensaje y mandárselo a mano.'
                                   : 'Copiá el mensaje de cada persona y mandáselo por ' + etiquetaCanal(campana.canal) + '. A quien no caiga, mandale después “lo hiciste bien”.'}
+                                {m.faltan > 0 && ' A quien tocó el enlace y no terminó la explicación, mandásela con “Copiar la explicación”.'}
                               </p>
                               <ul className="enlaces-sim">
                                 {evs.map((ev) => (
-                                  <li key={ev.id}>
-                                    <p>
-                                      {ev.empleados?.nombre ?? 'Empleado'}
-                                      {' · '}
-                                      {estadoPersona(ev)}
-                                      {ev.hizo_clic && ev.fecha_evento ? ` · ${fecha(ev.fecha_evento)}` : ''}
-                                    </p>
-                                    <p className="historial-meta">{enlace(ev.token_unico, 'sim')}</p>
-                                    <div className="panel-acciones">
-                                      <button
-                                        type="button"
-                                        className="panel-boton panel-boton-borde"
-                                        onClick={() =>
-                                          copiarYMarcar(`${ev.id}-sim`, textoSimulacion(campana, ev.token_unico))
-                                        }
-                                      >
-                                        {copiado === `${ev.id}-sim` ? 'Copiado' : 'Copiar simulación'}
-                                      </button>
-                                      {!ev.hizo_clic && (
-                                        <button
-                                          type="button"
-                                          className="panel-boton panel-boton-borde"
-                                          onClick={() => copiarYMarcar(`${ev.id}-bien`, textoBien(ev))}
-                                        >
-                                          {copiado === `${ev.id}-bien`
-                                            ? 'Copiado'
-                                            : 'Copiar “lo hiciste bien”'}
-                                        </button>
-                                      )}
-                                    </div>
-                                  </li>
+                                  <Envio
+                                    key={ev.id}
+                                    campana={campana}
+                                    evento={ev}
+                                    copiado={copiado}
+                                    onCopiar={copiarYMarcar}
+                                  />
                                 ))}
                               </ul>
                             </>

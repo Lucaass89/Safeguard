@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, Navigate, useParams } from 'react-router'
 import { CheckCircle } from '@phosphor-icons/react/dist/csr/CheckCircle'
+import { HandPalm } from '@phosphor-icons/react/dist/csr/HandPalm'
 import { LockKey } from '@phosphor-icons/react/dist/csr/LockKey'
 import FaroPersonaje from '../components/FaroPersonaje.jsx'
 import {
@@ -9,405 +10,194 @@ import {
   MensajeConPistas,
   NotasAMano,
   PistaDelCaso,
+  VistaDeAdministracion,
 } from '../components/LeccionSimulacion.jsx'
+import { FormularioTrampa, TiendaTrampa } from '../components/PaginaTrampa.jsx'
+import { esTienda, MARCA_TIENDA, paginaTrampa } from '../lib/paginaTrampa.js'
 import { pistasDelMensaje, textoDeLeccion } from '../lib/pistasMensaje.js'
-import { armarRegistro } from '../lib/registroSimulacion.js'
-import { supabase } from '../lib/supabase.js'
+import { pasoInicial } from '../lib/registroSimulacion.js'
+import { vigilarPersona, vigilarVuelta } from '../lib/senalPersona.js'
+import { useSimulacion } from '../lib/useSimulacion.js'
 import './Simulacion.css'
 
-const TIENDAS = new Set(['TIENDA', 'MERCADOLIBRE'])
+const TITULO_LECCION = 'Entrenamiento de PhishGuard — SafeGuard'
 
-function esTienda(categoria) {
-  return TIENDAS.has(categoria)
-}
-
-function cuerpoConLink(texto, token) {
-  const link = `${window.location.origin}/simulacion/${token}`
-  return (texto ?? '').replaceAll('{link}', link)
-}
-
-function MarcoTienda({ children }) {
+function LoQuePaso({ ficha }) {
+  if (!ficha.ingreso_datos) {
+    return (
+      <p className="lec-tranqui">
+        <HandPalm weight="duotone" aria-hidden="true" />
+        Abriste el enlace, pero frenaste antes de dejar tus datos. Bien ahí: la próxima, frená antes de tocarlo.
+      </p>
+    )
+  }
   return (
-    <div className="tienda">
-      <header className="tienda-barra">
-        <p className="tienda-marca">vitrina</p>
-        <p className="tienda-buscar" aria-hidden="true">Buscar productos, marcas y más…</p>
-      </header>
-      <main className="tienda-cuerpo">{children}</main>
-    </div>
+    <p className="lec-tranqui">
+      <LockKey weight="duotone" aria-hidden="true" />
+      {esTienda(ficha.categoria)
+        ? 'No se hizo ningún pago ni se guardó nada.'
+        : 'Lo que escribiste no se guardó ni se envió.'}
+    </p>
   )
 }
 
-function Tienda({ paso, onCuenta, onPagar }) {
-  const [cuenta, setCuenta] = useState({ nombre: '', mail: '', clave: '' })
-  const [compra, setCompra] = useState('no')
+function Leccion({ ficha, onEntendido }) {
+  const portada = useRef(null)
+  const [guardando, setGuardando] = useState(false)
+  const [fallo, setFallo] = useState(false)
+  const marcas = pistasDelMensaje(ficha)
+  const leccion = textoDeLeccion(ficha.leccion)
 
-  if (paso === 'cuenta') {
-    return (
-      <MarcoTienda>
-        <form
-          className="tienda-caja"
-          onSubmit={(evento) => {
-            evento.preventDefault()
-            const escrito = `${cuenta.nombre}\n${cuenta.mail}\n${cuenta.clave}`
-            setCuenta({ nombre: '', mail: '', clave: '' })
-            onCuenta(escrito)
-          }}
-        >
-          <h1>Creá tu cuenta</h1>
-          <p>Para ver la compra pendiente necesitás una cuenta.</p>
-          <label>
-            Nombre y apellido
-            <input
-              required
-              autoComplete="off"
-              value={cuenta.nombre}
-              onChange={(evento) => setCuenta({ ...cuenta, nombre: evento.target.value })}
-            />
-          </label>
-          <label>
-            E-mail
-            <input
-              required
-              type="email"
-              autoComplete="off"
-              value={cuenta.mail}
-              onChange={(evento) => setCuenta({ ...cuenta, mail: evento.target.value })}
-            />
-          </label>
-          <label>
-            Clave
-            <input
-              required
-              type="password"
-              autoComplete="off"
-              value={cuenta.clave}
-              onChange={(evento) => setCuenta({ ...cuenta, clave: evento.target.value })}
-            />
-          </label>
-          <button type="submit" className="tienda-boton">Crear cuenta</button>
-          <button type="button" className="pago-boton tienda-pagar" onClick={onPagar}>
-            Pagar con Billetera Vitrina
-          </button>
-        </form>
-      </MarcoTienda>
-    )
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    portada.current?.focus({ preventScroll: true })
+  }, [])
+
+  async function entendido() {
+    setGuardando(true)
+    setFallo(!(await onEntendido()))
+    setGuardando(false)
   }
 
-  if (paso === 'producto' && compra === 'no') {
-    return (
-      <MarcoTienda>
-        <article className="tienda-producto">
-          <div className="tienda-foto" aria-hidden="true">
-            <span />
-            <span />
-          </div>
-          <div>
-            <p className="tienda-estado">Nuevo · 3 disponibles</p>
-            <h1>Auriculares inalámbricos SoundPro</h1>
-            <p className="tienda-precio">$ 45.999</p>
-            <p className="tienda-envio">Llega mañana a tu domicilio</p>
-            <button type="button" className="tienda-boton" onClick={() => setCompra('medio')}>
-              Comprar ahora
+  return (
+    <MarcoLeccion
+      portada={
+        <section ref={portada} tabIndex={-1} className="lec-portada">
+          <FaroPersonaje className="lec-faro" sinLuz animo="contento" brazos="saluda" />
+          <h1>Tranqui: era un ejercicio de tu organización.</h1>
+          <p className="lec-bajada">
+            Esto era una simulación de phishing. Nadie te va a retar: sirve para que la próxima la veas venir.
+            Mirá las pistas que tenía el mensaje.
+          </p>
+          <LoQuePaso ficha={ficha} />
+        </section>
+      }
+    >
+      <section aria-labelledby="lec-mensaje-titulo">
+        <div className="lec-seccion-cabeza">
+          <h2 id="lec-mensaje-titulo">El mensaje que te llegó</h2>
+          <p>Marcamos lo que tenía para desconfiar.</p>
+        </div>
+        <div className="lec-pistas">
+          <MensajeConPistas canal={ficha.canal} marcas={marcas} />
+          <NotasAMano titulo="Fijate:" notas={marcas.pistas} />
+        </div>
+      </section>
+      <PistaDelCaso rotulo="La pista de este caso" titulo={leccion.titulo}>
+        <p>{leccion.cuerpo}</p>
+        <p>
+          {esTienda(ficha.categoria)
+            ? 'La tienda y la billetera de esta página eran inventadas. Una tienda real no te pide pagar desde un aviso que llegó por mail.'
+            : 'La página a la que te llevó también era inventada. Antes de escribir una clave, mirá qué dirección dice arriba.'}
+        </p>
+        {ficha.refuerzo && (
+          <p className="lec-refuerzo">Esta era una segunda ronda, un poco más difícil a propósito.</p>
+        )}
+      </PistaDelCaso>
+      <ConsejosProxima />
+      <div className="lec-cierre">
+        {ficha.capacitado ? (
+          <p className="lec-listo" role="status">
+            <CheckCircle weight="duotone" aria-hidden="true" />
+            Listo: terminaste el entrenamiento. Ya podés cerrar esta página.
+          </p>
+        ) : (
+          <>
+            <p role={fallo ? 'alert' : undefined}>
+              {fallo
+                ? 'No pudimos guardarlo. Revisá tu conexión y tocá «Entendido» de nuevo.'
+                : '¿Lo viste? Tocá «Entendido» para terminar.'}
+            </p>
+            <button type="button" className="sg-boton sg-boton-pg" disabled={guardando} onClick={entendido}>
+              Entendido
             </button>
-            <button type="button" className="pago-boton tienda-pagar" onClick={onPagar}>
-              Pagar con Billetera Vitrina
-            </button>
-          </div>
-        </article>
-      </MarcoTienda>
-    )
-  }
-
-  if (paso === 'producto' && compra === 'medio') {
-    return (
-      <div className="pago">
-        <header className="pago-barra">
-          <p className="pago-marca">Billetera Vitrina</p>
-        </header>
-        <main className="pago-cuerpo">
-          <section className="pago-caja">
-            <h1>Medio de pago</h1>
-            <p>Auriculares inalámbricos SoundPro · $ 45.999</p>
-            <label className="pago-opcion">
-              <input type="radio" name="medio" checked onChange={() => {}} />
-              <span>Billetera Vitrina</span>
-            </label>
-            <button type="button" className="pago-boton" onClick={onPagar}>
-              Continuar
-            </button>
-          </section>
-        </main>
+          </>
+        )}
       </div>
-    )
-  }
-
-  return null
+    </MarcoLeccion>
+  )
 }
 
 function Simulacion() {
   const { token } = useParams()
-  const [ficha, setFicha] = useState(null)
-  const [paso, setPaso] = useState('cebo')
-  const [error, setError] = useState(null)
-  const [clave, setClave] = useState('')
+  const { inicial, ficha, error, administra, registrar } = useSimulacion(token)
+  const [salio, setSalio] = useState(false)
+  const escribio = useRef(false)
+
+  const paso = !inicial ? 'cargando' : salio ? 'leccion' : pasoInicial(inicial)
+  const enLaTrampa = paso === 'pagina'
+  const tienda = esTienda(ficha?.categoria)
+  const pagina = paginaTrampa(ficha ?? undefined)
+  const titulo = { leccion: TITULO_LECCION, pagina: tienda ? MARCA_TIENDA : pagina.marca }[paso]
 
   useEffect(() => {
-    let activo = true
-    supabase.rpc('phishguard_ver_simulacion', { p_token: token }).then(({ data, error: fallo }) => {
-      if (!activo) return
-      if (fallo || !data) {
-        setError('Ese enlace no existe o ya no está activo.')
-        return
-      }
-      setFicha(data)
-      if (data.capacitado || (esTienda(data.categoria) && data.ingreso_datos)) setPaso('leccion')
-      else if (esTienda(data.categoria)) setPaso('producto')
-      else if (data.hizo_clic) setPaso('datos')
-      supabase.rpc('phishguard_registrar', armarRegistro(token, 'abrio'))
+    if (titulo) document.title = titulo
+  }, [titulo])
+
+  useEffect(() => {
+    if (!enLaTrampa) return undefined
+    registrar('abrio')
+    const dejarDeMirar = vigilarPersona(window, () => registrar('clic'))
+    const dejarDeEsperar = vigilarVuelta(window, () => {
+      if (escribio.current) return
+      registrar('clic')
+      setSalio(true)
     })
     return () => {
-      activo = false
+      dejarDeMirar()
+      dejarDeEsperar()
     }
-  }, [token])
+  }, [enLaTrampa, registrar])
 
-  function avisarCaida() {
-    return supabase.functions.invoke('phishguard-avisar-caida', { body: { token } }).then(
-      () => {},
-      () => {},
-    )
-  }
-
-  async function registrar(evento, siguiente, escrito = '') {
-    const { data, error: fallo } = await supabase.rpc(
-      'phishguard_registrar',
-      armarRegistro(token, evento, escrito),
-    )
-    if (fallo) {
-      setError(fallo.message)
-      return
-    }
-    if (data) setFicha(data)
-    setPaso(siguiente)
-    if (evento === 'clic' || evento === 'datos') avisarCaida()
+  function pasarALaLeccion(evento, escrito) {
+    registrar(evento, escrito)
+    setSalio(true)
   }
 
   if (error) {
     return (
-      <main className="sim-pagina">
-        <p className="sim-error">{error}</p>
-      </main>
-    )
-  }
-
-  if (!ficha) {
-    return (
-      <main className="sim-pagina">
-        <p>Cargando…</p>
-      </main>
-    )
-  }
-
-  if (paso === 'leccion') {
-    const marcas = pistasDelMensaje(ficha)
-    const leccion = textoDeLeccion(ficha.leccion)
-    return (
       <MarcoLeccion
         portada={
           <section className="lec-portada">
-            <FaroPersonaje className="lec-faro" sinLuz animo="contento" brazos="saluda" />
-            <h1>Tranqui: era un ejercicio de tu organización.</h1>
-            <p className="lec-bajada">
-              Esto era una simulación de phishing. Nadie te va a retar: sirve para que la próxima la veas venir.
-              Mirá las pistas que tenía el mensaje.
-            </p>
-            {ficha.ingreso_datos && (
-              <p className="lec-tranqui">
-                <LockKey weight="duotone" aria-hidden="true" />
-                Lo que escribiste no se guardó ni se envió.
-              </p>
-            )}
+            <FaroPersonaje className="lec-faro" sinLuz animo="dudando" />
+            <h1>{error}</h1>
+            <Link to="/" className="sg-boton-sec">
+              Ir a SafeGuard
+            </Link>
           </section>
         }
-      >
-        <section aria-labelledby="lec-mensaje-titulo">
-          <div className="lec-seccion-cabeza">
-            <h2 id="lec-mensaje-titulo">El mensaje que te llegó</h2>
-            <p>Marcamos lo que tenía para desconfiar.</p>
-          </div>
-          <div className="lec-pistas">
-            <MensajeConPistas canal={ficha.canal} marcas={marcas} />
-            <NotasAMano titulo="Fijate:" notas={marcas.pistas} />
-          </div>
-        </section>
-        <PistaDelCaso rotulo="La pista de este caso" titulo={leccion.titulo}>
-          <p>{leccion.cuerpo}</p>
-          {esTienda(ficha.categoria) && (
-            <p>
-              La tienda y la billetera de esta página eran inventadas. Una tienda real no te pide crear una
-              cuenta ni pagar desde un aviso que llegó por mail.
-            </p>
-          )}
-          {ficha.refuerzo && (
-            <p className="lec-refuerzo">Esta era una segunda ronda, un poco más difícil a propósito.</p>
-          )}
-        </PistaDelCaso>
-        <ConsejosProxima />
-        <div className="lec-cierre">
-          {ficha.capacitado ? (
-            <p className="lec-listo" role="status">
-              <CheckCircle weight="duotone" aria-hidden="true" />
-              Listo: terminaste el entrenamiento. Ya podés cerrar esta página.
-            </p>
-          ) : (
-            <>
-              <p>¿Lo viste? Tocá «Entendido» para terminar.</p>
-              <button
-                type="button"
-                className="sg-boton sg-boton-pg"
-                onClick={() => registrar('capacitacion', 'leccion')}
-              >
-                Entendido
-              </button>
-            </>
-          )}
-        </div>
-      </MarcoLeccion>
-    )
-  }
-
-  if (esTienda(ficha.categoria)) {
-    return (
-      <Tienda
-        paso={paso}
-        onCuenta={(escrito) => registrar('clic', 'producto', escrito)}
-        onPagar={async () => {
-          const { error: fallo } = await supabase.rpc(
-            'phishguard_registrar',
-            armarRegistro(token, 'clic'),
-          )
-          if (fallo) {
-            setError(fallo.message)
-            return
-          }
-          avisarCaida()
-          setPaso('leccion')
-        }}
       />
     )
   }
 
-  if (ficha.canal === 'whatsapp') {
+  if (paso === 'cargando') {
     return (
-      <main className="sim-pagina sim-wa">
-        <header className="wa-barra">
-          <span className="wa-avatar" aria-hidden="true" />
-          <div>
-            <p className="wa-nombre">{ficha.remitente || 'Director'}</p>
-            <p className="wa-estado">en línea</p>
-          </div>
-        </header>
-        <div className="wa-chat">
-          <p className="wa-burbuja">
-            {(ficha.cuerpo ?? '').replaceAll('{link}', '').trim()}
-            {paso === 'cebo' && (
-              <button type="button" className="wa-link" onClick={() => registrar('clic', 'datos')}>
-                Abrir enlace
-              </button>
-            )}
-          </p>
-        </div>
-        {paso === 'datos' && (
-          <form
-            className="wa-form"
-            onSubmit={(e) => {
-              e.preventDefault()
-              registrar('datos', 'leccion', clave)
-            }}
-          >
-            <p>Para confirmar, escribí tu clave de acceso. No se guarda ni se envía.</p>
-            <input
-              type="password"
-              value={clave}
-              onChange={(e) => setClave(e.target.value)}
-              autoComplete="off"
-            />
-            <button type="submit" className="sim-boton">
-              Confirmar
-            </button>
-          </form>
-        )}
+      <main className="trampa-espera" role="status">
+        Cargando…
       </main>
     )
   }
 
-  if (ficha.canal === 'sms') {
-    return (
-      <main className="sim-pagina sim-sms">
-        <header className="sms-barra">{ficha.remitente || 'Mensaje'}</header>
-        <p className="sms-burbuja">
-          {cuerpoConLink(ficha.cuerpo, token)}
-        </p>
-        {paso === 'cebo' && (
-          <button type="button" className="sms-link" onClick={() => registrar('clic', 'datos')}>
-            Abrir aviso
-          </button>
-        )}
-        {paso === 'datos' && (
-          <form
-            className="sms-form"
-            onSubmit={(e) => {
-              e.preventDefault()
-              registrar('datos', 'leccion', clave)
-            }}
-          >
-            <p>Ingresá el código de seguimiento. No se guarda.</p>
-            <input
-              type="text"
-              value={clave}
-              onChange={(e) => setClave(e.target.value)}
-              autoComplete="off"
-            />
-            <button type="submit" className="sim-boton">
-              Enviar
-            </button>
-          </form>
-        )}
-      </main>
-    )
-  }
+  if (paso === 'reconocimiento') return <Navigate to={`/bien/${token}`} replace />
 
   return (
-    <main className="sim-pagina sim-mail">
-      <p className="mail-de">De: {ficha.remitente}</p>
-      <h1>{ficha.asunto}</h1>
-      <p>{cuerpoConLink(ficha.cuerpo, token)}</p>
-      {paso === 'cebo' && (
-        <button type="button" className="sim-boton" onClick={() => registrar('clic', 'datos')}>
-          Acceder
-        </button>
+    <>
+      {administra && <VistaDeAdministracion />}
+      {paso === 'leccion' && <Leccion ficha={ficha} onEntendido={() => registrar('capacitacion')} />}
+      {enLaTrampa && tienda && (
+        <TiendaTrampa onPagar={() => pasarALaLeccion('datos')} onCancelar={() => pasarALaLeccion('clic')} />
       )}
-      {paso === 'datos' && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            registrar('datos', 'leccion', clave)
+      {enLaTrampa && !tienda && (
+        <FormularioTrampa
+          pagina={pagina}
+          onEscribir={() => {
+            escribio.current = true
           }}
-        >
-          <p>Acceso corporativo. Lo que escribas no se guarda.</p>
-          <input
-            type="password"
-            value={clave}
-            onChange={(e) => setClave(e.target.value)}
-            placeholder="Contraseña"
-            autoComplete="off"
-          />
-          <button type="submit" className="sim-boton">
-            Ingresar
-          </button>
-        </form>
+          onEnviar={(escrito) => pasarALaLeccion('datos', escrito)}
+          onCancelar={() => pasarALaLeccion('clic')}
+        />
       )}
-    </main>
+    </>
   )
 }
 

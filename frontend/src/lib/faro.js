@@ -15,6 +15,9 @@ export const LIMITE_FARO = 'Faro tuvo muchas consultas hoy. Probá más tarde.'
 export const SALUDO =
   'Hola. Soy Faro. Puedo analizar este caso, resumirlo, dar un ejemplo o responder lo que preguntes. Elegí si lo querés simple, técnico o avanzado.'
 
+export const SALUDO_SIN_CUENTA =
+  'Hola. Soy Faro. Tocá una pregunta y te explico este caso. Elegí si lo querés simple, técnico o avanzado.'
+
 export const MODOS = [
   { id: 'simple', etiqueta: 'Simple' },
   { id: 'tecnico', etiqueta: 'Técnico' },

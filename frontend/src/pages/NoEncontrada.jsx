@@ -23,7 +23,7 @@ function NoEncontrada() {
           <Link className="sg-boton" to="/">
             Ir al inicio
           </Link>
-          <Link className="sg-boton-sec" to="/personas#revisar">
+          <Link className="sg-boton-sec" to="/revisar">
             Revisar algo que me llegó
           </Link>
         </div>

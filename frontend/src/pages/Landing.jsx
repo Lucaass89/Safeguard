@@ -5,6 +5,7 @@ import { MapPin } from '@phosphor-icons/react/dist/csr/MapPin'
 import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import CajaPublica from '../components/CajaPublica.jsx'
 import CifraAlVerse from '../components/CifraAlVerse.jsx'
 import ConoceAFaro from '../components/ConoceAFaro.jsx'
 import EstafaPorDentro from '../components/EstafaPorDentro.jsx'
@@ -13,6 +14,7 @@ import IconoDuo from '../components/IconoDuo.jsx'
 import Logo from '../components/Logo.jsx'
 import Cabecera from '../components/Cabecera.jsx'
 import { HISTORIA_EQUIPO, hayEquipo, iniciales, nombresEnFrase, personasDelEquipo } from '../lib/equipo.js'
+import { RUTA_REVISAR } from '../lib/revisionPendiente.js'
 import { useSesion } from '../lib/useSesion.js'
 import { formatoUsd, TRAMOS } from '../lib/precioPhishguard.js'
 import marcas from '../data/marcas.json'
@@ -43,7 +45,7 @@ const PILARES = [
   {
     icono: LockKey,
     titulo: 'Privacidad por diseño',
-    texto: 'El primer chequeo de un enlace no se guarda. Con tu cuenta, lo que revisás es solo tuyo y lo borrás cuando quieras. En las simulaciones no hay retos ni escraches.',
+    texto: 'Sin cuenta, lo que revisás no se guarda. Con tu cuenta es solo tuyo y lo borrás cuando quieras. En las simulaciones no hay retos ni escraches.',
   },
   {
     icono: MapPin,
@@ -136,18 +138,21 @@ function Landing() {
               </p>
               <h1 id="sgp-titulo">Frenamos la estafa antes del clic.</h1>
               <p className="sgp-hero-sub">
-                SafeGuard ayuda a personas y organizaciones a reconocer los engaños que llegan por WhatsApp, correo, SMS o
-                la web. Te decimos con un color si algo es peligroso y por qué, en palabras simples.
+                Pegá lo que te llegó por WhatsApp, SMS o correo y te decimos con un color si parece un engaño, y por qué.
               </p>
-              <div className="sgp-hero-botones">
-                <Link className="sg-boton sgp-boton-grande" to="/personas">
-                  Conocer SafeLink <Icono nombre="flecha" className="sgp-flecha" />
-                </Link>
-                <Link className="sg-boton-sec sgp-boton-grande sgp-boton-cian" to="/empresas">
+              <div className="sgp-hero-caja">
+                <CajaPublica pregunta="¿Qué te llegó?" />
+                <p className="sgp-hero-nota">
+                  {sesion ? 'Lo que revisás queda en tu historial.' : 'Gratis y sin cuenta. Lo que revisás no se guarda.'}{' '}
+                  <Link to="/personas">Cómo funciona SafeLink</Link>
+                </p>
+              </div>
+              <p className="sgp-hero-empresas">
+                ¿Es para tu empresa o colegio?
+                <Link className="sg-boton-sec sgp-boton-cian" to="/empresas">
                   Conocer PhishGuard <Icono nombre="flecha" className="sgp-flecha" />
                 </Link>
-              </div>
-              <p className="sgp-hero-nota">SafeLink es gratis para personas · PhishGuard es para empresas y escuelas</p>
+              </p>
             </div>
             <div className="sgp-escena" aria-hidden="true">
               <div className="sgp-escena-brillo" />
@@ -342,7 +347,7 @@ function Landing() {
             </div>
             <EstafaPorDentro />
             <div className="sgp-por-dentro-accion">
-              <Link className="sg-boton" to="/personas#revisar">
+              <Link className="sg-boton" to={RUTA_REVISAR}>
                 Revisar lo que me llegó
               </Link>
             </div>
@@ -409,11 +414,11 @@ function Landing() {
                   motivo, y Faro te explica cada resultado como lo haría alguien de confianza.
                 </p>
                 <div className="sgp-producto-acciones">
-                  <Link className="sg-boton" to="/personas">
-                    Conocer SafeLink
+                  <Link className="sg-boton" to={RUTA_REVISAR}>
+                    Revisar algo ahora
                   </Link>
-                  <Link className="sg-boton-sec" to={sesion ? '/panel?app=safelink' : '/ingresar'}>
-                    {sesion ? 'Revisar algo ahora' : 'Crear cuenta gratis'}
+                  <Link className="sg-boton-sec" to="/personas">
+                    Conocer SafeLink
                   </Link>
                 </div>
               </div>
@@ -554,7 +559,7 @@ function Landing() {
             <h2 id="sgp-cierre-titulo">Antes de abrirlo, fijate el color.</h2>
             <p>Pegá lo que te llegó y en segundos sabés si conviene abrirlo. Gratis y sin crear una cuenta.</p>
             <div className="sgp-cierre-botones">
-              <Link className="sg-boton sg-boton-blanco" to="/personas#revisar">
+              <Link className="sg-boton sg-boton-blanco" to={RUTA_REVISAR}>
                 Revisar algo ahora
               </Link>
               <Link className="sg-boton-sec sg-boton-vidrio" to="/empresas">

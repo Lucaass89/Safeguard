@@ -26,6 +26,30 @@
   background: var(--sg-canvas);
 }
 
+.lec-administra {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px var(--sg-margen);
+  background: #0e7490;
+  color: #ffffff;
+  font-family: var(--sg-sans);
+  font-size: var(--sg-texto-sm);
+  line-height: 1.5;
+}
+
+.lec-administra svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.lec-portada:focus {
+  outline: none;
+}
+
 .lec-cabecera {
   display: flex;
   flex-wrap: wrap;

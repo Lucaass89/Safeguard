@@ -52,7 +52,7 @@
 .sgp-hero {
   position: relative;
   overflow: hidden;
-  padding: clamp(64px, 8vw, 128px) 0 var(--sg-seccion);
+  padding: clamp(32px, 5vw, 80px) 0 var(--sg-seccion);
 }
 
 .sgp-hero-puntos {
@@ -71,68 +71,67 @@ html[data-tema='claro'] .sgp-hero-puntos {
 .sgp-hero-grilla {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   align-items: center;
-  gap: var(--sg-esp-16);
+  gap: var(--sg-esp-12);
 }
 
 .sgp-hero h1 {
-  font-size: var(--sg-titulo-1);
-  line-height: 1.02;
+  font-size: clamp(36px, 4.5vw, 60px);
+  line-height: 1.05;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 .sgp-hero-sub {
-  max-width: 560px;
-  margin-top: var(--sg-esp-6);
+  max-width: 540px;
+  margin-top: var(--sg-esp-5);
   color: var(--sg-tinta-2);
   font-size: var(--sg-texto-lg);
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
-.sgp-hero-botones {
+.sgp-hero-caja {
+  margin-top: var(--sg-esp-8);
+}
+
+.sgp-hero-empresas {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sg-esp-3);
-  margin-top: var(--sg-esp-10);
-}
-
-html[data-tema] body .sgp-hero-botones :is(.sg-boton, .sg-boton-sec).sgp-boton-grande.sgp-boton-grande {
-  min-height: 52px;
-  padding: 0 26px;
+  align-items: center;
+  gap: var(--sg-esp-3) var(--sg-esp-4);
+  margin-top: var(--sg-esp-6);
+  color: var(--sg-tinta);
   font-size: var(--sg-texto-base);
+  font-weight: 600;
 }
 
-html[data-tema] body .sgp-hero-botones .sg-boton.sgp-boton-grande.sgp-boton-grande {
-  box-shadow: 0 1px 0 rgb(255 255 255 / 14%) inset, 0 10px 30px -12px color-mix(in srgb, var(--sg-primario) 90%, transparent);
-}
-
-html[data-tema] body .sgp-hero-botones .sg-boton-sec.sgp-boton-cian.sgp-boton-cian {
+html[data-tema] body .sgp-hero-empresas .sg-boton-sec.sgp-boton-cian.sgp-boton-cian {
   background: var(--sg-phishguard-tinte);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-phishguard) 28%, transparent) inset;
   color: var(--sg-phishguard-texto);
 }
 
-html[data-tema] body .sgp-hero-botones .sg-boton-sec.sgp-boton-cian.sgp-boton-cian:hover {
+html[data-tema] body .sgp-hero-empresas .sg-boton-sec.sgp-boton-cian.sgp-boton-cian:hover {
   background: color-mix(in srgb, var(--sg-phishguard) 20%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-phishguard) 45%, transparent) inset;
 }
 
-.sgp-hero-botones .sgp-flecha {
-  width: 18px;
-  height: 18px;
-  transition: transform var(--sg-ease);
-}
-
-.sgp-hero-botones a:hover .sgp-flecha {
+.sgp-hero-empresas a:hover .sgp-flecha {
   transform: translateX(3px);
 }
 
 .sgp-hero-nota {
-  margin-top: var(--sg-esp-5);
-  color: var(--sg-tinta-3);
+  margin-top: var(--sg-esp-4);
+  color: var(--sg-tinta-2);
   font-size: var(--sg-texto-sm);
+}
+
+.sgp-hero-nota a {
+  color: var(--sg-safelink-texto);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .sgp-escena {

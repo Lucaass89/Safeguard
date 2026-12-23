@@ -1,3 +1,5 @@
+import { areasConPorcentaje, recienSalio, resumirEquipo, toco } from './tableroEquipo.js'
+
 function porcentaje(parte, total) {
   return total > 0 ? Math.round((parte / total) * 100) : 0
 }
@@ -5,7 +7,8 @@ function porcentaje(parte, total) {
 function datosDeCampana(campana, eventos) {
   const propios = eventos.filter((evento) => evento.campana_id === campana.id)
   const recibieron = propios.length
-  const clics = propios.filter((evento) => evento.hizo_clic).length
+  const tocaron = propios.filter(toco)
+  const clics = tocaron.length
   return {
     id: campana.id,
     nombre: campana.nombre_campana || 'Simulación',
@@ -15,7 +18,7 @@ function datosDeCampana(campana, eventos) {
     recibieron,
     clics,
     datos: propios.filter((evento) => evento.ingreso_datos).length,
-    capacitacion: propios.filter((evento) => evento.completo_capacitacion).length,
+    capacitacion: tocaron.filter((evento) => evento.completo_capacitacion).length,
     porcentaje: porcentaje(clics, recibieron),
   }
 }
@@ -28,32 +31,19 @@ export function campanasConDatos(tablero) {
     .sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
 }
 
-export function ultimaCampana(tablero) {
+export function ultimaCampana(tablero, ahora = Date.now()) {
   const [ultima, anterior] = campanasConDatos(tablero)
   if (!ultima) return null
-  return { ...ultima, diferencia: anterior ? ultima.porcentaje - anterior.porcentaje : null }
+  return {
+    ...ultima,
+    diferencia: anterior ? ultima.porcentaje - anterior.porcentaje : null,
+    reciente: recienSalio(ultima.fecha, ahora),
+  }
 }
 
-export function areasParaReforzar(tablero) {
-  const areaDe = new Map((tablero?.empleados ?? []).map((persona) => [persona.id, persona.departamento || 'General']))
-  const porArea = new Map()
-  for (const evento of tablero?.eventos ?? []) {
-    const area = areaDe.get(evento.empleado_id)
-    if (!area) continue
-    const actual = porArea.get(area) ?? { evaluadas: new Set(), cayeron: new Set() }
-    actual.evaluadas.add(evento.empleado_id)
-    if (evento.hizo_clic) actual.cayeron.add(evento.empleado_id)
-    porArea.set(area, actual)
-  }
-  const lista = [...porArea.entries()]
-    .map(([area, { evaluadas, cayeron }]) => ({
-      area,
-      personas: evaluadas.size,
-      cayeron: cayeron.size,
-      porcentaje: porcentaje(cayeron.size, evaluadas.size),
-    }))
-    .sort((a, b) => b.porcentaje - a.porcentaje || b.personas - a.personas || a.area.localeCompare(b.area))
-  return lista.map((item, indice) => ({ ...item, reforzar: indice === 0 && item.porcentaje > 0 }))
+export function areasParaReforzar(tablero, ahora = Date.now()) {
+  const { porArea } = resumirEquipo(tablero?.empleados ?? [], tablero?.eventos ?? [], tablero?.campanas ?? [], ahora)
+  return areasConPorcentaje(porArea)
 }
 
 export function pasosPhishguard(tablero) {
@@ -98,13 +88,20 @@ export function pasoActual(pasos) {
   return pasos.findIndex((paso) => !paso.hecho)
 }
 
+function fraseExplicacion({ clics, capacitacion }) {
+  if (clics === 0) return ''
+  if (clics === 1) return capacitacion === 1 ? ' Terminó la explicación.' : ' Todavía no terminó la explicación.'
+  if (capacitacion === 0) return ' Todavía nadie terminó la explicación.'
+  if (capacitacion === clics) return ` Las ${clics} terminaron la explicación.`
+  return ` ${capacitacion} de ${clics} ${capacitacion === 1 ? 'terminó' : 'terminaron'} la explicación.`
+}
+
 export function fraseCampana(ultima) {
   if (!ultima) return 'Todavía no salió ninguna simulación. Cargá a tu equipo y armá la primera campaña.'
   const personas = ultima.recibieron === 1 ? '1 persona' : `${ultima.recibieron} personas`
   const clic = ultima.clics === 1 ? 'tocó' : 'tocaron'
   const datos = ultima.datos === 0 ? 'nadie cargó datos' : ultima.datos === 1 ? '1 cargó datos' : `${ultima.datos} cargaron datos`
-  const cierre = ultima.clics > 0 ? ' Quienes tocaron el enlace vieron la explicación en el momento.' : ''
-  return `En «${ultima.nombre}», ${ultima.clics} de ${personas} ${clic} el enlace y ${datos}.${cierre}`
+  return `En «${ultima.nombre}», ${ultima.clics} de ${personas} ${clic} el enlace y ${datos}.${fraseExplicacion(ultima)}`
 }
 
 export function embudoCampana(campana) {
@@ -147,7 +144,8 @@ export function embudoCampana(campana) {
   ]
 }
 
-export function textoDiferencia(diferencia) {
+export function textoDiferencia(diferencia, reciente = false) {
+  if (reciente) return { texto: 'Recién salió: todavía puede cambiar', tono: 'igual' }
   if (diferencia === null || diferencia === undefined) return null
   if (diferencia === 0) return { texto: 'Igual que la anterior', tono: 'igual' }
   const puntos = Math.abs(diferencia) === 1 ? '1 punto' : `${Math.abs(diferencia)} puntos`

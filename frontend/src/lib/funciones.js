@@ -24,7 +24,7 @@ export const funciones = {
       ['Elegís la plantilla', 'Hay modelos en español: banco, organismo fiscal, envío, colegio, tienda y más, con marcas ficticias. Cada uno trae el texto y la página de prueba.'],
       ['Elegís el canal', 'Correo, WhatsApp o SMS. El correo llega a la bandeja de cada persona como un mensaje común.'],
       ['Elegís a quién', 'Marcás personas de tu lista o pedís una cantidad al azar, para que nadie sepa de antemano a quién le toca.'],
-      ['Seguís los resultados', 'En el tablero ves quién lo abrió, quién tocó el enlace y quién cargó datos. Cada caída queda en el historial.'],
+      ['Seguís los resultados', 'En el tablero ves quién tocó el enlace, quién cargó datos y quién terminó la explicación. Cada caída queda en el historial.'],
     ],
     consejos: [
       'Empezá con una plantilla fácil y subí la dificultad de a poco.',
@@ -57,8 +57,8 @@ export const funciones = {
       ],
     },
     pasos: [
-      ['La persona toca el enlace', 'En vez de una página falsa que roba datos, llega a la explicación de SafeGuard.'],
-      ['Ve qué pasó', 'Le contamos que era una prueba interna y que no se guardó nada de lo que escribió.'],
+      ['La persona toca el enlace', 'Se abre una página de práctica que imita a la del engaño. No roba nada: lo que se escribe ahí no se guarda.'],
+      ['Ve qué pasó', 'Al enviar sus datos, al cancelar o al volver a la página, le contamos que era una prueba interna.'],
       ['Ve las pistas', 'Le mostramos las señales de ese mensaje: el remitente, la urgencia, el enlace que no coincidía.'],
       ['Se lleva un consejo', 'Una regla corta para la próxima vez, por ejemplo: entrá al banco escribiendo la dirección vos.'],
     ],
@@ -69,7 +69,7 @@ export const funciones = {
     ],
     preguntas: [
       ['¿El jefe ve quién cayó?', 'Sí, en el tablero y en el historial de la campaña, para planificar la capacitación. No es una evaluación de desempeño.'],
-      ['¿La persona se entera de que era una prueba?', 'Sí, en el mismo momento. Así no queda con miedo ni con dudas.'],
+      ['¿La persona se entera de que era una prueba?', 'Sí, apenas envía sus datos, cancela o vuelve a la página. Si la cierra antes, quien administra le puede mandar la explicación desde la campaña.'],
       ['¿Se guarda lo que escribió?', 'No. La página de prueba no guarda contraseñas ni datos de pago.'],
     ],
     nota: 'Los resultados sirven para enseñar. No se usan para sancionar ni para evaluar el desempeño de nadie.',
@@ -155,7 +155,7 @@ export const funciones = {
     },
     pasos: [
       ['Copiá el link', 'Mantené apretado el enlace y elegí Copiar. No lo abras.'],
-      ['Pegalo', 'En Revisar un enlace, dentro de tu panel.'],
+      ['Pegalo', 'En la caja de SafeLink. No hace falta una cuenta.'],
       ['Lo revisamos', 'Dominio, destino final, edad del sitio, certificado y lo que pide la página.'],
       ['Leé el resultado', 'El color, el motivo y qué te conviene hacer.'],
     ],
@@ -166,11 +166,11 @@ export const funciones = {
     ],
     preguntas: [
       ['¿Abren el enlace por mí?', 'Seguimos la dirección para ver a dónde lleva y qué contiene, sin que vos lo abras en tu equipo.'],
-      ['¿Necesito cuenta?', 'Con cuenta, cada enlace queda guardado en Mis enlaces y podés reportarlo.'],
-      ['¿Sirve para links de WhatsApp?', 'Sí. Y si tenés el mensaje entero, mejor usá Pegar un WhatsApp: revisa también el texto.'],
+      ['¿Necesito cuenta?', 'No. Sin cuenta ves el color, los motivos y qué te conviene hacer, y no se guarda. Con cuenta, además, ves una foto del sitio y queda en tu historial.'],
+      ['¿Sirve para links de WhatsApp?', 'Sí. Y si tenés el mensaje entero, pegalo completo: así revisa también el texto.'],
     ],
     nota: 'Un verde dice que no hubo señales fuertes en esa revisión. Una clave, un código o un pago igual no se hacen desde un enlace que llegó en un mensaje.',
-    accion: { texto: 'Revisar un enlace', ruta: '/panel/enlaces', cuenta: true },
+    accion: { texto: 'Revisar un enlace', ruta: '/revisar' },
   },
 
   whatsapp: {
@@ -190,7 +190,7 @@ export const funciones = {
     },
     pasos: [
       ['Copiá el mensaje', 'Mantené apretado el globo del mensaje y elegí Copiar.'],
-      ['Pegalo entero', 'En Pegar un WhatsApp. Si tiene el número del remitente, mejor.'],
+      ['Pegalo entero', 'En la caja de SafeLink. Si tiene el número del remitente, mejor.'],
       ['Lo separamos', 'Sacamos el texto, el número y cada enlace, y revisamos todo.'],
       ['Leé el resultado', 'El color y qué truco usa el mensaje, en una frase.'],
     ],
@@ -205,7 +205,7 @@ export const funciones = {
       ['¿Sirve para Telegram o SMS?', 'Sí. Pegá el texto igual, las señales son las mismas.'],
     ],
     nota: 'Si ya pasaste un código o hiciste una transferencia, llamá a tu banco por el número oficial lo antes posible.',
-    accion: { texto: 'Pegar un WhatsApp', ruta: '/panel/whatsapp', cuenta: true },
+    accion: { texto: 'Pegar un WhatsApp', ruta: '/revisar' },
   },
 
   pdf: {
@@ -237,10 +237,10 @@ export const funciones = {
     preguntas: [
       ['¿Suben mi archivo?', 'No. El PDF se lee en tu navegador y no sale de tu equipo.'],
       ['¿Y si está cifrado?', 'Te avisamos: un PDF cifrado no deja ver qué hace hasta abrirlo con una clave.'],
-      ['¿Revisa Word o Excel?', 'Por ahora solo PDF.'],
+      ['¿Revisa Word o Excel?', 'Sí. También mira por dentro los comprimidos, los programas y los instaladores de Android, sin ejecutarlos.'],
     ],
     nota: 'El archivo se lee en tu navegador. No se sube a ningún servidor.',
-    accion: { texto: 'Revisar un PDF', ruta: '/panel/pdf', cuenta: true },
+    accion: { texto: 'Revisar un PDF', ruta: '/revisar' },
   },
 
   correo: {
@@ -264,7 +264,7 @@ export const funciones = {
     pasos: [
       ['Abrí el original', 'En Gmail: abrí el correo, tocá los tres puntitos y elegí Mostrar original.'],
       ['Copiá todo', 'Incluidos los encabezados de arriba. Ahí están los datos que importan.'],
-      ['Pegalo', 'En Revisar un correo, dentro de tu panel.'],
+      ['Pegalo', 'En la caja de SafeLink. También podés subir el archivo .eml o .msg.'],
       ['Leé el resultado', 'El color, si el remitente es real y qué enlaces o adjuntos son peligrosos.'],
     ],
     consejos: [
@@ -278,6 +278,6 @@ export const funciones = {
       ['¿Y si DMARC pasa?', 'Es buena señal, pero un dominio trucho también puede pasar sus propios controles. Por eso miramos además si imita una marca.'],
     ],
     nota: 'Si el correo te pide una clave o un pago, entrá a la página oficial escribiendo la dirección vos mismo.',
-    accion: { texto: 'Revisar un correo', ruta: '/panel/correo', cuenta: true },
+    accion: { texto: 'Revisar un correo', ruta: '/revisar' },
   },
 }

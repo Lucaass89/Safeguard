@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
+import { filtrarPersonas, filtroPedido } from './analisisEquipo.js'
 import { MAX_PENDIENTES, fasePanel, fasePedida, pendientesPhishguard } from './inicioPanel.js'
+import { resumirEquipo } from './tableroEquipo.js'
 
 const AHORA = new Date('2026-12-04T12:00:00Z').getTime()
 
@@ -83,7 +85,35 @@ describe('pendientesPhishguard', () => {
   test('cuenta a quienes tocaron el enlace y no terminaron la explicación', () => {
     const [item] = pendientesPhishguard(tablero, null, AHORA)
     assert.equal(item.id, 'explicacion')
-    assert.equal(item.texto, 'En «Banco Ceibo», 1 persona tocó el enlace y no terminó la explicación.')
+    assert.equal(item.tono, 'urgente')
+    assert.equal(item.texto, '1 persona tocó el enlace y no terminó la explicación.')
+    assert.equal(item.accion, 'Ver quién es')
+  })
+
+  test('el pendiente lleva al tablero con el filtro que muestra a esas mismas personas', () => {
+    const [item] = pendientesPhishguard(tablero, null, AHORA)
+    assert.equal(item.to, '/panel/tablero')
+    const { porPersona } = resumirEquipo(tablero.empleados, tablero.eventos, tablero.campanas, AHORA)
+    assert.deepEqual(
+      filtrarPersonas(porPersona, filtroPedido(item.estado)).map((persona) => persona.id),
+      ['b'],
+    )
+  })
+
+  test('no avisa por alguien que ya no está en el equipo, porque el filtro tampoco lo muestra', () => {
+    const sinB = { ...tablero, empleados: tablero.empleados.filter((persona) => persona.id !== 'b') }
+    assert.ok(!ids(pendientesPhishguard(sinB, null, AHORA)).includes('explicacion'))
+  })
+
+  test('si quien no terminó la explicación ya mejoró, deja de ser urgente', () => {
+    const conOtra = {
+      ...tablero,
+      campanas: [...tablero.campanas, { id: 'c2', nombre_campana: 'Rutamax', canal: 'correo', creado_en: '2026-11-30T10:00:00Z' }],
+      eventos: [...tablero.eventos, { campana_id: 'c2', empleado_id: 'b', hizo_clic: false }],
+    }
+    const [item] = pendientesPhishguard(conOtra, null, AHORA)
+    assert.equal(item.id, 'explicacion')
+    assert.equal(item.tono, 'normal')
   })
 
   test('avisa si hace un mes que no sale una simulación', () => {

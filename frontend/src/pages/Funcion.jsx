@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router'
 import IconoFuncion from '../components/IconoFuncion.jsx'
 import Marco from '../components/Marco.jsx'
 import { funciones, partes } from '../lib/funciones.js'
-import { useSesion } from '../lib/useSesion.js'
+import { RUTA_REVISAR } from '../lib/revisionPendiente.js'
 import './Funcion.css'
 
 const coloresSemaforo = [
@@ -56,7 +56,6 @@ function Muestra({ muestra }) {
 
 function Funcion() {
   const { id } = useParams()
-  const { sesion } = useSesion()
   const funcion = funciones[id]
 
   useEffect(() => {
@@ -67,9 +66,6 @@ function Funcion() {
 
   const parte = partes[funcion.parte]
   const { accion } = funcion
-  const pideCuenta = accion.cuenta && !sesion
-  const destino = pideCuenta ? '/ingresar' : accion.ruta
-  const textoAccion = pideCuenta ? 'Ingresar para usarlo' : accion.texto
 
   return (
     <Marco interior>
@@ -96,8 +92,8 @@ function Funcion() {
             <h1>{funcion.titulo}</h1>
             <p className="fn-bajada">{funcion.bajada}</p>
             <div className="fn-acciones">
-              <Link className="fn-cta" to={destino}>
-                {textoAccion}
+              <Link className="fn-cta" to={accion.ruta}>
+                {accion.texto}
               </Link>
               <a className="fn-cta-secundario" href="#como-funciona">
                 Ver cómo funciona
@@ -153,14 +149,14 @@ function Funcion() {
           <div>
             <h2>¿Lo probás ahora?</h2>
             <p>
-              {accion.cuenta
+              {accion.ruta === RUTA_REVISAR
                 ? 'Probalo con algo que te haya llegado hoy. Tarda menos de un minuto.'
                 : 'Conocé el resto de la plataforma y elegí por dónde empezar.'}
             </p>
           </div>
           <div className="fn-acciones">
-            <Link className="fn-cta" to={destino}>
-              {textoAccion}
+            <Link className="fn-cta" to={accion.ruta}>
+              {accion.texto}
             </Link>
             <Link className="fn-cta-secundario" to="/">
               Volver al inicio

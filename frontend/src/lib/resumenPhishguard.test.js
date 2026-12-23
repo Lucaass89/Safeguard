@@ -51,6 +51,17 @@ describe('campanasConDatos y ultimaCampana', () => {
     assert.equal(ultima.diferencia, -25)
   })
 
+  test('avisa si la última recién salió', () => {
+    const ahora = new Date('2026-11-13T10:00:00Z').getTime()
+    assert.equal(ultimaCampana(tablero, ahora).reciente, true)
+    assert.equal(ultimaCampana(tablero, ahora + 3 * 86_400_000).reciente, false)
+  })
+
+  test('la explicación cuenta solo a quienes tocaron el enlace', () => {
+    const raro = { ...tablero, eventos: tablero.eventos.map((evento) => ({ ...evento, completo_capacitacion: true })) }
+    assert.equal(ultimaCampana(raro).capacitacion, 1)
+  })
+
   test('sin datos no hay última campaña', () => {
     assert.equal(ultimaCampana({ campanas: [], eventos: [] }), null)
     assert.equal(ultimaCampana(null), null)
@@ -58,14 +69,14 @@ describe('campanasConDatos y ultimaCampana', () => {
 })
 
 describe('areasParaReforzar', () => {
-  test('cuenta personas distintas por área y marca la peor', () => {
+  test('cuenta el último resultado de cada persona y marca la peor área', () => {
     const areas = areasParaReforzar(tablero)
-    assert.deepEqual(areas[0], { area: 'Administración', personas: 2, cayeron: 2, porcentaje: 100, reforzar: true })
-    assert.deepEqual(areas[1], { area: 'Docentes', personas: 2, cayeron: 0, porcentaje: 0, reforzar: false })
+    assert.deepEqual(areas[0], { area: 'Administración', total: 2, cayo: 1, noCayo: 1, evaluadas: 2, porcentaje: 50, reforzar: true })
+    assert.deepEqual(areas[1], { area: 'Docentes', total: 2, cayo: 0, noCayo: 2, evaluadas: 2, porcentaje: 0, reforzar: false })
   })
 
   test('si nadie tocó el enlace no marca ninguna', () => {
-    const limpio = { ...tablero, eventos: tablero.eventos.map((evento) => ({ ...evento, hizo_clic: false })) }
+    const limpio = { ...tablero, eventos: tablero.eventos.map((evento) => ({ ...evento, hizo_clic: false, ingreso_datos: false })) }
     assert.ok(areasParaReforzar(limpio).every((area) => !area.reforzar))
   })
 })
@@ -88,8 +99,19 @@ describe('fraseCampana y textoDiferencia', () => {
   test('resume la última campaña', () => {
     assert.equal(
       fraseCampana(ultimaCampana(tablero)),
-      'En «Bono de fin de año», 1 de 4 personas tocó el enlace y 1 cargó datos. Quienes tocaron el enlace vieron la explicación en el momento.',
+      'En «Bono de fin de año», 1 de 4 personas tocó el enlace y 1 cargó datos. Terminó la explicación.',
     )
+  })
+
+  test('dice cuántas terminaron la explicación, sin dar por hecho que la vieron', () => {
+    const base = { nombre: 'Bono', recibieron: 9, datos: 0 }
+    const cierre = (clics, capacitacion) => fraseCampana({ ...base, clics, capacitacion }).split('nadie cargó datos.')[1]
+    assert.equal(cierre(0, 0), '')
+    assert.equal(cierre(1, 0), ' Todavía no terminó la explicación.')
+    assert.equal(cierre(3, 0), ' Todavía nadie terminó la explicación.')
+    assert.equal(cierre(3, 1), ' 1 de 3 terminó la explicación.')
+    assert.equal(cierre(3, 2), ' 2 de 3 terminaron la explicación.')
+    assert.equal(cierre(3, 3), ' Las 3 terminaron la explicación.')
   })
 
   test('sin campañas invita a empezar', () => {
@@ -101,6 +123,7 @@ describe('fraseCampana y textoDiferencia', () => {
     assert.deepEqual(textoDiferencia(1), { texto: '1 punto más que la anterior', tono: 'peor' })
     assert.deepEqual(textoDiferencia(0), { texto: 'Igual que la anterior', tono: 'igual' })
     assert.equal(textoDiferencia(null), null)
+    assert.deepEqual(textoDiferencia(-20, true), { texto: 'Recién salió: todavía puede cambiar', tono: 'igual' })
   })
 })
 

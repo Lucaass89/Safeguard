@@ -166,13 +166,17 @@ export function marcasDeEjemplo(ejemplo) {
   return { ...campos, nombre, notas }
 }
 
-function entradaDe(ejemplo) {
+export function textoDeEjemplo(ejemplo) {
   if (ejemplo.tipo !== 'correo') return ejemplo.mensaje
   return `From: ${ejemplo.remitente}\nSubject: ${ejemplo.asunto}\n\n${ejemplo.mensaje}`
 }
 
+const PARA_PROBAR = ['correo-argentino-paquete', 'hola-ma-cambie-numero', 'arca-deuda', 'mercado-libre-real']
+
+export const EJEMPLOS_PARA_PROBAR = PARA_PROBAR.map((id) => EJEMPLOS.find((ejemplo) => ejemplo.id === id))
+
 function analizarEjemplo(ejemplo) {
-  const entrada = entradaDe(ejemplo)
+  const entrada = textoDeEjemplo(ejemplo)
   if (ejemplo.tipo === 'enlace') return analizar(entrada)
   if (ejemplo.tipo === 'correo') return analizarCorreo(entrada)
   return analizarWhatsapp(entrada)

@@ -12,6 +12,7 @@ import Logo from '../components/Logo.jsx'
 import Marco from '../components/Marco.jsx'
 import PantallasApp from '../components/PantallasApp.jsx'
 import VideoInstalar from '../components/VideoInstalar.jsx'
+import { RUTA_REVISAR } from '../lib/revisionPendiente.js'
 import { useApk } from '../lib/useApk.js'
 import { useSesion } from '../lib/useSesion.js'
 import './Personas.css'
@@ -43,7 +44,7 @@ const ademas = [
   {
     dibujo: ChatFaro,
     titulo: 'Faro te explica el resultado',
-    texto: 'Un chat que te dice con palabras simples por qué dio ese color y qué conviene hacer. Está en la web y en la app, con tu cuenta.',
+    texto: 'Un chat que te dice con palabras simples por qué dio ese color y qué conviene hacer. Las preguntas de la lista las contesta siempre; con tu cuenta, le escribís las tuyas.',
   },
   {
     dibujo: FamiliaConAviso,
@@ -98,7 +99,7 @@ function Personas() {
               </p>
               <div id="revisar" className="pe-probar" aria-labelledby="pe-revisar-titulo">
                 <h2 id="pe-revisar-titulo">Probalo ahora, sin cuenta</h2>
-                <BuscadorPortada />
+                <BuscadorPortada conSesion={Boolean(sesion)} />
               </div>
             </div>
           </div>
@@ -190,7 +191,7 @@ function Personas() {
         <section className="pe-seccion sg-invertida" aria-labelledby="pe-ademas">
           <div className="pe-ancho">
             <h2 id="pe-ademas" className="pe-titulo">
-              Además, con tu cuenta
+              Y con tu cuenta, un poco más
             </h2>
             <div className="pe-ademas">
               {ademas.map(({ dibujo: Dibujo, titulo, texto }) => (
@@ -211,9 +212,12 @@ function Personas() {
           <FaroPersonaje className="pe-cierre-faro" animo="feliz" brazos="saluda" />
           <div className="pe-ancho pe-cierre-centro">
             <h2 id="pe-cierre-titulo">¿Querés guardar lo que revisás?</h2>
-            <p>La cuenta es opcional. Solo guarda tu historial y tus reportes, para que los veas en la web y en la app.</p>
+            <p>
+              La cuenta es opcional y gratis. Guarda tu historial para que lo veas en la web y en la app, te muestra una foto de
+              cada sitio y te deja cuidar a un familiar.
+            </p>
             <div className="pe-cierre-botones">
-              <Link className="sg-boton sg-boton-blanco" to={sesion ? '/panel?app=safelink' : '/ingresar'}>
+              <Link className="sg-boton sg-boton-blanco" to={sesion ? RUTA_REVISAR : '/ingresar?crear=1'}>
                 {sesion ? 'Ir a SafeLink' : 'Crear mi cuenta gratis'}
               </Link>
               <Link className="sg-boton-sec sg-boton-vidrio" to="/privacidad">

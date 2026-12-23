@@ -51,5 +51,5 @@ export function useFotoDelSitio(inicial, { alSubir } = {}) {
     }
   }, [listo])
 
-  return { ...estado, aviso, direccion, resultado, pedir }
+  return { ...estado, aviso, direccion, resultado, pedir, sinCuenta: !sesion && !cargando }
 }

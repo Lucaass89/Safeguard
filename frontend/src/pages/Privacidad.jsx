@@ -24,7 +24,7 @@ const EN_CORTO = [
   { icono: Flag, texto: 'Reportar un error manda datos solo si lo tocás y elegís qué está mal.' },
   {
     icono: ClockCounterClockwise,
-    texto: 'Con cuenta se guarda el resultado de cada revisión; el texto de un WhatsApp queda solo en tu dispositivo.',
+    texto: 'Sin cuenta, lo que revisás no se guarda. Con cuenta se guarda el resultado; el texto de un WhatsApp queda solo en tu dispositivo.',
   },
   {
     icono: ListChecks,
@@ -40,7 +40,7 @@ const INDICE = [
   ['en-corto', 'En corto'],
   ['analiza', 'SafeLink: qué se analiza'],
   ['sale', 'SafeLink: qué sale del navegador'],
-  ['guarda', 'SafeLink: qué se guarda con cuenta'],
+  ['guarda', 'SafeLink: qué se guarda'],
   ['estafa-o-real', '¿Estafa o real?: qué se guarda'],
   ['phishguard', 'PhishGuard: qué se registra'],
   ['contrasena', 'Tu contraseña'],
@@ -73,7 +73,7 @@ function Privacidad() {
 
             <Seccion id="analiza" numero={1} titulo="SafeLink: qué se analiza">
             <ul className="lg-lista">
-              <li>Enlaces, desde el panel de enlaces.</li>
+              <li>Enlaces que pegás en SafeLink, con cuenta o sin cuenta.</li>
               <li>Textos de WhatsApp o SMS que pegás.</li>
               <li>PDFs, leídos en el navegador con pdf.js. El archivo no se manda a la función de enriquecimiento.</li>
               <li>
@@ -97,7 +97,7 @@ function Privacidad() {
                 lee el contenido de las páginas y no bloquea la navegación.
               </li>
               <li>
-                Códigos QR, en <code>/panel/qr</code>: la cámara del celular lee el código
+                Códigos QR, en <code>/revisar/qr</code>: la cámara del celular lee el código
                 en el aparato con ZXing (<code>zxing-wasm</code>), que se descarga de este mismo
                 sitio. La imagen de la cámara o de la galería no se sube, tampoco el recorte que ves en el
                 resultado; solo la dirección que trae el código se manda a la misma función que un enlace
@@ -138,6 +138,12 @@ function Privacidad() {
               vez, puede quedar usado.
             </p>
             <p>
+              Para que nadie sature <code>safelink-enriquecer</code>, contamos cuántas consultas llegan desde cada
+              conexión: 120 cada 10 minutos. En <code>limites_uso</code> queda la dirección IP con la fecha y la hora
+              de cada consulta, sin lo que revisaste, y se borra pasados unos dos días. Es igual con cuenta o sin
+              cuenta.
+            </p>
+            <p>
               Pendiente de definir. El texto del WhatsApp, el correo, el PDF y los otros archivos se leen en el
               navegador. Si ahí aparece un enlace, esa dirección se manda a la misma función. De un correo se
               puede mandar además el dominio de quien lo envía, sin la dirección completa, para saber desde
@@ -151,8 +157,10 @@ function Privacidad() {
               pregunta, la forma de responder (simple, técnica o avanzada) y los últimos
               turnos del chat. No recibe el mensaje de WhatsApp, el asunto ni el cuerpo del correo, ni el
               archivo ni su nombre. Si el modelo no responde, la respuesta se arma en el navegador con ese
-              mismo caso. Cada consulta al modelo guarda los tokens de esa respuesta
-              (entrada, salida y total) y con eso se suma lo que consumió el usuario.
+              mismo caso. Cada consulta al modelo guarda la respuesta, los tokens que usó (entrada, salida y
+              total), tu cuenta y la dirección IP: con eso ponemos un tope por día y sumamos lo que consumió el
+              usuario. Las preguntas listas se contestan en el navegador y no mandan nada; sin cuenta, Faro solo
+              contesta esas.
             </p>
             <p>
               “Reportar” manda solo si lo tocás y elegís qué está mal. La función{' '}
@@ -166,7 +174,13 @@ function Privacidad() {
             </p>
             </Seccion>
 
-            <Seccion id="guarda" numero={3} titulo="SafeLink: qué se guarda con cuenta">
+            <Seccion id="guarda" numero={3} titulo="SafeLink: qué se guarda">
+            <p>
+              Sin cuenta no se guarda lo que revisás: el resultado queda solo en esa pestaña y se pierde cuando la
+              cerrás o revisás otra cosa. Si entrás a tu cuenta desde ahí, SafeLink lo revisa de nuevo y queda en tu
+              historial. Si entrás con Google, mientras tanto el texto espera en <code>sessionStorage</code> y se
+              borra al volver o al cerrar la pestaña.
+            </p>
             <p>
               Con sesión, <code>guardarAnalisis</code> inserta en{' '}
               <code>safelink_analisis</code> el id del usuario, la URL analizada, el
@@ -182,11 +196,10 @@ function Privacidad() {
               “Mensaje de WhatsApp”.
             </p>
             <p>
-              El panel exige iniciar sesión, así que desde la web el chequeo se
-              guarda. La extensión no escribe en <code>safelink_analisis</code>. Si{' '}
+              La extensión no escribe en <code>safelink_analisis</code>. Si{' '}
               <code>extension/config.js</code> tiene la clave publishable, manda la
               dirección a <code>safelink-enriquecer</code> y consulta{' '}
-              <code>amenazas</code>, igual que el panel. Sin esa clave, el color sale
+              <code>amenazas</code>, igual que la web. Sin esa clave, el color sale
               solo de la dirección y no sale nada del navegador.
             </p>
             <p>Pendiente de definir.</p>
@@ -210,16 +223,25 @@ function Privacidad() {
 
             <Seccion id="phishguard" numero={5} titulo="PhishGuard: qué se registra">
             <p>
-              Por cada persona de la simulación el código guarda si hizo clic, si
+              Por cada persona de la simulación el código guarda si tocó el enlace, si
               ingresó datos, si completó la capacitación y si vio el reconocimiento.
               La persona tiene nombre, correo y departamento, y el tablero los
               muestra uno por uno.
             </p>
             <p>
-              Abrir la página de la simulación deja <code>pagina_abierta</code>. Ese
-              campo es la página, no la bandeja del correo. Tocar el botón de adentro
-              deja <code>hizo_clic</code>. Enviar el formulario deja <code>ingreso_datos</code>,
-              sin el valor escrito. El botón Entendido deja <code>completo_capacitacion</code>.
+              Abrir la página de la simulación deja <code>pagina_abierta</code>, la abra
+              quien la abra: también un antivirus de correo que revisa los enlaces. Ese
+              campo es la página, no la bandeja del correo. Queda <code>hizo_clic</code>{' '}
+              cuando además hay señales de que la abrió una persona: que mueva el mouse,
+              deslice, toque la pantalla o escriba, que vuelva a esa pestaña después de un
+              rato o, en un celular, que la tenga a la vista unos segundos. Esas señales
+              las mira el navegador en el momento: no se guardan ni se mandan.
+            </p>
+            <p>
+              Enviar el formulario, o tocar pagar en la tienda inventada, deja{' '}
+              <code>ingreso_datos</code>, sin el valor escrito. El botón Entendido deja{' '}
+              <code>completo_capacitacion</code>. Si abre la página quien administra, con
+              su cuenta, solo queda <code>pagina_abierta</code>.
             </p>
             <p>
               Si la persona toca el enlace, <code>phishguard-avisar-caida</code> manda un

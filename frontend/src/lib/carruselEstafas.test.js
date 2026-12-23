@@ -8,13 +8,16 @@ import {
   tarjetasVisibles,
   ultimaPosicion,
   EJEMPLOS,
+  EJEMPLOS_PARA_PROBAR,
   MAXIMO_MOTIVOS,
+  textoDeEjemplo,
   indiceVisible,
   marcarTexto,
   marcasDeEjemplo,
   partirRemitente,
   direccionDeBarra,
   motivosEnteros, siguienteIndice, veredictoEjemplo } from './carruselEstafas.js'
+import { tipoDeEntrada } from './safelinkApp.js'
 
 test('cada ejemplo del carrusel da el color que muestra la portada', () => {
   for (const ejemplo of EJEMPLOS) {
@@ -39,6 +42,16 @@ test('hay estafas de varios canales y al menos un sitio real', () => {
 
 test('cada ejemplo trae un consejo para seguir', () => {
   for (const ejemplo of EJEMPLOS) assert.ok(ejemplo.consejo.length > 20, ejemplo.id)
+})
+
+test('los ejemplos para probar existen, no son todos rojos y la caja los reconoce por lo que son', () => {
+  assert.equal(EJEMPLOS_PARA_PROBAR.length, 4)
+  assert.equal(EJEMPLOS_PARA_PROBAR.filter(Boolean).length, 4)
+  assert.deepEqual([...new Set(EJEMPLOS_PARA_PROBAR.map((e) => e.esperado))].sort(), ['rojo', 'verde'])
+  for (const ejemplo of EJEMPLOS_PARA_PROBAR) {
+    const esperado = ['enlace', 'correo'].includes(ejemplo.tipo) ? ejemplo.tipo : 'mensaje'
+    assert.equal(tipoDeEntrada(textoDeEjemplo(ejemplo)), esperado, ejemplo.id)
+  }
 })
 
 test('siguienteIndice no se pasa de los bordes', () => {

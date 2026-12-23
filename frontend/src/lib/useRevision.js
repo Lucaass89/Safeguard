@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { guardarAnalisis, reemplazarAnalisis } from './enriquecer.js'
+import { recordarRevision } from './revisionPendiente.js'
 import { CANAL_DE, ENTRADA_DE, resumenDe, revisarTipo, tipoRevisado } from './revisarSafeLink.js'
 import { useSesion } from './useSesion.js'
 
@@ -33,8 +34,10 @@ export function useRevision({ alGuardar } = {}) {
     const real = tipoRevisado(tipo, caso)
     const entrada = desdeQr ? 'qr' : ENTRADA_DE[real]
     const propio = entrada === 'whatsapp' ? texto || caso.texto || null : null
-    const seGuarda = sesion && (!desdeQr || tipo === 'enlace')
-    guardado.current = seGuarda ? { entrada, texto: propio, promesa: anotar(guardarAnalisis(sesion, caso, entrada, propio)) } : null
+    const vaAlHistorial = !desdeQr || tipo === 'enlace'
+    guardado.current =
+      sesion && vaAlHistorial ? { entrada, texto: propio, promesa: anotar(guardarAnalisis(sesion, caso, entrada, propio)) } : null
+    if (!sesion && vaAlHistorial) recordarRevision({ texto, archivo }, { desdeQr })
     const nuevo = {
       id: crypto.randomUUID(),
       caso,
@@ -53,6 +56,7 @@ export function useRevision({ alGuardar } = {}) {
 
   function mostrar(caso) {
     guardado.current = null
+    if (!caso) recordarRevision()
     setAviso('')
     setResultado(caso)
   }

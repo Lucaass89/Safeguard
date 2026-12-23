@@ -11,6 +11,14 @@
       "destination": "/personas/index.html"
     },
     {
+      "source": "/revisar",
+      "destination": "/revisar/index.html"
+    },
+    {
+      "source": "/revisar/qr",
+      "destination": "/revisar/qr/index.html"
+    },
+    {
       "source": "/empresas",
       "destination": "/empresas/index.html"
     },

@@ -5,8 +5,8 @@ export function destinoSafeLink(busqueda = '') {
   return `/safelink?compartido=${encodeURIComponent(traido)}`
 }
 
-export function destinoPanel(busqueda = '') {
+export function destinoRevisar(busqueda = '') {
   const traido = new URLSearchParams(busqueda).get('url')?.trim().slice(0, 2048)
-  if (!traido) return '/panel'
-  return `/panel?url=${encodeURIComponent(traido)}`
+  if (!traido) return '/revisar'
+  return `/revisar?url=${encodeURIComponent(traido)}`
 }

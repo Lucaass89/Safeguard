@@ -1,3 +1,5 @@
+import { soloCerradas } from './tableroEquipo.js'
+
 const ZONA = 'America/Argentina/Buenos_Aires'
 
 function partes(fecha) {
@@ -25,15 +27,17 @@ export function periodoDelInforme(evolucion) {
   return textoPeriodo(evolucion[0].fecha, evolucion[evolucion.length - 1].fecha)
 }
 
-export function resumenDelInforme(evolucion) {
+export function resumenDelInforme(evolucion, ahora = Date.now()) {
   if (!evolucion?.length) return 'Todavía no hay campañas con resultados.'
-  const primera = evolucion[0]
-  const ultima = evolucion[evolucion.length - 1]
-  if (evolucion.length === 1) return `En la primera campaña, ${primera.porcentaje} % tocó el enlace.`
-  const tramo = `de ${primera.porcentaje} % a ${ultima.porcentaje} % en ${evolucion.length} campañas`
+  const cerradas = soloCerradas(evolucion, ahora)
+  if (cerradas.length === 0) return 'La primera campaña recién salió: todavía puede cambiar.'
+  const primera = cerradas[0]
+  const ultima = cerradas[cerradas.length - 1]
+  if (cerradas.length === 1) return `En la primera campaña, ${primera.porcentaje} % tocó el enlace.`
+  const tramo = `de ${primera.porcentaje} % a ${ultima.porcentaje} % en ${cerradas.length} campañas`
   if (ultima.porcentaje < primera.porcentaje) return `El equipo cae cada vez menos: pasó ${tramo}.`
   if (ultima.porcentaje > primera.porcentaje) return `Cae más gente que al principio: pasó ${tramo}. Conviene reforzar.`
-  return `Se mantiene igual que en la primera campaña: ${ultima.porcentaje} % en ${evolucion.length} campañas.`
+  return `Se mantiene igual que en la primera campaña: ${ultima.porcentaje} % en ${cerradas.length} campañas.`
 }
 
 export function cantidadCampanas(evolucion) {

@@ -44,3 +44,18 @@ simulación y el kit) y `phishguard-avisar-caida` (el aviso a quien administra).
    - Propuesta: "Dominio propio de envío" pasa a Implementada.
    - Sacar el riesgo de Gmail de "Límites hoy".
    - CLAUDE.md.
+
+## La página de la práctica también necesita otro dominio
+
+Desde el 23/12/2026, la página que se abre al tocar el enlace de una simulación (`/simulacion/…`) imita la de una marca
+inventada, pide datos y no dice de entrada que es una práctica. Está en la misma dirección que el resto del sitio. Si
+Google Safe Browsing o Vercel la toman por phishing, pueden marcar o bajar todo el sitio, también SafeLink y la app.
+
+Para que eso no pase, antes de la primera campaña con un cliente conviene:
+
+- Comprar un segundo dominio solo para las prácticas. Un subdominio del dominio principal no alcanza, porque la marca
+  puede caer sobre los dos.
+- Publicar ahí solo las páginas de la práctica (`/simulacion/…` y `/bien/…`), en un proyecto aparte, y armar con esa
+  dirección los enlaces de las campañas. Hoy salen de la dirección del panel (`origen` en `phishguard-avisar-campana` y
+  `enlaceDePractica` en `frontend/src/lib/enviosCampana.js`).
+- Leer las condiciones de uso de Vercel sobre simulaciones de phishing.

@@ -1,6 +1,6 @@
 const ENLACES_WEB = [
   { destino: '/#enfoque', texto: 'Enfoque', activo: (pathname, hash) => pathname === '/' && hash === '#enfoque' },
-  { destino: '/personas', texto: 'SafeLink', activo: (pathname) => pathname === '/personas' },
+  { destino: '/personas', texto: 'SafeLink', activo: (pathname) => pathname === '/personas' || pathname.startsWith('/revisar') },
   { destino: '/empresas', texto: 'PhishGuard', activo: (pathname, hash) => pathname === '/empresas' && hash !== '#precios' },
   { destino: '/empresas#precios', texto: 'Precios', activo: (pathname, hash) => pathname === '/empresas' && hash === '#precios' },
   { destino: '/contacto', texto: 'Contacto', activo: (pathname) => pathname === '/contacto' },

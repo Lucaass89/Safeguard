@@ -4,7 +4,7 @@ import { FileText } from '@phosphor-icons/react/dist/csr/FileText'
 import { Flag } from '@phosphor-icons/react/dist/csr/Flag'
 import { LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigationType, useSearchParams } from 'react-router'
 import FaroPersonaje from '../components/FaroPersonaje.jsx'
 import FilaActividad, { ListaActividad } from '../components/FilaActividad.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
@@ -25,6 +25,7 @@ import {
   titularActividad,
 } from '../lib/safelinkApp.js'
 import { casoDeRevisado } from '../lib/revisarSafeLink.js'
+import { tomarParaRevisar } from '../lib/revisionPendiente.js'
 import { borrarAnalisis, useAnalisisPropios, useTotalesPropios } from '../lib/useAnalisisPropios.js'
 import { useFotoDelSitio } from '../lib/useFotoDelSitio.js'
 import { useRevision } from '../lib/useRevision.js'
@@ -316,6 +317,21 @@ function SafeLink() {
     const espera = window.setTimeout(() => alCompartir(compartido), 0)
     return () => window.clearTimeout(espera)
   }, [compartido, cargandoSesion])
+
+  const alVolver = useNavigationType() === 'POP'
+  const alLlegar = useEffectEvent(() => {
+    const pedido = tomarParaRevisar({ alVolver })
+    if (!pedido) return
+    setEntrada(pedido.texto)
+    if (pedido.archivo) ejecutar('archivo', '', pedido.archivo)
+    else revisarTexto(pedido.texto)
+  })
+
+  useEffect(() => {
+    if (cargandoSesion) return undefined
+    const espera = window.setTimeout(() => alLlegar(), 0)
+    return () => window.clearTimeout(espera)
+  }, [cargandoSesion])
 
   async function pegarYRevisar() {
     const texto = await navigator.clipboard.readText().catch(() => portapapeles.enlace ?? '')

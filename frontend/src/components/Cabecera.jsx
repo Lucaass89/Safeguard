@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { enlacesCabecera } from '../lib/cabecera.js'
 import { esAppNativa } from '../lib/esAppNativa.js'
+import { ingresoDesde, RUTA_REVISAR } from '../lib/revisionPendiente.js'
 import Logo from './Logo.jsx'
 import TemaControl from './TemaControl.jsx'
 import './Cabecera.css'
@@ -16,6 +17,7 @@ function Cabecera({ fija = false, conSesion = false, cuenta = null, cargando = f
   const enPanel = pathname.startsWith('/panel')
   const conMenu = publico || (!conSesion && !cargando)
   const conIngresar = !conSesion && !cargando && !enIngreso
+  const ingreso = pathname.startsWith(RUTA_REVISAR) ? ingresoDesde({ pathname }) : '/ingresar'
 
   useEffect(() => {
     function alBajar() {
@@ -86,7 +88,7 @@ function Cabecera({ fija = false, conSesion = false, cuenta = null, cargando = f
               )
             })}
             {conIngresar && (
-              <Link className="sg-boton cab-nav-ingresar" to="/ingresar" onClick={cerrar}>
+              <Link className="sg-boton cab-nav-ingresar" to={ingreso} onClick={cerrar}>
                 Ingresar
               </Link>
             )}
@@ -96,7 +98,7 @@ function Cabecera({ fija = false, conSesion = false, cuenta = null, cargando = f
         <div className="cab-acciones">
           <TemaControl icono />
           {conIngresar && (
-            <Link className="sg-boton sg-boton-chico cab-ingresar" to="/ingresar">
+            <Link className="sg-boton sg-boton-chico cab-ingresar" to={ingreso}>
               Ingresar
             </Link>
           )}
