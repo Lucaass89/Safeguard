@@ -54,7 +54,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   nada. La cuenta suma el historial, la foto del sitio y escribirle a Faro; sin cuenta Faro solo contesta las preguntas listas
   (`SALUDO_SIN_CUENTA`). La caja "¿Qué te llegó?" es `components/CajaRevisar.jsx` (no importa el detector); en la portada y en `/personas` la usa
   `components/CajaPublica.jsx`, que deja lo pegado en memoria (`dejarParaRevisar` en `lib/revisionPendiente.js`) y abre `/revisar`, que lo revisa
-  solo. Lo que se revisa nunca va en la dirección ni en `history.state`; `?url=` solo completa la caja. Si alguien ingresa desde un resultado, vuelve
+  solo. Lo que se revisa nunca va en la dirección ni en `history.state`; `?url=` solo completa la caja. El cartel fijo que ofrece la app en los
+  celulares (`components/InstalarApp.jsx`) espera mientras haya una caja a la vista (`lib/cajaALaVista.js`) y sale recién al bajar, para no tapar
+  «Revisar»; va dentro del `Suspense` de `App.jsx`, así no se asoma antes que la página. Si alguien ingresa desde un resultado, vuelve
   a `/revisar` y se revisa de nuevo, ya con su cuenta (`ingresoDesde`, `retomarRevision`); con Google el texto espera en `sessionStorage`
   (`sg-revision`) y se borra al volver. "Atrás" muestra de nuevo lo último que se revisó.
   **Faro** es el chat que
@@ -114,7 +116,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `Marco.jsx` en todas las demás páginas: Enfoque (`/#enfoque`), SafeLink, PhishGuard, Precios y Contacto al centro, el tema e
   Ingresar a la derecha; con sesión, en `Marco` muestra "Panel" y el menú de la cuenta, y en la portada "Mi panel". El pie de
   `Marco` (`.pie`) está en el mismo CSS y empieza con la cara de Faro y "Nunca te vamos a pedir claves ni códigos" (dentro del panel no
-  aparece). Bloques: hero en dos columnas (a la izquierda el título, la caja "¿Qué te llegó?" funcionando (`CajaPublica`, que entra entera en la primera pantalla de una compu y de un celular), la nota de que es gratis, sin cuenta y no se guarda, el enlace "Cómo funciona SafeLink" → `/personas` y "Conocer PhishGuard" → `/empresas`; a la derecha una escena ilustrativa, sin funciones: un WhatsApp de un envío retenido bajo un haz de luz, con las tres trampas marcadas a mano y numeradas, el veredicto rojo y una tarjeta de PhishGuard, sobre una grilla de puntos, las barras del logo y el brillo azul y cian, y Faro
+  aparece). Bloques: hero en dos columnas (a la izquierda el título, la caja "¿Qué te llegó?" funcionando (`CajaPublica`, que entra entera en la primera pantalla de una compu y de un celular común; en uno bajo, como el iPhone SE, se ve hasta «Revisar»), la nota de que es gratis, sin cuenta y no se guarda, el enlace "Cómo funciona SafeLink" → `/personas` y "Conocer PhishGuard" → `/empresas`; a la derecha una escena ilustrativa, sin funciones: un WhatsApp de un envío retenido bajo un haz de luz, con las tres trampas marcadas a mano y numeradas, el veredicto rojo y una tarjeta de PhishGuard, sobre una grilla de puntos, las barras del logo y el brillo azul y cian, y Faro
   abajo con su haz, que señala el mensaje y se alarma cuando sale el rojo), "Para quién es" (dos bloques con un dibujo cada uno: el chat de una familia con un mensaje reenviado que da rojo y una bandeja con la
   simulación de PhishGuard), "Te presentamos a Faro" (`components/ConoceAFaro.jsx`, prefijo `caf-`: el cielo de la hora con el mar de
   `Paisaje`, Faro sobre su roca y cinco preguntas de `lib/conoceAFaro.js` que contesta en un globo, con un gesto distinto cada una), "Una estafa por dentro" (`components/EstafaPorDentro.jsx`, prefijo `epd-`, datos en `lib/estafaPorDentro.js`:

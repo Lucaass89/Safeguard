@@ -162,9 +162,9 @@ function App() {
             </Route>
             <Route path="*" element={<NoEncontrada />} />
           </Routes>
+          <InstalarApp />
         </Suspense>
       </ErrorDeCarga>
-      <InstalarApp />
     </>
   )
 }

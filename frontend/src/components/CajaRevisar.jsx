@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { vigilarCaja } from '../lib/cajaALaVista.js'
 import { ejemploEnMomento } from '../lib/ejemplosEscritos.js'
 import './CajaRevisar.css'
 
@@ -48,10 +49,13 @@ function EjemploEscrito() {
 }
 
 function CajaRevisar({ texto, onTexto, onRevisar, ocupada = false, aviso = '', onAviso, pregunta = '', pista = '', onFocus, children }) {
+  const caja = useRef(null)
   const campo = useRef(null)
   const archivos = useRef(null)
   const [arrastrando, setArrastrando] = useState(false)
   const [enfocado, setEnfocado] = useState(false)
+
+  useLayoutEffect(() => vigilarCaja(caja.current), [])
 
   useEffect(() => {
     crecer(campo.current)
@@ -111,7 +115,7 @@ function CajaRevisar({ texto, onTexto, onRevisar, ocupada = false, aviso = '', o
       <label className={pregunta ? 'slw-pregunta' : 'visualmente-oculto'} htmlFor="slw-entrada">
         {pregunta || 'Lo que te llegó'}
       </label>
-      <div className="slw-caja">
+      <div className="slw-caja" ref={caja}>
         <div className="slw-barra-busqueda">
           <textarea
             id="slw-entrada"

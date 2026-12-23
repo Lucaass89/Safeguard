@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { sistemaDelCelular } from '../lib/apk.js'
+import { escucharCaja, hayCajaALaVista } from '../lib/cajaALaVista.js'
 import { esAppNativa } from '../lib/esAppNativa.js'
 import { useApk } from '../lib/useApk.js'
 import {
@@ -52,8 +53,15 @@ export default function InstalarApp() {
   const [pista, setPista] = useState(false)
   const [lista, setLista] = useState(yaInstalada)
   const [bajando, setBajando] = useState(false)
+  const [espera, setEspera] = useState(true)
   const apk = useApk()
   const sistema = sistemaDelCelular(window.navigator.userAgent, window.navigator.platform, window.navigator.maxTouchPoints)
+
+  useLayoutEffect(() => {
+    const mirar = () => setEspera(hayCajaALaVista())
+    mirar()
+    return escucharCaja(mirar)
+  }, [])
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 850px)')
@@ -71,9 +79,11 @@ export default function InstalarApp() {
 
   if (!celular || lista || esSimulacion(pathname) || esAppNativa() || yaInstalada()) return null
 
+  const clase = espera ? 'instalar-app instalar-app-espera' : 'instalar-app'
+
   if (sistema === 'android') {
     return (
-      <div className="instalar-app" role="region" aria-label="Bajar la app de SafeGuard">
+      <div className={clase} role="region" aria-label="Bajar la app de SafeGuard">
         <p>{bajando ? 'Cuando termine, tocá la notificación de Android y elegí Instalar.' : 'Bajá la app de SafeGuard para Android: lee QR y lo que te comparten por WhatsApp.'}</p>
         {!bajando && (
           <div className="instalar-app-acciones">
@@ -102,7 +112,7 @@ export default function InstalarApp() {
       : 'Instalá SafeGuard en la pantalla de inicio.'
 
   return (
-    <div className="instalar-app" role="region" aria-label="Instalar SafeGuard">
+    <div className={clase} role="region" aria-label="Instalar SafeGuard">
       <p>{texto}</p>
       {!esSafariIOS() && (
         <div className="instalar-app-acciones">
