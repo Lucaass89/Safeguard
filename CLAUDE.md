@@ -3,7 +3,7 @@
 Trabajo Final de Carrera (Analista de Sistemas) de Lucas Acosta, Fermín Lavin y Mauricio Matos.
 SafeGuard es una plataforma contra el phishing con dos módulos:
 
-- **PhishGuard** (puerta Empresas, `/empresas`): campañas de phishing simulado por correo (SMTP de Gmail),
+- **PhishGuard** (puerta Empresas, `/empresas`): campañas de phishing simulado por correo (SMTP),
   kit de texto para WhatsApp/SMS (no se envía), página de enseñanza en el momento (`/simulacion/:token`,
   `/bien/:token`), tablero, informe, alta/baja de empleados por planilla y cobro con Mercado Pago
   (función `phishguard-mercadopago`). La enseñanza (paso `leccion` de `pages/Simulacion.jsx` y `/bien/:token` en
@@ -24,10 +24,19 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   de quien administra nada cuenta (queda solo `pagina_abierta`) y arriba lo dice una barra (`VistaDeAdministracion`); las dos páginas comparten `lib/useSimulacion.js`.
   Campañas (`lib/enviosCampana.js`) muestra aparte los enlaces que se abrieron sin señales de una persona y ofrece "Copiar la explicación"
   para quien tocó el enlace y no la terminó. No es infalible, y así lo dicen las preguntas de `/empresas`.
-  La organización elige cuántas personas cubre el plan y paga en un pago
-  único el primer mes según los tramos: USD 1,18 por persona de 1 a 100, USD 1,00 de 101 a 300, USD 0,83 de 301 a
+  Se empieza con un **piloto gratis** (desde el 24/12/2026): 60 días y hasta 50 personas, sin tarjeta. El público lo pide en `/piloto` y el
+  equipo lo habilita a mano en el SQL Editor de Supabase con `select phishguard_habilitar_piloto('correo@ejemplo.com');` (nombre, personas y días
+  son opcionales; esa cuenta de SafeGuard ya tiene que existir), con el convenio firmado. Deja a la organización en `prueba_gratis`.
+  Después se paga **de a un mes** (30 días; los que quedan se suman, y si el mes nuevo cuesta más, valen menos en proporción al precio). Paga solo
+  quien ya administra una organización: sin eso, `/adquirir` ofrece el piloto y la función de cobro no crea el pago (así ningún desconocido compra
+  sin convenio). `organizaciones.plan_hasta` dice hasta cuándo dura; vacío es sin vencimiento, como las organizaciones del equipo. Al terminar
+  no se borra nada ni se cobra solo: el tablero, los informes y el equipo se siguen viendo, y las campañas y los refuerzos quedan en pausa. Lo hace
+  cumplir la base (disparadores `campanas_exigir_plan` y `eventos_exigir_plan`, error `SG002`). En la web todo sale de `lib/planPhishguard.js`
+  (`vigenciaDelPlan`: `sin_fecha`, `vigente`, `por_terminar` a 7 días o menos, y `terminado`). El pago lo acredita `phishguard_acreditar_pago`,
+  una sola vez por número de pago. Migración `20261224120000_phishguard_plan_piloto_y_envios.sql`.
+  El precio del mes sale de los tramos: USD 1,18 por persona de 1 a 100, USD 1,00 de 101 a 300, USD 0,83 de 301 a
   600 y USD 0,65 desde 601, con un mínimo de USD 29,42 por mes, pasado a pesos con USD 1 = ARS 1.690
-  (desde el 15/12/2026, redondeado a pesos enteros; `src/lib/precioPhishguard.js` y `precio.ts` de la función tienen que coincidir). Desde el 11/12/2026 los tramos cubren
+  (desde el 15/12/2026, redondeado a pesos enteros; `src/lib/precioPhishguard.js`, `precio.ts` de la función y `phishguard_precio_centavos` en la base tienen que coincidir). Desde el 11/12/2026 los tramos cubren
   el 15 % que se descuenta de cada cobro (`COMISION_PORCENTAJE`): son los anteriores (1 / 0,85 / 0,70 / 0,55 y mínimo 25)
   divididos por 0,85 y redondeados hacia arriba. Los precios de las páginas salen de `precioPhishguard.js`. La cantidad queda en
   `organizaciones.usuarios_contratados` y el panel de la empresa la muestra contra las personas activas (RF-07).
@@ -43,8 +52,18 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `montosAceptados` también acepta un pago hecho con USD 1 = ARS 1.500, con los tramos de hoy o los anteriores.
   Los cobros van a la cuenta de Mercado Pago de SafeGuard (saafeguardd@gmail.com, desde el 29/11/2026): la función lee el
   Access Token del Vault (`mercado_pago_access_token`) y solo si no está usa el secreto `MERCADO_PAGO_ACCESS_TOKEN`.
-  Si la vuelta de Mercado Pago no llega, `PhishGuardAcceso` recupera el acceso consultando el pago. No hay
-  suscripción automática ni pago anual.
+  Si la vuelta de Mercado Pago no llega, `verificarPago.js` consulta el pago cuando la persona vuelve a entrar a PhishGuard y le suma el mes
+  (`lib/vueltaDelPago.js` arma lo que dice cada caso). No hay suscripción automática ni pago anual.
+  Envío de campañas: el correo sale de a tandas (40 personas o 25 segundos por llamada). `phishguard_tomar_envio` le da cada persona a una sola tanda,
+  así nadie lo recibe dos veces; el navegador (`lib/mandarCampana.js`) llama a `phishguard-avisar-campana` hasta que no falte nadie y muestra el avance.
+  Si se corta, la campaña ofrece «Mandar los que faltan», y una dirección que no existe queda anotada en `eventos_simulacion.envio_error`. El tablero
+  no cuenta a quien todavía no le salió. El mensaje se arma en `_shared/mensajeCampana.js` y se manda con `_shared/envios.ts`, que usan la función de campañas y
+  la tarea diaria.
+  Refuerzo: a quien tocó el enlace se le programa otra práctica a los 21 días. La manda sola `phishguard-diario`, una tarea de `pg_cron`
+  (lunes a viernes a las 10:07, 11:07 y 12:07 de Argentina) con la clave `phishguard_diario_clave` del Vault: por correo le llega a la persona; por
+  WhatsApp o SMS, los mensajes le llegan a quien administra. También avisa que salió el refuerzo y que el plan está por terminar o terminó
+  (`avisos.js`). Un refuerzo que lleva más de 15 días atrasado no sale solo. `textoDelRefuerzo` y `salidaDelRefuerzo` (`mandarCampana.js`) dicen en
+  Campañas qué día sale: si cambia el horario de la tarea, hay que cambiarlo también ahí.
   Sin verificación en dos pasos: se sacó el 27/11/2026 (componente `DosPasos`, el aviso del perfil y el punto de la lista).
   `phishguard_org_id()` devuelve la organización con cualquier sesión (migración `20261127120000_phishguard_sin_dos_pasos.sql`).
   Los factores TOTP que alguien ya había creado quedan en `auth.mfa_factors` pero la app no los pide.
@@ -199,23 +218,29 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   se graba con `npm run video:phishguard`, ver `scripts/video-phishguard/README.md`, con datos inventados y sin tocar la base;
   si cambian esas pantallas del panel hay que volver a grabarlo); "Qué tenés en el panel" como bento en banda invertida (tablero, aviso,
   equipo, informe, mensajes listos y soporte, cada uno con un pedacito de pantalla y el foco del cursor en `variant="light"`); la banda de colegios e institutos con las dos plantillas
-  de colegio; los precios con `components/CalculadoraPrecio.jsx` (precio grande en vivo, "Pago único · sin suscripción", los tramos como
+  de colegio; los precios con `components/CalculadoraPrecio.jsx` (precio grande en vivo, los tramos como
   escalones y un deslizador cuyos cuartos son los tramos, hasta 2.000 personas, `lib/deslizadorPrecio.js`; el campo acepta hasta 10.000 y el
-  botón lleva a `/adquirir?personas=…`); preguntas frecuentes y un cierre en banda cian con Faro saludando y "Escribinos". El soporte de los planes de hasta 100 personas es solo por correo (respuesta en 2 días hábiles y una guía escrita); desde 101 personas suma WhatsApp y la primera campaña juntos. Sale de `docs/Costos_y_equilibrio_PhishGuard.xlsx`: si cambia, revisar la tarjeta de soporte, la pregunta "¿Cómo es el soporte?" y esa planilla. Si cambian los precios o las
+  botón «Pedí un piloto gratis» lleva a `/piloto?personas=…`; quien ya tiene un piloto o un plan tiene abajo el enlace a `/adquirir`); preguntas frecuentes y un cierre en banda cian con Faro saludando y "Escribinos". El soporte de los planes de hasta 100 personas es solo por correo (respuesta en 2 días hábiles y una guía escrita); desde 101 personas suma WhatsApp y la primera campaña juntos. Sale de `docs/Costos_y_equilibrio_PhishGuard.xlsx`: si cambia, revisar la tarjeta de soporte, la pregunta "¿Cómo es el soporte?" y esa planilla. Si cambian los precios o las
   reglas del plan, revisar también los textos de esta página.
 - **Ingresar** (`/ingresar`, `pages/Ingresar.jsx`, `Ingresar.css`): a la izquierda qué da la cuenta en SafeLink y PhishGuard con una
   escena (`components/EscenaIngresar.jsx`, prefijo `ei-`): un celular con lo último revisado en SafeLink (los colores salen del detector,
   `lib/escenaIngresar.js`) y la tarjeta del tablero de PhishGuard (`TarjetaTablero` de `DibujosEmpresas.jsx`) sobre un haz de luz (se
   oculta en el celular); a la derecha la tarjeta con Google, las pestañas y el formulario.
-- **Contratar** (`/adquirir`, `pages/Adquirir.jsx`, `Adquirir.css`, prefijo `adq-`): tres pasos numerados unidos por una línea (cuántas
-  personas con `ElegirCantidad` de `CalculadoraPrecio.jsx`, los datos de la empresa con `FormEmpresa` y pagar) y al lado un resumen fijo
-  con el total en pesos, "Pago único · sin suscripción", el detalle del precio (`detalleDelPrecio` en `deslizadorPrecio.js`) y el sello
-  de Mercado Pago; en el celular el resumen va arriba. El botón dice el monto ("Pagar $ … con Mercado Pago").
+- **Pedir un piloto** (`/piloto`, `pages/Piloto.jsx`, `Piloto.css`, prefijo `pil-`): el formulario para pedirlo, los cuatro pasos que siguen, un calendario
+  de 60 días con dos simulaciones y sus refuerzos (`lib/calendarioPiloto.js`) y qué pasa cuando termina. Los datos se revisan con `lib/pedidoPiloto.js`,
+  que tiene que ser igual a `pedido.js` de la función `phishguard-pedir-piloto` (la prueba falla si difieren). La función no guarda nada: le manda un correo
+  al equipo con el pedido y la línea lista para habilitarlo, y si no sale, la página ofrece mandarlo por correo o WhatsApp ya escrito
+  (`lib/pedirPiloto.js`). A quien ya está en una organización le muestra que ya lo tiene.
+- **Pagar un mes** (`/adquirir`, `pages/Adquirir.jsx`, `Adquirir.css`, prefijo `adq-`): solo para quien ya tiene un piloto o un plan. Tres pasos numerados unidos por
+  una línea (cuántas personas con `ElegirCantidad` de `CalculadoraPrecio.jsx`, los datos de la empresa con `FormEmpresa`, y pagar, con la casilla que acepta
+  los términos) y al lado un resumen fijo con el total en pesos, hasta cuándo queda el plan con ese pago (`phishguard_ver_pago`), el detalle del precio
+  (`detalleDelPrecio` en `deslizadorPrecio.js`) y el sello de Mercado Pago; en el celular el resumen va arriba. El botón dice el monto ("Pagar $ … con
+  Mercado Pago"). Sin sesión dice "Entrá para pagar"; sin organización, "Primero probalo gratis"; y a quien no administra, "Paga quien administra".
 - **Contacto** (`/contacto`, `pages/Contacto.jsx`, `Contacto.css`): hero con las tarjetas de correo y WhatsApp al lado, tres motivos con el mensaje
   ya escrito y el aviso de que nunca se piden claves, en una franja roja. El correo y el número salen de `CONTACTO` en `lib/contacto.js`: se
   cambian solo ahí. El correo es saafeguardd@gmail.com y `whatsapp` es la lista de los tres números del equipo (el primero es el de los botones de cada motivo); con la lista vacía la página no muestra nada de WhatsApp (`hayWhatsapp`).
 - **Guía de PhishGuard** (`/guia`, `pages/Guia.jsx`, usa `Legal.css` y `components/Legal.jsx`): la guía escrita que promete el soporte
-  por correo, paso a paso desde contratar hasta el informe. El texto está en `lib/guiaPhishguard.js`; la prueba falla si un botón que
+  por correo, paso a paso desde pedir el piloto hasta pagar otro mes. El texto está en `lib/guiaPhishguard.js`; la prueba falla si un botón que
   nombra (`botones`) ya no existe en las pantallas o si el soporte que promete deja de coincidir con Empresas. Si cambian esas pantallas,
   actualizar la guía. Enlazada desde las preguntas de `/empresas` y el pie. Los puntos de "En corto" llevan su ícono en `Guia.jsx`
   (`EnCorto` necesita `{ icono, texto }`).
@@ -278,7 +303,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     dibujo de cada producto (el celular con un resultado rojo y el correo trampa con el tablero, `CorreoYTablero`); el lado que señalás o
     enfocás se agranda y todo el lado es el botón. PhishGuard abre `components/PhishGuardWeb.jsx`: franja con el nombre de la organización, la frase de la última
     campaña, el anillo grande con el % que tocó el enlace contra la anterior, que se llena al entrar, "Para hacer hoy" (lista con casillas grandes, lo urgente
-    primero con el rótulo "Urgente" y cada pendiente con su botón; hasta tres de `pendientesPhishguard`: cargar el equipo, la primera
+    primero con el rótulo "Urgente" y cada pendiente con su botón; hasta tres de `pendientesPhishguard`: el piloto o el plan que está por terminar o terminó, cargar el equipo, la primera
     campaña, quienes cayeron y no terminaron la explicación, un mes sin simulaciones y los lugares del plan), los cuatro pasos del plan, la última campaña con
     el mismo embudo del tablero, las áreas para reforzar en colores de calor y los accesos (`lib/resumenPhishguard.js`, con los datos de `phishguard_tablero`). Tu empresa, Campañas, Tablero e Informe
     usan `components/CabeceraPhishGuard.jsx` (franja de PhishGuard con un degradado azul y cian con "← Volver a PhishGuard"; dentro de la app, la cabecera de siempre) y sus
@@ -303,7 +328,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     una) y revisar y crear (resumen con "Cambiar" y el nombre opcional). Al lado de cada paso, "Así le llega" (`components/AsiLeLlega.jsx`, prefijo `all-`,
     `lib/asiLeLlega.js`) muestra el mensaje como le llega a cada persona, en un celular (WhatsApp o SMS) o una bandeja (correo), y a quiénes
     va, y cambia mientras elegís; si se llega con `state.area` (el refuerzo del tablero o del inicio), esa área ya viene elegida. Arriba, la guía de pasos (círculos numerados unidos por una línea) solo deja saltar hasta el
-    primero que falta (`puedeIrAlPaso`). Las plantillas que guarda Cebo llevan `organizacion_id`: solo las ve y las usa esa organización y solo las guarda quien administra; las comunes y las de dominios reportados quedan con `null` (migración `20261214120000_plantillas_de_la_organizacion.sql`, que también hace que el refuerzo no tome plantillas ajenas). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Tu empresa (`pages/Empresa.css`) muestra el plan como
+    primero que falta (`puedeIrAlPaso`). Las plantillas que guarda Cebo llevan `organizacion_id`: solo las ve y las usa esa organización y solo las guarda quien administra; las comunes y las de dominios reportados quedan con `null` (migración `20261214120000_plantillas_de_la_organizacion.sql`, que también hace que el refuerzo no tome plantillas ajenas). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Con el plan terminado, "Nueva campaña" muestra la pausa y el botón para pagar (`pausaDelPlan`). Tu empresa (`pages/Empresa.css`) muestra hasta cuándo dura el plan (`estadoDelPlan` y `accionDelPlan`) y el plan como
     lugares (`lib/lugaresPlan.js`: un punto por persona, o por grupo si el límite del plan pasa de 120, lleno si está ocupado y el margen del 10 % punteado), los
     datos de la empresa como resumen con "Editar", "Sumar personas" con pestañas (la planilla de Excel o CSV se suelta en una zona grande) y la lista con
     búsqueda, avatares y el tono de cada área. SafeLink abre
@@ -354,7 +379,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
 - PhishGuard en la app (`src/pages/PhishGuard.jsx`, `PhishGuard.css`): para quien administra, la última campaña con un anillo del %
   que tocó el enlace (con `CifraQueCuenta`), la tendencia contra la anterior (`Tendencia`) y el embudo (`Embudo` de `AnalisisEquipo.jsx`);
   "Para reforzar" con las iniciales en el tono de cada área (`tonoDeArea` con las áreas de las campañas leídas) y si cargó datos o solo
-  tocó el enlace; sin campañas, un sobre con un anzuelo (`DibujoAnzuelo`). Quien no administra ve cómo adquirirlo (`PhishGuardPago`).
+  tocó el enlace; sin campañas, un sobre con un anzuelo (`DibujoAnzuelo`). Quien no administra ve cómo pedir un piloto (`PhishGuardPago`).
 - Notificaciones (app 1.3 o más nueva): Firebase Cloud Messaging, proyecto `safeguard-3b268`
   (`android/app/google-services.json`). La web pide activarlas con `safeguard://notificaciones?anuncios=1&estafas=1&phishguard=1`
   (`src/lib/avisos.js`, `useAvisos.js`); la app se anota a los temas `anuncios` y `estafas` y devuelve el token con el evento
@@ -448,7 +473,8 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   https://safeguard-ar.vercel.app, la dirección vieja https://safeguardd.vercel.app, localhost y la extensión (`chrome-extension://`). Al publicar una función con el MCP hay
   que subir también `../_shared/seguridad.ts`. La API REST de Supabase siempre responde a cualquier origen: la protege RLS.
 - Límites: `limite_pasar(clave, máximo, segundos)` (tabla `limites_uso`, solo `service_role`) cuenta intentos por usuario
-  o por IP. Lo usan `safelink-enriquecer` (120 cada 10 min por IP), `phishguard-mercadopago`, `phishguard-avisar-campana`,
+  o por IP. Lo usan `safelink-enriquecer` (120 cada 10 min por IP), `phishguard-mercadopago` (10 pagos nuevos y 120 consultas por hora), `phishguard-avisar-campana`
+  (120 por hora por usuario, porque una campaña grande son varias llamadas), `phishguard-pedir-piloto` (5 por hora por IP y 40 por día en total),
   `phishguard-avisar-caida`, `phishguard-avisar-ingreso` (20 por hora por usuario), `eliminar-cuenta`, `familia_aceptar` (10 códigos por hora), `safelink_reportar`,
   `safelink_compartir` y `push_registrar`. Faro tiene su propio tope diario por usuario e IP.
 - Permisos: cada tabla tiene RLS y `anon`/`authenticated` solo tienen los permisos que alguna política usa
@@ -463,9 +489,12 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   que "Minimum password length" en Supabase) y se consulta Have I Been Pwned por rango (solo 5 caracteres de la huella
   SHA-1); si aparece filtrada se pide otra. La protección de Supabase contra contraseñas filtradas es del plan Pro. Para
   entrar se siguen aceptando las de 6 o 7 caracteres que ya existían.
-- Correo: `phishguard-avisar-campana`, `phishguard-avisar-caida` y `phishguard-avisar-ingreso` mandan con `_shared/correo.ts`. Si están los
-  secretos `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` y `SMTP_FROM` (y `SMTP_PORT` opcional) usa ese servidor; si no,
-  Gmail (`GMAIL_USER`, `GMAIL_APP_PASSWORD`). Al publicarlas con el MCP hay que subir también `../_shared/correo.ts`.
+- Correo: `phishguard-avisar-campana`, `phishguard-diario`, `phishguard-pedir-piloto`, `phishguard-avisar-caida` y `phishguard-avisar-ingreso` mandan con
+  `_shared/correo.ts` (nodemailer). Si están los secretos `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` y `SMTP_FROM` (y `SMTP_PORT` opcional, 465 si falta) usa ese
+  servidor; si no, Gmail (`GMAIL_USER`, `GMAIL_APP_PASSWORD`). Supabase no deja salir por los puertos 25 y 587: el servidor tiene que aceptar el 465.
+  Al publicarlas con el MCP hay que subir también `../_shared/correo.ts`, y para campañas y la tarea diaria, además `../_shared/envios.ts` y
+  `../_shared/mensajeCampana.js` (`phishguard-pedir-piloto` usa solo `mensajeCampana.js`). `phishguard-diario` y `phishguard-pedir-piloto` se publican con `verify_jwt` apagado: la primera pide
+  la clave del Vault y la segunda es pública, con límite y un campo trampa para los robots.
 - Secretos: solo en Supabase (funciones), GitHub (firma y FCM) y Vercel. En el repo van únicamente la clave publishable y
   el `google-services.json` de Firebase, que son públicos por diseño.
 
@@ -506,7 +535,10 @@ lleva su estado: "Implementada", "Implementada en el repositorio, falta aplicarl
 el ERS y los casos de prueba sigan coincidiendo, incluidos los conteos de pruebas y commits que cita el anexo
 (tag `entrega-tfc`). La revisión de un abogado sobre los términos y el convenio está pendiente
 (`docs/Revision_legal_pendiente.md`), y el dominio propio de envío con SPF, DKIM y DMARC es requisito antes del primer
-cliente pago (`docs/Dominio_de_envio.md`; ahí también está por qué conviene pasar la página de la práctica a otro dominio). Al 23/12/2026 todas las migraciones del repo están aplicadas en la base publicada. Las nuevas se
+cliente pago (`docs/Dominio_de_envio.md`; ahí también está por qué conviene pasar la página de la práctica a otro dominio y qué proveedores de correo no
+dejan mandar simulaciones: Brevo, Resend, Amazon SES, SMTP2GO y Twilio SendGrid). Lo que falta para publicar la extensión y la app en sus tiendas está en
+`docs/Publicar_en_tiendas.md`. Al 24/12/2026 está aplicado en la base publicada todo menos `20261224120000_phishguard_plan_piloto_y_envios.sql`, que se
+aplica antes de publicar las funciones de PhishGuard y la web. Las nuevas se
 aplican a mano o con el MCP de Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo
 porque los números de versión de las migraciones publicadas no son los de los archivos: no hay que borrar el historial, y
 conviene dejar apagado "Deploy to production".

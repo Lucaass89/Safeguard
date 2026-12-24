@@ -1060,3 +1060,107 @@ html[data-tema] body .panel-lienzo .nc-nombre input:not([type='checkbox']):not([
     aspect-ratio: 9 / 14;
   }
 }
+
+.nc-lista .campana {
+  scroll-margin-top: 96px;
+}
+
+.nc-envio,
+.nc-incompleta {
+  margin-bottom: var(--sg-esp-6);
+  padding: var(--sg-esp-5) var(--sg-esp-6);
+  border-radius: var(--sg-radio-md);
+}
+
+.nc-envio {
+  display: grid;
+  gap: var(--sg-esp-4);
+  background: var(--sg-phishguard-tinte);
+}
+
+.nc-envio p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: var(--sg-tinta-2);
+}
+
+.nc-envio strong {
+  color: var(--sg-tinta);
+  font-variant-numeric: tabular-nums;
+}
+
+.nc-envio-barra {
+  overflow: hidden;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sg-phishguard) 22%, transparent);
+}
+
+.nc-envio-barra i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sg-phishguard);
+  transition: width 400ms ease;
+}
+
+.nc-incompleta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sg-esp-3) var(--sg-esp-6);
+  background: color-mix(in srgb, var(--sg-precaucion) 14%, transparent);
+}
+
+.nc-incompleta p {
+  flex: 1 1 240px;
+  margin: 0;
+  color: var(--sg-tinta);
+}
+
+.nc-pausa {
+  display: grid;
+  justify-items: start;
+  gap: var(--sg-esp-3);
+  max-width: 760px;
+  padding: clamp(var(--sg-esp-6), 4vw, var(--sg-esp-10));
+  border-radius: var(--sg-radio-lg);
+  background: var(--sg-elevado);
+  box-shadow: var(--sg-sombra);
+}
+
+html[data-tema='claro'] .nc-pausa {
+  box-shadow: 0 0 0 1px var(--sg-divisor), var(--sg-sombra);
+}
+
+.nc-pausa h2 {
+  margin: var(--sg-esp-2) 0 0;
+}
+
+.nc-pausa p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--sg-tinta-2);
+  line-height: 1.6;
+}
+
+.nc-pausa-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sg-esp-3);
+  margin-top: var(--sg-esp-3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nc-envio-barra i {
+    animation: nc-envio-late 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes nc-envio-late {
+  50% {
+    opacity: 0.55;
+  }
+}

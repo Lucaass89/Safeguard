@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
   estadoPlan,
@@ -10,7 +11,10 @@ import {
   formatoUsd,
   MINIMO_CENTAVOS,
   MINIMO_USD,
+  MAX_PERSONAS,
   netoDespuesDeComision,
+  PESOS_POR_DOLAR,
+  PERSONAS_POR_DEFECTO,
   TRAMOS,
   leerPersonas,
   precioPhishguard,
@@ -138,4 +142,32 @@ test('solo deja activar a tantas personas como lugares queden', () => {
   assert.equal(plan.lugares, 2)
   assert.equal(puedeActivar(plan, 2), true)
   assert.equal(puedeActivar(plan, 3), false)
+})
+
+const leer = (ruta) => readFileSync(new URL(ruta, import.meta.url), 'utf8')
+
+test('la función de cobro usa los mismos tramos, mínimo, cambio y límite', () => {
+  const funcion = leer('../../../supabase/functions/phishguard-mercadopago/precio.ts')
+  const [, lista] = funcion.match(/const TRAMOS: Tramo\[\] = \[([\s\S]*?)\n\]/)
+  const tramos = [...lista.matchAll(/hasta: (\w+), centavos: (\d+)/g)].map(([, hasta, centavos]) => [Number(hasta), Number(centavos)])
+  assert.deepEqual(tramos, TRAMOS.map((tramo) => [tramo.hasta, tramo.centavos]))
+  const numero = (nombre) => Number(funcion.match(new RegExp(`const ${nombre} = (\\d+)`))[1])
+  assert.equal(numero('MINIMO_CENTAVOS'), MINIMO_CENTAVOS)
+  assert.equal(numero('PESOS_POR_DOLAR'), PESOS_POR_DOLAR)
+  assert.equal(numero('MAX_PERSONAS'), MAX_PERSONAS)
+  assert.ok(funcion.includes('Math.floor((contratadas * 11 + 9) / 10)'))
+})
+
+test('la base usa los mismos tramos, mínimo y límite', () => {
+  const migracion = leer('../../../supabase/migrations/20261224120000_phishguard_plan_piloto_y_envios.sql')
+  const [, precio] = migracion.match(/function public\.phishguard_precio_centavos\(p_personas integer\)[\s\S]*?\$\$([\s\S]*?)\$\$/)
+  const tramos = [...precio.matchAll(/when p_personas <= (\d+) then (\d+)/g)].map(([, hasta, centavos]) => [Number(hasta), Number(centavos)])
+  tramos.push([Infinity, Number(precio.match(/else (\d+)/)[1])])
+  assert.deepEqual(tramos, TRAMOS.map((tramo) => [tramo.hasta, tramo.centavos]))
+  assert.equal(Number(precio.match(/end,\s*(\d+)/)[1]), MINIMO_CENTAVOS)
+  const limite = leer('../../../supabase/migrations/20261113180000_limite_personas_phishguard.sql')
+  assert.ok(limite.includes(`(coalesce(o.usuarios_contratados, ${PERSONAS_POR_DEFECTO}) * 11 + 9) / 10`))
+  for (let personas = 1; personas <= 2000; personas += 1) {
+    assert.equal(limitePersonas(personas), Math.floor((personas * 11 + 9) / 10))
+  }
 })

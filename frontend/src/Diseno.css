@@ -239,7 +239,7 @@ html[data-tema='oscuro'] .portada .portada-hero {
   border-bottom: 1px solid var(--h-linea);
 }
 
-html[data-tema='oscuro'] body :is(.portada .portada-caja, .portada .portada-luz, .elegir-personas, .form-empresa) {
+html[data-tema='oscuro'] body :is(.portada .portada-caja, .portada .portada-luz, .form-empresa) {
   border: 1px solid var(--sg-borde-suave);
   background: var(--sg-vidrio);
 }
@@ -438,7 +438,7 @@ html[data-tema='claro'] body .sg-landing .site-header {
   backdrop-filter: blur(14px);
 }
 
-html[data-tema='claro'] body :is(.portada .portada-caja, .portada .portada-luz, .elegir-personas, .form-empresa, .sg-landing .pg-tablero, .sg-landing .sl-banda, .sg-landing .pg-precio-pago) {
+html[data-tema='claro'] body :is(.portada .portada-caja, .portada .portada-luz, .form-empresa, .sg-landing .pg-tablero, .sg-landing .sl-banda, .sg-landing .pg-precio-pago) {
   border: 1px solid #e2e8f0;
   background: #f8fafc;
   box-shadow: var(--sg-sombra-caja);

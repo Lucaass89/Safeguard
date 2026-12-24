@@ -1,3 +1,4 @@
+import { pendienteDeVencimiento, vigenciaDelPlan } from './planPhishguard.js'
 import { ultimaCampana } from './resumenPhishguard.js'
 import { resumirEquipo } from './tableroEquipo.js'
 
@@ -64,8 +65,13 @@ function pendienteDelPlan(plan) {
 
 export function pendientesPhishguard(tablero, plan = null, ahora = Date.now()) {
   if (!tablero) return []
+  const vigencia = vigenciaDelPlan(tablero.organizacion, ahora)
+  const enPausa = vigencia?.estado === 'terminado'
+  const vencimiento = pendienteDeVencimiento(vigencia)
+  const lista = vencimiento ? [vencimiento] : []
   const personas = tablero.empleados?.length ?? 0
   if (personas === 0) {
+    if (enPausa) return lista
     return [
       {
         id: 'equipo',
@@ -74,12 +80,12 @@ export function pendientesPhishguard(tablero, plan = null, ahora = Date.now()) {
         accion: 'Cargar personas',
         to: '/panel/empresa',
       },
+      ...lista,
     ]
   }
 
-  const lista = []
   const ultima = ultimaCampana(tablero, ahora)
-  if (!ultima) {
+  if (!ultima && !enPausa) {
     lista.push({
       id: 'primera',
       tono: 'urgente',
@@ -87,11 +93,11 @@ export function pendientesPhishguard(tablero, plan = null, ahora = Date.now()) {
       accion: 'Armar la primera',
       to: '/panel/campanas',
     })
-  } else {
+  } else if (ultima) {
     const deExplicacion = pendienteDeExplicacion(tablero, ahora)
     if (deExplicacion) lista.push(deExplicacion)
     const dias = Math.floor((ahora - new Date(ultima.fecha).getTime()) / DIA_MS)
-    if (dias >= DIAS_SIN_CAMPANA) {
+    if (dias >= DIAS_SIN_CAMPANA && !enPausa) {
       lista.push({
         id: 'otra',
         tono: 'normal',
@@ -102,7 +108,7 @@ export function pendientesPhishguard(tablero, plan = null, ahora = Date.now()) {
     }
   }
 
-  const delPlan = pendienteDelPlan(plan)
+  const delPlan = enPausa ? null : pendienteDelPlan(plan)
   if (delPlan) lista.push(delPlan)
   const urgencia = (item) => (item.tono === 'urgente' ? 0 : 1)
   return lista.sort((a, b) => urgencia(a) - urgencia(b)).slice(0, MAX_PENDIENTES)

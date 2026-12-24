@@ -23,6 +23,10 @@
       "destination": "/empresas/index.html"
     },
     {
+      "source": "/piloto",
+      "destination": "/piloto/index.html"
+    },
+    {
       "source": "/contacto",
       "destination": "/contacto/index.html"
     },

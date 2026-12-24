@@ -23,8 +23,8 @@ function Guia() {
             <p className="lg-eti">Guía · PhishGuard</p>
             <h1>Cómo usar PhishGuard paso a paso</h1>
             <p className="lg-sub">
-              Desde que contratás hasta que le mostrás los resultados a la gerencia. Si algo no te sale, escribinos por
-              correo.
+              Desde que pedís el piloto hasta que le mostrás los resultados a la gerencia. Si algo no te sale, escribinos
+              por correo.
             </p>
             <div className="lg-acciones">
               <a className="lg-boton" href={enlaceCorreo('Consulta sobre PhishGuard')}>
@@ -52,6 +52,11 @@ function Guia() {
                   ))}
                 </ol>
                 {seccion.nota ? <p>{seccion.nota}</p> : null}
+                {seccion.enlace ? (
+                  <p>
+                    <Link to={seccion.enlace.a}>{seccion.enlace.texto}</Link>
+                  </p>
+                ) : null}
               </Seccion>
             ))}
           </div>

@@ -41,9 +41,9 @@ describe('remitente y asunto del correo', () => {
   })
 
   test('coinciden con la función que manda el correo y con el kit de WhatsApp y SMS', () => {
-    const funcion = leer('../../../supabase/functions/phishguard-avisar-campana/index.ts')
+    const funcion = leer('../../../supabase/functions/_shared/mensajeCampana.js')
     for (const texto of [REMITENTE_POR_DEFECTO, ASUNTO_POR_DEFECTO, CUERPO_CORREO_POR_DEFECTO, BOTON_DEL_CORREO, PIE_DEL_CORREO]) {
-      assert.ok(funcion.includes(texto), `falta «${texto}» en phishguard-avisar-campana`)
+      assert.ok(funcion.includes(texto), `falta «${texto}» en mensajeCampana.js`)
     }
     assert.equal(
       textoSimulacion({ canal: 'sms' }, { token_unico: 'tok-1' }, 'https://ejemplo.com'),

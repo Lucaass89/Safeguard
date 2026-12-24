@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { leLlego } from './enviosCampana.js'
 import { supabase } from './supabase.js'
-import { recienSalio, toco } from './tableroEquipo.js'
+import { fechaDeSalida, porFechaDeSalida, recienSalio, toco } from './tableroEquipo.js'
 
 const CANALES = {
   whatsapp: 'WhatsApp',
@@ -13,12 +14,14 @@ function termino(evento) {
 }
 
 function resumir(campana) {
-  const eventos = Array.isArray(campana.eventos_simulacion) ? campana.eventos_simulacion : []
+  const eventos = (Array.isArray(campana.eventos_simulacion) ? campana.eventos_simulacion : []).filter((evento) =>
+    leLlego(evento, campana.canal),
+  )
   return {
     id: campana.id,
     nombre: campana.nombre_campana || 'Campaña sin nombre',
     canal: CANALES[campana.canal] ?? 'Correo',
-    reciente: recienSalio(campana.creado_en),
+    reciente: recienSalio(fechaDeSalida(campana)),
     eventos,
     enviados: eventos.length,
     clics: eventos.filter(toco).length,
@@ -39,16 +42,17 @@ export function useCampanas(organizacionId) {
     supabase
       .from('campanas')
       .select(
-        'id, nombre_campana, canal, creado_en, eventos_simulacion(hizo_clic, ingreso_datos, completo_capacitacion, vio_reconocimiento, empleados(id, nombre, departamento))',
+        'id, nombre_campana, canal, es_refuerzo, estado, fecha_inicio, creado_en, eventos_simulacion(hizo_clic, ingreso_datos, completo_capacitacion, vio_reconocimiento, mail_enviado, empleados(id, nombre, departamento))',
       )
       .eq('organizacion_id', organizacionId)
+      .neq('estado', 'programada')
       .order('creado_en', { ascending: false })
       .limit(10)
       .then(({ data, error }) => {
         if (!activo) return
         setLeido({
           organizacionId,
-          campanas: error ? [] : (data ?? []).map(resumir),
+          campanas: error ? [] : [...(data ?? [])].sort(porFechaDeSalida).map(resumir),
           error: Boolean(error),
         })
       })

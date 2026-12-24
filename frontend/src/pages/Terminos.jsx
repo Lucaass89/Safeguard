@@ -7,6 +7,7 @@ import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { Link } from 'react-router'
 import { EnCorto, Indice, Marca, Seccion } from '../components/Legal.jsx'
 import Marco from '../components/Marco.jsx'
+import { DIAS_DE_PILOTO } from '../lib/pedidoPiloto.js'
 import './Legal.css'
 
 const EN_CORTO = [
@@ -104,6 +105,10 @@ function Terminos() {
                 autorización cubre a esas personas, en ese canal y con esa plantilla. Quedan afuera menores de edad,
                 cuentas compartidas y quien la organización marque como excluido.
               </p>
+              <p>
+                También cubre el refuerzo: a quien toca el enlace le sale, tres semanas después y por el mismo canal,
+                otra práctica un poco más difícil. Quien administra la ve antes en Tus campañas y la puede borrar.
+              </p>
             </Seccion>
 
             <Seccion id="no-hace" numero={3} titulo="Qué no hace una campaña">
@@ -160,6 +165,12 @@ function Terminos() {
               <p>
                 Quien administra puede pedir que se detenga una campaña. SafeGuard deja de enviar y se puede borrar la
                 campaña del listado. Cualquiera de las partes puede terminar el uso con aviso, sin penalidad.
+              </p>
+              <p>
+                Un piloto dura {DIAS_DE_PILOTO} días y cada pago cubre un mes de 30 días. No hay suscripción: nada se
+                cobra solo. Cuando ese plazo termina, las campañas y los refuerzos quedan en pausa hasta que la
+                organización pague otro mes. Quien administra sigue viendo el tablero, los informes y su equipo: los
+                datos no se borran por eso. En un piloto, el plazo para borrarlos es el que fija el convenio.
               </p>
               <p>
                 PhishGuard y SafeLink se entregan tal como están. No hay una promesa de que no vaya a haber un incidente

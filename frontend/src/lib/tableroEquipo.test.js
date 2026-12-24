@@ -4,9 +4,11 @@ import { SECCIONES_GUIA } from './guiaPhishguard.js'
 import {
   areasConPorcentaje,
   DIAS_PARA_CERRAR,
+  fechaDeSalida,
   fueraDelEquipo,
   historialCaidas,
   notaDeQuienesNoEstan,
+  porFechaDeSalida,
   recienSalio,
   resumirEquipo,
   soloCerradas,
@@ -34,6 +36,36 @@ const cayoYTermino = { hizo_clic: true, completo_capacitacion: true }
 
 const resumir = (eventos, lista = campanas, ahora = AHORA) => resumirEquipo(empleados, eventos, lista, ahora)
 const persona = (resumen, id) => resumen.porPersona.find((item) => item.id === id)
+
+describe('la fecha de un refuerzo es la del día en que sale', () => {
+  const creada = '2026-11-10T10:00:00Z'
+  const salio = '2026-12-03T13:07:00Z'
+  const refuerzo = { es_refuerzo: true, estado: 'en_proceso', creado_en: creada, fecha_inicio: salio }
+
+  test('no la del día en que se programó, tres semanas antes', () => {
+    assert.equal(fechaDeSalida(refuerzo), salio)
+    assert.equal(fechaDeSalida({ ...refuerzo, estado: 'programada' }), creada)
+    assert.equal(fechaDeSalida({ ...refuerzo, es_refuerzo: false }), creada)
+    assert.equal(fechaDeSalida({ es_refuerzo: true, estado: 'en_proceso', creado_en: creada }), creada)
+    assert.equal(fechaDeSalida(null), null)
+  })
+
+  test('por eso queda primero en la lista aunque haya una campaña creada después', () => {
+    const otra = { creado_en: '2026-11-20T10:00:00Z' }
+    assert.deepEqual([otra, refuerzo].sort(porFechaDeSalida), [refuerzo, otra])
+  })
+
+  test('recién salido no marca como mejorada a una persona que todavía no lo abrió', () => {
+    const lista = [
+      { id: 'c1', creado_en: '2026-11-10T09:00:00Z' },
+      { id: 'r1', es_refuerzo: true, creado_en: salio },
+    ]
+    const eventos = [evento('c1', 'a', cayoYTermino), evento('r1', 'a')]
+    assert.equal(persona(resumir(eventos, lista), 'a').resultado, 'cayo')
+    const cerrado = Date.parse(salio) + DIAS_PARA_CERRAR * 86_400_000
+    assert.equal(persona(resumir(eventos, lista, cerrado), 'a').resultado, 'mejoro')
+  })
+})
 
 describe('toco', () => {
   test('cuenta el clic y los datos', () => {

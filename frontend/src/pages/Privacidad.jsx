@@ -223,7 +223,8 @@ function Privacidad() {
 
             <Seccion id="phishguard" numero={5} titulo="PhishGuard: qué se registra">
             <p>
-              Por cada persona de la simulación el código guarda si tocó el enlace, si
+              Por cada persona de la simulación el código guarda si el correo salió o si
+              el servidor de correo rechazó su dirección, si tocó el enlace, si
               ingresó datos, si completó la capacitación y si vio el reconocimiento.
               La persona tiene nombre, correo y departamento, y el tablero los
               muestra uno por uno.
@@ -274,6 +275,25 @@ function Privacidad() {
               cada persona por nombre, para esa cuenta, y el texto dice que no es una
               sanción.
             </p>
+            <p>
+              De lunes a viernes, una tarea programada (<code>phishguard-diario</code>) manda los
+              refuerzos que tocan ese día a quienes habían tocado el enlace tres semanas antes. A
+              quien administra le escribe cuando sale un refuerzo y cuando su piloto o su plan
+              está por terminar o terminó.
+            </p>
+            <p>
+              Cuando termina el piloto o el mes pagado no salen más campañas ni refuerzos. Los
+              datos del equipo no se borran por eso: siguen en la base hasta que la organización
+              los borra, nos pide que los borremos o se cumple el plazo de su convenio.
+            </p>
+            <p>
+              Pedir un piloto, en <code>/piloto</code>, manda a nuestro correo lo que completás: la
+              organización, cuántas personas son, tu nombre, tu correo y, si los escribís, el
+              teléfono y el mensaje. Queda en la casilla de SafeGuard, que es de Gmail, y no en la
+              base de datos. Para frenar abusos contamos cuántos pedidos llegan desde cada
+              conexión: queda la dirección IP con la fecha y la hora, sin lo que escribiste, y se
+              borra pasados unos dos días.
+            </p>
             </Seccion>
             <Seccion id="contrasena" numero={6} titulo="Tu contraseña">
               <p>
@@ -292,8 +312,9 @@ function Privacidad() {
             <Seccion id="derechos" numero={7} titulo="Dónde están los datos y tus derechos">
               <p>
                 La base de datos y las funciones están en Supabase, en servidores de Estados Unidos (región us-west-2).
-                El sitio y la función que saca la foto de los sitios corren en Vercel. Los avisos al celular pasan por Firebase Cloud Messaging (Google) y los
-                pagos, por Mercado Pago.
+                El sitio y la función que saca la foto de los sitios corren en Vercel. Los correos salen por Gmail
+                (Google), los avisos al celular pasan por Firebase Cloud Messaging (Google) y los pagos, por Mercado
+                Pago.
               </p>
               <p>
                 Podés pedir ver, corregir o borrar tus datos escribiendo a <a href={`mailto:${CONTACTO.correo}`}>{CONTACTO.correo}</a>.

@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import {
+  comoSalio,
   copiasDelEnvio,
   cuentaDeEnvios,
   enlaceDePractica,
   estadoDelEnvio,
   fraseDeEnvios,
+  leLlego,
+  NOTA_RECHAZADO,
   NOTA_SIN_SENALES,
   textoBien,
   textoExplicacion,
@@ -22,6 +26,8 @@ const CARGO = evento({ pagina_abierta: true, hizo_clic: true, ingreso_datos: tru
 const TERMINO = evento({ pagina_abierta: true, hizo_clic: true, completo_capacitacion: true })
 const RECONOCIO = evento({ pagina_abierta: true, vio_reconocimiento: true })
 const ANTIVIRUS = evento({ pagina_abierta: true })
+const SIN_SALIR = evento({ mail_enviado: false })
+const RECHAZADO = evento({ mail_enviado: false, envio_error: 'El servidor de correo rechazó esta dirección.' })
 
 describe('el estado de cada persona en la campaña', () => {
   test('dice qué hizo y si le falta la explicación', () => {
@@ -38,6 +44,27 @@ describe('el estado de cada persona en la campaña', () => {
     assert.equal(estado.texto, 'El enlace se abrió sin señales de una persona')
     assert.equal(estado.nota, NOTA_SIN_SENALES)
     for (const otro of [TOCO, CARGO, TERMINO, RECONOCIO, NADA]) assert.equal(estadoDelEnvio(otro).nota, '')
+  })
+
+  test('por correo distingue a quien falta mandarle de quien tiene una dirección que no existe', () => {
+    assert.deepEqual(estadoDelEnvio(SIN_SALIR, 'email'), { texto: 'El correo todavía no salió', nota: '' })
+    const rechazado = estadoDelEnvio(RECHAZADO, 'email')
+    assert.match(rechazado.texto, /^No le llegó/)
+    assert.equal(rechazado.nota, NOTA_RECHAZADO)
+    assert.equal(estadoDelEnvio(SIN_SALIR, 'whatsapp').texto, 'Pendiente')
+    assert.equal(estadoDelEnvio(TOCO, 'email').texto, 'Tocó el enlace y le falta la explicación')
+  })
+
+  test('a quien ya no está en el equipo no se le manda, y no queda como pendiente', () => {
+    const fuera = { ...SIN_SALIR, empleados: { nombre: 'Ana', estado: 'inactivo' } }
+    assert.equal(comoSalio(fuera, 'email'), 'fuera')
+    assert.equal(comoSalio({ ...fuera, empleados: { estado: 'activo' } }, 'email'), 'falta')
+    assert.equal(comoSalio({ ...fuera, mail_enviado: true }, 'email'), 'llego')
+    assert.match(estadoDelEnvio(fuera, 'email').texto, /ya no está activa en tu equipo/)
+    const cuenta = cuentaDeEnvios([NADA, fuera], 'email')
+    assert.equal(cuenta.porSalir, 0)
+    assert.equal(cuenta.fuera, 1)
+    assert.match(fraseDeEnvios(cuenta, 'email'), /A 1 no se lo mandamos porque ya no está activa/)
   })
 
   test('ofrece mandar lo que corresponde', () => {
@@ -72,6 +99,59 @@ describe('la cuenta de la campaña', () => {
     assert.match(fraseDeEnvios(cuentaDeEnvios([ANTIVIRUS, ANTIVIRUS]), 'sms'), /2 enlaces se abrieron sin señales de una persona y no los contamos\.$/)
     assert.doesNotMatch(fraseDeEnvios(cuentaDeEnvios([TOCO]), 'whatsapp'), /correo|señales/)
     assert.equal(fraseDeEnvios(cuentaDeEnvios([]), 'email'), 'Todavía no hay destinatarios en esta campaña.')
+  })
+})
+
+describe('una campaña que no terminó de salir', () => {
+  const copiado = evento({ mail_enviado: false, hizo_clic: true, pagina_abierta: true })
+  const eventos = [TOCO, NADA, copiado, SIN_SALIR, SIN_SALIR, RECHAZADO]
+
+  test('el porcentaje es sobre quienes recibieron el correo', () => {
+    const cuenta = cuentaDeEnvios(eventos, 'email')
+    assert.equal(cuenta.total, 6)
+    assert.equal(cuenta.recibieron, 3)
+    assert.equal(cuenta.porSalir, 2)
+    assert.equal(cuenta.rechazados, 1)
+    assert.equal(cuenta.pctClic, 67)
+  })
+
+  test('quien abrió el enlace que le copiaste a mano también lo recibió', () => {
+    assert.equal(leLlego(copiado, 'email'), true)
+    assert.equal(leLlego(evento({ mail_enviado: false, vio_reconocimiento: true }), 'email'), true)
+    assert.equal(leLlego(SIN_SALIR, 'email'), false)
+    assert.equal(leLlego(SIN_SALIR, 'sms'), true)
+  })
+
+  test('la frase dice cuántas faltan y a cuántas no les llegó', () => {
+    const frase = fraseDeEnvios(cuentaDeEnvios(eventos, 'email'), 'email')
+    assert.match(frase, /^De 3, 2 tocaron el enlace \(67%\)\./)
+    assert.match(frase, /El correo salió a 2\. Falta mandarles el correo a 2\. A 1 no le llegó: su dirección no existe/)
+    assert.equal(
+      fraseDeEnvios(cuentaDeEnvios([SIN_SALIR], 'email'), 'email'),
+      'Todavía no le llegó a nadie. Falta mandarle el correo a 1.',
+    )
+  })
+
+  test('cuenta lo mismo que la base cuando arma el tablero', () => {
+    const migracion = readFileSync(new URL('../../../supabase/migrations/20261224120000_phishguard_plan_piloto_y_envios.sql', import.meta.url), 'utf8')
+    const regla = migracion.match(/c\.canal <> 'email'([\s\S]*?)\)/)[1]
+    const campos = [...regla.matchAll(/ev\.(\w+)/g)].map(([, campo]) => campo)
+    assert.deepEqual(campos, ['mail_enviado', 'hizo_clic', 'ingreso_datos', 'completo_capacitacion', 'vio_reconocimiento'])
+    for (const campo of campos) assert.equal(leLlego({ [campo]: true }, 'email'), true, campo)
+    assert.equal(leLlego({ pagina_abierta: true }, 'email'), false)
+  })
+})
+
+describe('lo que falta es lo mismo que va a mandar el servidor', () => {
+  const migracion = readFileSync(new URL('../../../supabase/migrations/20261224120000_phishguard_plan_piloto_y_envios.sql', import.meta.url), 'utf8')
+
+  test('usa las mismas condiciones que la cola de envíos', () => {
+    const regla = migracion.match(/function public\.phishguard_sin_mandar[\s\S]*?\$\$;/)[0]
+    assert.match(regla, /not ev\.mail_enviado/)
+    assert.match(regla, /ev\.envio_error is null/)
+    assert.match(regla, /e\.estado = 'activo'/)
+    const campos = [...regla.match(/and not \(([^)]*)\)/)[1].matchAll(/ev\.(\w+)/g)].map(([, campo]) => campo)
+    for (const campo of campos) assert.equal(comoSalio({ [campo]: true }, 'email'), 'llego', campo)
   })
 })
 

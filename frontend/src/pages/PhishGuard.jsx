@@ -10,10 +10,12 @@ import CifraQueCuenta from '../components/CifraQueCuenta.jsx'
 import { DibujoAnzuelo } from '../components/Ilustraciones.jsx'
 import { PhishGuardPago } from '../components/PhishGuardAcceso.jsx'
 import { iniciales } from '../lib/analisisEquipo.js'
+import { botonDePago, estadoDelPlan } from '../lib/planPhishguard.js'
 import { toco } from '../lib/tableroEquipo.js'
 import { areasOrdenadas, tonoDeArea } from '../lib/tonoArea.js'
 import { useCampanas } from '../lib/useCampanas.js'
 import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
+import { usePlan } from '../lib/usePlan.js'
 import { useSesion } from '../lib/useSesion.js'
 import './PhishGuard.css'
 
@@ -140,12 +142,32 @@ function Reforzar({ personas, areas }) {
   )
 }
 
+function PlanDeLaApp({ vigencia }) {
+  const estado = estadoDelPlan(vigencia)
+  if (!estado) return null
+  return (
+    <section className="phish-plan" aria-label="Tu plan">
+      <Chip tono={estado.tono} icono={estado.icono}>
+        {estado.rotulo}
+      </Chip>
+      <p>{estado.texto}</p>
+      {vigencia.estado === 'vigente' ? null : (
+        <Link className="phish-plan-pagar" to="/adquirir">
+          {botonDePago(vigencia)}
+        </Link>
+      )}
+    </section>
+  )
+}
+
 function PhishGuard() {
   const { sesion, cargando } = useSesion()
   const membresia = useMembresia()
   const admin = Boolean(sesion) && esAdministrador(membresia.rol)
   const listo = !cargando && !membresia.cargando
   const datos = useCampanas(listo && admin ? membresia.organizacionId : null)
+  const vigencia = usePlan(listo && admin ? membresia.organizacionId : null)
+  const enPausa = vigencia?.estado === 'terminado'
 
   if (!listo) return <p className="phish-estado">Revisando tu plan…</p>
 
@@ -168,7 +190,8 @@ function PhishGuard() {
   const hayCampanas = datos.campanas.length > 0
 
   return (
-    <div className={hayCampanas ? 'phish phish-con-fab' : 'phish'}>
+    <div className={hayCampanas && !enPausa ? 'phish phish-con-fab' : 'phish'}>
+      <PlanDeLaApp vigencia={vigencia} />
       {datos.error ? (
         <p className="phish-estado">No se pudieron leer tus campañas. Probá de nuevo en un rato.</p>
       ) : null}
@@ -182,18 +205,22 @@ function PhishGuard() {
             {ultima.nombre} todavía no le llegó a nadie. Cuando la envíes, acá vas a ver quién hace clic y quién
             lee la lección sin caer.
           </p>
-          <Link className="phish-armar" to="/phishguard/campanas" state={{ abrir: ultima.id }}>
-            Enviar simulación
-          </Link>
+          {enPausa ? null : (
+            <Link className="phish-armar" to="/phishguard/campanas" state={{ abrir: ultima.id }}>
+              Enviar simulación
+            </Link>
+          )}
         </section>
       ) : (
         <section className="phish-vacio" aria-label="Sin campaña activa">
           <DibujoAnzuelo className="phish-vacio-dibujo" />
           <h2>No hay una simulación en curso</h2>
           <p>Armá una y mirá quién hace clic, quién da datos y quién lee la lección sin caer.</p>
-          <Link className="phish-armar" to="/phishguard/campanas">
-            Armar una simulación
-          </Link>
+          {enPausa ? null : (
+            <Link className="phish-armar" to="/phishguard/campanas">
+              Armar una simulación
+            </Link>
+          )}
         </section>
       )}
 
@@ -214,7 +241,7 @@ function PhishGuard() {
         </div>
       )}
 
-      {hayCampanas ? (
+      {hayCampanas && !enPausa ? (
         <Link className="phish-fab" to="/phishguard/campanas">
           <Plus weight="bold" aria-hidden="true" />
           <span>Nueva campaña</span>

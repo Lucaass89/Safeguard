@@ -91,6 +91,11 @@ html[data-tema='claro'] .em-hero-brillo {
   margin-top: var(--sg-esp-10);
 }
 
+.em .em-acciones-nota {
+  margin: var(--sg-esp-4) 0 0;
+  font-size: var(--sg-texto-sm);
+}
+
 .em-chips {
   display: flex;
   flex-wrap: wrap;

@@ -1,4 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@2'
 import { cuentaDeServicio, enviarAvisos } from './fcm.ts'
 import { configCorreo, mandarCorreo } from '../_shared/correo.ts'
 import { conCors, demasiados, pasaLimite } from '../_shared/seguridad.ts'

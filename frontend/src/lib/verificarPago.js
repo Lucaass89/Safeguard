@@ -1,12 +1,15 @@
+const SIN_PAGO = { aprobado: false, nuevo: false, planHasta: null }
+
 export async function verificarPagoPhishguard(cliente, usuarioId, personas = null) {
-  if (!cliente || !usuarioId) return false
+  if (!cliente || !usuarioId) return SIN_PAGO
   try {
     const { data, error } = await cliente.functions.invoke('phishguard-mercadopago', {
       body: { accion: 'verificar', personas },
     })
-    return !error && data?.estado === 'aprobado'
+    if (error || data?.estado !== 'aprobado') return SIN_PAGO
+    return { aprobado: true, nuevo: data.nuevo === true, planHasta: data.plan_hasta ?? null }
   } catch {
-    return false
+    return SIN_PAGO
   }
 }
 

@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { TIPOS_ORGANIZACION } from '../lib/datosEmpresa.js'
 import './FormEmpresa.css'
 
-function Campo({ id, etiqueta, ayuda, error, children }) {
+export function Campo({ id, etiqueta, ayuda, error, children }) {
   return (
     <div className={error ? 'form-empresa-campo form-empresa-campo-error' : 'form-empresa-campo'}>
       <label htmlFor={id}>{etiqueta}</label>

@@ -26,8 +26,9 @@ import Logo from '../components/Logo.jsx'
 import Marco from '../components/Marco.jsx'
 import SpotlightCard from '../components/SpotlightCard.jsx'
 import VideoPhishGuard from '../components/VideoPhishGuard.jsx'
-import { formatoUsd, MINIMO_USD, PERSONAS_POR_DEFECTO, precioPhishguard } from '../lib/precioPhishguard.js'
 import { pasosCampana } from '../lib/pasosCampana.js'
+import { DIAS_DE_PILOTO, PERSONAS_DE_PILOTO } from '../lib/pedidoPiloto.js'
+import { formatoUsd, MINIMO_USD, PERSONAS_POR_DEFECTO, precioPhishguard } from '../lib/precioPhishguard.js'
 import './Empresas.css'
 
 const PARA_QUIEN = ['PyMEs', 'Colegios e institutos', 'Correo, WhatsApp y SMS', 'Sin instalar nada']
@@ -105,8 +106,12 @@ const preguntas = [
     'No. Todo funciona en la web. Quien administra entra con su cuenta de SafeGuard.',
   ],
   [
-    '¿Se renueva solo?',
-    'No. Pagás el primer mes en un pago único con Mercado Pago, en pesos. No hay suscripción automática ni pago anual.',
+    '¿Cómo empiezo?',
+    `Con un piloto gratis de ${DIAS_DE_PILOTO} días para hasta ${PERSONAS_DE_PILOTO} personas. Lo pedís desde esta página, te respondemos por correo en 2 días hábiles, firmamos el convenio y habilitamos tu cuenta.`,
+  ],
+  [
+    '¿Qué pasa cuando termina el piloto o el mes?',
+    'Las campañas quedan en pausa hasta que pagues otro mes. Seguís viendo el tablero, los informes y tu equipo: nada se borra ese día y nada se cobra solo. Se paga con Mercado Pago, en pesos, sin suscripción ni pago anual.',
   ],
   [
     '¿Cómo es el soporte?',
@@ -121,7 +126,7 @@ const preguntas = [
 function Empresas() {
   const [personas, setPersonas] = useState(String(PERSONAS_POR_DEFECTO))
   const precio = precioPhishguard(personas)
-  const destino = `/adquirir?personas=${precio ? precio.personas : PERSONAS_POR_DEFECTO}`
+  const destino = `/piloto?personas=${precio ? precio.personas : PERSONAS_POR_DEFECTO}`
 
   return (
     <Marco interior>
@@ -140,13 +145,16 @@ function Empresas() {
                 riesgoso, y vos ves en el tablero quién necesita reforzar. Sin sanciones.
               </p>
               <div className="em-acciones">
-                <Link className="sg-boton sg-boton-pg" to={destino}>
-                  Adquirir PhishGuard
+                <Link className="sg-boton sg-boton-pg" to="/piloto">
+                  Pedí un piloto gratis
                 </Link>
                 <a className="sg-boton-sec" href="#precios">
                   Ver precios
                 </a>
               </div>
+              <p className="em-acciones-nota">
+                {DIAS_DE_PILOTO} días para hasta {PERSONAS_DE_PILOTO} personas, sin pagar nada.
+              </p>
               <ul className="em-chips" aria-label="Para quién es">
                 {PARA_QUIEN.map((item) => (
                   <li key={item}>{item}</li>
@@ -242,8 +250,8 @@ function Empresas() {
                 ))}
               </ul>
               <div className="em-acciones">
-                <Link className="sg-boton sg-boton-pg" to="/contacto">
-                  Contanos de tu institución
+                <Link className="sg-boton sg-boton-pg" to="/piloto">
+                  Pedí un piloto para tu institución
                 </Link>
               </div>
             </div>
@@ -258,16 +266,16 @@ function Empresas() {
                 Pagás por persona, por mes
               </h2>
               <p>
-                Mové el deslizador o escribí la cantidad y el precio se calcula en el momento. Cuantas más personas,
-                menos paga cada una, con un mínimo de {formatoUsd(MINIMO_USD)} por mes.
+                Después del piloto. Mové el deslizador o escribí la cantidad: cuantas más personas, menos paga cada una,
+                con un mínimo de {formatoUsd(MINIMO_USD)} por mes.
               </p>
             </div>
             <CalculadoraPrecio valor={personas} onCambiar={setPersonas}>
               <Link className="sg-boton sg-boton-pg em-calculadora-boton" to={destino}>
-                Adquirir PhishGuard
+                Pedí un piloto gratis
               </Link>
               <p className="em-terminos">
-                Al adquirirlo aceptás los <Link to="/terminos">términos y condiciones de servicio</Link>.
+                ¿Ya tenés un piloto o un plan? <Link to="/adquirir">Pagá un mes</Link>
               </p>
             </CalculadoraPrecio>
           </div>
@@ -300,11 +308,11 @@ function Empresas() {
             <FaroPersonaje sinLuz animo="guino" brazos="saluda" />
           </div>
           <div className="em-ancho em-cierre-centro">
-            <h2 id="em-cierre-titulo">¿Tenés dudas antes de empezar?</h2>
-            <p>Contanos cuántas personas son y cómo se comunican, y te ayudamos a elegir el plan y a arrancar.</p>
+            <h2 id="em-cierre-titulo">Probalo {DIAS_DE_PILOTO} días con tu equipo</h2>
+            <p>Es gratis para hasta {PERSONAS_DE_PILOTO} personas. Si antes tenés dudas, escribinos.</p>
             <div className="em-acciones">
-              <Link className="sg-boton sg-boton-blanco" to={destino}>
-                Adquirir PhishGuard
+              <Link className="sg-boton sg-boton-blanco" to="/piloto">
+                Pedí un piloto gratis
               </Link>
               <Link className="sg-boton-sec sg-boton-vidrio" to="/contacto">
                 Escribinos

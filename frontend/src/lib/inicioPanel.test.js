@@ -159,6 +159,31 @@ describe('pendientesPhishguard', () => {
     assert.ok(lista.length <= MAX_PENDIENTES)
   })
 
+  test('avisa una semana antes de que termine el plan, sin tapar lo urgente', () => {
+    const conFecha = { ...tablero, organizacion: { plan_hasta: '2026-12-10T02:59:59Z', estado_suscripcion: 'prueba_gratis' } }
+    const lista = pendientesPhishguard(conFecha, null, AHORA)
+    assert.deepEqual(ids(lista), ['explicacion', 'vencimiento'])
+    assert.equal(lista[1].texto, 'Tu piloto termina en 5 días. Si no pagás, las campañas quedan en pausa.')
+    assert.equal(lista[1].to, '/adquirir')
+    const lejos = { ...tablero, organizacion: { plan_hasta: '2027-02-10T02:59:59Z' } }
+    assert.ok(!ids(pendientesPhishguard(lejos, null, AHORA)).includes('vencimiento'))
+  })
+
+  test('con el plan terminado lo primero es pagar, y no propone campañas que no pueden salir', () => {
+    const organizacion = { plan_hasta: '2026-12-01T02:59:59Z', estado_suscripcion: 'activa' }
+    const lleno = { porDefecto: false, contratados: 3, activos: 3, excede: false }
+    const viejo = { ...tablero, organizacion, campanas: [{ ...tablero.campanas[0], creado_en: '2026-10-01T10:00:00Z' }] }
+    assert.deepEqual(ids(pendientesPhishguard(viejo, lleno, AHORA)), ['vencimiento', 'explicacion'])
+    assert.deepEqual(ids(pendientesPhishguard({ ...tablero, organizacion, campanas: [], eventos: [] }, null, AHORA)), ['vencimiento'])
+    assert.deepEqual(ids(pendientesPhishguard({ organizacion, empleados: [], campanas: [], eventos: [] }, null, AHORA)), ['vencimiento'])
+  })
+
+  test('un piloto recién habilitado empieza por cargar al equipo', () => {
+    const organizacion = { plan_hasta: '2026-12-08T02:59:59Z', estado_suscripcion: 'prueba_gratis' }
+    const lista = pendientesPhishguard({ organizacion, empleados: [], campanas: [], eventos: [] }, null, AHORA)
+    assert.deepEqual(ids(lista), ['equipo', 'vencimiento'])
+  })
+
   test('con todo al día no hay pendientes', () => {
     const alDia = { ...tablero, eventos: tablero.eventos.map((evento) => ({ ...evento, completo_capacitacion: true })) }
     assert.deepEqual(pendientesPhishguard(alDia, null, AHORA), [])

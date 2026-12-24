@@ -1,10 +1,10 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'jsr:@supabase/supabase-js@2'
-import postgres from 'npm:postgres'
+import postgres from 'npm:postgres@3.4.9'
 import {
   leerPersonas,
+  limitePersonas,
   personasDeReferencia,
-  PERSONAS_PRECIO_ANTERIOR,
   PRECIO_ANTERIOR,
   montosAceptados,
   precioPesos,
@@ -109,7 +109,7 @@ async function crearCobro(usuarioId: string, token: string, personas: number, re
       items: [
         {
           title: `PhishGuard para ${personas} ${personas === 1 ? 'persona' : 'personas'}`,
-          description: 'Un solo cobro en pesos por el primer mes del plan elegido.',
+          description: 'Un solo cobro en pesos por 30 días de PhishGuard. No se renueva solo.',
           quantity: 1,
           currency_id: MONEDA,
           unit_price: monto,
@@ -158,17 +158,15 @@ function personasPagadas(pago: Record<string, unknown>, usuarioId: string): numb
   return aceptados.includes(Number(pago.transaction_amount)) ? personas : null
 }
 
-async function buscarPagoAprobado(usuarioId: string, token: string, personas: number | null) {
-  const referencias = personas ? [referencia(usuarioId, personas), usuarioId] : [usuarioId]
-  for (const ref of referencias) {
-    const pago = await buscarPagos(token, usuarioId, { external_reference: ref })
-    if (pago) return pago
-  }
-  return await buscarPagos(token, usuarioId, {
-    range: 'date_created',
-    begin_date: 'NOW-60DAYS',
-    end_date: 'NOW',
-  })
+async function buscarPagosAprobados(usuarioId: string, token: string, personas: number | null) {
+  const filtros: Record<string, string>[] = [
+    { external_reference: usuarioId },
+    { range: 'date_created', begin_date: 'NOW-60DAYS', end_date: 'NOW' },
+  ]
+  if (personas) filtros.unshift({ external_reference: referencia(usuarioId, personas) })
+  const tandas = await Promise.all(filtros.map((filtro) => buscarPagos(token, usuarioId, filtro)))
+  const pagos = new Map(tandas.flat().map((pago) => [String(pago.id), pago]))
+  return [...pagos.values()].sort((a, b) => String(a.date_created ?? '').localeCompare(String(b.date_created ?? '')))
 }
 
 async function buscarPagos(token: string, usuarioId: string, filtros: Record<string, string>) {
@@ -184,113 +182,58 @@ async function buscarPagos(token: string, usuarioId: string, filtros: Record<str
   })
   if (!respuesta.ok) {
     console.log(JSON.stringify({ busqueda: Object.keys(filtros).join(','), estado: respuesta.status }))
-    return null
+    return []
   }
 
   const cuerpo = await respuesta.json()
   const pagos: Record<string, unknown>[] = Array.isArray(cuerpo?.results) ? cuerpo.results : []
-  const pago = pagos.find((p) => personasPagadas(p, usuarioId) !== null) ?? null
+  const aprobados = pagos.filter((p) => personasPagadas(p, usuarioId) !== null)
   const propio = pagos.find((p) => String(p.external_reference ?? '').startsWith(usuarioId))
   console.log(JSON.stringify({
     busqueda: Object.keys(filtros).join(','),
     resultados: pagos.length,
-    encontrado: Boolean(pago),
+    encontrados: aprobados.length,
     propio: propio
       ? { monto: propio.transaction_amount, moneda: propio.currency_id, estado: propio.status, referencia: String(propio.external_reference).slice(usuarioId.length) }
       : null,
   }))
-  return pago
+  return aprobados
 }
 
-async function desbloquear(usuarioId: string, pagoMp: string, personas: number, monto: number) {
-  const url = Deno.env.get('SUPABASE_URL')
-  const servicio = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  if (!url || !servicio) {
-    throw new Error('No se pudo guardar el pago.')
-  }
-
-  const admin = createClient(url, servicio)
-  const { data: solicitud } = await admin
-    .from('phishguard_solicitudes')
-    .select('datos')
-    .eq('auth_user_id', usuarioId)
-    .maybeSingle()
-  const empresa = solicitud?.datos as Record<string, unknown> | undefined
-
-  const { data: ya } = await admin
-    .from('pagos_phishguard')
-    .select('id')
-    .eq('pago_mp', pagoMp)
-    .maybeSingle()
-  if (ya) return
-
-  const { data: cuenta, error: errorCuenta } = await admin.auth.admin.getUserById(usuarioId)
-  const email = cuenta?.user?.email ?? ''
-  if (errorCuenta || !email) {
-    throw new Error('No encontré la cuenta del pago.')
-  }
-
-  const { data: membresia } = await admin
+async function organizacionQueAdministra(usuarioId: string): Promise<string | null> {
+  const admin = clienteAdmin()
+  if (!admin) return null
+  const { data } = await admin
     .from('usuarios_admin')
-    .select('organizacion_id')
+    .select('rol, organizacion_id')
     .eq('auth_user_id', usuarioId)
     .maybeSingle()
+  return String(data?.rol ?? '').toLowerCase().startsWith('admin') ? data?.organizacion_id ?? null : null
+}
 
-  let organizacionId = membresia?.organizacion_id as string | undefined
-  if (!organizacionId) {
-    const { data: org, error: errorOrg } = await admin
-      .from('organizaciones')
-      .insert({
-        nombre_empresa:
-          typeof empresa?.nombre_empresa === 'string' ? empresa.nombre_empresa : 'Prueba PhishGuard',
-        plan_id: 'Inicial',
-        estado_suscripcion: 'activa',
-        usuarios_contratados: personas,
-      })
-      .select('id')
-      .single()
-    if (errorOrg || !org) throw new Error('No se pudo abrir PhishGuard.')
-    organizacionId = org.id
+async function personasActivas(organizacionId: string) {
+  const { count } = await clienteAdmin()!
+    .from('empleados')
+    .select('id', { count: 'exact', head: true })
+    .eq('organizacion_id', organizacionId)
+    .eq('estado', 'activo')
+  return count ?? 0
+}
 
-    const { error: errorAdmin } = await admin.from('usuarios_admin').insert({
-      organizacion_id: organizacionId,
-      auth_user_id: usuarioId,
-      nombre: email.split('@')[0],
-      email,
-      rol: 'Admin_Principal',
-    })
-    if (errorAdmin) throw new Error('No se pudo abrir PhishGuard.')
-  } else {
-    const { error: errorEstado } = await admin
-      .from('organizaciones')
-      .update({ estado_suscripcion: 'activa', usuarios_contratados: personas })
-      .eq('id', organizacionId)
-    if (errorEstado) throw new Error('No se pudo abrir PhishGuard.')
-  }
-
-  if (empresa) {
-    const { error: errorEmpresa } = await admin.rpc('phishguard_aplicar_empresa', {
-      p_org: organizacionId,
-      p_datos: empresa,
-    })
-    if (!errorEmpresa) {
-      await admin.from('phishguard_solicitudes').delete().eq('auth_user_id', usuarioId)
-    }
-  }
-
-  const { error: errorPago } = await admin.from('pagos_phishguard').insert({
-    auth_user_id: usuarioId,
-    organizacion_id: organizacionId,
-    medio: 'mercado_pago',
-    monto,
-    moneda: MONEDA,
-    es_prueba: false,
-    pago_mp: pagoMp,
-    personas,
+async function acreditar(usuarioId: string, pagoMp: string, personas: number, monto: number) {
+  const admin = clienteAdmin()
+  if (!admin) throw new Error('No se pudo guardar el pago.')
+  const { data, error } = await admin.rpc('phishguard_acreditar_pago', {
+    p_usuario: usuarioId,
+    p_pago: pagoMp,
+    p_monto: monto,
+    p_personas: personas,
   })
-  if (errorPago && errorPago.code !== '23505') {
-    throw new Error('No se pudo guardar el pago.')
+  if (error) {
+    console.log(JSON.stringify({ pago: pagoMp, acreditado: false, motivo: error.message }))
+    throw new Error('El pago está aprobado, pero no lo pudimos registrar. Probá de nuevo en un rato o escribinos.')
   }
+  return data as { nuevo: boolean; plan_hasta: string | null }
 }
 
 Deno.serve(conCors(async (req) => {
@@ -334,16 +277,27 @@ Deno.serve(conCors(async (req) => {
   }
 
   if (cuerpo.accion === 'crear') {
-    if (cuerpo.empresa !== undefined) {
-      const { error } = await guardarSolicitud(usuario.id, cuerpo.empresa)
-      if (error) return json({ error }, 400)
-    }
-    if (cuerpo.personas === undefined) {
-      return await crearCobro(usuario.id, token, PERSONAS_PRECIO_ANTERIOR, usuario.id)
+    const organizacionId = await organizacionQueAdministra(usuario.id)
+    if (!organizacionId) {
+      return json({
+        error: 'PhishGuard empieza con un piloto gratis. Pedilo desde la página y, si querés seguir, lo pagás desde tu panel.',
+        motivo: 'sin_organizacion',
+      }, 403)
     }
     const personas = leerPersonas(cuerpo.personas)
     if (personas === null) {
       return json({ error: 'Elegí cuántas personas va a cubrir el plan, de 1 a 10.000.' }, 400)
+    }
+    const activas = await personasActivas(organizacionId)
+    if (activas > limitePersonas(personas)) {
+      return json({
+        error: `Tenés ${activas} personas activas y un plan de ${personas} cubre hasta ${limitePersonas(personas)}. Elegí más personas o sacá del equipo a quienes ya no están.`,
+        motivo: 'pocas_personas',
+      }, 400)
+    }
+    if (cuerpo.empresa !== undefined) {
+      const { error } = await guardarSolicitud(usuario.id, cuerpo.empresa)
+      if (error) return json({ error }, 400)
     }
     return await crearCobro(usuario.id, token, personas, referencia(usuario.id, personas))
   }
@@ -369,28 +323,36 @@ Deno.serve(conCors(async (req) => {
     }
 
     try {
-      await desbloquear(usuario.id, pagoId, personas, Number(pago.transaction_amount))
+      const registro = await acreditar(usuario.id, pagoId, personas, Number(pago.transaction_amount))
+      return json({ estado: 'aprobado', ...registro })
     } catch (error) {
-      const mensaje = error instanceof Error ? error.message : 'No se pudo abrir PhishGuard.'
+      const mensaje = error instanceof Error ? error.message : 'No se pudo guardar el pago.'
       return json({ error: mensaje }, 500)
     }
-
-    return json({ estado: 'aprobado' })
   }
 
   if (cuerpo.accion === 'verificar') {
-    const pago = await buscarPagoAprobado(usuario.id, token, leerPersonas(cuerpo.personas))
-    const personas = pago ? personasPagadas(pago, usuario.id) : null
-    if (!pago || personas === null) return json({ estado: 'sin_pago' })
+    const pagos = await buscarPagosAprobados(usuario.id, token, leerPersonas(cuerpo.personas))
+    if (pagos.length === 0) return json({ estado: 'sin_pago' })
 
     try {
-      await desbloquear(usuario.id, String(pago.id), personas, Number(pago.transaction_amount))
+      let nuevo = false
+      let planHasta: string | null = null
+      for (const pago of pagos) {
+        const registro = await acreditar(
+          usuario.id,
+          String(pago.id),
+          personasPagadas(pago, usuario.id) as number,
+          Number(pago.transaction_amount),
+        )
+        nuevo = nuevo || registro.nuevo
+        planHasta = registro.plan_hasta
+      }
+      return json({ estado: 'aprobado', nuevo, plan_hasta: planHasta })
     } catch (error) {
-      const mensaje = error instanceof Error ? error.message : 'No se pudo abrir PhishGuard.'
+      const mensaje = error instanceof Error ? error.message : 'No se pudo guardar el pago.'
       return json({ error: mensaje }, 500)
     }
-
-    return json({ estado: 'aprobado' })
   }
 
   return json({ error: 'No entendí el pedido.' }, 400)

@@ -6,6 +6,7 @@ import PhishGuardWeb from '../components/PhishGuardWeb.jsx'
 import { HistorialWeb, InicioSafeLinkWeb } from '../components/SafeLinkWeb.jsx'
 import { supabase } from '../lib/supabase.js'
 import { fasePanel, fasePedida, pendientesPhishguard } from '../lib/inicioPanel.js'
+import { vigenciaDelPlan } from '../lib/planPhishguard.js'
 import { estadoPlan } from '../lib/precioPhishguard.js'
 import { personasRecordadas } from '../lib/planRecordado.js'
 import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
@@ -24,7 +25,7 @@ function Panel() {
   const { rol, cargando: cargandoMembresia } = useMembresia()
   const [tablero, setTablero] = useState(null)
   const acceso = cargandoMembresia ? null : esAdministrador(rol)
-  const [contratados, setContratados] = useState(undefined)
+  const [lectura, setLectura] = useState(0)
   const location = useLocation()
   const pedida = () => fasePedida({ elegir: location.state?.elegir === true, busqueda: location.search })
   const [faseElegida, setFase] = useState(pedida)
@@ -42,41 +43,11 @@ function Panel() {
   }
 
   useEffect(() => {
-    if (acceso !== false) return undefined
-    let activo = true
-    const id = sesion.user.id
-    verificarPagoPhishguard(supabase, id, personasRecordadas(id)).then((aprobado) => {
-      if (!activo || !aprobado) return
-      const recargado = `sg-pago-recargado:${id}`
-      if (sessionStorage.getItem(recargado) === '1') return
-      sessionStorage.setItem(recargado, '1')
-      olvidarAcceso(id)
-      window.location.reload()
-    })
-    return () => {
-      activo = false
-    }
-  }, [acceso, sesion.user.id])
-
-  useEffect(() => {
     let activo = true
 
     supabase.rpc('phishguard_tablero').then(
       ({ data, error }) => {
         if (!activo || error || !data?.organizacion) return
-        if (data.organizacion.id) {
-          supabase
-            .from('organizaciones')
-            .select('usuarios_contratados')
-            .eq('id', data.organizacion.id)
-            .maybeSingle()
-            .then(
-              ({ data: fila }) => {
-                if (activo) setContratados(fila?.usuarios_contratados ?? null)
-              },
-              () => {},
-            )
-        }
         setTablero({
           organizacion: data.organizacion,
           empleados: Array.isArray(data.empleados) ? data.empleados : [],
@@ -90,15 +61,37 @@ function Panel() {
     return () => {
       activo = false
     }
-  }, [sesion.user.id])
+  }, [sesion.user.id, lectura])
+
+  const vigencia = useMemo(() => vigenciaDelPlan(tablero?.organizacion), [tablero])
+  const buscarPago = acceso === false || vigencia?.estado === 'terminado' || vigencia?.estado === 'por_terminar'
+
+  useEffect(() => {
+    if (!buscarPago) return undefined
+    let activo = true
+    const id = sesion.user.id
+    verificarPagoPhishguard(supabase, id, personasRecordadas(id)).then(({ nuevo }) => {
+      if (!activo || !nuevo) return
+      if (acceso) {
+        setLectura((previa) => previa + 1)
+        return
+      }
+      olvidarAcceso(id)
+      window.location.reload()
+    })
+    return () => {
+      activo = false
+    }
+  }, [buscarPago, acceso, sesion.user.id])
 
   const pendientes = useMemo(() => {
     if (!tablero) return []
+    const contratados = tablero.organizacion.usuarios_contratados
     const plan = contratados === undefined
       ? null
       : estadoPlan(contratados, tablero.empleados.map((persona) => ({ ...persona, estado: 'activo' })))
     return pendientesPhishguard(tablero, plan)
-  }, [tablero, contratados])
+  }, [tablero])
 
   return (
     <div className="panel mesa">
@@ -128,7 +121,7 @@ function Panel() {
       )}
 
       {fase === 'phishguard' && acceso && (
-        <PhishGuardWeb tablero={tablero} pendientes={pendientes} />
+        <PhishGuardWeb tablero={tablero} pendientes={pendientes} vigencia={vigencia} />
       )}
     </div>
   )

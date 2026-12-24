@@ -44,8 +44,26 @@ html[data-tema] body .sg-landing .panel-lienzo .panel-empresas .te-fila > * {
   margin: 0;
 }
 
-.te-plan-numero {
-  margin: var(--sg-esp-3) 0 var(--sg-esp-1);
+.te-plan-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sg-esp-2) var(--sg-esp-4);
+}
+
+.panel-plan .te-plan-vigencia {
+  margin: 0 0 var(--sg-esp-2);
+  color: var(--sg-tinta);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.te-plan :is(.panel-plan-accion, .te-plan-boton) {
+  margin-top: var(--sg-esp-5);
+}
+
+.te-plan .te-plan-numero {
+  margin: var(--sg-esp-4) 0 var(--sg-esp-3);
   color: var(--sg-tinta-2);
   font-size: var(--sg-texto-sm);
 }

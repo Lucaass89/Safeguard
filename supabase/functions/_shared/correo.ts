@@ -1,4 +1,4 @@
-import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts'
+import nodemailer from 'npm:nodemailer@10.6.7'
 
 export type ConfigCorreo = {
   host: string
@@ -7,6 +7,15 @@ export type ConfigCorreo = {
   clave: string
   direccion: string
   propio: boolean
+}
+
+export type MensajeCorreo = {
+  nombre: string
+  para: string
+  asunto: string
+  texto: string
+  html: string
+  responderA?: string
 }
 
 type LeerVariable = (nombre: string) => string | undefined
@@ -39,35 +48,54 @@ export function errorCorreo(error: unknown, config: ConfigCorreo | null) {
       ? 'El servidor de correo rechazó el usuario o la clave. Revisá SMTP_USER y SMTP_PASSWORD en Supabase → Edge Functions → Secrets.'
       : 'Gmail rechazó la contraseña de aplicación. Revisá GMAIL_USER y GMAIL_APP_PASSWORD en Supabase → Edge Functions → Secrets.'
   }
+  if (/5\.4\.5|sending limit|quota/i.test(crudo)) {
+    return 'El servidor de correo llegó al máximo de mensajes por día. Los que faltan se pueden mandar mañana.'
+  }
+  const codigo = (error as { code?: string })?.code ?? ''
+  if (['ECONNECTION', 'ESOCKET', 'ETIMEDOUT', 'EDNS', 'ETLS'].includes(codigo) || /\b4(21|50|51|52|54)[ -]/.test(crudo)) {
+    return 'El servidor de correo no respondió bien. Probá de nuevo en unos minutos.'
+  }
   return crudo
 }
 
-export async function mandarCorreo(
-  config: ConfigCorreo,
-  mensaje: { nombre: string; para: string; asunto: string; texto: string; html: string; responderA?: string },
-) {
-  const client = new SMTPClient({
-    connection: {
-      hostname: config.host,
-      port: config.puerto,
-      tls: config.puerto === 465,
-      auth: { username: config.usuario, password: config.clave },
-    },
+export function abrirCorreo(config: ConfigCorreo, conexiones = 1) {
+  const cartero = nodemailer.createTransport({
+    pool: true,
+    maxConnections: conexiones,
+    maxRequeues: 0,
+    host: config.host,
+    port: config.puerto,
+    secure: config.puerto === 465,
+    requireTLS: config.puerto !== 465,
+    auth: { user: config.usuario, pass: config.clave },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
+    disableFileAccess: true,
+    disableUrlAccess: true,
   })
+  return {
+    async mandar(mensaje: MensajeCorreo) {
+      await cartero.sendMail({
+        from: { name: mensaje.nombre, address: config.direccion },
+        to: { name: '', address: mensaje.para },
+        replyTo: { name: '', address: mensaje.responderA ?? config.direccion },
+        subject: mensaje.asunto,
+        text: mensaje.texto,
+        html: mensaje.html,
+      })
+    },
+    cerrar() {
+      cartero.close()
+    },
+  }
+}
+
+export async function mandarCorreo(config: ConfigCorreo, mensaje: MensajeCorreo) {
+  const cartero = abrirCorreo(config)
   try {
-    await client.send({
-      from: `${mensaje.nombre} <${config.direccion}>`,
-      to: mensaje.para,
-      replyTo: mensaje.responderA ?? config.direccion,
-      subject: mensaje.asunto,
-      content: mensaje.texto,
-      html: mensaje.html,
-    })
+    await cartero.mandar(mensaje)
   } finally {
-    try {
-      await client.close()
-    } catch {
-      void 0
-    }
+    cartero.cerrar()
   }
 }
