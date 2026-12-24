@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, useLocation } from 'react-router'
 import { ChatText } from '@phosphor-icons/react/dist/csr/ChatText'
 import { EnvelopeSimple } from '@phosphor-icons/react/dist/csr/EnvelopeSimple'
+import { PauseCircle } from '@phosphor-icons/react/dist/csr/PauseCircle'
 import { WhatsappLogo } from '@phosphor-icons/react/dist/csr/WhatsappLogo'
 import { rutaEnApp } from '../lib/esAppNativa.js'
 import AsiLeLlega from '../components/AsiLeLlega.jsx'
@@ -9,6 +11,7 @@ import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
 import GenerarPlantillaIA from '../components/GenerarPlantillaIA.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
 import { destinatarios } from '../lib/asiLeLlega.js'
+import { enlaceCorreo } from '../lib/contacto.js'
 import { copiarTexto } from '../lib/copiar.js'
 import {
   copiasDelEnvio,
@@ -22,7 +25,10 @@ import {
   textoSimulacion,
 } from '../lib/enviosCampana.js'
 import { etiquetaEstado } from '../lib/estados.js'
+import { mandarHastaTerminar, progresoDelEnvio, textoDelEnvio, textoDelRefuerzo } from '../lib/mandarCampana.js'
+import { notaDelRefuerzo, pausaDelPlan, vigenciaDelPlan } from '../lib/planPhishguard.js'
 import { supabase } from '../lib/supabase.js'
+import { fechaDeSalida, porFechaDeSalida } from '../lib/tableroEquipo.js'
 import { useSesion } from '../lib/useSesion.js'
 import {
   alternarGrupo,
@@ -40,6 +46,7 @@ import {
   plantillaDeAmenaza,
   puedeIrAlPaso,
   resumenFila,
+  textoDeFila,
   vistaPrevia,
 } from '../lib/armarCampana.js'
 import './Panel.css'
@@ -100,7 +107,7 @@ const COPIAS = {
 
 function Envio({ campana, evento, copiado, onCopiar }) {
   const origen = window.location.origin
-  const estado = estadoDelEnvio(evento)
+  const estado = estadoDelEnvio(evento, campana.canal)
   const copias = copiasDelEnvio(evento)
   return (
     <li>
@@ -127,6 +134,39 @@ function Envio({ campana, evento, copiado, onCopiar }) {
         </div>
       )}
     </li>
+  )
+}
+
+function Avance({ envio }) {
+  const avance = progresoDelEnvio(envio, envio.total)
+  return (
+    <div className="nc-envio" aria-live="polite">
+      <p>
+        <strong>{envio.canal === 'email' ? avance.texto : 'Mandándote los mensajes a tu correo…'}</strong>
+        {envio.canal === 'email' ? 'No cierres esta pestaña hasta que termine.' : null}
+      </p>
+      <span className="nc-envio-barra" aria-hidden="true">
+        <i style={{ width: `${Math.max(avance.porcentaje, 6)}%` }} />
+      </span>
+    </div>
+  )
+}
+
+function EstadoDelEnvio({ envio, respuesta }) {
+  if (envio) return <Avance envio={envio} />
+  return (
+    <>
+      <p className={respuesta.tono === 'bien' ? 'panel-aviso' : 'panel-error'} role="status">
+        {respuesta.texto}
+      </p>
+      {respuesta.mailto ? (
+        <div className="panel-acciones">
+          <a className="panel-boton" href={respuesta.mailto}>
+            Abrir mi correo con los enlaces
+          </a>
+        </div>
+      ) : null}
+    </>
   )
 }
 
@@ -160,7 +200,7 @@ async function cargar() {
 
   const { data: orgs, error: falloOrg } = await supabase
     .from('organizaciones')
-    .select('id, nombre_empresa')
+    .select('*')
     .limit(1)
 
   if (falloOrg) return { ...vacio, error: falloOrg.message }
@@ -181,7 +221,7 @@ async function cargar() {
     supabase
       .from('campanas')
       .select(
-        'id, nombre_campana, estado, canal, es_refuerzo, fecha_inicio, creado_en, plantilla_id, extra, plantillas_phishing(titulo, asunto_mail, remitente_falso, cuerpo_html), eventos_simulacion(id, token_unico, hizo_clic, ingreso_datos, completo_capacitacion, vio_reconocimiento, mail_enviado, pagina_abierta, fecha_evento, empleados(nombre, email, departamento))',
+        'id, nombre_campana, estado, canal, es_refuerzo, fecha_inicio, creado_en, plantilla_id, extra, plantillas_phishing(titulo, asunto_mail, remitente_falso, cuerpo_html), eventos_simulacion(*, empleados(nombre, email, departamento, estado))',
       )
       .order('creado_en', { ascending: false }),
   ])
@@ -190,7 +230,7 @@ async function cargar() {
     organizacion: org,
     plantillas: tpls ?? [],
     empleados: emps ?? [],
-    campanas: camps ?? [],
+    campanas: [...(camps ?? [])].sort(porFechaDeSalida),
     error: falloCamps ? falloCamps.message : null,
   }
 }
@@ -214,9 +254,11 @@ function PanelCampanas() {
   const [creando, setCreando] = useState(false)
   const [abierta, setAbierta] = useState(() => location.state?.abrir ?? null)
   const [copiado, setCopiado] = useState(null)
-  const [mailtoKit, setMailtoKit] = useState(null)
+  const [respuesta, setRespuesta] = useState(null)
   const [confirmarBorrar, setConfirmarBorrar] = useState(null)
   const [borrando, setBorrando] = useState(null)
+  const [envio, setEnvio] = useState(null)
+  const [lanzando, setLanzando] = useState(null)
   const [vista, setVista] = useState(() => (location.state?.abrir || location.state?.vista === 'lista' ? 'lista' : 'nueva'))
   const [paso, setPaso] = useState(0)
   const [areaPedida] = useState(() => (location.state?.abrir ? '' : (location.state?.area ?? '')))
@@ -236,6 +278,20 @@ function PanelCampanas() {
   const pasoActual = PASOS_CAMPANA[paso]
   const falta = faltaEnPaso(pasoActual.id, armado)
   const para = useMemo(() => destinatarios(empleados, elegidos), [empleados, elegidos])
+  const vigencia = vigenciaDelPlan(organizacion)
+  const pausa = pausaDelPlan(vigencia)
+  const mandandoCorreos = envio?.canal === 'email'
+  const enviada = envio ?? respuesta
+  const envioEnLaFila = Boolean(enviada) && vista === 'lista' && abierta === enviada.id
+
+  useEffect(() => {
+    if (!mandandoCorreos) return undefined
+    function alCerrar(evento) {
+      evento.preventDefault()
+    }
+    window.addEventListener('beforeunload', alCerrar)
+    return () => window.removeEventListener('beforeunload', alCerrar)
+  }, [mandandoCorreos])
 
   function valorDelPaso(id) {
     if (id === 'canal') return canalElegido?.etiqueta ?? 'Falta elegir'
@@ -254,7 +310,6 @@ function PanelCampanas() {
     let activo = true
 
     async function preparar() {
-      await supabase.rpc('phishguard_activar_refuerzos')
       const n = await inspirarDesdeSafeLink()
       const estado = await cargar()
       if (n > 0) {
@@ -318,7 +373,7 @@ function PanelCampanas() {
   async function crearCampana() {
     setError(null)
     setAviso(null)
-    setMailtoKit(null)
+    setRespuesta(null)
     if (elegidos.length === 0) {
       setError('Elegí al menos una persona.')
       return
@@ -344,7 +399,7 @@ function PanelCampanas() {
 
     if (falloCampana) {
       setCreando(false)
-      setError(`No se pudo crear la campaña: ${falloCampana.message}`)
+      setError(falloCampana.code === 'SG002' ? falloCampana.message : `No se pudo crear la campaña: ${falloCampana.message}`)
       return
     }
 
@@ -356,6 +411,13 @@ function PanelCampanas() {
       })),
     )
 
+    if (falloEventos) {
+      await supabase.from('campanas').delete().eq('id', id)
+      setCreando(false)
+      setError(falloEventos.code === 'SG002' ? falloEventos.message : `No se pudo crear la campaña: ${falloEventos.message}`)
+      return
+    }
+
     const estado = await cargar()
     setCreando(false)
     setCampanas(estado.campanas)
@@ -363,38 +425,48 @@ function PanelCampanas() {
     setElegidos([])
     setPlantillaId('')
     setPaso(0)
-    setVista('lista')
-    setAbierta(id)
-    if (falloEventos) {
-      setError(`La campaña quedó creada pero no se generaron los enlaces: ${falloEventos.message}`)
-      return
-    }
+    flushSync(() => {
+      setVista('lista')
+      setAbierta(id)
+    })
+    document.getElementById(`campana-${id}`)?.scrollIntoView({ block: 'start' })
+    await mandar(estado.campanas.find((c) => c.id === id) ?? { id, canal, eventos_simulacion: elegidos.map(() => ({})) })
+  }
 
-    const { data: mail, error: falloMail } = await supabase.functions.invoke(
-      'phishguard-avisar-campana',
+  async function mandar(campana, { reintentar = false } = {}) {
+    setError(null)
+    setAviso(null)
+    setRespuesta(null)
+    const cuenta = cuentaDeEnvios(campana.eventos_simulacion ?? [], campana.canal)
+    setEnvio({
+      id: campana.id,
+      canal: campana.canal,
+      hechos: 0,
+      total: cuenta.porSalir + (reintentar ? cuenta.rechazados : 0),
+    })
+    const resultado = await mandarHastaTerminar(
+      (cuerpo) => supabase.functions.invoke('phishguard-avisar-campana', { body: cuerpo }),
       {
-        body: { campana_id: id, origen: window.location.origin },
+        campanaId: campana.id,
+        origen: window.location.origin,
+        reintentar,
+        alAvanzar: ({ hechos }) => setEnvio((previo) => (previo ? { ...previo, hechos } : previo)),
       },
     )
-    if (mail?.ok === true) {
-      setAviso(
-        mail.aviso ??
-          `Te enviamos un correo a ${mail.destino ?? sesion?.user?.email} con los enlaces de la campaña.`,
-      )
-    } else {
-      const creada = estado.campanas.find((c) => c.id === id)
-      const correo = sesion?.user?.email ?? ''
-      if (creada && correo) {
-        setMailtoKit(
-          `mailto:${correo}?subject=${encodeURIComponent(`Campaña lista: ${creada.nombre_campana}`)}&body=${encodeURIComponent(textoKit(creada, window.location.origin))}`,
-        )
-      }
-      const motivo = mail?.error || falloMail?.message || 'No se pudo enviar por Gmail.'
-      const destino = canal === 'email' ? 'los empleados' : correo || 'tu cuenta'
-      setError(
-        `La campaña se creó, pero el correo no salió a ${destino}: ${motivo} Los enlaces quedan en el listado.`,
-      )
-    }
+    const estado = await cargar()
+    if (!estado.error) setCampanas(estado.campanas)
+    setEnvio(null)
+
+    const mensaje = textoDelEnvio(resultado, campana.canal)
+    const correo = sesion?.user?.email ?? ''
+    const aMano = mensaje.tono === 'mal' && campana.canal !== 'email' && resultado.motivo !== 'plan' && correo && campana.nombre_campana
+    setRespuesta({
+      id: campana.id,
+      ...mensaje,
+      mailto: aMano
+        ? enlaceCorreo(`Campaña lista: ${campana.nombre_campana}`, correo, textoKit(campana, window.location.origin))
+        : '',
+    })
   }
 
   async function copiarYMarcar(clave, texto) {
@@ -412,6 +484,7 @@ function PanelCampanas() {
   async function borrarCampana(id) {
     setError(null)
     setAviso(null)
+    setRespuesta(null)
     setBorrando(id)
     const { error: fallo } = await supabase.from('campanas').delete().eq('id', id)
     setBorrando(null)
@@ -428,16 +501,31 @@ function PanelCampanas() {
 
   async function lanzarRefuerzo(id) {
     setError(null)
+    setAviso(null)
+    setRespuesta(null)
+    setLanzando(id)
     const { error: fallo } = await supabase.rpc('phishguard_lanzar_refuerzo', {
       p_campana_id: id,
     })
     if (fallo) {
-      setError(fallo.message)
+      setLanzando(null)
+      setRespuesta({ id, tono: 'mal', texto: fallo.message })
       return
     }
     const estado = await cargar()
+    setLanzando(null)
     setCampanas(estado.campanas)
     setAbierta(id)
+    const lanzada = estado.campanas.find((c) => c.id === id)
+    if (!lanzada?.eventos_simulacion?.length) {
+      setRespuesta({
+        id,
+        tono: 'mal',
+        texto: 'Ese refuerzo no salió: las personas que habían caído ya no están activas en tu equipo.',
+      })
+      return
+    }
+    await mandar(lanzada)
   }
 
   if (cargando) return <p className="panel-estado">Cargando tus campañas…</p>
@@ -445,10 +533,9 @@ function PanelCampanas() {
   if (!organizacion) {
     return (
       <div className="panel panel-empresas">
-        <CabeceraPhishGuard titulo="Campañas" texto="Esta cuenta no tiene el plan activo. SafeLink sigue disponible." />
+        <CabeceraPhishGuard titulo="Campañas" texto="Esta cuenta todavía no tiene PhishGuard. SafeLink sigue disponible." />
         <p className="panel-vacio">
-          PhishGuard se paga por persona. Esta cuenta no tiene el plan activo.{' '}
-          <Link to="/adquirir">Adquirir PhishGuard</Link>
+          PhishGuard empieza con un piloto gratis. <Link to="/piloto">Pedí un piloto</Link>.
         </p>
       </div>
     )
@@ -458,19 +545,17 @@ function PanelCampanas() {
     <div className="panel panel-empresas">
       <CabeceraPhishGuard
         seccion="Campañas"
-        titulo="Mandá una simulación"
-        texto="Elegí por dónde, qué mensaje y a quiénes. Quien toque el enlace ve una página de práctica y después la explicación. A las 3 semanas recibe un refuerzo un poco más difícil."
+        titulo={pausa ? 'Tus simulaciones' : 'Mandá una simulación'}
+        texto={
+          pausa
+            ? 'Acá siguen las que ya mandaste, con cómo le fue a cada persona.'
+            : 'Elegí por dónde, qué mensaje y a quiénes. Quien toque el enlace ve una página de práctica y después la explicación. A las 3 semanas le sale solo un refuerzo un poco más difícil.'
+        }
       />
 
       {error && <p className="panel-error">{error}</p>}
       {aviso && <p className="panel-aviso">{aviso}</p>}
-      {mailtoKit && (
-        <div className="panel-acciones">
-          <a className="panel-boton" href={mailtoKit}>
-            Abrir mi correo con los enlaces
-          </a>
-        </div>
-      )}
+      {enviada && !envioEnLaFila && <EstadoDelEnvio envio={envio} respuesta={respuesta} />}
 
       <div className="nc-vistas" role="tablist" aria-label="Campañas">
         <button
@@ -499,7 +584,24 @@ function PanelCampanas() {
 
       {vista === 'nueva' && (
         <div className="nc-panel" id="nc-panel-nueva" role="tabpanel" aria-labelledby="nc-tab-nueva">
-          {empleados.length === 0 ? (
+          {pausa ? (
+            <section className="nc-pausa" aria-labelledby="nc-pausa-titulo">
+              <IconoDuo icono={PauseCircle} tono="amarillo" tamano="grande" />
+              <h2 id="nc-pausa-titulo">{pausa.titulo}</h2>
+              <p>{pausa.texto}</p>
+              <p>{pausa.nota}</p>
+              <div className="nc-pausa-botones">
+                <Link className="panel-boton" to="/adquirir">
+                  {pausa.boton}
+                </Link>
+                {campanas.length > 0 ? (
+                  <button type="button" className="panel-boton panel-boton-borde" onClick={() => setVista('lista')}>
+                    Ver tus campañas
+                  </button>
+                ) : null}
+              </div>
+            </section>
+          ) : empleados.length === 0 ? (
             <p className="panel-vacio">
               Para mandar una simulación primero cargá a tu equipo. <Link to={rutaEnApp('/panel/empresa')}>Cargar personas</Link>.
             </p>
@@ -739,7 +841,8 @@ function PanelCampanas() {
                       <p className="nc-ayuda nc-cuando">
                         {canal === 'email'
                           ? 'Al crearla, el correo sale enseguida a cada persona.'
-                          : 'Al crearla, te mandamos a tu correo los mensajes listos para que los envíes vos.'}
+                          : 'Al crearla, te mandamos a tu correo los mensajes listos para que los envíes vos.'}{' '}
+                        {notaDelRefuerzo(vigencia, canal)}
                       </p>
                     </>
                   )}
@@ -759,7 +862,7 @@ function PanelCampanas() {
                           key="crear"
                           type="button"
                           className="nc-crear"
-                          disabled={creando || !plantillaId || elegidos.length === 0}
+                          disabled={creando || Boolean(envio) || !plantillaId || elegidos.length === 0}
                           onClick={crearCampana}
                         >
                           {creando ? 'Creando…' : 'Crear campaña'}
@@ -797,11 +900,13 @@ function PanelCampanas() {
               <ul className="campanas nc-lista">
                 {campanas.map((campana) => {
                   const evs = campana.eventos_simulacion ?? []
-                  const m = cuentaDeEnvios(evs)
-                  const fila = resumenFila(evs)
+                  const m = cuentaDeEnvios(evs, campana.canal)
+                  const fila = resumenFila(evs, campana.canal)
                   const abiertaEsta = abierta === campana.id
+                  const salida = textoDelRefuerzo(campana, { enPausa: Boolean(pausa) })
+                  const incompleta = campana.canal === 'email' && evs.length > 0 && !pausa && m.porSalir + m.rechazados > 0
                   return (
-                    <li className="campana" key={campana.id}>
+                    <li className="campana" key={campana.id} id={`campana-${campana.id}`}>
                       <button
                         type="button"
                         className="campana-cabecera"
@@ -811,13 +916,12 @@ function PanelCampanas() {
                         <span className="campana-titulo">
                           <span className="campana-nombre">
                             {campana.nombre_campana}
-                            {campana.es_refuerzo ? ' · refuerzo' : ''}
+                            {campana.es_refuerzo && !/^refuerzo/i.test(campana.nombre_campana ?? '') ? ' · refuerzo' : ''}
                           </span>
                           <span className="campana-meta">
-                            {fecha(campana.creado_en ?? campana.fecha_inicio).split(',')[0]} · {etiquetaCanal(campana.canal)}
-                            {campana.es_refuerzo && campana.estado === 'programada'
-                              ? ` · se lanza el ${fecha(campana.fecha_inicio)}`
-                              : ''}
+                            {salida ? '' : `${fecha(fechaDeSalida(campana)).split(',')[0]} · `}
+                            {etiquetaCanal(campana.canal)}
+                            {salida ? ` · ${salida}` : ''}
                           </span>
                         </span>
                         <span className="campana-estado">
@@ -830,13 +934,7 @@ function PanelCampanas() {
                             <i style={{ width: `${fila.porcentaje}%` }} />
                           </span>
                           <span>
-                            {fila.total === 0
-                              ? campana.es_refuerzo && campana.estado === 'programada'
-                                ? 'Les llega a quienes cayeron en la campaña anterior'
-                                : 'Sin personas'
-                              : fila.conResultados
-                                ? `${fila.porcentaje} % tocó el enlace · ${fila.clics} de ${fila.total}`
-                                : `${fila.total} ${fila.total === 1 ? 'persona' : 'personas'} · todavía sin resultados`}
+                            {textoDeFila(fila, campana)}
                           </span>
                         </span>
                         <span className="nc-fila-ir" aria-hidden="true">{abiertaEsta ? '▴' : '▾'}</span>
@@ -844,20 +942,41 @@ function PanelCampanas() {
 
                       {abiertaEsta && (
                         <div className="campana-cuerpo">
-                          {campana.es_refuerzo && campana.estado === 'programada' && (
+                          {envioEnLaFila && enviada.id === campana.id && <EstadoDelEnvio envio={envio} respuesta={respuesta} />}
+
+                          {campana.es_refuerzo && campana.estado === 'programada' && !pausa && (
                             <button
                               type="button"
                               className="panel-boton panel-boton-borde"
+                              disabled={Boolean(envio) || lanzando === campana.id}
                               onClick={() => lanzarRefuerzo(campana.id)}
                             >
-                              Lanzar refuerzo ahora
+                              {lanzando === campana.id ? 'Lanzando…' : 'Lanzar refuerzo ahora'}
                             </button>
+                          )}
+
+                          {incompleta && envio?.id !== campana.id && (
+                            <div className="nc-incompleta">
+                              <p>
+                                {m.porSalir > 0
+                                  ? `${m.porSalir === 1 ? 'A 1 persona todavía no le salió' : `A ${m.porSalir} personas todavía no les salió`} el correo.`
+                                  : `${m.rechazados === 1 ? '1 dirección' : `${m.rechazados} direcciones`} no ${m.rechazados === 1 ? 'recibió' : 'recibieron'} el correo.`}
+                              </p>
+                              <button
+                                type="button"
+                                className="panel-boton"
+                                disabled={Boolean(envio)}
+                                onClick={() => mandar(campana, { reintentar: m.porSalir === 0 })}
+                              >
+                                {m.porSalir > 0 ? 'Mandar los que faltan' : 'Probar de nuevo'}
+                              </button>
+                            </div>
                           )}
 
                           {evs.length === 0 ? (
                             <p className="panel-vacio">
                               {campana.estado === 'programada'
-                                ? 'Todavía no se envió. Cuando se lance, aparecen los enlaces.'
+                                ? 'Todavía no se envió. Cuando salga, aparecen las personas y los enlaces.'
                                 : 'Sin destinatarios.'}
                             </p>
                           ) : (
@@ -865,8 +984,8 @@ function PanelCampanas() {
                               <h3 className="campana-bloque-titulo">Cómo le fue</h3>
                               <ul className="metricas-franja campana-metricas">
                                 <li>
-                                  <strong>{m.total}</strong>
-                                  <span>Personas</span>
+                                  <strong>{m.recibieron}</strong>
+                                  <span>{m.recibieron === m.total ? 'Personas' : `Lo recibieron, de ${m.total}`}</span>
                                 </li>
                                 <li>
                                   <strong>{m.pctClic}%</strong>
@@ -891,7 +1010,7 @@ function PanelCampanas() {
                               <h3 className="campana-bloque-titulo">Personas y mensajes</h3>
                               <p className="nc-ayuda">
                                 {campana.canal === 'email'
-                                  ? 'El correo ya salió. Si alguien no lo recibió, podés copiar el mensaje y mandárselo a mano.'
+                                  ? 'Si a alguien no le llegó el correo, podés copiar el mensaje y mandárselo a mano.'
                                   : 'Copiá el mensaje de cada persona y mandáselo por ' + etiquetaCanal(campana.canal) + '. A quien no caiga, mandale después “lo hiciste bien”.'}
                                 {m.faltan > 0 && ' A quien tocó el enlace y no terminó la explicación, mandásela con “Copiar la explicación”.'}
                               </p>

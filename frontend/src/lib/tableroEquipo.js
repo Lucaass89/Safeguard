@@ -20,6 +20,15 @@ export function recienSalio(fecha, ahora = Date.now()) {
   return tiempo > 0 && ahora - tiempo < DIAS_PARA_CERRAR * DIA_MS
 }
 
+export function fechaDeSalida(campana) {
+  const propia = campana?.es_refuerzo && campana.estado !== 'programada' ? campana.fecha_inicio : null
+  return propia ?? campana?.creado_en ?? campana?.fecha_inicio ?? null
+}
+
+export function porFechaDeSalida(a, b) {
+  return momento(fechaDeSalida(b)) - momento(fechaDeSalida(a))
+}
+
 export function soloCerradas(campanas, ahora = Date.now()) {
   return campanas.filter((campana) => !recienSalio(campana.fecha, ahora))
 }

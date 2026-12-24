@@ -42,6 +42,10 @@ export function precioPesos(personas: number): number {
   return pesosSegun(TRAMOS, MINIMO_CENTAVOS, personas)
 }
 
+export function limitePersonas(contratadas: number): number {
+  return Math.floor((contratadas * 11 + 9) / 10)
+}
+
 export function montosAceptados(personas: number): number[] {
   return [
     precioPesos(personas),

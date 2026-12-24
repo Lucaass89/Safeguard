@@ -1,80 +1,131 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
+import { CheckCircle } from '@phosphor-icons/react/dist/csr/CheckCircle'
+import { Hourglass } from '@phosphor-icons/react/dist/csr/Hourglass'
+import { SignIn } from '@phosphor-icons/react/dist/csr/SignIn'
+import { WarningCircle } from '@phosphor-icons/react/dist/csr/WarningCircle'
+import IconoDuo from '../components/IconoDuo.jsx'
 import Marco from '../components/Marco.jsx'
 import { personasRecordadas } from '../lib/planRecordado.js'
 import { supabase } from '../lib/supabase.js'
 import { useSesion } from '../lib/useSesion.js'
-import './Modulo.css'
+import { olvidarAcceso } from '../lib/verificarPago.js'
+import { vueltaDelPago } from '../lib/vueltaDelPago.js'
+import './Adquirir.css'
+
+const ICONOS = {
+  bien: { icono: CheckCircle, tono: 'verde' },
+  espera: { icono: Hourglass, tono: 'amarillo' },
+  mal: { icono: WarningCircle, tono: 'amarillo' },
+  entrar: { icono: SignIn, tono: 'pg' },
+}
+
+async function errorDe(fallo, datos) {
+  if (datos?.error) return datos.error
+  try {
+    return (await fallo?.context?.json())?.error ?? ''
+  } catch {
+    return ''
+  }
+}
 
 function AdquirirVuelta() {
   const { sesion, cargando } = useSesion()
   const [params] = useSearchParams()
-  const [estado, setEstado] = useState('esperando')
-  const [error, setError] = useState(null)
+  const { state } = useLocation()
+  const [respuesta, setRespuesta] = useState(state?.acreditado ? { estado: 'aprobado', nuevo: true, plan_hasta: state.planHasta ?? null } : null)
+  const [intento, setIntento] = useState(0)
+  const usuarioId = sesion?.user?.id ?? null
   const pagoId = params.get('payment_id') || params.get('collection_id') || ''
-  const volver = `/adquirir/vuelta${pagoId ? `?payment_id=${encodeURIComponent(pagoId)}` : ''}`
+  const conPago = /^\d{1,20}$/.test(pagoId)
+  const volver = `/adquirir/vuelta${conPago ? `?payment_id=${pagoId}` : ''}`
+  const acreditado = Boolean(state?.acreditado) && intento === 0
 
   useEffect(() => {
-    if (cargando || !sesion) return
+    if (!usuarioId || acreditado) return undefined
 
     let activo = true
-    const pedido = /^\d{1,20}$/.test(pagoId)
-      ? { accion: 'confirmar', pago_id: pagoId }
-      : { accion: 'verificar', personas: personasRecordadas(sesion.user.id) }
     supabase.functions
-      .invoke('phishguard-mercadopago', { body: pedido })
-      .then(({ data, error: fallo }) => {
+      .invoke('phishguard-mercadopago', {
+        body: conPago
+          ? { accion: 'confirmar', pago_id: pagoId }
+          : { accion: 'verificar', personas: personasRecordadas(usuarioId) },
+      })
+      .then(async ({ data, error }) => {
+        const leida = error || data?.error ? { error: await errorDe(error, data) } : data
         if (!activo) return
-        if (fallo || data?.error) {
-          setError(data?.error || 'No pude confirmar el pago en Mercado Pago.')
-          setEstado('error')
-          return
-        }
-        if (data?.estado === 'aprobado') {
-          sessionStorage.removeItem(`sg-acceso:${sesion.user.id}`)
-        }
-        setEstado(data?.estado || 'error')
+        if (leida?.estado === 'aprobado') olvidarAcceso(usuarioId)
+        setRespuesta(leida)
       })
 
     return () => {
       activo = false
     }
-  }, [cargando, sesion, pagoId])
+  }, [usuarioId, acreditado, conPago, pagoId, intento])
 
-  let texto = 'Confirmando el pago con Mercado Pago…'
-  if (!cargando && !sesion) {
-    texto = 'Entrá con la misma cuenta para terminar de abrir PhishGuard.'
-  } else if (estado === 'sin_pago') {
-    texto = 'No encontramos un pago aprobado para esta cuenta en Mercado Pago.'
-  } else if (estado === 'aprobado') {
-    texto = 'El pago quedó aprobado. PhishGuard está desbloqueado.'
-  } else if (estado === 'pendiente') {
-    texto = 'Mercado Pago todavía está procesando el pago.'
-  } else if (estado === 'rechazado') {
-    texto = 'Mercado Pago no aprobó el pago. PhishGuard sigue cerrado.'
-  } else if (estado === 'error') {
-    texto = error || 'No pude confirmar el pago.'
+  const sinSesion = !cargando && !sesion
+  const vista = respuesta ? vueltaDelPago(respuesta, { conPago }) : null
+  const { icono, tono } = ICONOS[sinSesion ? 'entrar' : (vista?.tono ?? 'espera')]
+
+  function probar() {
+    setRespuesta(null)
+    setIntento((previo) => previo + 1)
+  }
+
+  const botones = {
+    entrar: (clase) => (
+      <Link key="entrar" className={clase} to="/panel?app=phishguard">
+        Ir a PhishGuard
+      </Link>
+    ),
+    probar: (clase) => (
+      <button key="probar" type="button" className={clase} onClick={probar}>
+        Probar de nuevo
+      </button>
+    ),
+    pagar: (clase) => (
+      <Link key="pagar" className={clase} to="/adquirir">
+        Volver a pagar
+      </Link>
+    ),
+    escribir: (clase) => (
+      <Link key="escribir" className={clase} to="/contacto">
+        Escribinos
+      </Link>
+    ),
   }
 
   return (
     <Marco interior>
-      <div className="container pg">
-        <section className="pg-bloque">
-          <p className="adquirir-vuelta">
-            <Link to="/adquirir">← Medios de pago</Link>
-          </p>
-          <h1>Mercado Pago</h1>
-          <p>{texto}</p>
-          {!cargando && !sesion ? (
-            <Link className="medio-pago" to={`/ingresar?volver=${encodeURIComponent(volver)}`}>
-              Entrá para terminar
-            </Link>
-          ) : null}
-          {estado === 'aprobado' ? (
-            <Link className="medio-pago" to="/panel?app=phishguard">
-              Ir a PhishGuard
-            </Link>
-          ) : null}
+      <div className="adq">
+        <section className="adq-aviso" aria-live="polite" aria-busy={!sinSesion && !vista}>
+          <IconoDuo icono={icono} tono={tono} tamano="grande" />
+          {sinSesion ? (
+            <>
+              <h1>Entrá para terminar</h1>
+              <p>Usá la misma cuenta con la que pagaste, así el mes queda en tu organización.</p>
+              <div className="adq-aviso-botones">
+                <Link className="sg-boton sg-boton-pg" to={`/ingresar?volver=${encodeURIComponent(volver)}`}>
+                  Ingresar
+                </Link>
+              </div>
+            </>
+          ) : vista ? (
+            <>
+              <h1>{vista.titulo}</h1>
+              <p>{vista.texto}</p>
+              <div className="adq-aviso-botones">
+                {vista.acciones.map((accion, indice) =>
+                  botones[accion](indice === 0 ? 'sg-boton sg-boton-pg' : 'sg-boton-sec'),
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <h1>Revisando tu pago</h1>
+              <p>Le estamos preguntando a Mercado Pago. Son unos segundos.</p>
+            </>
+          )}
         </section>
       </div>
     </Marco>

@@ -24,18 +24,22 @@ export function enlaceWhatsapp(texto = '', numero = numerosWhatsapp()[0]?.numero
   return limpio ? `${base}?text=${encodeURIComponent(limpio)}` : base
 }
 
-export function enlaceCorreo(asunto = '', correo = CONTACTO.correo) {
-  const limpio = String(asunto).trim()
-  return limpio ? `mailto:${correo}?subject=${encodeURIComponent(limpio)}` : `mailto:${correo}`
+export function enlaceCorreo(asunto = '', correo = CONTACTO.correo, cuerpo = '') {
+  const partes = [
+    ['subject', String(asunto).trim()],
+    ['body', String(cuerpo).trim().replaceAll('\n', '\r\n')],
+  ].filter(([, valor]) => valor)
+  const datos = partes.map(([clave, valor]) => `${clave}=${encodeURIComponent(valor)}`).join('&')
+  return datos ? `mailto:${correo}?${datos}` : `mailto:${correo}`
 }
 
 export const MOTIVOS_CONTACTO = [
   {
     id: 'phishguard',
     titulo: 'Quiero PhishGuard para mi organización',
-    texto: 'Contanos cuántas personas son y por dónde se comunican, y te ayudamos a elegir el plan y a arrancar.',
+    texto: 'Empieza con un piloto gratis. Si antes tenés dudas, contanos cuántas personas son y por dónde se comunican.',
     mensaje: 'Hola, quiero saber más sobre PhishGuard para mi organización.',
-    pagina: { ruta: '/empresas', texto: 'Ver PhishGuard' },
+    pagina: { ruta: '/piloto', texto: 'Pedir un piloto' },
   },
   {
     id: 'problema',

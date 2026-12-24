@@ -10,6 +10,7 @@ import {
   partesDelPrecio,
   personasDelDeslizador,
 } from '../lib/deslizadorPrecio.js'
+import { DIAS_DE_PILOTO, PERSONAS_DE_PILOTO } from '../lib/pedidoPiloto.js'
 import { formatoPesos, MARGEN_PORCENTAJE, MAX_PERSONAS, MIN_PERSONAS, PESOS_POR_DOLAR, precioPhishguard } from '../lib/precioPhishguard.js'
 import './CalculadoraPrecio.css'
 
@@ -91,7 +92,7 @@ function CalculadoraPrecio({ valor, onCambiar, children }) {
       <ElegirCantidad valor={valor} onCambiar={onCambiar} describe={`${id}-total`} />
 
       <div className="calc-total">
-        <p className="sg-chip sg-chip-pg calc-chip">Pago único · sin suscripción</p>
+        <p className="sg-chip sg-chip-pg calc-chip">Mes a mes, sin suscripción</p>
         <div id={`${id}-total`} aria-live="polite">
           {partes ? (
             <>
@@ -112,11 +113,11 @@ function CalculadoraPrecio({ valor, onCambiar, children }) {
         <ul className="calc-incluye">
           <li>
             <Check weight="bold" aria-hidden="true" />
-            Pagás el primer mes con Mercado Pago, en pesos, y PhishGuard se activa en tu cuenta.
+            Empezás con un piloto gratis de {DIAS_DE_PILOTO} días, para hasta {PERSONAS_DE_PILOTO} personas.
           </li>
           <li>
             <Check weight="bold" aria-hidden="true" />
-            No se renueva solo: no hay suscripción ni pago anual.
+            Después pagás cada mes con Mercado Pago, en pesos, solo si querés seguir. Nada se cobra solo.
           </li>
           <li>
             <Check weight="bold" aria-hidden="true" />

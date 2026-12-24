@@ -17,6 +17,7 @@ import {
   primerPasoIncompleto,
   puedeIrAlPaso,
   resumenFila,
+  textoDeFila,
   vistaPrevia,
 } from './armarCampana.js'
 
@@ -70,11 +71,49 @@ describe('nombrePorDefecto y resumenFila', () => {
   test('resume una campaña', () => {
     assert.deepEqual(resumenFila([{ hizo_clic: true }, { hizo_clic: false }, {}, {}]), {
       total: 4,
+      recibieron: 4,
+      porSalir: 0,
       clics: 1,
       porcentaje: 25,
       conResultados: true,
     })
     assert.equal(resumenFila([{}]).conResultados, false)
+  })
+
+  test('por correo no cuenta a quien todavía no le llegó', () => {
+    const eventos = [{ mail_enviado: true, hizo_clic: true }, { mail_enviado: true }, {}, { envio_error: 'No existe.' }]
+    assert.deepEqual(resumenFila(eventos, 'email'), {
+      total: 4,
+      recibieron: 2,
+      porSalir: 1,
+      clics: 1,
+      porcentaje: 50,
+      conResultados: true,
+    })
+    assert.equal(resumenFila([{}, {}], 'email').porcentaje, 0)
+    assert.equal(resumenFila(eventos, 'whatsapp').recibieron, 4)
+  })
+})
+
+describe('la fila de cada campaña', () => {
+  const correo = { canal: 'email', estado: 'en_proceso' }
+  const texto = (eventos, campana = correo) => textoDeFila(resumenFila(eventos, campana.canal), campana)
+
+  test('dice cuántas tocaron el enlace entre las que lo recibieron', () => {
+    assert.equal(texto([{ mail_enviado: true, hizo_clic: true }, { mail_enviado: true }]), '50 % tocó el enlace · 1 de 2')
+    assert.equal(texto([{}, { hizo_clic: true }], { canal: 'sms', estado: 'en_proceso' }), '50 % tocó el enlace · 1 de 2')
+    assert.equal(texto([{ mail_enviado: true }]), '1 persona · todavía sin resultados')
+  })
+
+  test('avisa si el correo quedó a medias o no salió', () => {
+    assert.equal(texto([{ mail_enviado: true, hizo_clic: true }, {}]), '100 % tocó el enlace · 1 de 1 · falta 1')
+    assert.equal(texto([{ mail_enviado: true }, {}, {}]), '1 persona · todavía sin resultados · faltan 2')
+    assert.equal(texto([{}, {}]), '2 personas · el correo todavía no salió')
+  })
+
+  test('un refuerzo programado todavía no tiene personas', () => {
+    assert.match(texto([], { canal: 'email', es_refuerzo: true, estado: 'programada' }), /quienes cayeron/)
+    assert.equal(texto([]), 'Sin personas')
   })
 })
 

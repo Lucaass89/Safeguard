@@ -15,6 +15,7 @@ test('enlaceWhatsapp arma wa.me con el texto codificado', () => {
 test('enlaceCorreo agrega el asunto solo si hay', () => {
   assert.equal(enlaceCorreo('', 'a@b.com'), 'mailto:a@b.com')
   assert.equal(enlaceCorreo('Consulta PhishGuard', 'a@b.com'), 'mailto:a@b.com?subject=Consulta%20PhishGuard')
+  assert.equal(enlaceCorreo('Piloto', 'a@b.com', 'Hola\nchau'), 'mailto:a@b.com?subject=Piloto&body=Hola%0D%0Achau')
 })
 
 test('los datos y los motivos están completos', () => {

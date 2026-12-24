@@ -28,6 +28,11 @@ export const PAGINAS = {
     descripcion:
       'Campañas de phishing simulado para PyMEs e instituciones educativas, con explicación en el momento, tablero e informe. Sin sanciones y sin instalar nada.',
   },
+  '/piloto': {
+    titulo: 'Pedí un piloto gratis de PhishGuard — SafeGuard',
+    descripcion:
+      'Probá PhishGuard gratis durante 60 días con hasta 50 personas de tu empresa, colegio u organización. Pedilo desde acá y te respondemos por correo.',
+  },
   '/contacto': {
     titulo: 'Contacto — SafeGuard',
     descripcion: 'Escribinos por correo o WhatsApp sobre PhishGuard, SafeLink o algo sospechoso que te llegó.',
@@ -35,7 +40,7 @@ export const PAGINAS = {
   '/guia': {
     titulo: 'Guía de PhishGuard: cómo usarlo paso a paso — SafeGuard',
     descripcion:
-      'Cómo contratar PhishGuard, cargar a tu equipo, armar una campaña, leer el tablero y guardar el informe, paso a paso.',
+      'Cómo empezar con un piloto de PhishGuard, cargar a tu equipo, armar una campaña, leer el tablero y guardar el informe, paso a paso.',
   },
   '/terminos': {
     titulo: 'Términos y condiciones — SafeGuard',

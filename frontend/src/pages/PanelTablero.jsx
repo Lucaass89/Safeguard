@@ -33,11 +33,6 @@ function PanelTablero() {
     let activo = true
 
     async function cargar() {
-      supabase.rpc('phishguard_activar_refuerzos').then(
-        () => {},
-        () => {},
-      )
-
       const { data, error: fallo } = await supabase.rpc('phishguard_tablero')
       if (!activo) return
 
@@ -118,11 +113,10 @@ function PanelTablero() {
   if (!organizacion) {
     return (
       <div className="panel panel-empresas">
-        <CabeceraPhishGuard seccion="Tablero" titulo="Vulnerabilidad del equipo" texto="Esta cuenta no tiene el plan activo. SafeLink sigue disponible." />
+        <CabeceraPhishGuard seccion="Tablero" titulo="Vulnerabilidad del equipo" texto="Esta cuenta todavía no tiene PhishGuard. SafeLink sigue disponible." />
         {error && <p className="panel-error">{error}</p>}
         <p className="panel-vacio">
-          PhishGuard se paga por persona. Esta cuenta no tiene el plan activo.{' '}
-          <Link to="/adquirir">Adquirir PhishGuard</Link>
+          PhishGuard empieza con un piloto gratis. <Link to="/piloto">Pedí un piloto</Link>.
         </p>
       </div>
     )

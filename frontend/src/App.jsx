@@ -30,6 +30,7 @@ const Landing = alAbrir(() => import('./pages/Landing.jsx'))
 const Empresas = alAbrir(() => import('./pages/Empresas.jsx'))
 const Adquirir = alAbrir(() => import('./pages/Adquirir.jsx'))
 const AdquirirVuelta = alAbrir(() => import('./pages/AdquirirVuelta.jsx'))
+const Piloto = alAbrir(() => import('./pages/Piloto.jsx'))
 const Personas = alAbrir(() => import('./pages/Personas.jsx'))
 const Privacidad = alAbrir(() => import('./pages/Privacidad.jsx'))
 const Guia = alAbrir(() => import('./pages/Guia.jsx'))
@@ -126,6 +127,7 @@ function App() {
               </Route>
             </Route>
             <Route path="empresas" element={<Empresas />} />
+            <Route path="piloto" element={<Piloto />} />
             <Route path="adquirir" element={<Adquirir />} />
             <Route path="adquirir/vuelta" element={<AdquirirVuelta />} />
             <Route path="personas" element={<Personas />} />

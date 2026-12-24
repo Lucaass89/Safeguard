@@ -70,7 +70,7 @@ test('los mensajes listos usan títulos, categoría, canal y dificultad de la ba
 })
 
 test('el correo se parte en bloques y el enlace es el botón que manda la función', () => {
-  const funcion = leer('../../../supabase/functions/phishguard-avisar-campana/index.ts')
+  const funcion = leer('../../../supabase/functions/_shared/mensajeCampana.js')
   assert.ok(funcion.includes(`>${BOTON_DEL_CORREO}</a>`))
   const correo = correoDeEjemplo()
   assert.equal(correo.nombre, 'Banco Aurora')

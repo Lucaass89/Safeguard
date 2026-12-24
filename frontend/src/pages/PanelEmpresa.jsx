@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
+import { Chip } from '../components/ChipEstado.jsx'
 import { analizarCsv, decodificarCsv, leerXlsx, LIMITE_BYTES, plantillaCsv, reporteErrores } from '../lib/csvPersonas.js'
 import { estadosDe, etiquetaEstado } from '../lib/estados.js'
 import { nombreEmpresa } from '../lib/formato.js'
 import FormEmpresa from '../components/FormEmpresa.jsx'
 import { empresaDesdeOrganizacion, TIPOS_ORGANIZACION, validarEmpresa } from '../lib/datosEmpresa.js'
 import { cargarEmpresaGuardada } from '../lib/empresaGuardada.js'
+import { accionDelPlan, estadoDelPlan, vigenciaDelPlan } from '../lib/planPhishguard.js'
 import { estadoPlan, formatoUsd, MINIMO_USD, puedeActivar } from '../lib/precioPhishguard.js'
 import { supabase } from '../lib/supabase.js'
 import { useMembresia } from '../lib/useMembresia.js'
@@ -21,8 +23,10 @@ function mensajeLleno(plan) {
   return `Llegaste al límite de tu plan: ${plan.limite} personas activas (${plan.contratados} contratadas más el 10 %). Ampliá el plan para sumar más.`
 }
 
-function PlanContratado({ plan }) {
-  const destino = `/adquirir?personas=${plan.lleno || plan.excede ? plan.activos + 1 : plan.sugerido}`
+function PlanContratado({ plan, vigencia }) {
+  const estado = estadoDelPlan(vigencia)
+  const accion = accionDelPlan(vigencia, plan)
+  const cubre = `${plan.contratados} ${plan.contratados === 1 ? 'persona' : 'personas'}`
   const clase = plan.lleno ? 'panel-plan panel-plan-lleno' : plan.excede ? 'panel-plan panel-plan-excede' : 'panel-plan'
   const lugares = lugaresDelPlan(plan)
   const titular = titularDelPlan(plan)
@@ -30,13 +34,30 @@ function PlanContratado({ plan }) {
   return (
     <section className={`${clase} te-plan`} aria-labelledby="panel-plan-titulo">
       <div className="te-plan-texto">
-        <h2 id="panel-plan-titulo">Tu plan</h2>
+        <div className="te-plan-titulo">
+          <h2 id="panel-plan-titulo">Tu plan</h2>
+          {estado ? (
+            <Chip tono={estado.tono} icono={estado.icono}>
+              {estado.rotulo}
+            </Chip>
+          ) : null}
+        </div>
         <p className="te-plan-numero">
           <strong>{titular.numero}</strong> {titular.texto}
         </p>
+        {estado ? <p className="te-plan-vigencia">{estado.texto}</p> : null}
         <p className="te-plan-detalle">
-          PhishGuard para <strong>{plan.contratados} {plan.contratados === 1 ? 'persona' : 'personas'}</strong>
-          {plan.porDefecto ? `, el mínimo de ${formatoUsd(MINIMO_USD)} por mes` : `, ${formatoUsd(plan.precio.totalUsd)} por mes`}.
+          {vigencia?.piloto ? (
+            <>
+              El piloto cubre <strong>{cubre}</strong>. Si después seguís, un mes para esa cantidad cuesta{' '}
+              {formatoUsd(plan.precio.totalUsd)}.
+            </>
+          ) : (
+            <>
+              PhishGuard para <strong>{cubre}</strong>
+              {plan.porDefecto ? `, el mínimo de ${formatoUsd(MINIMO_USD)} por mes` : `, ${formatoUsd(plan.precio.totalUsd)} por mes`}.
+            </>
+          )}
           {' '}Podés tener hasta <strong>{plan.limite} activas</strong> (lo contratado más un 10 %).
         </p>
         {plan.lleno ? (
@@ -48,8 +69,8 @@ function PlanContratado({ plan }) {
             Estás usando el margen del 10 %. Ampliá el plan a {plan.sugerido} personas para cubrirlas a todas.
           </p>
         ) : null}
-        <Link className="panel-plan-accion" to={destino}>
-          {plan.lleno || plan.excede ? 'Ampliar el plan' : 'Cambiar la cantidad'}
+        <Link className={accion.principal ? 'panel-plan-accion' : 'panel-boton panel-boton-borde te-plan-boton'} to={accion.to}>
+          {accion.texto}
         </Link>
       </div>
       <div className="te-plan-lugares">
@@ -205,22 +226,15 @@ function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
 async function cargar() {
   const { data: orgs, error: falloOrg } = await supabase
     .from('organizaciones')
-    .select('id, nombre_empresa, plan_id, estado_suscripcion')
+    .select('*')
     .limit(1)
 
   if (falloOrg) {
     return { organizacion: null, empleados: [], error: falloOrg.message }
   }
 
-  const primera = orgs?.[0] ?? null
-  if (!primera) return { organizacion: null, empleados: [], error: null }
-
-  const { data: cupo } = await supabase
-    .from('organizaciones')
-    .select('usuarios_contratados')
-    .eq('id', primera.id)
-    .maybeSingle()
-  const org = { ...primera, usuarios_contratados: cupo?.usuarios_contratados ?? null }
+  const org = orgs?.[0] ?? null
+  if (!org) return { organizacion: null, empleados: [], error: null }
 
   const { data: personas, error: falloEmp } = await supabase
     .from('empleados')
@@ -712,16 +726,16 @@ function PanelEmpresa() {
     <div className="panel panel-empresas">
       <CabeceraPhishGuard
         seccion="Tu empresa"
-        titulo={organizacion ? nombreEmpresa(organizacion.nombre_empresa) : 'PhishGuard es pago'}
+        titulo={organizacion ? nombreEmpresa(organizacion.nombre_empresa) : 'Todavía no tenés PhishGuard'}
         texto={
           organizacion
             ? 'Las personas de tu equipo que van a recibir los mensajes de prueba. Sumalas de a una o con una planilla de Excel.'
-            : 'Esta cuenta no tiene el plan activo. SafeLink sigue disponible.'
+            : 'Empieza con un piloto gratis. SafeLink sigue disponible.'
         }
       />
 
       <div className="te-fila">
-        {plan && <PlanContratado plan={plan} />}
+        {plan && <PlanContratado plan={plan} vigencia={vigenciaDelPlan(organizacion)} />}
 
         {organizacion && !cargandoMembresia && (
           <DatosEmpresa
@@ -736,9 +750,8 @@ function PanelEmpresa() {
 
       {!organizacion ? (
         <p className="panel-vacio">
-          PhishGuard se paga por persona. Cuando el plan esté activo vas a poder
-          cargar el equipo y armar simulaciones.{' '}
-          <Link to="/adquirir">Adquirir PhishGuard</Link>
+          Cuando habilitemos el piloto en tu cuenta vas a poder cargar el equipo y armar simulaciones.{' '}
+          <Link to="/piloto">Pedí un piloto</Link>.
         </p>
       ) : (
         <>

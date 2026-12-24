@@ -1,3 +1,5 @@
+import { comoSalio } from './enviosCampana.js'
+
 export const CANALES_CAMPANA = [
   { id: 'email', etiqueta: 'Correo', detalle: 'Le llega a cada persona a su correo. Se envía solo.' },
   { id: 'whatsapp', etiqueta: 'WhatsApp', detalle: 'Te armamos los mensajes y los mandás vos desde tu WhatsApp.' },
@@ -122,15 +124,31 @@ export function nombrePorDefecto(plantilla, hoy = new Date()) {
   return `${base} · ${mes}`
 }
 
-export function resumenFila(eventos) {
+export function resumenFila(eventos, canal = '') {
   const total = eventos.length
+  const salidas = eventos.map((evento) => comoSalio(evento, canal))
+  const recibieron = salidas.filter((salida) => salida === 'llego').length
   const clics = eventos.filter((evento) => evento.hizo_clic).length
   return {
     total,
+    recibieron,
+    porSalir: salidas.filter((salida) => salida === 'falta').length,
     clics,
-    porcentaje: total > 0 ? Math.round((clics / total) * 100) : 0,
+    porcentaje: recibieron > 0 ? Math.round((clics / recibieron) * 100) : 0,
     conResultados: eventos.some((evento) => evento.hizo_clic || evento.vio_reconocimiento || evento.pagina_abierta),
   }
+}
+
+export function textoDeFila(fila, campana) {
+  if (fila.total === 0) {
+    return campana.es_refuerzo && campana.estado === 'programada'
+      ? 'Les llega a quienes cayeron en la campaña anterior'
+      : 'Sin personas'
+  }
+  const cola = fila.porSalir > 0 ? ` · ${fila.porSalir === 1 ? 'falta 1' : `faltan ${fila.porSalir}`}` : ''
+  if (fila.recibieron === 0) return `${cuantasPersonas(fila.total)} · el correo todavía no salió`
+  if (fila.conResultados) return `${fila.porcentaje} % tocó el enlace · ${fila.clics} de ${fila.recibieron}${cola}`
+  return `${cuantasPersonas(fila.recibieron)} · todavía sin resultados${cola}`
 }
 
 export const PASOS_CAMPANA = [

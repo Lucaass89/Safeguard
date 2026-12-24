@@ -1,6 +1,7 @@
 import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight'
 import { Link } from 'react-router'
 import { datoPhishGuard, datoSafeLink } from '../lib/elegirApp.js'
+import { DIAS_DE_PILOTO } from '../lib/pedidoPiloto.js'
 import { saludo } from '../lib/saludo.js'
 import { useTotalesPropios } from '../lib/useAnalisisPropios.js'
 import { CorreoYTablero } from './DibujosEmpresas.jsx'
@@ -42,13 +43,13 @@ function ElegirApp({ nombre, acceso, tablero, onElegir }) {
           <p className="ea-texto">Simulá correos de phishing y enseñale a cada persona en el momento.</p>
           <p className="ea-dato">
             {acceso === false
-              ? 'Se abre con el plan pago de la empresa'
+              ? `Empieza con un piloto gratis de ${DIAS_DE_PILOTO} días`
               : acceso === null
                 ? 'Revisando tu plan…'
                 : datoPhish || 'Tu equipo, las campañas y el tablero'}
           </p>
           {acceso === false ? (
-            <Link className="ea-entrar" to="/adquirir">
+            <Link className="ea-entrar" to="/empresas">
               Conocer PhishGuard
               {flecha}
             </Link>

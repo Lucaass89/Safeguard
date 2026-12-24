@@ -1,4 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@2'
 import { cuentaDeServicio, enviarAvisos } from './fcm.ts'
 import { configCorreo, mandarCorreo } from '../_shared/correo.ts'
 import { conCors, demasiados, ipDe, pasaLimite } from '../_shared/seguridad.ts'
@@ -186,8 +186,9 @@ Deno.serve(conCors(async (req) => {
     }
   } catch (e) {
     if (enviados === 0 && alCelular === 0) await soltar()
-    const mensaje = e instanceof Error ? e.message : 'No se pudo enviar el aviso'
-    return json({ ok: false, error: mensaje }, 500)
+    const motivo = e instanceof Error ? e.message : String(e)
+    console.log(JSON.stringify({ aviso: false, motivo: motivo.replace(/[^\s<>]+@[^\s<>]+/g, '(correo)').slice(0, 200) }))
+    return json({ ok: false, error: 'No se pudo enviar el aviso' }, 500)
   }
 
   return json({ ok: true, aviso: 'enviado' })

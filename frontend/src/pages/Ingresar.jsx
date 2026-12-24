@@ -193,7 +193,7 @@ function Ingresar() {
           </li>
           <li>
             <strong>PhishGuard</strong>
-            Las campañas, el tablero y el informe de tu equipo, si tu organización lo contrató.
+            Las campañas, el tablero y el informe de tu equipo, si tu organización lo usa.
           </li>
         </ul>
         <p>

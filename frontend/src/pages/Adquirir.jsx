@@ -1,30 +1,33 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ArrowLeft } from '@phosphor-icons/react/dist/csr/ArrowLeft'
+import { CalendarCheck } from '@phosphor-icons/react/dist/csr/CalendarCheck'
 import { Check } from '@phosphor-icons/react/dist/csr/Check'
 import { LockSimple } from '@phosphor-icons/react/dist/csr/LockSimple'
+import { RocketLaunch } from '@phosphor-icons/react/dist/csr/RocketLaunch'
+import { SignIn } from '@phosphor-icons/react/dist/csr/SignIn'
+import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { ElegirCantidad } from '../components/CalculadoraPrecio.jsx'
 import FormEmpresa from '../components/FormEmpresa.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
 import Marco from '../components/Marco.jsx'
+import { vigilarCaja } from '../lib/cajaALaVista.js'
 import { EMPRESA_VACIA, empresaDesdeOrganizacion, guardarBorrador, leerBorrador, validarEmpresa } from '../lib/datosEmpresa.js'
 import { cantidadDePersonas, detalleDelPrecio } from '../lib/deslizadorPrecio.js'
-import { cargarEmpresaGuardada } from '../lib/empresaGuardada.js'
+import { cargarEmpresaGuardada, contarActivas } from '../lib/empresaGuardada.js'
+import { rutaEnApp } from '../lib/esAppNativa.js'
+import { DIAS_DE_PILOTO, PERSONAS_DE_PILOTO } from '../lib/pedidoPiloto.js'
+import { faltanLugares, personasSugeridas, resumenDelPlan, vigenciaConPago, vigenciaDelPlan } from '../lib/planPhishguard.js'
 import { personasRecordadas, recordarPersonas } from '../lib/planRecordado.js'
-import {
-  formatoPesos,
-  formatoUsd,
-  leerPersonas,
-  MARGEN_PORCENTAJE,
-  PERSONAS_POR_DEFECTO,
-  PESOS_POR_DOLAR,
-  precioPhishguard,
-} from '../lib/precioPhishguard.js'
+import { formatoPesos, formatoUsd, leerPersonas, MARGEN_PORCENTAJE, PESOS_POR_DOLAR, precioPhishguard } from '../lib/precioPhishguard.js'
 import { supabase } from '../lib/supabase.js'
+import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
 import { useSesion } from '../lib/useSesion.js'
 import { olvidarAcceso, verificarPagoPhishguard } from '../lib/verificarPago.js'
 import './Adquirir.css'
+
+const ESPERA_FECHA_MS = 250
 
 function esCheckoutReal(valor) {
   try {
@@ -51,65 +54,78 @@ async function mensajeDe(error, data) {
   return 'No se pudo abrir Mercado Pago.'
 }
 
-function Adquirir() {
-  const { sesion, cargando } = useSesion()
-  const id = useId()
-  const [params] = useSearchParams()
-  const [personas, setPersonas] = useState(
-    () => String(leerPersonas(params.get('personas')) ?? PERSONAS_POR_DEFECTO),
+function empresaInicial(organizacion, areas, correo) {
+  const borrador = leerBorrador() ?? EMPRESA_VACIA
+  const guardada = empresaDesdeOrganizacion(organizacion, areas, correo)
+  return Object.fromEntries(Object.keys(EMPRESA_VACIA).map((clave) => [clave, borrador[clave] || guardada[clave] || '']))
+}
+
+function Aviso({ icono, titulo, texto, children }) {
+  return (
+    <section className="adq-aviso">
+      <IconoDuo icono={icono} tono="pg" tamano="grande" />
+      <h1>{titulo}</h1>
+      <p>{texto}</p>
+      <div className="adq-aviso-botones">{children}</div>
+    </section>
   )
+}
+
+function PagarUnMes({ usuarioId, plan, correo, pedidas }) {
+  const id = useId()
+  const { organizacion, areas, activas } = plan
+  const contratadas = organizacion?.usuarios_contratados ?? null
+  const vigencia = vigenciaDelPlan(organizacion)
+  const [personas, setPersonas] = useState(() =>
+    String(pedidas ?? personasSugeridas({ contratadas, activas, piloto: vigencia?.piloto })),
+  )
+  const [empresa, setEmpresa] = useState(() => empresaInicial(organizacion, areas, correo))
+  const [erroresEmpresa, setErroresEmpresa] = useState({})
+  const [acepta, setAcepta] = useState(false)
   const [error, setError] = useState(null)
   const [enviando, setEnviando] = useState(false)
-  const [acepta, setAcepta] = useState(false)
-  const [empresa, setEmpresa] = useState(() => leerBorrador() ?? EMPRESA_VACIA)
-  const [erroresEmpresa, setErroresEmpresa] = useState({})
+  const [conPago, setConPago] = useState(null)
+  const pasos = useRef(null)
   const formulario = useRef(null)
-  const usuarioId = sesion?.user?.id ?? null
-  const correo = sesion?.user?.email ?? ''
+  const cantidad = useRef(null)
+  const precio = precioPhishguard(personas)
+  const elegidas = precio?.personas ?? null
+  const falta = faltanLugares(elegidas, activas)
+  const queda = conPago && conPago.personas === elegidas ? vigenciaConPago(conPago.ver, { contratadas, personas: elegidas }) : null
 
-  const navegar = useNavigate()
+  useLayoutEffect(() => vigilarCaja(pasos.current), [])
 
   useEffect(() => {
     guardarBorrador(empresa)
   }, [empresa])
 
   useEffect(() => {
-    if (!usuarioId) return undefined
+    if (!elegidas) return undefined
     let activo = true
-    verificarPagoPhishguard(supabase, usuarioId, personasRecordadas(usuarioId)).then((aprobado) => {
-      if (!activo || !aprobado) return
-      olvidarAcceso(usuarioId)
-      navegar('/panel?app=phishguard', { replace: true })
-    })
-    return () => {
-      activo = false
-    }
-  }, [usuarioId, navegar])
-
-  useEffect(() => {
-    if (!usuarioId) return undefined
-    let activo = true
-    cargarEmpresaGuardada().then(({ organizacion, areas }) => {
-      if (!activo) return
-      setEmpresa((actual) => {
-        const guardada = empresaDesdeOrganizacion(organizacion, areas, correo)
-        const completa = Object.fromEntries(
-          Object.keys(EMPRESA_VACIA).map((clave) => [clave, actual[clave] || guardada[clave] || '']),
-        )
-        return completa
+    const espera = setTimeout(() => {
+      supabase.rpc('phishguard_ver_pago', { p_personas: elegidas }).then(({ data, error: fallo }) => {
+        if (activo) setConPago(fallo ? null : { personas: elegidas, ver: data })
       })
-    })
+    }, ESPERA_FECHA_MS)
     return () => {
       activo = false
+      clearTimeout(espera)
     }
-  }, [usuarioId, correo])
-  const precio = precioPhishguard(personas)
-  const volver = `/adquirir?personas=${precio ? precio.personas : PERSONAS_POR_DEFECTO}`
+  }, [elegidas])
+
+  function llevarACantidad(mensaje) {
+    setError(mensaje)
+    cantidad.current?.querySelector('input')?.focus()
+  }
 
   async function pagar() {
     setError(null)
     if (!precio) {
-      setError('Elegí cuántas personas va a cubrir el plan, de 1 a 10.000.')
+      llevarACantidad('Elegí cuántas personas va a cubrir el plan, de 1 a 10.000.')
+      return
+    }
+    if (falta) {
+      llevarACantidad(falta.texto)
       return
     }
     const revision = validarEmpresa(empresa)
@@ -124,7 +140,7 @@ function Adquirir() {
       return
     }
     setEnviando(true)
-    recordarPersonas(sesion.user.id, precio.personas)
+    recordarPersonas(usuarioId, precio.personas)
     const { data, error: fallo } = await supabase.functions.invoke('phishguard-mercadopago', {
       body: { accion: 'crear', personas: precio.personas, empresa: revision.datos },
     })
@@ -142,146 +158,244 @@ function Adquirir() {
   const pesos = precio ? formatoPesos(precio.totalPesos) : null
 
   return (
-    <Marco interior>
-      <div className="adq">
-        <header className="adq-cabeza">
-          <Link className="adq-volver" to="/empresas">
-            <ArrowLeft weight="bold" aria-hidden="true" />
-            PhishGuard
-          </Link>
-          <h1>Contratá PhishGuard</h1>
-          <p>Tres pasos: cuántas personas, los datos de tu empresa y el pago.</p>
-        </header>
+    <>
+      <header className="adq-cabeza">
+        <Link className="adq-volver" to={rutaEnApp('/panel/empresa')}>
+          <ArrowLeft weight="bold" aria-hidden="true" />
+          Tu empresa
+        </Link>
+        <h1>Pagá un mes de PhishGuard</h1>
+        <p>Tres pasos: cuántas personas, los datos de tu empresa y el pago.</p>
+      </header>
 
-        <div className="adq-cuerpo">
-          <ol className="adq-pasos">
-            <li className="adq-paso">
-              <span className="adq-paso-num" aria-hidden="true">
-                1
-              </span>
-              <section className="adq-paso-caja" aria-labelledby={`${id}-paso-1`}>
-                <h2 id={`${id}-paso-1`}>Tu plan</h2>
-                <ElegirCantidad valor={personas} onCambiar={setPersonas} describe={idTotal} suelto />
-              </section>
-            </li>
-            <li className="adq-paso">
-              <span className="adq-paso-num" aria-hidden="true">
-                2
-              </span>
-              <section className="adq-paso-caja" aria-labelledby={`${id}-paso-2`}>
-                <h2 id={`${id}-paso-2`}>Tu empresa</h2>
-                <p className="adq-paso-texto">
-                  Quedan en tu organización cuando se aprueba el pago, y los podés cambiar después desde el panel.
-                </p>
-                <div ref={formulario}>
-                  <FormEmpresa valor={empresa} onCambiar={setEmpresa} errores={erroresEmpresa} />
-                </div>
-              </section>
-            </li>
-            <li className="adq-paso">
-              <span className="adq-paso-num" aria-hidden="true">
-                3
-              </span>
-              <section className="adq-paso-caja" aria-labelledby={`${id}-paso-3`}>
-                <h2 id={`${id}-paso-3`}>Pagar</h2>
-                <label className="adq-acepto">
-                  <input
-                    type="checkbox"
-                    checked={acepta}
-                    onChange={(evento) => setAcepta(evento.target.checked)}
-                  />
-                  <span>
-                    Acepto los <Link to="/terminos">términos y condiciones de servicio</Link>. PhishGuard es un
-                    ejercicio de capacitación: los resultados no se usan para sancionar.
-                  </span>
-                </label>
-                {cargando ? (
-                  <p className="adq-estado">Verificando tu sesión…</p>
-                ) : sesion ? (
-                  <button
-                    type="button"
-                    className="sg-boton sg-boton-pg adq-pagar"
-                    onClick={pagar}
-                    disabled={enviando || !acepta || !precio}
-                    aria-busy={enviando || undefined}
-                  >
-                    <LockSimple weight="bold" aria-hidden="true" />
-                    {enviando
-                      ? 'Abriendo Mercado Pago…'
-                      : pesos
-                        ? `Pagar ${pesos} con Mercado Pago`
-                        : 'Pagar con Mercado Pago'}
+      <div className="adq-cuerpo">
+        <ol className="adq-pasos" ref={pasos}>
+          <li className="adq-paso">
+            <span className="adq-paso-num" aria-hidden="true">
+              1
+            </span>
+            <section className="adq-paso-caja" aria-labelledby={`${id}-paso-1`} ref={cantidad}>
+              <h2 id={`${id}-paso-1`}>Tu plan</h2>
+              <p className="adq-paso-texto">{resumenDelPlan(vigencia, { contratadas, activas })}</p>
+              <ElegirCantidad valor={personas} onCambiar={setPersonas} describe={idTotal} suelto />
+              {falta ? (
+                <div className="adq-falta" role="status">
+                  <p>{falta.texto}</p>
+                  <button type="button" className="sg-boton-sec sg-boton-chico" onClick={() => setPersonas(String(falta.sugerido))}>
+                    Elegir {falta.sugerido}
                   </button>
-                ) : (
-                  <Link
-                    className="sg-boton sg-boton-pg adq-pagar"
-                    to={`/ingresar?volver=${encodeURIComponent(volver)}`}
-                  >
-                    Entrá para pagar
-                  </Link>
-                )}
-                {error ? (
-                  <p className="adq-error" role="alert">
-                    {error}
-                  </p>
-                ) : null}
-                <p className="adq-nota">
-                  Pagás en el sitio de Mercado Pago. Cuando el pago queda aprobado, PhishGuard se habilita en tu cuenta. Si
-                  no se habilitó, volvé a entrar a PhishGuard: el sitio revisa el pago.
+                </div>
+              ) : null}
+            </section>
+          </li>
+          <li className="adq-paso">
+            <span className="adq-paso-num" aria-hidden="true">
+              2
+            </span>
+            <section className="adq-paso-caja" aria-labelledby={`${id}-paso-2`}>
+              <h2 id={`${id}-paso-2`}>Tu empresa</h2>
+              <p className="adq-paso-texto">
+                Se actualizan en tu organización cuando se aprueba el pago. También los podés cambiar desde el panel.
+              </p>
+              <div ref={formulario}>
+                <FormEmpresa valor={empresa} onCambiar={setEmpresa} errores={erroresEmpresa} />
+              </div>
+            </section>
+          </li>
+          <li className="adq-paso">
+            <span className="adq-paso-num" aria-hidden="true">
+              3
+            </span>
+            <section className="adq-paso-caja" aria-labelledby={`${id}-paso-3`}>
+              <h2 id={`${id}-paso-3`}>Pagar</h2>
+              <label className="adq-acepto">
+                <input
+                  type="checkbox"
+                  checked={acepta}
+                  onChange={(evento) => setAcepta(evento.target.checked)}
+                />
+                <span>
+                  Acepto los <Link to="/terminos">términos y condiciones de servicio</Link>. PhishGuard es un
+                  ejercicio de capacitación: los resultados no se usan para sancionar.
+                </span>
+              </label>
+              <button
+                type="button"
+                className="sg-boton sg-boton-pg adq-pagar"
+                onClick={pagar}
+                disabled={enviando || !acepta || !precio}
+                aria-busy={enviando || undefined}
+              >
+                <LockSimple weight="bold" aria-hidden="true" />
+                {enviando
+                  ? 'Abriendo Mercado Pago…'
+                  : pesos
+                    ? `Pagar ${pesos} con Mercado Pago`
+                    : 'Pagar con Mercado Pago'}
+              </button>
+              {error ? (
+                <p className="adq-error" role="alert">
+                  {error}
                 </p>
-              </section>
-            </li>
-          </ol>
+              ) : null}
+              <p className="adq-nota">
+                Pagás en el sitio de Mercado Pago. Cuando el pago queda aprobado, el mes se suma a tu plan. Si no se
+                sumó, volvé a entrar a PhishGuard: el sitio revisa el pago.
+              </p>
+            </section>
+          </li>
+        </ol>
 
-          <aside className="adq-resumen" aria-labelledby={`${id}-resumen`}>
-            <div className="adq-resumen-caja">
-              <div className="adq-resumen-cabeza">
-                <h2 id={`${id}-resumen`}>Tu pago</h2>
-                <p className="sg-chip sg-chip-pg">Pago único · sin suscripción</p>
-              </div>
-              <div className="adq-total" id={idTotal} aria-live="polite">
-                {precio ? (
-                  <>
-                    <p className="adq-total-plan">PhishGuard para {cantidadDePersonas(precio.personas)}</p>
-                    <p className="adq-total-cifra">
-                      <small>Pagás hoy</small>
-                      <strong>{pesos}</strong>
-                    </p>
-                    <p className="adq-total-usd">
-                      Es el primer mes: {formatoUsd(precio.totalUsd)}, con USD 1 ={' '}
-                      {formatoPesos(PESOS_POR_DOLAR)}.
-                    </p>
-                    <p className="adq-total-detalle">{detalleDelPrecio(precio)}</p>
-                  </>
-                ) : (
-                  <p className="adq-total-error">Escribí un número entero de 1 a 10.000.</p>
-                )}
-              </div>
-              <ul className="adq-incluye">
-                <li>
-                  <Check weight="bold" aria-hidden="true" />
-                  PhishGuard se desbloquea en esta cuenta cuando se aprueba el pago.
-                </li>
-                <li>
-                  <Check weight="bold" aria-hidden="true" />
-                  No se renueva solo: no hay suscripción ni pago anual.
-                </li>
-                <li>
-                  <Check weight="bold" aria-hidden="true" />
-                  Margen del {MARGEN_PORCENTAJE} % para sumar a alguien de último momento.
-                </li>
-              </ul>
-              <div className="adq-sello">
-                <IconoDuo icono={LockSimple} tono="verde" tamano="chico" />
+        <aside className="adq-resumen" aria-labelledby={`${id}-resumen`}>
+          <div className="adq-resumen-caja">
+            <div className="adq-resumen-cabeza">
+              <h2 id={`${id}-resumen`}>Tu pago</h2>
+              <p className="sg-chip sg-chip-pg">Un mes, sin suscripción</p>
+            </div>
+            <div className="adq-total" id={idTotal} aria-live="polite">
+              {precio ? (
+                <>
+                  <p className="adq-total-plan">PhishGuard para {cantidadDePersonas(precio.personas)}</p>
+                  <p className="adq-total-cifra">
+                    <small>Pagás hoy</small>
+                    <strong>{pesos}</strong>
+                  </p>
+                  <p className="adq-total-usd">
+                    Es un mes: {formatoUsd(precio.totalUsd)}, con USD 1 = {formatoPesos(PESOS_POR_DOLAR)}.
+                  </p>
+                  <p className="adq-total-detalle">{detalleDelPrecio(precio)}</p>
+                </>
+              ) : (
+                <p className="adq-total-error">Escribí un número entero de 1 a 10.000.</p>
+              )}
+            </div>
+            {queda ? (
+              <div className="adq-hasta" aria-live="polite">
+                <CalendarCheck weight="duotone" aria-hidden="true" />
                 <p>
-                  <strong>Pagás en Mercado Pago</strong>
-                  La tarjeta la cargás en Mercado Pago: SafeGuard no ve sus datos.
+                  <strong>{queda.titulo}</strong>
+                  {queda.texto}
                 </p>
               </div>
+            ) : null}
+            <ul className="adq-incluye">
+              <li>
+                <Check weight="bold" aria-hidden="true" />
+                No se renueva solo: no hay suscripción ni pago anual.
+              </li>
+              <li>
+                <Check weight="bold" aria-hidden="true" />
+                Si después no pagás otro mes, las campañas quedan en pausa y no se borra nada.
+              </li>
+              <li>
+                <Check weight="bold" aria-hidden="true" />
+                Margen del {MARGEN_PORCENTAJE} % para sumar a alguien de último momento.
+              </li>
+            </ul>
+            <div className="adq-sello">
+              <IconoDuo icono={LockSimple} tono="verde" tamano="chico" />
+              <p>
+                <strong>Pagás en Mercado Pago</strong>
+                La tarjeta la cargás en Mercado Pago: SafeGuard no ve sus datos.
+              </p>
             </div>
-          </aside>
-        </div>
+          </div>
+        </aside>
       </div>
+    </>
+  )
+}
+
+function Adquirir() {
+  const { sesion, cargando } = useSesion()
+  const membresia = useMembresia()
+  const navegar = useNavigate()
+  const [params] = useSearchParams()
+  const [plan, setPlan] = useState(null)
+  const pedidas = leerPersonas(params.get('personas'))
+  const usuarioId = sesion?.user?.id ?? null
+  const administra = !membresia.cargando && esAdministrador(membresia.rol)
+  const organizacionId = administra ? membresia.organizacionId : null
+  const conPersonas = pedidas ? `?personas=${pedidas}` : ''
+
+  useEffect(() => {
+    if (!usuarioId) return undefined
+    let activo = true
+    verificarPagoPhishguard(supabase, usuarioId, personasRecordadas(usuarioId)).then(({ nuevo, planHasta }) => {
+      if (!activo || !nuevo) return
+      olvidarAcceso(usuarioId)
+      navegar('/adquirir/vuelta', { replace: true, state: { acreditado: true, planHasta } })
+    })
+    return () => {
+      activo = false
+    }
+  }, [usuarioId, navegar])
+
+  useEffect(() => {
+    if (!organizacionId) return undefined
+    let activo = true
+    Promise.all([cargarEmpresaGuardada(), contarActivas(organizacionId)]).then(([empresa, activas]) => {
+      if (activo) setPlan({ ...empresa, activas })
+    })
+    return () => {
+      activo = false
+    }
+  }, [organizacionId])
+
+  let contenido = (
+    <p className="adq-cargando" aria-live="polite">
+      Revisando tu plan…
+    </p>
+  )
+  if (!cargando && !sesion) {
+    contenido = (
+      <Aviso
+        icono={SignIn}
+        titulo="Entrá para pagar"
+        texto="Desde acá paga quien ya tiene un piloto o un plan de PhishGuard, con la misma cuenta con la que lo usa."
+      >
+        <Link className="sg-boton sg-boton-pg" to={`/ingresar?volver=${encodeURIComponent(`/adquirir${conPersonas}`)}`}>
+          Ingresar
+        </Link>
+        <Link className="sg-boton-sec" to={`/piloto${conPersonas}`}>
+          Todavía no lo tengo
+        </Link>
+      </Aviso>
+    )
+  } else if (!cargando && !membresia.cargando && !membresia.pertenece) {
+    contenido = (
+      <Aviso
+        icono={RocketLaunch}
+        titulo="Primero probalo gratis"
+        texto={`PhishGuard empieza con un piloto de ${DIAS_DE_PILOTO} días para hasta ${PERSONAS_DE_PILOTO} personas, sin pagar. Si después querés seguir, lo pagás desde acá.`}
+      >
+        <Link className="sg-boton sg-boton-pg" to={`/piloto${conPersonas}`}>
+          Pedí un piloto
+        </Link>
+        <Link className="sg-boton-sec" to="/empresas">
+          Conocé PhishGuard
+        </Link>
+      </Aviso>
+    )
+  } else if (!cargando && !membresia.cargando && !administra) {
+    contenido = (
+      <Aviso
+        icono={UsersThree}
+        titulo="Paga quien administra"
+        texto="Tu organización ya tiene PhishGuard, pero el pago lo hace la persona que lo administra. Pedile que entre con su cuenta."
+      >
+        <Link className="sg-boton sg-boton-pg" to={rutaEnApp('/panel')}>
+          Ir al inicio
+        </Link>
+      </Aviso>
+    )
+  } else if (plan) {
+    contenido = <PagarUnMes usuarioId={usuarioId} plan={plan} correo={sesion?.user?.email ?? ''} pedidas={pedidas} />
+  }
+
+  return (
+    <Marco interior>
+      <div className="adq">{contenido}</div>
     </Marco>
   )
 }

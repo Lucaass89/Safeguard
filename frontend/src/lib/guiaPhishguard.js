@@ -1,3 +1,5 @@
+import { DIAS_DE_PILOTO, PERSONAS_DE_PILOTO } from './pedidoPiloto.js'
+
 export const EN_CORTO_GUIA = [
   'Las personas de tu equipo no necesitan cuenta: reciben un mensaje de práctica y, si tocan el enlace, aprenden en el momento.',
   'Lo que escribe alguien en la práctica no se guarda: solo queda que escribió algo.',
@@ -12,24 +14,23 @@ export const SECCIONES_GUIA = [
     titulo: 'Antes de empezar',
     intro: 'Tres cosas que conviene tener resueltas antes de la primera campaña.',
     pasos: [
-      'La organización firma el convenio de práctica, que se descarga desde Términos y condiciones.',
+      'La organización y nosotros firmamos el convenio de práctica. El modelo se descarga desde Términos y condiciones.',
       'Avisá a tu equipo, por un medio interno, que la organización hace prácticas contra engaños. No digas cuándo ni con qué mensaje.',
       'Acordá con quien corresponda que los resultados sirven para acompañar a las personas y no para evaluarlas.',
     ],
     botones: [],
   },
   {
-    id: 'contratar',
-    titulo: 'Contratar PhishGuard',
-    intro: 'Se paga en pesos con Mercado Pago, en un pago único por el primer mes. No se renueva solo.',
+    id: 'piloto',
+    titulo: 'Pedir el piloto',
+    intro: `PhishGuard empieza con un piloto gratis de ${DIAS_DE_PILOTO} días, para hasta ${PERSONAS_DE_PILOTO} personas. No te pedimos una tarjeta.`,
     pasos: [
-      'En la página Empresas, tocá Adquirir PhishGuard.',
-      'Elegí cuántas personas van a recibir las prácticas. Vas a ver el total antes de pagar.',
-      'Completá los datos de tu empresa: el nombre, si es una PyME o una institución educativa, el CUIT si querés, la persona responsable y las áreas.',
-      'Entrá con tu cuenta, aceptá los términos y pagá con Mercado Pago.',
-      'Cuando el pago queda aprobado, PhishGuard se habilita en tu cuenta. Si no se habilitó, volvé a entrar a PhishGuard: el sitio revisa el pago.',
+      'En la página Empresas tocá Pedí un piloto gratis, completá los datos y tocá Pedir el piloto. Te respondemos por correo en 2 días hábiles.',
+      'Creá tu cuenta de SafeGuard con el mismo correo del pedido: es la que vamos a habilitar.',
+      'Con el convenio firmado, habilitamos PhishGuard en tu cuenta y te avisamos. Los días empiezan a contar ahí.',
     ],
-    botones: ['Adquirir PhishGuard'],
+    enlace: { a: '/piloto', texto: 'Ir a pedir el piloto' },
+    botones: ['Pedí un piloto gratis', 'Pedir el piloto'],
   },
   {
     id: 'panel',
@@ -66,8 +67,8 @@ export const SECCIONES_GUIA = [
       'Elegí a quiénes: por área, al azar o de a una persona.',
       'Revisá el resumen y cómo le llega el mensaje. Si querés, ponele un nombre. Después tocá Crear campaña.',
     ],
-    nota: 'Por correo, el mensaje sale enseguida. Por WhatsApp o SMS, SafeGuard no lo manda: te llega un correo con el enlace de cada persona, y también los copiás desde la campaña con Copiar simulación.',
-    botones: ['Nueva campaña', 'Tus campañas', 'Crear campaña', 'Copiar simulación'],
+    nota: 'Por correo, el mensaje sale enseguida: dejá la pestaña abierta hasta que termine. Si se corta, abrí la campaña y tocá Mandar los que faltan; nadie lo recibe dos veces. Por WhatsApp o SMS, SafeGuard no lo manda: te llega un correo con el enlace de cada persona, y también los copiás desde la campaña con Copiar simulación.',
+    botones: ['Nueva campaña', 'Tus campañas', 'Crear campaña', 'Mandar los que faltan', 'Copiar simulación'],
   },
   {
     id: 'persona',
@@ -91,6 +92,7 @@ export const SECCIONES_GUIA = [
     pasos: [
       'Cuando alguien toca el enlace por primera vez, te llega un correo corto con su nombre y su área. Llega una sola vez por persona y por campaña.',
       'El aviso sale apenas toca el enlace, así que puede que todavía no haya visto la explicación. Si ya la terminó, lo ves en Tablero.',
+      'El día que sale un refuerzo y cuando tu piloto o tu plan está por terminar, te escribimos a la cuenta que administra.',
       'Si tu cuenta entra desde una computadora o un celular nuevo, te llega un aviso. Si no fuiste vos, cambiá la contraseña desde Perfil.',
     ],
     botones: [],
@@ -102,11 +104,24 @@ export const SECCIONES_GUIA = [
     pasos: [
       'En Tablero ves qué porcentaje tocó el enlace contra la campaña anterior, cuántas personas lo recibieron, tocaron el enlace, cargaron datos y terminaron la explicación, qué hacer ahora, cada área en colores de calor y la tabla por persona.',
       'La tabla muestra el último resultado de cada persona: Cayó, No cayó o, si había caído antes y la última vez no, Mejoró. Una campaña nueva cuenta a los 3 días, o antes si la persona ya tocó el enlace.',
-      'Quien tocó el enlace recibe otra práctica, un poco más difícil, tres semanas después. Si no querés esperar, tocá Lanzar refuerzo ahora.',
+      'Quien tocó el enlace recibe otra práctica, un poco más difícil, tres semanas después. Por correo sale sola, de lunes a viernes a la mañana. Por WhatsApp o SMS te llegan los mensajes de cada persona para que los mandes. Si no querés esperar, tocá Lanzar refuerzo ahora.',
       'En Informe, tocá Guardar o imprimir y elegí tu impresora o Guardar como PDF. Usalo desde la computadora.',
       'Para borrar una campaña con sus resultados, abrila en Campañas, tocá Eliminar campaña y confirmá con Sí, borrar. No se puede deshacer.',
     ],
     botones: ['Lanzar refuerzo ahora', 'Guardar o imprimir', 'Eliminar campaña', 'Sí, borrar'],
+  },
+  {
+    id: 'seguir',
+    titulo: 'Cuando termina el piloto o el mes',
+    intro: 'Se paga de a un mes, en pesos, con Mercado Pago. No hay suscripción: nada se cobra solo.',
+    pasos: [
+      'En Tu empresa ves hasta cuándo dura. También te avisamos por correo unos días antes y cuando termina.',
+      'Si no pagás, las campañas y los refuerzos quedan en pausa. Seguís viendo el tablero, los informes y tu equipo.',
+      'Para seguir, tocá Pagar el primer mes o, si ya pagaste antes, Pagar otro mes. Los días que te quedan se suman.',
+      'Elegí cuántas personas cubre, revisá los datos de tu empresa, aceptá los términos y pagá. Vas a ver el total y hasta cuándo dura antes de pagar.',
+      'Cuando el pago queda aprobado, el mes se suma a tu plan. Si no se sumó, volvé a entrar a PhishGuard: el sitio revisa el pago.',
+    ],
+    botones: ['Pagar el primer mes', 'Pagar otro mes'],
   },
   {
     id: 'ayuda',

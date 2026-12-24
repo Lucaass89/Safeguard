@@ -70,8 +70,9 @@ function Anillo({ porcentaje, diferencia, reciente }) {
   )
 }
 
-function PhishGuardWeb({ tablero, pendientes = [] }) {
+function PhishGuardWeb({ tablero, pendientes = [], vigencia = null }) {
   const sinDatos = !tablero
+  const enPausa = vigencia?.estado === 'terminado'
   const ultima = ultimaCampana(tablero)
   const areas = areasParaReforzar(tablero).slice(0, 5)
   const pasos = pasosPhishguard(tablero)
@@ -83,7 +84,7 @@ function PhishGuardWeb({ tablero, pendientes = [] }) {
 
   const accesos = [
     { to: '/panel/empresa', icono: 'empresa', titulo: 'Tu empresa', nota: sinDatos ? 'Personas y áreas' : `${personas === 1 ? '1 persona' : `${personas} personas`} · ${cantidadAreas === 1 ? '1 área' : `${cantidadAreas} áreas`}` },
-    { to: '/panel/campanas', icono: 'campanas', titulo: 'Campañas', nota: sinDatos ? 'Armá una simulación' : campanas === 1 ? '1 hecha' : `${campanas} hechas` },
+    { to: '/panel/campanas', icono: 'campanas', titulo: 'Campañas', nota: enPausa ? 'En pausa' : sinDatos ? 'Armá una simulación' : campanas === 1 ? '1 hecha' : `${campanas} hechas` },
     { to: '/panel/tablero', icono: 'tablero', titulo: 'Tablero', nota: 'Por área y por mes' },
     { to: '/panel/informe', icono: 'informe', titulo: 'Informe', nota: 'Para guardar, sin sancionar' },
   ]
@@ -102,11 +103,13 @@ function PhishGuardWeb({ tablero, pendientes = [] }) {
                   : fraseCampana(ultima)}
               </p>
               <div className="pgw-botones">
-                <Link className="pgw-boton" to="/panel/campanas">
-                  <Icono nombre="mas" tam={18} />
-                  Nueva campaña
-                </Link>
-                <Link className="pgw-boton-sec" to="/panel/tablero">
+                {enPausa ? null : (
+                  <Link className="pgw-boton" to="/panel/campanas">
+                    <Icono nombre="mas" tam={18} />
+                    Nueva campaña
+                  </Link>
+                )}
+                <Link className={enPausa ? 'pgw-boton' : 'pgw-boton-sec'} to="/panel/tablero">
                   Ver el tablero
                 </Link>
                 <Link className="pgw-boton-sec" to="/panel/informe">

@@ -2,6 +2,7 @@ import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { EN_CORTO_GUIA, INDICE_GUIA, SECCIONES_GUIA } from './guiaPhishguard.js'
+import { PAGINAS } from './metaPaginas.js'
 
 function fuentes() {
   const carpetas = ['../pages/', '../components/']
@@ -12,6 +13,7 @@ function fuentes() {
         .filter((nombre) => nombre.endsWith('.jsx') && nombre !== 'Guia.jsx' && !nombre.startsWith('Dibujos'))
         .map((nombre) => readFileSync(new URL(nombre, url), 'utf8'))
     })
+    .concat(readFileSync(new URL('./planPhishguard.js', import.meta.url), 'utf8'))
     .join('\n')
 }
 
@@ -45,10 +47,23 @@ describe('guía de PhishGuard', () => {
     }
   })
 
-  test('dice lo mismo que el paso de pago sobre cómo se habilita PhishGuard', () => {
+  test('dice lo mismo que la pantalla de pago sobre cuándo se suma el mes', () => {
     const adquirir = readFileSync(new URL('../pages/Adquirir.jsx', import.meta.url), 'utf8').replace(/\s+/g, ' ')
-    const pasos = SECCIONES_GUIA.find((seccion) => seccion.id === 'contratar').pasos
+    const pasos = SECCIONES_GUIA.find((seccion) => seccion.id === 'seguir').pasos
     assert.ok(adquirir.includes(pasos.at(-1)))
+  })
+
+  test('los enlaces de las secciones llevan a páginas públicas', () => {
+    const publicas = Object.keys(PAGINAS)
+    const enlaces = SECCIONES_GUIA.map((seccion) => seccion.enlace).filter(Boolean)
+    assert.ok(enlaces.length > 0)
+    for (const enlace of enlaces) assert.ok(enlace.texto && publicas.includes(enlace.a), enlace.a)
+  })
+
+  test('el piloto que ofrece es el que habilita el equipo', () => {
+    const { intro, pasos } = SECCIONES_GUIA.find((seccion) => seccion.id === 'piloto')
+    assert.match(intro, /60 días, para hasta 50 personas/)
+    assert.match(pasos[0], /2 días hábiles/)
   })
 
   test('promete el mismo soporte que la página Empresas', () => {
