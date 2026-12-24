@@ -1,18 +1,18 @@
 SafeGuard, pruebas automáticas del frontend
-Fecha: 23 de diciembre de 2026
+Fecha: 24 de diciembre de 2026
 Comando: npm test (node --test src/lib/*.test.js), Node 22.24
-Resultado: 1634 pruebas en 262 grupos, 0 fallas
-Rama: claude/relaxed-ritchie-rqp5wx, commit 9fa946b (en los celulares chicos, el cartel que ofrece la app ya no tapa la caja de la portada).
+Resultado: 1735 pruebas en 286 grupos, 0 fallas
+Rama: claude/relaxed-ritchie-rqp5wx, commit c1e9920 (PhishGuard empieza con un piloto gratis, se paga de a un mes y queda en pausa al terminar).
 
 Resumen de la salida:
-1..676
-# tests 1634
-# suites 262
-# pass 1634
+1..706
+# tests 1735
+# suites 286
+# pass 1735
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 32197.904106
+# duration_ms 27495.66296
 
-Corridas anteriores: 23 de diciembre de 2026, 1629 pruebas en 261 grupos, 0 fallas (commit 2ba0cee); 15 de diciembre de 2026, 833 pruebas en 140 grupos, 0 fallas (commit f864baa); 14 de diciembre de 2026, 782 pruebas en 128 grupos, 0 fallas (commit 75f39f1), más temprano 780 pruebas en 128 grupos, 0 fallas (commit 9a9e81f), y antes 776 pruebas en 127 grupos, 0 fallas (commit 315e749); 13 de diciembre de 2026, 695 pruebas en 120 grupos, 0 fallas (commit 62b2769); 2 de diciembre de 2026, 570 pruebas en 104 grupos, 0 fallas (rama claude/loving-faraday-m7kby9); 7 de noviembre de 2026, 294 pruebas, 0 fallas (commit 8035859).
+Corridas anteriores: 23 de diciembre de 2026, 1634 pruebas en 262 grupos, 0 fallas (commit 9fa946b), y más temprano 1629 pruebas en 261 grupos, 0 fallas (commit 2ba0cee); 15 de diciembre de 2026, 833 pruebas en 140 grupos, 0 fallas (commit f864baa); 14 de diciembre de 2026, 782 pruebas en 128 grupos, 0 fallas (commit 75f39f1), más temprano 780 pruebas en 128 grupos, 0 fallas (commit 9a9e81f), y antes 776 pruebas en 127 grupos, 0 fallas (commit 315e749); 13 de diciembre de 2026, 695 pruebas en 120 grupos, 0 fallas (commit 62b2769); 2 de diciembre de 2026, 570 pruebas en 104 grupos, 0 fallas (rama claude/loving-faraday-m7kby9); 7 de noviembre de 2026, 294 pruebas, 0 fallas (commit 8035859).

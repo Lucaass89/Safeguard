@@ -1,49 +1,77 @@
 # Dominio propio de envío
 
-Estado al 29/11/2026: **el código está listo, falta el dominio y el proveedor**. Hoy los correos salen por la
-cuenta de Gmail (`GMAIL_USER`). Mandar simulaciones desde Gmail puede ir contra sus políticas y la cuenta puede
-quedar bloqueada, así que este cambio es requisito antes del primer cliente pago.
+Estado al 24/12/2026: **el código está listo, faltan el dominio y el servidor de correo**. Hoy los correos salen por la
+cuenta de Gmail (`GMAIL_USER`). Las políticas de Gmail prohíben usarla para phishing y Google la puede bloquear, así que
+este cambio es requisito antes del primer cliente pago.
+
+## Antes de contratar un proveedor: casi todos prohíben las simulaciones
+
+La versión anterior de este documento ponía de ejemplo a Brevo, Resend y Amazon SES. **Ninguno de los tres sirve**: el
+24/12/2026 buscamos en sus páginas oficiales y no aceptan simulaciones de phishing.
+
+| Proveedor | Qué dicen sus condiciones |
+| --- | --- |
+| Brevo | No acepta servicios de seguridad que hacen simulaciones de phishing, aunque sean legales |
+| Resend | Las prohíbe aunque la organización que se prueba las haya autorizado |
+| Amazon SES | El phishing simulado es un motivo para revisar o frenar la cuenta |
+| SMTP2GO | Prohíbe el phishing falso para un entrenamiento o una prueba |
+| Twilio SendGrid | Prohíbe las pruebas de seguridad, con el phishing simulado nombrado |
+| Mailgun, Postmark, SocketLabs | No encontramos nada sobre simulaciones: hay que preguntarles |
+
+Las condiciones cambian: leer el texto vigente antes de decidir. Quedan tres caminos:
+
+1. **Pedir permiso por escrito** a un proveedor que no las prohíba. Contarle qué hace PhishGuard, que cada organización
+   firma un convenio y que nunca se guarda lo que la persona escribe. Sin un "sí" por escrito, no contratar.
+2. **Un servidor de correo propio** en un proveedor de hosting que acepte por escrito simulaciones autorizadas. Necesita
+   una dirección IP fija, su DNS inverso y el puerto 25 abierto hacia afuera. Es lo que más trabajo lleva, y la
+   reputación arranca de cero.
+3. **Que cada organización preste una cuenta de su propio correo** para mandarle a su gente. Es lo que mejor llega y no
+   depende de un tercero, pero hoy no se puede: el código usa un solo servidor para todas las organizaciones.
+
+Mientras tanto, los pilotos salen por Gmail. Si `GMAIL_USER` es la misma cuenta que usan para el contacto
+(saafeguardd@gmail.com), conviene pasar las simulaciones a otra cuenta de Gmail: si Google bloquea la de contacto, se
+pierden también los pedidos de piloto y el acceso a Mercado Pago y Firebase.
 
 ## Qué ya hace el código
 
-`supabase/functions/_shared/correo.ts` elige cómo mandar. Lo usan `phishguard-avisar-campana` (el correo de la
-simulación y el kit) y `phishguard-avisar-caida` (el aviso a quien administra).
+`supabase/functions/_shared/correo.ts` elige cómo mandar. Por ahí sale todo: las campañas, los refuerzos, los avisos a
+quien administra y los pedidos de piloto.
 
 - Si están los secretos `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` y `SMTP_FROM`, usa ese servidor.
-  - `SMTP_PORT` es opcional: 465 usa TLS directo y 587 usa STARTTLS.
-- Si no están, sigue con Gmail (`GMAIL_USER` y `GMAIL_APP_PASSWORD`), como hasta ahora.
-- El nombre visible sigue siendo el de la plantilla. La dirección es la de `SMTP_FROM`, siempre del dominio de
-  SafeGuard, nunca la de un banco ni la de ARCA.
+- `SMTP_PORT` es opcional. **Usar 465** (TLS directo), que es el que viene por defecto. Supabase no deja que las
+  funciones salgan por los puertos 25 y 587. Si el servidor no tiene 465, sirve otro con STARTTLS, por ejemplo 2525.
+- Si no están esos secretos, sigue con Gmail (`GMAIL_USER` y `GMAIL_APP_PASSWORD`), como hasta ahora.
+- El nombre visible es el de la plantilla. La dirección es la de `SMTP_FROM`, siempre del dominio de SafeGuard, nunca la
+  de un banco ni la de un organismo.
+
+**Direcciones que no existen.** Si el servidor rechaza una dirección en el momento, el panel lo dice al lado de esa
+persona. Gmail casi nunca la rechaza al mandar: el rebote llega un rato después a la casilla de `GMAIL_USER`, y en el
+panel esa persona figura como enviada. Después de cada campaña conviene mirar esa casilla.
 
 ## Pasos que faltan (los hace el equipo)
 
-1. **Comprar el dominio.**
-   - Un `.com.ar` en NIC Argentina o un `.com` en cualquier registrador.
-   - Conviene mandar desde un subdominio, por ejemplo `avisos.<dominio>`, para que la reputación de los envíos
-     no afecte al dominio principal.
-2. **Elegir un proveedor de correo transaccional con SMTP.**
-   - Por ejemplo Brevo, Resend o Amazon SES. Varios tienen un plan gratis con un tope diario: revisar el precio y
-     el tope vigentes.
-   - Leer su política sobre simulaciones de phishing. Algunos la prohíben aunque haya un convenio firmado.
-3. **Cargar en el DNS del dominio los registros que da el proveedor:**
+1. **Comprar el dominio.** Un `.com.ar` en NIC Argentina o un `.com` en cualquier registrador. Conviene mandar desde un
+   subdominio, por ejemplo `avisos.<dominio>`, para que los envíos no afecten al dominio principal.
+2. **Elegir por dónde se manda**, con los tres caminos de arriba. Tiene que dar una dirección IP fija: Microsoft 365 la
+   pide para dejar pasar las simulaciones.
+3. **Cargar en el DNS del dominio** los registros que da el proveedor o el servidor:
    - **SPF:** un registro TXT con `v=spf1 include:<lo que indique el proveedor> ~all`.
-   - **DKIM:** uno o más registros (CNAME o TXT) con la clave que genera el proveedor.
-   - **DMARC:** un registro TXT en `_dmarc.<dominio>`.
-     - Empezar con `v=DMARC1; p=none; rua=mailto:<correo del equipo>` para mirar los reportes unas semanas.
-     - Después pasar a `p=quarantine`.
-4. **Verificar el dominio en el proveedor** y crear el usuario SMTP.
-5. **Cargar los secretos en Supabase** (Edge Functions → Secrets): `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
-   `SMTP_PASSWORD` y `SMTP_FROM` (por ejemplo `simulaciones@avisos.<dominio>`). No van en el repositorio.
+   - **DKIM:** uno o más registros (CNAME o TXT) con la clave que firma los correos.
+   - **DMARC:** un registro TXT en `_dmarc.<dominio>`. Empezar con
+     `v=DMARC1; p=none; rua=mailto:<correo del equipo>`, mirar los reportes unas semanas y después pasar a
+     `p=quarantine`.
+4. **Crear el usuario** con el que se manda.
+5. **Cargar los secretos en Supabase** (Edge Functions → Secrets): `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` y
+   `SMTP_FROM` (por ejemplo `simulaciones@avisos.<dominio>`). No van en el repositorio.
 6. **Probar** con una campaña a una cuenta propia y mirar en "Mostrar original" que SPF, DKIM y DMARC digan PASS.
-7. **Pedirle a cada organización cliente que autorice el dominio** en su servidor de correo antes de la primera
-   campaña.
-   - En Google Workspace y en Microsoft 365 existe una opción para simulaciones de phishing ("advanced delivery"
-     en Microsoft). Sin eso, el filtro puede mandar el correo a spam.
-   - Ese paso conviene sumarlo al convenio.
-8. **Actualizar los documentos.**
-   - Propuesta: "Dominio propio de envío" pasa a Implementada.
-   - Sacar el riesgo de Gmail de "Límites hoy".
-   - CLAUDE.md.
+7. **Pedirle a cada organización que deje pasar los correos** antes de la primera campaña. Sin eso, el filtro los puede
+   mandar a spam.
+   - En Microsoft 365: Defender → Directivas y reglas → Directivas de amenazas → Entrega avanzada → Simulación de
+     phishing. Pide el dominio de envío y la dirección IP.
+   - En Google Workspace, quien administra el correo tiene que autorizar la IP o el dominio.
+   - El convenio ya lo prevé en la cláusula 7.3.
+8. **Actualizar los documentos.** En la Propuesta, "Dominio propio de envío" pasa a Implementada y sale el riesgo de
+   Gmail de "Límites hoy". También CLAUDE.md.
 
 ## La página de la práctica también necesita otro dominio
 
@@ -51,11 +79,27 @@ Desde el 23/12/2026, la página que se abre al tocar el enlace de una simulació
 inventada, pide datos y no dice de entrada que es una práctica. Está en la misma dirección que el resto del sitio. Si
 Google Safe Browsing o Vercel la toman por phishing, pueden marcar o bajar todo el sitio, también SafeLink y la app.
 
-Para que eso no pase, antes de la primera campaña con un cliente conviene:
+Las condiciones de uso de Vercel prohíben el phishing y hacerse pasar por otro, y no dicen nada de simulaciones
+autorizadas. Antes de la primera campaña con un cliente conviene:
 
+- Preguntarle a Vercel por escrito si acepta simulaciones autorizadas. Si dice que no, publicar estas páginas en otro
+  proveedor que sí las acepte.
 - Comprar un segundo dominio solo para las prácticas. Un subdominio del dominio principal no alcanza, porque la marca
   puede caer sobre los dos.
 - Publicar ahí solo las páginas de la práctica (`/simulacion/…` y `/bien/…`), en un proyecto aparte, y armar con esa
-  dirección los enlaces de las campañas. Hoy salen de la dirección del panel (`origen` en `phishguard-avisar-campana` y
-  `enlaceDePractica` en `frontend/src/lib/enviosCampana.js`).
-- Leer las condiciones de uso de Vercel sobre simulaciones de phishing.
+  dirección los enlaces de las campañas. Hoy salen de `SITIO` y `origenDeEnlaces` en `supabase/functions/_shared/envios.ts`
+  y de `enlaceDePractica` en `frontend/src/lib/enviosCampana.js`.
+
+## De dónde sale esto
+
+Leído el 24/12/2026. A la de Vercel entramos directo; las demás las leímos con un buscador, así que hay que abrirlas
+antes de contratar.
+
+- [Brevo, política antispam](https://www.brevo.com/legal/antispampolicy/)
+- [Resend, uso aceptable](https://resend.com/legal/acceptable-use)
+- [Amazon SES, revisión de envíos](https://docs.aws.amazon.com/ses/latest/dg/faqs-enforcement.html)
+- [SMTP2GO, condiciones](https://www.smtp2go.com/terms/)
+- [Twilio, política de correo](https://www.twilio.com/en-us/legal/service-country-specific-terms/email)
+- [Vercel, uso aceptable](https://vercel.com/legal/acceptable-use-policy)
+- [Supabase, límites de las funciones](https://supabase.com/docs/guides/functions/limits)
+- [Microsoft 365, entrega avanzada](https://learn.microsoft.com/en-us/defender-office-365/advanced-delivery-policy-configure)
