@@ -22,6 +22,14 @@ export function minutosRestantes(vence, ahora = new Date()) {
   return diferencia > 0 ? Math.ceil(diferencia / 60000) : 0
 }
 
+export function preguntaAlQuitar(vinculo) {
+  const nombre = vinculo.nombre || 'esta persona'
+  const volver = 'Para volver a vincularse hace falta un código nuevo.'
+  return vinculo.rol === 'cuido'
+    ? { titulo: `¿Dejar de cuidar a ${nombre}?`, texto: `No te vamos a avisar más si revisa algo peligroso. ${volver}` }
+    : { titulo: `¿Quitar a ${nombre}?`, texto: `No le vamos a avisar más si revisás algo peligroso. ${volver}` }
+}
+
 export function textoVinculo(vinculo) {
   const nombre = vinculo.nombre || 'Alguien'
   return vinculo.rol === 'cuido'

@@ -46,6 +46,21 @@ export function recibirRespuesta(estado, detalle) {
   return { ...estado, permiso, token, activos: permiso === 'no' ? false : estado.activos }
 }
 
+export function recibeAvisos(estado) {
+  return Boolean(estado.token) && estado.permiso === 'si' && estado.activos
+}
+
+export function pedidoDeRegistro(estado) {
+  if (!estado.token || !estado.permiso) return null
+  return recibeAvisos(estado)
+    ? ['push_registrar', { p_token: estado.token, p_phishguard: estado.temas.phishguard }]
+    : ['push_borrar', { p_token: estado.token }]
+}
+
+export function otrosCelulares(cantidad, estado) {
+  return Math.max(0, (cantidad ?? 0) - (recibeAvisos(estado) ? 1 : 0))
+}
+
 export function textoEstado(estado) {
   if (!estado.decidido) return 'Apagados'
   if (estado.permiso === 'no') return 'Android no dio permiso'

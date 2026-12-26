@@ -13,21 +13,32 @@ import { SignOut } from '@phosphor-icons/react/dist/csr/SignOut'
 import { User } from '@phosphor-icons/react/dist/csr/User'
 import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useParams } from 'react-router'
+import Confirmar from '../components/Confirmar.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
 import { DibujoFamilia } from '../components/Ilustraciones.jsx'
+import { cerrarSesion } from '../lib/cerrarSesion.js'
+import { copiarTexto } from '../lib/copiar.js'
 import { etiquetaRol, fotoDe, metodosDe } from '../lib/cuentaUsuario.js'
-import { codigoValido, formatoCodigo, minutosRestantes, normalizarCodigo, textoVinculo } from '../lib/familia.js'
+import {
+  codigoValido,
+  formatoCodigo,
+  minutosRestantes,
+  normalizarCodigo,
+  preguntaAlQuitar,
+  textoVinculo,
+} from '../lib/familia.js'
 import { nombreEmpresa } from '../lib/formato.js'
 import { alternarEnLista } from '../lib/guardadoLocal.js'
 import { estadoLista, guardarHechas, leerHechas } from '../lib/listaSeguridad.js'
+import { mensajeDeError, SIN_CONEXION } from '../lib/mensajeDeError.js'
 import { usePortapapeles } from '../lib/portapapeles.js'
-import { textoInvitacion } from '../lib/reportesPropios.js'
+import { contarReportes, textoInvitacion } from '../lib/reportesPropios.js'
 import { supabase } from '../lib/supabase.js'
-import { textoEstado } from '../lib/avisos.js'
+import { recibeAvisos, textoEstado } from '../lib/avisos.js'
 import { useTotalesPropios } from '../lib/useAnalisisPropios.js'
 import { useActualizacion } from '../lib/useActualizacion.js'
-import { appParaAvisos, useAvisos } from '../lib/useAvisos.js'
+import { appParaAvisos, tokenDeAvisos, useAvisos } from '../lib/useAvisos.js'
 import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
 import { useSesion } from '../lib/useSesion.js'
 import PanelPerfil from './PanelPerfil.jsx'
@@ -66,11 +77,7 @@ function useResumenCuenta(usuarioId) {
   useEffect(() => {
     let activo = true
     Promise.all([
-      supabase
-        .from('safelink_reportes')
-        .select('id', { count: 'exact', head: true })
-        .eq('usuario_id', usuarioId)
-        .then(({ count, error }) => (error ? null : count ?? 0)),
+      contarReportes(supabase, usuarioId).then(({ cantidad }) => cantidad),
       supabase.rpc('familia_mis_vinculos').then(({ data, error }) => (error ? null : data ?? [])),
     ]).then(([reportes, familia]) => {
       if (activo) setResumen({ reportes, familia })
@@ -112,8 +119,9 @@ function TarjetaCuenta({ usuario, membresia, empresa }) {
 }
 
 function Actividad({ totales }) {
+  const sinDatos = totales.cargando || totales.error
   return (
-    <section className="pa-actividad" aria-labelledby="pa-actividad-titulo">
+    <section className="pa-actividad" aria-labelledby="pa-actividad-titulo" aria-busy={totales.cargando}>
       <div className="pa-fila-titulo">
         <h2 id="pa-actividad-titulo">Lo que revisaste</h2>
         <Link to="/safelink">Ver historial</Link>
@@ -125,7 +133,7 @@ function Actividad({ totales }) {
           ['rojo', totales.peligrosos, 'Peligrosos'],
         ].map(([color, cantidad, etiqueta]) => (
           <li key={color} className={cantidad > 0 ? `pa-foco pa-foco-${color}` : `pa-foco pa-foco-${color} pa-foco-apagado`}>
-            <strong>{cantidad}</strong>
+            <strong>{sinDatos ? '–' : cantidad}</strong>
             <span>{etiqueta}</span>
           </li>
         ))}
@@ -163,7 +171,6 @@ function FilaMenu({ to, icono, titulo, nota, alerta = false, onClick }) {
 function PerfilApp() {
   const { sesion } = useSesion()
   const usuario = sesion.user
-  const navegar = useNavigate()
   const membresia = useMembresia()
   const empresa = useEmpresa(membresia.pertenece ? membresia.organizacionId : null)
   const admin = membresia.pertenece && esAdministrador(membresia.rol)
@@ -195,18 +202,13 @@ function PerfilApp() {
         if (error?.name === 'AbortError') return
       }
     }
-    try {
-      await navigator.clipboard.writeText(texto)
-      setInvitado('Copiamos el mensaje: pegalo en WhatsApp.')
-    } catch {
-      setInvitado('No se pudo compartir desde acá.')
-    }
+    setInvitado((await copiarTexto(texto)) ? 'Copiamos el mensaje: pegalo en WhatsApp.' : 'No se pudo compartir desde acá.')
   }
 
   async function salir() {
+    if (saliendo) return
     setSaliendo(true)
-    await supabase.auth.signOut()
-    navegar('/', { replace: true })
+    await cerrarSesion(supabase, { usuarioId: usuario.id, token: tokenDeAvisos(), destino: '/' })
   }
 
   const vinculos = Array.isArray(familia) ? familia.length : 0
@@ -298,10 +300,16 @@ function PerfilApp() {
 }
 
 function Familia() {
+  const avisos = useAvisos()
+  const app = appParaAvisos()
   const [vinculos, setVinculos] = useState(null)
+  const [fallo, setFallo] = useState(false)
   const [codigo, setCodigo] = useState(null)
   const [escrito, setEscrito] = useState('')
   const [aviso, setAviso] = useState('')
+  const [ocupado, setOcupado] = useState('')
+  const [aQuitar, setAQuitar] = useState(null)
+  const [errorQuitar, setErrorQuitar] = useState('')
   const [version, setVersion] = useState(0)
   const [ahora, setAhora] = useState(() => Date.now())
   const reloj = useRef(null)
@@ -309,7 +317,9 @@ function Familia() {
   useEffect(() => {
     let activo = true
     supabase.rpc('familia_mis_vinculos').then(({ data, error }) => {
-      if (activo) setVinculos(error ? [] : data ?? [])
+      if (!activo) return
+      setFallo(Boolean(error))
+      if (!error) setVinculos(data ?? [])
     })
     return () => {
       activo = false
@@ -323,10 +333,13 @@ function Familia() {
   }, [codigo])
 
   async function crearCodigo() {
+    if (ocupado) return
     setAviso('')
+    setOcupado('crear')
     const { data, error } = await supabase.rpc('familia_crear_codigo')
+    setOcupado('')
     if (error) {
-      setAviso(error.message || 'No se pudo crear el código.')
+      setAviso(mensajeDeError(error, `No se pudo crear el código. ${SIN_CONEXION}`))
       return
     }
     const fila = Array.isArray(data) ? data[0] : data
@@ -336,13 +349,17 @@ function Familia() {
 
   async function aceptar(evento) {
     evento.preventDefault()
+    if (ocupado) return
     if (!codigoValido(escrito)) {
       setAviso('El código tiene 6 letras y números, por ejemplo ABC-234.')
       return
     }
+    setAviso('')
+    setOcupado('usar')
     const { data, error } = await supabase.rpc('familia_aceptar', { p_codigo: normalizarCodigo(escrito) })
+    setOcupado('')
     if (error) {
-      setAviso(error.message || 'No se pudo usar el código.')
+      setAviso(mensajeDeError(error, `No se pudo usar el código. ${SIN_CONEXION}`))
       return
     }
     setEscrito('')
@@ -350,9 +367,17 @@ function Familia() {
     setVersion((valor) => valor + 1)
   }
 
-  async function quitar(vinculo) {
-    const { error } = await supabase.rpc('familia_quitar', { p_otro: vinculo.otro_id })
-    setAviso(error ? 'No se pudo quitar. Probá de nuevo.' : `Quitaste a ${vinculo.nombre}.`)
+  async function quitar() {
+    setErrorQuitar('')
+    setOcupado('quitar')
+    const { error } = await supabase.rpc('familia_quitar', { p_otro: aQuitar.otro_id })
+    setOcupado('')
+    if (error) {
+      setErrorQuitar(mensajeDeError(error, `No se pudo quitar. ${SIN_CONEXION}`))
+      return
+    }
+    setAviso(`Quitaste a ${aQuitar.nombre}.`)
+    setAQuitar(null)
     setVersion((valor) => valor + 1)
   }
 
@@ -375,8 +400,8 @@ function Familia() {
             <span>Vence en {restante} {restante === 1 ? 'minuto' : 'minutos'}</span>
           </p>
         ) : (
-          <button type="button" className="pa-boton" onClick={crearCodigo}>
-            Crear un código
+          <button type="button" className="pa-boton" onClick={crearCodigo} disabled={Boolean(ocupado)}>
+            {ocupado === 'crear' ? 'Creando…' : 'Crear un código'}
           </button>
         )}
       </section>
@@ -396,12 +421,20 @@ function Familia() {
               inputMode="text"
               maxLength={7}
             />
-            <button type="submit" className="pa-boton" disabled={!codigoValido(escrito)}>
-              Usar
+            <button type="submit" className="pa-boton" disabled={!codigoValido(escrito) || Boolean(ocupado)}>
+              {ocupado === 'usar' ? 'Usando…' : 'Usar'}
             </button>
           </div>
         </form>
-        <p className="pa-nota">Para recibir los avisos, activá Avisos al celular en la app de Android.</p>
+        {app !== 'lista' ? (
+          <p className="pa-nota">Los avisos llegan con la app de Android actualizada.</p>
+        ) : recibeAvisos(avisos) ? (
+          <p className="pa-nota">Los avisos te llegan a este celular.</p>
+        ) : (
+          <p className="pa-nota">
+            En este celular los avisos están apagados. <Link to="/perfil/avisos">Prendelos</Link> para que te lleguen.
+          </p>
+        )}
       </section>
 
       {aviso ? (
@@ -410,7 +443,15 @@ function Familia() {
         </p>
       ) : null}
 
-      {vinculos && vinculos.length > 0 ? (
+      {fallo ? (
+        <section className="pa-caja" role="alert">
+          <h2>Tus vínculos</h2>
+          <p>No pudimos ver a quién cuidás ni quién te cuida. {SIN_CONEXION}</p>
+          <button type="button" className="pa-boton" onClick={() => setVersion((valor) => valor + 1)}>
+            Probar de nuevo
+          </button>
+        </section>
+      ) : vinculos && vinculos.length > 0 ? (
         <section className="pa-caja" aria-labelledby="pa-familia-lista">
           <h2 id="pa-familia-lista">Tus vínculos</h2>
           <ul className="pa-vinculos">
@@ -420,13 +461,33 @@ function Familia() {
                   <strong>{vinculo.nombre}</strong>
                   <span>{textoVinculo(vinculo)}</span>
                 </span>
-                <button type="button" className="pa-quitar" onClick={() => quitar(vinculo)}>
+                <button
+                  type="button"
+                  className="pa-quitar"
+                  aria-label={`Quitar a ${vinculo.nombre}`}
+                  onClick={() => {
+                    setErrorQuitar('')
+                    setAQuitar(vinculo)
+                  }}
+                >
                   Quitar
                 </button>
               </li>
             ))}
           </ul>
         </section>
+      ) : null}
+
+      {aQuitar ? (
+        <Confirmar
+          {...preguntaAlQuitar(aQuitar)}
+          accion="Quitar"
+          accionOcupada="Quitando…"
+          ocupado={ocupado === 'quitar'}
+          error={errorQuitar}
+          alConfirmar={quitar}
+          alCerrar={() => setAQuitar(null)}
+        />
       ) : null}
     </div>
   )

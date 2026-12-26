@@ -33,6 +33,24 @@ export function traducirError(error) {
   return 'No pudimos completar el pedido. Probá de nuevo en un rato.'
 }
 
+const porVuelta = {
+  otp_expired:
+    'Ese enlace ya venció o ya se usó. Entrá con tu correo y tu contraseña: si todavía falta confirmar la cuenta, te ofrecemos mandarte el correo de nuevo.',
+  access_denied: 'No terminaste de entrar con Google. Probá de nuevo o entrá con tu correo.',
+  provider_email_needs_verification: 'Google todavía no confirmó ese correo. Confirmalo ahí y probá de nuevo.',
+  user_banned: `Esa cuenta está bloqueada. Si creés que es un error, escribinos a ${CONTACTO.correo}.`,
+}
+
+export function errorDeVuelta(busqueda = '', hash = '') {
+  const consulta = new URLSearchParams(busqueda)
+  const parte = new URLSearchParams(String(hash ?? '').replace(/^#/, ''))
+  const leer = (nombre) => consulta.get(nombre) ?? parte.get(nombre)
+  const tipo = leer('error')
+  const codigo = leer('error_code')
+  if (!tipo && !codigo && !leer('error_description')) return null
+  return porVuelta[codigo] ?? porCodigo[codigo] ?? porVuelta[tipo] ?? 'No pudimos terminar de abrir tu cuenta. Probá de nuevo.'
+}
+
 export function cuentaYaExiste(data) {
   const identidades = data?.user?.identities
   return Array.isArray(identidades) && identidades.length === 0

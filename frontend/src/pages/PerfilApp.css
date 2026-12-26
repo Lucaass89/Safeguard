@@ -142,9 +142,9 @@ html[data-tema] body .pa-cuenta h1 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: 48px;
   margin-top: 10px;
-  padding: 0 16px;
+  padding: 0 18px;
   border: 0;
   border-radius: 999px;
   background: var(--sg-accent);
@@ -173,6 +173,8 @@ html[data-tema] body .pa-cuenta h1 {
 }
 
 .pa-fila-titulo a {
+  margin: -14px 0;
+  padding: 14px 0;
   color: var(--sg-enlace);
   font-size: 14px;
   font-weight: 700;
@@ -325,7 +327,10 @@ html[data-tema] body .pa-cuenta h1 {
   align-items: center;
   gap: 4px;
   width: fit-content;
-  color: var(--sg-accent);
+  min-height: 48px;
+  margin: -10px 0;
+  padding-right: 12px;
+  color: var(--sg-enlace);
   font-weight: 700;
   text-decoration: none;
 }
@@ -353,12 +358,36 @@ html[data-tema] body .pa-cuenta h1 {
   font-size: 13px;
 }
 
+.pa-reintentar {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sg-enlace);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.pa-reintentar:focus-visible {
+  outline: 2px solid var(--sg-accent);
+  outline-offset: 2px;
+}
+
 .pa-reportes {
+  --pa-verde: #13795b;
+  --pa-amarillo: #9a6400;
   display: grid;
   gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+html[data-tema='oscuro'] .pa-reportes {
+  --pa-verde: #34d399;
+  --pa-amarillo: #fbbf24;
 }
 
 .pa-reporte {
@@ -400,6 +429,10 @@ html[data-tema] body .pa-cuenta h1 {
   margin: 4px 0 0;
   font-size: 14px;
   line-height: 1.4;
+}
+
+.pa-reporte .pa-reporte-comentario {
+  overflow-wrap: anywhere;
 }
 
 .pa-reporte .pa-reporte-fecha,
@@ -485,7 +518,6 @@ html[data-tema] body .pa-cuenta h1 {
 
 .pa-codigo-form .pa-boton {
   margin-top: 0;
-  min-height: 48px;
 }
 
 .pa-aviso {
@@ -529,8 +561,8 @@ html[data-tema] body .pa-cuenta h1 {
 }
 
 .pa-quitar {
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 48px;
+  padding: 0 18px;
   border: 1.5px solid var(--sg-line);
   border-radius: 999px;
   background: transparent;
@@ -550,12 +582,13 @@ html[data-tema] body .pa-cuenta h1 {
 .perfil-legales {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  margin: 14px 0 0;
+  column-gap: 20px;
+  margin: 4px 0 0;
 }
 
 .perfil-legales a {
-  color: var(--sg-accent);
+  padding: 10px 0;
+  color: var(--sg-enlace);
   font-weight: 700;
 }
 

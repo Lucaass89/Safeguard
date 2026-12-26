@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { YA_EXISTE, cuentaYaExiste, puedeReenviar, resultadoAlta, traducirError } from './altaCuenta.js'
+import { YA_EXISTE, cuentaYaExiste, errorDeVuelta, puedeReenviar, resultadoAlta, traducirError } from './altaCuenta.js'
 
 describe('resultadoAlta', () => {
   test('con sesión entra directo', () => {
@@ -22,6 +22,30 @@ describe('resultadoAlta', () => {
 
   test('sin datos del usuario no dice que ya existe', () => {
     assert.equal(cuentaYaExiste({ user: null }), false)
+  })
+})
+
+describe('errorDeVuelta', () => {
+  test('un enlace vencido del correo se explica en castellano', () => {
+    const hash = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired'
+    assert.match(errorDeVuelta('', hash), /venció o ya se usó/)
+  })
+
+  test('cancelar con Google dice qué hacer', () => {
+    assert.match(errorDeVuelta('?error=access_denied&error_description=The+user+denied+access'), /Google/)
+  })
+
+  test('cualquier otro error también sale en castellano', () => {
+    const texto = errorDeVuelta('?error=server_error&error_code=unexpected_failure&error_description=Unable+to+exchange+external+code')
+    assert.match(texto, /Probá de nuevo/)
+    assert.doesNotMatch(texto, /Unable|unexpected/)
+    assert.match(errorDeVuelta('?error_description=Something+odd'), /Probá de nuevo/)
+  })
+
+  test('sin error no dice nada', () => {
+    assert.equal(errorDeVuelta('?volver=%2Fpanel', ''), null)
+    assert.equal(errorDeVuelta('', '#access_token=abc&type=signup'), null)
+    assert.equal(errorDeVuelta(), null)
   })
 })
 

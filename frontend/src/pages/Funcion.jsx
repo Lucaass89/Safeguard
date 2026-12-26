@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import IconoFuncion from '../components/IconoFuncion.jsx'
 import Marco from '../components/Marco.jsx'
@@ -57,10 +56,6 @@ function Muestra({ muestra }) {
 function Funcion() {
   const { id } = useParams()
   const funcion = funciones[id]
-
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [id])
 
   if (!funcion) return <Navigate to="/" replace />
 

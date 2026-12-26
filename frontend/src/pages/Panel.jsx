@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import Bienvenida from '../components/Bienvenida.jsx'
 import ElegirApp from '../components/ElegirApp.jsx'
+import NoCargo from '../components/NoCargo.jsx'
 import PhishGuardWeb from '../components/PhishGuardWeb.jsx'
 import { HistorialWeb, InicioSafeLinkWeb } from '../components/SafeLinkWeb.jsx'
 import { supabase } from '../lib/supabase.js'
@@ -22,9 +23,10 @@ function primerNombre(nombre, email) {
 
 function Panel() {
   const { sesion } = useSesion()
-  const { rol, cargando: cargandoMembresia } = useMembresia()
+  const { rol, cargando: cargandoMembresia, fallo: falloMembresia, reintentar } = useMembresia()
   const [tablero, setTablero] = useState(null)
-  const acceso = cargandoMembresia ? null : esAdministrador(rol)
+  const [falloTablero, setFalloTablero] = useState(false)
+  const acceso = cargandoMembresia || falloMembresia ? null : esAdministrador(rol)
   const [lectura, setLectura] = useState(0)
   const location = useLocation()
   const pedida = () => fasePedida({ elegir: location.state?.elegir === true, busqueda: location.search })
@@ -47,7 +49,9 @@ function Panel() {
 
     supabase.rpc('phishguard_tablero').then(
       ({ data, error }) => {
-        if (!activo || error || !data?.organizacion) return
+        if (!activo) return
+        setFalloTablero(Boolean(error))
+        if (error || !data?.organizacion) return
         setTablero({
           organizacion: data.organizacion,
           empleados: Array.isArray(data.empleados) ? data.empleados : [],
@@ -55,7 +59,9 @@ function Panel() {
           campanas: Array.isArray(data.campanas) ? data.campanas : [],
         })
       },
-      () => {},
+      () => {
+        if (activo) setFalloTablero(true)
+      },
     )
 
     return () => {
@@ -93,6 +99,18 @@ function Panel() {
     return pendientesPhishguard(tablero, plan)
   }, [tablero])
 
+  if (falloMembresia && fase !== 'safelink') {
+    return (
+      <div className="panel mesa">
+        <NoCargo titulo="No pudimos cargar tu panel" alReintentar={reintentar}>
+          <Link className="sg-boton-sec" to="/revisar">
+            Revisar algo mientras tanto
+          </Link>
+        </NoCargo>
+      </div>
+    )
+  }
+
   return (
     <div className="panel mesa">
       <Bienvenida onElegir={acceso && !faseElegida ? setFase : null} tablero={tablero} />
@@ -120,7 +138,16 @@ function Panel() {
         />
       )}
 
-      {fase === 'phishguard' && acceso && (
+      {fase === 'phishguard' && acceso && !tablero && falloTablero && (
+        <NoCargo
+          titulo="No pudimos cargar PhishGuard"
+          alReintentar={() => {
+            setFalloTablero(false)
+            setLectura((previa) => previa + 1)
+          }}
+        />
+      )}
+      {fase === 'phishguard' && acceso && (tablero || !falloTablero) && (
         <PhishGuardWeb tablero={tablero} pendientes={pendientes} vigencia={vigencia} />
       )}
     </div>

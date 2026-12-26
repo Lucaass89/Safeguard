@@ -1,5 +1,6 @@
 import { Component } from 'react'
 import { esFalloDeCarga } from '../lib/cargaDiferida.js'
+import { alcanzaElNavegador } from '../lib/navegadorViejo.js'
 import FaroPersonaje from './FaroPersonaje.jsx'
 import './ErrorDeCarga.css'
 
@@ -21,6 +22,18 @@ class ErrorDeCarga extends Component {
     const { error } = this.state
     if (!error) return this.props.children
     const deCarga = esFalloDeCarga(error)
+    if (!alcanzaElNavegador()) {
+      return (
+        <main className="sg-fallo-carga" role="alert">
+          <FaroPersonaje className="sg-fallo-carga-faro" sinLuz animo="dudando" />
+          <h1>Este navegador es muy viejo para abrir esta parte</h1>
+          <p>Actualizá el sistema del teléfono o el navegador y entrá de nuevo. Si no se puede, probá desde otro aparato.</p>
+          <a className="sg-boton" href="/">
+            Ir al inicio
+          </a>
+        </main>
+      )
+    }
     return (
       <main className="sg-fallo-carga" role="alert">
         <FaroPersonaje className="sg-fallo-carga-faro" sinLuz animo={deCarga ? 'dudando' : 'alerta'} />

@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { estadoApp, normalizarAvisos, recibirRespuesta, urlAvisos, VERSION_CON_AVISOS } from './avisos.js'
+import { estadoApp, normalizarAvisos, pedidoDeRegistro, recibirRespuesta, urlAvisos, VERSION_CON_AVISOS } from './avisos.js'
 import { esAppNativa, versionApp } from './esAppNativa.js'
 import { guardarJson, leerJson } from './guardadoLocal.js'
 import { supabase } from './supabase.js'
@@ -46,6 +46,10 @@ function pedirAlCelular(estado) {
   if (puedeAvisar()) window.location.href = urlAvisos(estado)
 }
 
+export function tokenDeAvisos() {
+  return JSON.parse(leer()).token
+}
+
 export function activarAvisos(temas) {
   const actual = JSON.parse(leer())
   const nuevo = escribir({ ...actual, decidido: true, activos: true, temas: { ...actual.temas, ...temas } })
@@ -73,16 +77,14 @@ export function useAvisos() {
 export function useRegistrarAvisos(sesion) {
   const estado = useAvisos()
   const usuario = sesion?.user?.id ?? null
-  const phishguard = estado.activos && estado.temas.phishguard
+  const pedido = JSON.stringify(pedidoDeRegistro(estado))
 
   useEffect(() => {
-    if (!usuario || !estado.token || estado.permiso !== 'si') return
-    const pedido = phishguard
-      ? supabase.rpc('push_registrar', { p_token: estado.token, p_phishguard: true })
-      : supabase.rpc('push_borrar', { p_token: estado.token })
-    pedido.then(
-        () => {},
-        () => {},
-      )
-  }, [usuario, estado.token, estado.permiso, phishguard])
+    const [funcion, datos] = JSON.parse(pedido) ?? []
+    if (!usuario || !funcion) return
+    supabase.rpc(funcion, datos).then(
+      () => {},
+      () => {},
+    )
+  }, [usuario, pedido])
 }

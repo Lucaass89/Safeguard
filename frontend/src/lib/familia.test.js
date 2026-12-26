@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { codigoValido, formatoCodigo, minutosRestantes, normalizarCodigo, textoVinculo } from './familia.js'
+import { codigoValido, formatoCodigo, minutosRestantes, normalizarCodigo, preguntaAlQuitar, textoVinculo } from './familia.js'
 
 describe('cuidar a un familiar', () => {
   test('limpia el código que escriben', () => {
@@ -23,6 +23,15 @@ describe('cuidar a un familiar', () => {
     const ahora = new Date('2026-11-18T10:00:00Z')
     assert.equal(minutosRestantes('2026-11-18T10:29:10Z', ahora), 30)
     assert.equal(minutosRestantes('2026-11-18T09:59:00Z', ahora), 0)
+  })
+
+  test('antes de quitar a alguien dice qué se pierde', () => {
+    const cuido = preguntaAlQuitar({ rol: 'cuido', nombre: 'Mamá' })
+    assert.equal(cuido.titulo, '¿Dejar de cuidar a Mamá?')
+    assert.match(cuido.texto, /No te vamos a avisar más si revisa/)
+    const meCuida = preguntaAlQuitar({ rol: 'me_cuida', nombre: '' })
+    assert.equal(meCuida.titulo, '¿Quitar a esta persona?')
+    assert.match(meCuida.texto, /No le vamos a avisar más si revisás.*código nuevo/)
   })
 
   test('explica cada vínculo', () => {

@@ -26,9 +26,11 @@ import { cerrarNovedad, leerCerradas, NOVEDADES, novedadesPendientes } from '../
 import { comoLlega, dibujoDeEstafa } from '../lib/ojoHoy.js'
 import { olvidarCopiado, usePortapapeles } from '../lib/portapapeles.js'
 import { guardarRacha, leerRacha, siguienteRacha, textoRacha } from '../lib/racha.js'
+import { equipoDeHoy } from '../lib/resumenPhishguard.js'
 import { momentoDelDia, saludoPara } from '../lib/saludo.js'
 import { activarAvisos, apagarAvisos, appParaAvisos, useAvisos } from '../lib/useAvisos.js'
 import { useActualizacion } from '../lib/useActualizacion.js'
+import { useAtras } from '../lib/useAtras.js'
 import { useCampanas } from '../lib/useCampanas.js'
 import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
 import { useSesion } from '../lib/useSesion.js'
@@ -44,6 +46,8 @@ function Cerrar() {
 
 function Dialogo({ abierto, titulo, onCerrar, children }) {
   const ref = useRef(null)
+
+  useAtras(abierto, onCerrar)
 
   useEffect(() => {
     const dialogo = ref.current
@@ -464,15 +468,11 @@ function TarjetaEquipo() {
   const membresia = useMembresia()
   const admin = Boolean(sesion) && !membresia.cargando && esAdministrador(membresia.rol)
   const { campanas } = useCampanas(admin ? membresia.organizacionId : null)
-  const ultima = campanas[0]
-  const anterior = campanas[1]
+  const equipo = equipoDeHoy(campanas)
 
-  if (!ultima || ultima.enviados === 0) return null
+  if (!equipo) return null
 
-  const porcentaje = Math.round((ultima.clics / ultima.enviados) * 100)
-  const antes = anterior?.enviados ? Math.round((anterior.clics / anterior.enviados) * 100) : null
-  const tendencia =
-    antes === null ? null : porcentaje < antes ? `Mejoró: antes cayó el ${antes} %` : porcentaje > antes ? `Antes cayó el ${antes} %` : 'Igual que la anterior'
+  const { porcentaje, explicacion, cambio } = equipo
 
   return (
     <Link className="inicio-equipo-tarjeta" to="/phishguard">
@@ -480,10 +480,8 @@ function TarjetaEquipo() {
       <span className="inicio-equipo-texto">
         <strong>Tu equipo</strong>
         <span>{porcentaje} % cayó en la última campaña</span>
-        <span>
-          {ultima.completaron} de {ultima.enviados} completaron la explicación
-        </span>
-        {tendencia ? <span className="inicio-equipo-tendencia">{tendencia}</span> : null}
+        {explicacion ? <span>{explicacion}</span> : null}
+        {cambio ? <span className="inicio-equipo-tendencia">{cambio.texto}</span> : null}
       </span>
       <ArrowRight className="inicio-equipo-ir" weight="bold" aria-hidden="true" />
     </Link>

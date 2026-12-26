@@ -514,7 +514,7 @@ html[data-tema='oscuro'] .app-shell .perfil-app .perfil-borrar {
 }
 
 .app-top-marca > span > span {
-  color: var(--sg-accent);
+  color: var(--sg-enlace);
 }
 
 .app-nav-qr {

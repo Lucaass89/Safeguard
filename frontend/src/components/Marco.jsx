@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { cerrarSesion } from '../lib/cerrarSesion.js'
 import { nombreEmpresa } from '../lib/formato.js'
 import { supabase } from '../lib/supabase.js'
+import { tokenDeAvisos } from '../lib/useAvisos.js'
 import { useMembresia } from '../lib/useMembresia.js'
 import { useAvisoIngreso } from '../lib/useAvisoIngreso.js'
+import { useLugar } from '../lib/useLugar.js'
 import { useSesion } from '../lib/useSesion.js'
 import Avatar from './Avatar.jsx'
 import FaroPersonaje from './FaroPersonaje.jsx'
@@ -107,9 +110,7 @@ function MenuCuenta({ sesion }) {
 
   function salir() {
     setAbierto(false)
-    sessionStorage.removeItem('sg-recibido')
-    sessionStorage.removeItem(`sg-acceso:${usuario.id}`)
-    supabase.auth.signOut()
+    cerrarSesion(supabase, { usuarioId: usuario.id, token: tokenDeAvisos() })
   }
 
   return (
@@ -153,12 +154,12 @@ function MenuCuenta({ sesion }) {
 }
 
 function Marco({ children, interior = false }) {
-  const { pathname, hash } = useLocation()
   const { sesion, cargando } = useSesion()
   const [noche, setNoche] = useState(
     () => document.documentElement.dataset.tema === 'oscuro',
   )
   const conSesion = Boolean(sesion)
+  useLugar()
 
   useEffect(() => {
     function alCambiar() {
@@ -167,26 +168,6 @@ function Marco({ children, interior = false }) {
     window.addEventListener('sg-tema', alCambiar)
     return () => window.removeEventListener('sg-tema', alCambiar)
   }, [])
-
-  useEffect(() => {
-    if (!noche) return undefined
-    const meta = document.querySelector('meta[name="theme-color"]')
-    const previo = meta?.getAttribute('content')
-    meta?.setAttribute('content', '#071120')
-    return () => {
-      if (previo) meta?.setAttribute('content', previo)
-    }
-  }, [noche])
-
-  useEffect(() => {
-    const id = hash.startsWith('#') ? decodeURIComponent(hash.slice(1)) : ''
-    const destino = id ? document.getElementById(id) : null
-    if (destino) {
-      destino.scrollIntoView()
-      return
-    }
-    window.scrollTo(0, 0)
-  }, [pathname, hash])
 
   return (
     <div className={noche ? 'sg-landing sg-noche' : 'sg-landing'}>
@@ -222,7 +203,7 @@ function Marco({ children, interior = false }) {
             <Link to="/privacidad">Privacidad</Link>
             <Link to="/contacto">Contacto</Link>
           </nav>
-          <small>© 2026 SafeGuard</small>
+          <small>© {new Date().getFullYear()} SafeGuard</small>
         </div>
       </footer>
     </div>

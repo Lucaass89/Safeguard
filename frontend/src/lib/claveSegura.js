@@ -1,6 +1,26 @@
 export const LARGO_MINIMO = 8
 export const RANGO_FILTRADAS = 'https://api.pwnedpasswords.com/range/'
 
+export function normalizarClave(clave) {
+  return String(clave ?? '').replace(/[\u2010-\u2015\u2212]/g, '-').trim()
+}
+
+export function clavesParaEntrar(clave) {
+  const cruda = String(clave ?? '')
+  return [...new Set([normalizarClave(cruda), cruda])].filter(Boolean)
+}
+
+export async function entrarConClave(auth, correo, clave) {
+  let respuesta = { data: null, error: { code: 'invalid_credentials' } }
+  for (const password of clavesParaEntrar(clave)) {
+    respuesta = await auth.signInWithPassword({ email: correo, password })
+    const noCoincide =
+      respuesta.error?.code === 'invalid_credentials' || respuesta.error?.message === 'Invalid login credentials'
+    if (!noCoincide) return respuesta
+  }
+  return respuesta
+}
+
 export function mensajeLargo(clave) {
   return String(clave ?? '').length < LARGO_MINIMO
     ? `La contraseña tiene que tener al menos ${LARGO_MINIMO} caracteres.`

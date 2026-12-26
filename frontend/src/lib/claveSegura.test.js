@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { huellaSha1, LARGO_MINIMO, mensajeLargo, problemaDeClave, RANGO_FILTRADAS, vecesEnRango, vecesFiltrada } from './claveSegura.js'
+import {
+  clavesParaEntrar,
+  entrarConClave,
+  huellaSha1,
+  LARGO_MINIMO,
+  mensajeLargo,
+  normalizarClave,
+  problemaDeClave,
+  RANGO_FILTRADAS,
+  vecesEnRango,
+  vecesFiltrada,
+} from './claveSegura.js'
 
 function servidor(cuerpo, ok = true) {
   const pedidos = []
@@ -46,5 +57,62 @@ describe('contraseña segura', () => {
     assert.match(filtrada, /filtraciones/)
     assert.equal(await problemaDeClave('clave-unica-de-prueba', servidor('AAA:1').pedir), null)
     assert.match(await problemaDeClave('corta', servidor('').pedir), /al menos 8/)
+  })
+})
+
+function cuentaCon(guardada) {
+  const probadas = []
+  return {
+    probadas,
+    auth: {
+      signInWithPassword: async ({ password }) => {
+        probadas.push(password)
+        return password === guardada
+          ? { data: { session: {} }, error: null }
+          : { data: null, error: { code: 'invalid_credentials', message: 'Invalid login credentials' } }
+      },
+    },
+  }
+}
+
+describe('la misma contraseña en todos los formularios', () => {
+  test('los guiones del teclado y los espacios de los costados no cambian la contraseña', () => {
+    assert.equal(normalizarClave(' mi—clave–larga '), 'mi-clave-larga')
+    assert.equal(normalizarClave('mi clave larga'), 'mi clave larga')
+    assert.equal(normalizarClave(null), '')
+  })
+
+  test('una contraseña común se prueba una sola vez', async () => {
+    assert.deepEqual(clavesParaEntrar('mi-clave-larga'), ['mi-clave-larga'])
+    const { auth, probadas } = cuentaCon('otra-clave')
+    const { error } = await entrarConClave(auth, 'ana@ejemplo.com', 'mi-clave-larga')
+    assert.equal(error.code, 'invalid_credentials')
+    assert.deepEqual(probadas, ['mi-clave-larga'])
+  })
+
+  test('quien guardó la contraseña con un espacio o un guion largo igual entra', async () => {
+    const { auth, probadas } = cuentaCon('mi—clave larga ')
+    const { error } = await entrarConClave(auth, 'ana@ejemplo.com', 'mi—clave larga ')
+    assert.equal(error, null)
+    assert.deepEqual(probadas, ['mi-clave larga', 'mi—clave larga '])
+  })
+
+  test('otro error no se vuelve a intentar', async () => {
+    const probadas = []
+    const auth = {
+      signInWithPassword: async ({ password }) => {
+        probadas.push(password)
+        return { data: null, error: { code: 'over_request_rate_limit' } }
+      },
+    }
+    const { error } = await entrarConClave(auth, 'ana@ejemplo.com', 'clave con espacio ')
+    assert.equal(error.code, 'over_request_rate_limit')
+    assert.equal(probadas.length, 1)
+  })
+
+  test('una contraseña de solo espacios no rompe el ingreso', async () => {
+    assert.deepEqual(clavesParaEntrar(''), [])
+    const { error } = await entrarConClave(cuentaCon('x').auth, 'ana@ejemplo.com', '')
+    assert.equal(error.code, 'invalid_credentials')
   })
 })

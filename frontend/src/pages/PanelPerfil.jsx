@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import FilaAjuste from '../components/FilaAjuste.jsx'
 import TarjetaMetrica, { ListaMetricas } from '../components/TarjetaMetrica.jsx'
 import { rutaEnApp } from '../lib/esAppNativa.js'
 import { nombreEmpresa } from '../lib/formato.js'
 import { elegirPortapapeles, usePortapapeles } from '../lib/portapapeles.js'
-import { TEMAS_AVISO, textoEstado } from '../lib/avisos.js'
-import { appParaAvisos, cambiarTema, useAvisos } from '../lib/useAvisos.js'
+import { otrosCelulares, recibeAvisos, TEMAS_AVISO, textoEstado } from '../lib/avisos.js'
+import { appParaAvisos, cambiarTema, tokenDeAvisos, useAvisos } from '../lib/useAvisos.js'
 import { useActualizacion } from '../lib/useActualizacion.js'
 import { sistemaDelCelular } from '../lib/apk.js'
 import { useApk } from '../lib/useApk.js'
+import { useAtras } from '../lib/useAtras.js'
 import { BotonActualizar } from '../components/ActualizarApp.jsx'
 import { textoVersion } from '../lib/actualizarApp.js'
 import { supabase } from '../lib/supabase.js'
@@ -19,10 +20,16 @@ import { useSesion } from '../lib/useSesion.js'
 import './Panel.css'
 import { etiquetaRol, fotoDe, metodosDe, ROLES, textoMetodo } from '../lib/cuentaUsuario.js'
 import './PerfilWeb.css'
-import { LARGO_MINIMO, problemaDeClave } from '../lib/claveSegura.js'
+import { traducirError } from '../lib/altaCuenta.js'
+import { cerrarSesion } from '../lib/cerrarSesion.js'
+import { entrarConClave, LARGO_MINIMO, normalizarClave, problemaDeClave } from '../lib/claveSegura.js'
+import { AVISO_AL_GUARDAR, guardarArchivo } from '../lib/guardarArchivo.js'
+import { leerTodo } from '../lib/leerTodo.js'
+import { mensajeDeError, SIN_CONEXION } from '../lib/mensajeDeError.js'
 import CuidadosCuenta from '../components/CuidadosCuenta.jsx'
 import { alternarEnLista } from '../lib/guardadoLocal.js'
 import { estadoLista, guardarHechas, leerHechas } from '../lib/listaSeguridad.js'
+import { contarReportes, reportesParaBajar } from '../lib/reportesPropios.js'
 import { useTotalesPropios } from '../lib/useAnalisisPropios.js'
 
 const AVISO_UNICO_ADMIN =
@@ -58,10 +65,7 @@ function PerfilActividad({ usuarioId, variante }) {
         .from('safelink_analisis')
         .select('id', { count: 'exact', head: true })
         .eq('usuario_id', usuarioId),
-      supabase
-        .from('safelink_reportes')
-        .select('id', { count: 'exact', head: true })
-        .eq('usuario_id', usuarioId),
+      contarReportes(supabase, usuarioId),
     ]).then(([analisis, reportes]) => {
       if (!activo) return
       if (analisis.error || reportes.error) {
@@ -72,7 +76,7 @@ function PerfilActividad({ usuarioId, variante }) {
       }
       setConteos({
         analisis: analisis.count ?? 0,
-        reportes: reportes.count ?? 0,
+        reportes: reportes.cantidad,
       })
       setCargando(false)
     })
@@ -191,7 +195,6 @@ function PerfilOrganizacion({ organizacionId, rol }) {
 }
 
 function PerfilSeguridad({ usuario }) {
-  const navegar = useNavigate()
   const metodos = metodosDe(usuario)
   const texto = textoMetodo(metodos)
   const [actual, setActual] = useState('')
@@ -227,41 +230,41 @@ function PerfilSeguridad({ usuario }) {
     disparador.current?.focus?.()
   }
 
+  useAtras(confirmarCierre, cerrarDialogo)
+
   async function cambiarClave(evento) {
     evento.preventDefault()
     setError(null)
     setAviso(null)
 
-    if (nueva !== confirmar) {
+    const elegida = normalizarClave(nueva)
+    if (elegida !== normalizarClave(confirmar)) {
       setError('La confirmación no coincide con la contraseña nueva.')
       return
     }
-    if (nueva === actual) {
+    if (elegida === normalizarClave(actual)) {
       setError('La contraseña nueva tiene que ser distinta de la actual.')
       return
     }
 
     setGuardando(true)
-    const problema = await problemaDeClave(nueva)
+    const problema = await problemaDeClave(elegida)
     if (problema) {
       setGuardando(false)
       setError(problema)
       return
     }
-    const { error: falloActual } = await supabase.auth.signInWithPassword({
-      email: usuario.email,
-      password: actual,
-    })
+    const { error: falloActual } = await entrarConClave(supabase.auth, usuario.email, actual)
     if (falloActual) {
       setGuardando(false)
-      setError('La contraseña actual no coincide.')
+      setError(falloActual.code === 'invalid_credentials' ? 'La contraseña actual no coincide.' : traducirError(falloActual))
       return
     }
 
-    const { error: falloNueva } = await supabase.auth.updateUser({ password: nueva })
+    const { error: falloNueva } = await supabase.auth.updateUser({ password: elegida })
     setGuardando(false)
     if (falloNueva) {
-      setError('No se pudo cambiar la contraseña. Probá de nuevo en un momento.')
+      setError(falloNueva.code === 'weak_password' ? traducirError(falloNueva) : 'No se pudo cambiar la contraseña. Probá de nuevo en un momento.')
       return
     }
 
@@ -275,15 +278,15 @@ function PerfilSeguridad({ usuario }) {
     if (cerrando) return
     setErrorCerrar(null)
     setCerrando(true)
-    sessionStorage.removeItem('sg-recibido')
-    sessionStorage.removeItem(`sg-acceso:${usuario.id}`)
-    const { error: fallo } = await supabase.auth.signOut({ scope: 'global' })
-    if (fallo) {
-      setCerrando(false)
-      setErrorCerrar('No se pudo cerrar la sesión. Probá de nuevo en un momento.')
-      return
-    }
-    navegar('/ingresar?aviso=sesion', { replace: true })
+    const { error: fallo } = await cerrarSesion(supabase, {
+      usuarioId: usuario.id,
+      token: tokenDeAvisos(),
+      enTodos: true,
+      destino: '/ingresar?aviso=sesion',
+    })
+    if (!fallo) return
+    setCerrando(false)
+    setErrorCerrar('No se pudo cerrar en los demás dispositivos. Fijate si tenés conexión y probá de nuevo.')
   }
 
   return (
@@ -443,6 +446,8 @@ function CelularesConAvisos() {
   const avisos = useAvisos()
   const [datos, setDatos] = useState(null)
   const [aviso, setAviso] = useState('')
+  const [borrando, setBorrando] = useState(false)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     let activo = true
@@ -452,14 +457,21 @@ function CelularesConAvisos() {
     return () => {
       activo = false
     }
-  }, [aviso])
+  }, [version])
 
-  if (!datos || !datos.cantidad) return null
-  const otros = avisos.token ? datos.cantidad - 1 : datos.cantidad
+  if (!datos || (!datos.cantidad && !aviso)) return null
+  const otros = otrosCelulares(datos.cantidad, avisos)
 
   async function borrarOtros() {
+    setBorrando(true)
     const { data, error } = await supabase.rpc('push_borrar_otros', { p_token: avisos.token ?? '' })
-    setAviso(error ? 'No se pudo. Probá de nuevo en un rato.' : `Listo: ${data} ${data === 1 ? 'celular dejó' : 'celulares dejaron'} de recibir avisos.`)
+    setBorrando(false)
+    if (error) {
+      setAviso(mensajeDeError(error, `No se pudo. ${SIN_CONEXION}`))
+      return
+    }
+    setAviso(`Listo: ${data} ${data === 1 ? 'celular dejó' : 'celulares dejaron'} de recibir avisos.`)
+    setVersion((actual) => actual + 1)
   }
 
   return (
@@ -471,9 +483,9 @@ function CelularesConAvisos() {
       }
       apilado={otros > 0}
     >
-      {otros > 0 && !aviso ? (
-        <button type="button" className="panel-boton-borde" onClick={borrarOtros}>
-          Dejar de avisar en los demás
+      {otros > 0 ? (
+        <button type="button" className="panel-boton-borde" onClick={borrarOtros} disabled={borrando} aria-busy={borrando}>
+          {borrando ? 'Un momento…' : 'Dejar de avisar en los demás'}
         </button>
       ) : null}
     </FilaAjuste>
@@ -512,6 +524,12 @@ function PreferenciaAvisos() {
           />
         </FilaAjuste>
       ))}
+      {recibeAvisos(avisos) ? (
+        <FilaAjuste
+          titulo="De tu cuenta y tu familia"
+          nota="Mientras tengas algún aviso prendido, también te avisamos si la persona que cuidás revisa algo peligroso o si entran a tu cuenta de empresa desde un dispositivo nuevo."
+        />
+      ) : null}
     </>
   )
 }
@@ -600,13 +618,9 @@ function useCantidadReportes(usuarioId) {
   const [cantidad, setCantidad] = useState(null)
   useEffect(() => {
     let activo = true
-    supabase
-      .from('safelink_reportes')
-      .select('id', { count: 'exact', head: true })
-      .eq('usuario_id', usuarioId)
-      .then(({ count, error }) => {
-        if (activo) setCantidad(error ? null : count ?? 0)
-      })
+    contarReportes(supabase, usuarioId).then((conteo) => {
+      if (activo) setCantidad(conteo.cantidad)
+    })
     return () => {
       activo = false
     }
@@ -617,7 +631,7 @@ function useCantidadReportes(usuarioId) {
 function LoQueRevisaste({ usuarioId }) {
   const totales = useTotalesPropios()
   const reportes = useCantidadReportes(usuarioId)
-  const valor = (numero) => (totales.cargando ? '–' : numero)
+  const valor = (numero) => (totales.cargando || totales.error ? '–' : numero)
 
   return (
     <section className="pw-revisado" aria-labelledby="pw-revisado-titulo" aria-busy={totales.cargando}>
@@ -652,7 +666,6 @@ function PanelPerfil({ variante, seccion = null }) {
   const { sesion } = useSesion()
   const { pertenece, cargando: cargandoMembresia, rol, organizacionId, unicoAdmin } = useMembresia()
   const usuario = sesion.user
-  const navegar = useNavigate()
   const [nombre, setNombre] = useState(() => nombreInicial(usuario))
   const [guardado, setGuardado] = useState(() => nombreInicial(usuario))
   const [guardando, setGuardando] = useState(false)
@@ -664,9 +677,9 @@ function PanelPerfil({ variante, seccion = null }) {
   const [errorBorrar, setErrorBorrar] = useState(null)
   const [exportando, setExportando] = useState(false)
   const [errorExportar, setErrorExportar] = useState(null)
+  const [avisoExportar, setAvisoExportar] = useState(null)
   const [confirmarSalir, setConfirmarSalir] = useState(false)
   const [saliendo, setSaliendo] = useState(false)
-  const [errorSalir, setErrorSalir] = useState(null)
   const [editando, setEditando] = useState(false)
   const [hechas, setHechas] = useState(() => leerHechas())
   const dialogo = useRef(null)
@@ -739,7 +752,6 @@ function PanelPerfil({ variante, seccion = null }) {
   }, [confirmarSalir])
 
   function abrirSalir() {
-    setErrorSalir(null)
     setConfirmarSalir(true)
   }
 
@@ -748,17 +760,12 @@ function PanelPerfil({ variante, seccion = null }) {
     setConfirmarSalir(false)
   }
 
+  useAtras(confirmarSalir, cerrarSalir)
+
   async function salir() {
     if (saliendo) return
-    setErrorSalir(null)
     setSaliendo(true)
-    sessionStorage.removeItem('sg-recibido')
-    sessionStorage.removeItem(`sg-acceso:${usuario.id}`)
-    const { error: fallo } = await supabase.auth.signOut()
-    if (fallo) {
-      setSaliendo(false)
-      setErrorSalir('No se pudo cerrar la sesión. Probá de nuevo en un momento.')
-    }
+    await cerrarSesion(supabase, { usuarioId: usuario.id, token: tokenDeAvisos(), destino: '/' })
   }
 
   function abrirBorrado() {
@@ -773,6 +780,8 @@ function PanelPerfil({ variante, seccion = null }) {
     setModalAbierto(false)
     disparador.current?.focus?.()
   }
+
+  useAtras(modalAbierto, cerrarBorrado)
 
   async function guardar(evento) {
     evento.preventDefault()
@@ -807,17 +816,19 @@ function PanelPerfil({ variante, seccion = null }) {
 
   async function exportar() {
     setErrorExportar(null)
+    setAvisoExportar(null)
     setExportando(true)
 
     const [analisis, reportes] = await Promise.all([
-      supabase
-        .from('safelink_analisis')
-        .select('url_analizada, dominio, nivel_riesgo, explicacion, puntuacion_riesgo, entrada, fecha_analisis')
-        .order('fecha_analisis', { ascending: false }),
-      supabase
-        .from('safelink_reportes')
-        .select('dominio, motivo, estado, cierre, origin_type, fecha_reporte')
-        .order('fecha_reporte', { ascending: false }),
+      leerTodo((desde, hasta) =>
+        supabase
+          .from('safelink_analisis')
+          .select('url_analizada, dominio, nivel_riesgo, explicacion, puntuacion_riesgo, entrada, fecha_analisis')
+          .order('fecha_analisis', { ascending: false })
+          .order('id')
+          .range(desde, hasta),
+      ),
+      reportesParaBajar(supabase, usuario.id),
     ])
 
     setExportando(false)
@@ -834,16 +845,16 @@ function PanelPerfil({ variante, seccion = null }) {
         nombre: nombreInicial(usuario) || null,
         creado_en: usuario.created_at,
       },
-      analisis: analisis.data ?? [],
-      reportes: reportes.data ?? [],
+      analisis: analisis.data,
+      reportes: reportes.data,
     }
-    const archivo = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(archivo)
-    const enlace = document.createElement('a')
-    enlace.href = url
-    enlace.download = 'safeguard-mis-datos.json'
-    enlace.click()
-    URL.revokeObjectURL(url)
+    const forma = await guardarArchivo({
+      nombre: 'safeguard-mis-datos.json',
+      texto: JSON.stringify(datos, null, 2),
+      tipo: 'application/json',
+    })
+    if (forma === 'fallo') setErrorExportar(AVISO_AL_GUARDAR.fallo)
+    else setAvisoExportar(AVISO_AL_GUARDAR[forma] ?? null)
   }
 
   async function mensajeBorrado(fallo) {
@@ -872,10 +883,7 @@ function PanelPerfil({ variante, seccion = null }) {
       return
     }
 
-    sessionStorage.removeItem('sg-recibido')
-    sessionStorage.removeItem(`sg-acceso:${usuario.id}`)
-    await supabase.auth.signOut({ scope: 'local' })
-    navegar('/')
+    await cerrarSesion(supabase, { usuarioId: usuario.id, destino: '/' })
   }
 
   const enApp = variante === 'app'
@@ -938,6 +946,7 @@ function PanelPerfil({ variante, seccion = null }) {
                 </button>
                 <div aria-live="polite">
                   {errorExportar && <p className="panel-error">{errorExportar}</p>}
+                  {avisoExportar && <p className="panel-aviso">{avisoExportar}</p>}
                 </div>
               </div>
             </section>
@@ -1123,6 +1132,7 @@ function PanelPerfil({ variante, seccion = null }) {
           </button>
           <div aria-live="polite">
             {errorExportar && <p className="panel-error">{errorExportar}</p>}
+            {avisoExportar && <p className="panel-aviso">{avisoExportar}</p>}
           </div>
           {enApp && seccion === 'datos' && (
             <p className="perfil-legales">
@@ -1201,9 +1211,6 @@ function PanelPerfil({ variante, seccion = null }) {
         >
           <h2 id="perfil-salir-titulo">¿Cerrar sesión?</h2>
           <p id="perfil-salir-texto">Vas a salir de SafeGuard en este dispositivo. En los demás seguís con la sesión abierta.</p>
-          <div aria-live="polite">
-            {errorSalir && <p className="panel-error">{errorSalir}</p>}
-          </div>
           <div className="perfil-modal-acciones">
             <button type="button" className="panel-boton-borde" onClick={cerrarSalir} disabled={saliendo}>
               Cancelar

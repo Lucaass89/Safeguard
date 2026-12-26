@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { estadoApp, normalizarAvisos, recibirRespuesta, TEMAS_AVISO, textoEstado, urlAvisos } from './avisos.js'
+import { estadoApp, normalizarAvisos, otrosCelulares, pedidoDeRegistro, recibirRespuesta, TEMAS_AVISO, textoEstado, urlAvisos } from './avisos.js'
 
 describe('avisos al celular', () => {
   test('sin nada guardado, no está decidido y los temas arrancan prendidos', () => {
@@ -43,6 +43,33 @@ describe('avisos al celular', () => {
   test('cuenta los temas prendidos', () => {
     const estado = normalizarAvisos({ decidido: true, activos: true, permiso: 'si', temas: { estafas: false } })
     assert.equal(textoEstado(estado), `2 de ${TEMAS_AVISO.length} prendidos`)
+  })
+})
+
+describe('celulares anotados en la cuenta', () => {
+  const estado = (cambios) => normalizarAvisos({ decidido: true, activos: true, permiso: 'si', token: 'abc', ...cambios })
+
+  test('apagar los avisos de la empresa no borra el celular: siguen los de la familia y los ingresos', () => {
+    assert.deepEqual(pedidoDeRegistro(estado()), ['push_registrar', { p_token: 'abc', p_phishguard: true }])
+    assert.deepEqual(pedidoDeRegistro(estado({ temas: { phishguard: false } })), [
+      'push_registrar',
+      { p_token: 'abc', p_phishguard: false },
+    ])
+  })
+
+  test('si se apagan todos o Android no da permiso, el celular se borra de la cuenta', () => {
+    assert.deepEqual(pedidoDeRegistro(estado({ activos: false })), ['push_borrar', { p_token: 'abc' }])
+    assert.deepEqual(pedidoDeRegistro(estado({ permiso: 'no' })), ['push_borrar', { p_token: 'abc' }])
+    assert.equal(pedidoDeRegistro(estado({ permiso: null })), null)
+    assert.equal(pedidoDeRegistro(estado({ token: null })), null)
+  })
+
+  test('cuenta los otros celulares sin contar este solo si está anotado', () => {
+    assert.equal(otrosCelulares(2, estado()), 1)
+    assert.equal(otrosCelulares(1, estado()), 0)
+    assert.equal(otrosCelulares(1, estado({ activos: false })), 1)
+    assert.equal(otrosCelulares(0, estado()), 0)
+    assert.equal(otrosCelulares(null, estado()), 0)
   })
 })
 

@@ -11,16 +11,21 @@ function SesionProvider({ children }) {
     let activo = true
     const ultimaAlAbrir = leerActividad()
 
-    supabase.auth.getSession().then(async ({ data }) => {
-      let sesion = data.session
-      if (sesion && sesionVencida(ultimaAlAbrir, Date.now(), diasPermitidos(esAppNativa()))) {
-        await supabase.auth.signOut({ scope: 'local' })
-        olvidarActividad()
-        sesion = null
-      }
-      if (sesion) marcarActividad(Date.now())
-      if (activo) setEstado({ sesion, cargando: false })
-    })
+    supabase.auth
+      .getSession()
+      .then(async ({ data }) => {
+        let sesion = data.session
+        if (sesion && sesionVencida(ultimaAlAbrir, Date.now(), diasPermitidos(esAppNativa()))) {
+          await supabase.auth.signOut({ scope: 'local' })
+          olvidarActividad()
+          sesion = null
+        }
+        if (sesion) marcarActividad(Date.now())
+        if (activo) setEstado({ sesion, cargando: false })
+      })
+      .catch(() => {
+        if (activo) setEstado((previo) => ({ ...previo, cargando: false }))
+      })
 
     const {
       data: { subscription },

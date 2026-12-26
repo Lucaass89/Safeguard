@@ -19,6 +19,19 @@ test('solo se vuelve a rutas internas', () => {
   assert.equal(destinoSeguro(null), '/panel')
 })
 
+test('una dirección escrita para salir del sitio no rompe el ingreso', () => {
+  for (const mala of ['/\t/otro.com', '/\n/otro.com', '/\r\\otro.com', '///otro.com', '/\\/otro.com', '\\\\otro.com', 'panel', '']) {
+    assert.equal(destinoSeguro(mala), '/panel', JSON.stringify(mala))
+  }
+  assert.equal(destinoSeguro('/panel/historial#abajo'), '/panel/historial#abajo')
+})
+
+test('nunca se vuelve a la pantalla de ingreso', () => {
+  assert.equal(destinoSeguro('/ingresar'), '/panel')
+  assert.equal(destinoSeguro('/ingresar?volver=%2Fingresar'), '/panel')
+  assert.equal(destinoSeguro('/ingresar/'), '/panel')
+})
+
 test('la ruta para ingresar lleva adónde volver', () => {
   const ruta = rutaParaVolver({ pathname: '/panel/enlaces', search: '?url=https://a.com/x' })
   assert.equal(new URL(ruta, 'https://x.ar').searchParams.get('volver'), '/panel/enlaces?url=https://a.com/x')

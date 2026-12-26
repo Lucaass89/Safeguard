@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { enlacesEn } from './enlacesTexto.js'
 import { versionApp } from './esAppNativa.js'
+import { devolverPreferencia, pidiendoCopiado, PREFERENCIA_COPIADO as PREFERENCIA } from './leerCopiado.js'
 
-const PREFERENCIA = 'sg-portapapeles'
 const PENDIENTE = 'sg-copiado'
 const VISTO = 'sg-copiado-visto'
 const CAMBIO = 'sg-copiado-cambio'
@@ -33,7 +33,7 @@ export function puedeLeerPortapapeles() {
 }
 
 function recibir(evento) {
-  if (leer(localStorage, PREFERENCIA) !== 'si') return
+  if (pidiendoCopiado() || leer(localStorage, PREFERENCIA) !== 'si') return
   const enlace = enlacesEn(String(evento.detail ?? ''))[0]
   if (!enlace || enlace === leer(localStorage, VISTO)) return
   escribir(sessionStorage, PENDIENTE, enlace)
@@ -41,6 +41,7 @@ function recibir(evento) {
 }
 
 if (typeof window !== 'undefined') {
+  devolverPreferencia()
   window.addEventListener('sg-portapapeles', recibir)
 }
 

@@ -1,106 +1,58 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import {
+  esAdministrador,
+  guardarPertenencia,
+  leerPertenencia,
+  membresiaDe,
+  membresiaRecordada,
+  recordarMembresia,
+  vistaDeMembresia,
+} from './membresia.js'
 import { supabase } from './supabase.js'
 import { useSesion } from './useSesion.js'
 
-function leerCache(id) {
-  const valor = sessionStorage.getItem(`sg-acceso:${id}`)
-  if (valor === '1') return true
-  if (valor === '0') return false
-  return null
-}
+export { esAdministrador }
 
-function guardarCache(id, pertenece) {
-  sessionStorage.setItem(`sg-acceso:${id}`, pertenece ? '1' : '0')
-}
+async function consultar(id) {
+  const { data, error } = await supabase
+    .from('usuarios_admin')
+    .select('rol, organizacion_id')
+    .eq('auth_user_id', id)
+    .maybeSingle()
+  if (error) return { id, datos: null, fallo: true }
+  guardarPertenencia(id, Boolean(data))
+  if (!data || !esAdministrador(data.rol)) return { id, datos: membresiaDe(data), fallo: false }
 
-export function esAdministrador(rol) {
-  return typeof rol === 'string' && rol.toLowerCase().startsWith('admin')
+  const conteo = await supabase
+    .from('usuarios_admin')
+    .select('id', { count: 'exact', head: true })
+    .eq('organizacion_id', data.organizacion_id)
+    .ilike('rol', 'admin%')
+  return { id, datos: membresiaDe(data, conteo.error ? null : conteo.count), fallo: false }
 }
 
 export function useMembresia() {
   const { sesion, cargando: cargandoSesion } = useSesion()
   const id = sesion?.user?.id ?? null
-  const [estado, setEstado] = useState(() => ({
-    cargando: Boolean(id),
-    pertenece: id ? leerCache(id) : null,
-    rol: null,
-    organizacionId: null,
-    unicoAdmin: null,
-  }))
+  const [estado, setEstado] = useState(() => membresiaRecordada())
+  const [intento, setIntento] = useState(0)
 
   useEffect(() => {
-    if (!id) {
-      setEstado({
-        cargando: false,
-        pertenece: null,
-        rol: null,
-        organizacionId: null,
-        unicoAdmin: null,
-      })
-      return undefined
-    }
-
+    if (!id) return undefined
     let activo = true
-
-    async function cargar() {
-      const { data, error } = await supabase
-        .from('usuarios_admin')
-        .select('rol, organizacion_id')
-        .eq('auth_user_id', id)
-        .maybeSingle()
-
-      if (!activo) return
-      if (error) {
-        setEstado((previo) => ({
-          ...previo,
-          cargando: false,
-          pertenece: previo.pertenece === true ? true : false,
-          unicoAdmin: previo.pertenece === true ? previo.unicoAdmin : false,
-        }))
-        return
-      }
-
-      const pertenece = Boolean(data)
-      guardarCache(id, pertenece)
-      if (!data || !esAdministrador(data.rol)) {
-        setEstado({
-          cargando: false,
-          pertenece,
-          rol: data?.rol ?? null,
-          organizacionId: data?.organizacion_id ?? null,
-          unicoAdmin: false,
-        })
-        return
-      }
-
-      const conteo = await supabase
-        .from('usuarios_admin')
-        .select('id', { count: 'exact', head: true })
-        .eq('organizacion_id', data.organizacion_id)
-        .ilike('rol', 'admin%')
-
-      if (!activo) return
-      setEstado({
-        cargando: false,
-        pertenece,
-        rol: data.rol,
-        organizacionId: data.organizacion_id,
-        unicoAdmin: conteo.error ? null : conteo.count === 1,
-      })
-    }
-
-    cargar()
-
+    consultar(id).then((leida) => {
+      recordarMembresia(leida)
+      if (activo) setEstado(leida.datos ? leida : (membresiaRecordada(id) ?? leida))
+    })
     return () => {
       activo = false
     }
-  }, [id])
+  }, [id, intento])
 
-  return {
-    cargando: cargandoSesion || estado.cargando,
-    pertenece: estado.pertenece,
-    rol: estado.rol,
-    organizacionId: estado.organizacionId,
-    unicoAdmin: estado.unicoAdmin,
-  }
+  const reintentar = useCallback(() => {
+    setEstado(null)
+    setIntento((valor) => valor + 1)
+  }, [])
+
+  return { ...vistaDeMembresia({ id, cargandoSesion, estado, pertenece: leerPertenencia(id) }), reintentar }
 }

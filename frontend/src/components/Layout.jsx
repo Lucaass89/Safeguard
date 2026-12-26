@@ -1,5 +1,7 @@
 import { Link, Outlet } from 'react-router'
+import { cerrarSesion } from '../lib/cerrarSesion.js'
 import { supabase } from '../lib/supabase.js'
+import { tokenDeAvisos } from '../lib/useAvisos.js'
 import { useSesion } from '../lib/useSesion.js'
 import Logo from './Logo.jsx'
 import TemaControl from './TemaControl.jsx'
@@ -35,11 +37,7 @@ function Layout() {
                 <button
                   type="button"
                   className="login-link"
-                  onClick={() => {
-                    sessionStorage.removeItem('sg-recibido')
-                    sessionStorage.removeItem(`sg-acceso:${sesion.user.id}`)
-                    supabase.auth.signOut()
-                  }}
+                  onClick={() => cerrarSesion(supabase, { usuarioId: sesion.user.id, token: tokenDeAvisos() })}
                 >
                   Salir
                 </button>

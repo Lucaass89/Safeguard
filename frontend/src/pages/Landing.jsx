@@ -4,7 +4,7 @@ import { LockKey } from '@phosphor-icons/react/dist/csr/LockKey'
 import { MapPin } from '@phosphor-icons/react/dist/csr/MapPin'
 import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link } from 'react-router'
 import CajaPublica from '../components/CajaPublica.jsx'
 import CifraAlVerse from '../components/CifraAlVerse.jsx'
 import ConoceAFaro from '../components/ConoceAFaro.jsx'
@@ -15,6 +15,7 @@ import Logo from '../components/Logo.jsx'
 import Cabecera from '../components/Cabecera.jsx'
 import { HISTORIA_EQUIPO, hayEquipo, iniciales, nombresEnFrase, personasDelEquipo } from '../lib/equipo.js'
 import { RUTA_REVISAR } from '../lib/revisionPendiente.js'
+import { useLugar } from '../lib/useLugar.js'
 import { useSesion } from '../lib/useSesion.js'
 import { formatoUsd, TRAMOS } from '../lib/precioPhishguard.js'
 import marcas from '../data/marcas.json'
@@ -86,32 +87,9 @@ function Landing() {
     const reloj = window.setTimeout(() => setAnimoHero('alerta'), 3100)
     return () => window.clearTimeout(reloj)
   }, [])
-  const { hash } = useLocation()
+  useLugar()
   const destino = sesion ? '/panel' : '/ingresar'
   const etiqueta = sesion ? 'Mi panel' : 'Ingresar'
-
-  useEffect(() => {
-    const meta = document.querySelector('meta[name="theme-color"]')
-    const previo = meta?.getAttribute('content')
-
-    function pintar() {
-      const claro = document.documentElement.dataset.tema !== 'oscuro'
-      meta?.setAttribute('content', claro ? '#f8fafc' : '#071120')
-    }
-
-    pintar()
-    window.addEventListener('sg-tema', pintar)
-    return () => {
-      window.removeEventListener('sg-tema', pintar)
-      if (previo) meta?.setAttribute('content', previo)
-    }
-  }, [])
-
-  useEffect(() => {
-    const id = hash.startsWith('#') ? decodeURIComponent(hash.slice(1)) : ''
-    if (id) document.getElementById(id)?.scrollIntoView()
-  }, [hash])
-
 
   return (
     <div className="sgp">
@@ -610,7 +588,7 @@ function Landing() {
           </nav>
         </div>
         <div className="sgp-ancho sgp-pie-final">
-          <small>© 2026 SafeGuard</small>
+          <small>© {new Date().getFullYear()} SafeGuard</small>
           <p>Hecho en Argentina.</p>
         </div>
       </footer>

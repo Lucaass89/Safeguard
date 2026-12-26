@@ -3,8 +3,9 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { LockSimple } from '@phosphor-icons/react/dist/csr/LockSimple'
 import EscenaIngresar from '../components/EscenaIngresar.jsx'
 import Marco from '../components/Marco.jsx'
-import { puedeReenviar, resultadoAlta, traducirError } from '../lib/altaCuenta.js'
-import { LARGO_MINIMO, problemaDeClave } from '../lib/claveSegura.js'
+import { errorDeVuelta, puedeReenviar, resultadoAlta, traducirError } from '../lib/altaCuenta.js'
+import { vigilarCaja } from '../lib/cajaALaVista.js'
+import { entrarConClave, LARGO_MINIMO, normalizarClave, problemaDeClave } from '../lib/claveSegura.js'
 import { destinoTrasIngreso, rutaEnApp } from '../lib/esAppNativa.js'
 import { supabase } from '../lib/supabase.js'
 import { guardarRevision, recordarRevision, retomarRevision, RUTA_REVISAR, vuelveARevisar } from '../lib/revisionPendiente.js'
@@ -14,18 +15,6 @@ import './Ingresar.css'
 
 const avisosConocidos = {
   sesion: 'Cerramos tu sesión en todos los dispositivos. Volvé a entrar.',
-}
-
-function errorDeRedirect() {
-  const query = new URLSearchParams(window.location.search)
-  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''))
-  const descripcion =
-    query.get('error_description') ?? hash.get('error_description')
-
-  if (!descripcion) return null
-
-  const codigo = query.get('error_code') ?? hash.get('error_code')
-  return codigo ? `${descripcion} (${codigo})` : descripcion
 }
 
 function LogoGoogle() {
@@ -54,10 +43,16 @@ function LogoGoogle() {
 function Ingresar() {
   const [correo, setCorreo] = useState('')
   const [clave, setClave] = useState('')
-  const [error, setError] = useState(errorDeRedirect)
+  const [error, setError] = useState(() => errorDeVuelta(window.location.search, window.location.hash))
   const [params] = useSearchParams()
   const [modo, setModo] = useState(() => (params.get('crear') === '1' ? 'crear' : 'entrar'))
-  const [aviso, setAviso] = useState(() => avisosConocidos[params.get('aviso')] ?? null)
+  const avisoPedido = params.get('aviso')
+  const [avisoLeido, setAvisoLeido] = useState(avisoPedido)
+  const [aviso, setAviso] = useState(() => avisosConocidos[avisoPedido] ?? null)
+  if (avisoLeido !== avisoPedido) {
+    setAvisoLeido(avisoPedido)
+    setAviso(avisosConocidos[avisoPedido] ?? null)
+  }
   const [acepta, setAcepta] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [reenviar, setReenviar] = useState(null)
@@ -87,10 +82,7 @@ function Ingresar() {
 
     setEnviando(true)
 
-    const credenciales = {
-      email: correo.trim().toLowerCase(),
-      password: clave.replace(/[\u2010-\u2015\u2212]/g, '-').trim(),
-    }
+    const credenciales = { email: correo.trim().toLowerCase(), password: normalizarClave(clave) }
     if (crearCuenta) {
       const problema = await problemaDeClave(credenciales.password)
       if (problema) {
@@ -101,7 +93,7 @@ function Ingresar() {
     }
     const { data, error: fallo } = crearCuenta
       ? await supabase.auth.signUp(credenciales)
-      : await supabase.auth.signInWithPassword(credenciales)
+      : await entrarConClave(supabase.auth, credenciales.email, clave)
 
     setEnviando(false)
 
@@ -114,7 +106,7 @@ function Ingresar() {
     const resultado = crearCuenta ? resultadoAlta(data, credenciales.email) : { tipo: 'entrar' }
     if (resultado.tipo === 'entrar') {
       cerrarIngreso()
-      navegar(destino)
+      navegar(destino, { replace: true })
       return
     }
     if (resultado.tipo === 'error') {
@@ -201,7 +193,7 @@ function Ingresar() {
           Nunca te vamos a pedir claves ni códigos por mensaje.
         </p>
       </aside>
-      <div className="acceso-caja">
+      <div className="acceso-caja" ref={vigilarCaja}>
         <h1>{crearCuenta ? 'Crear una cuenta' : 'Ingresar'}</h1>
         <p className="acceso-texto">
           {crearCuenta

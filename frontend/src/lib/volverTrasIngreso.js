@@ -1,5 +1,6 @@
 const CLAVE = 'sg-volver'
 const POR_DEFECTO = '/panel'
+const PROPIO = 'https://safeguard.invalid'
 
 function almacenDeSesion() {
   try {
@@ -10,9 +11,14 @@ function almacenDeSesion() {
 }
 
 export function destinoSeguro(valor) {
-  if (typeof valor !== 'string') return POR_DEFECTO
-  if (!valor.startsWith('/') || valor.startsWith('//') || valor.startsWith('/\\')) return POR_DEFECTO
-  return valor
+  if (typeof valor !== 'string' || !valor.startsWith('/') || /\p{Cc}/u.test(valor)) return POR_DEFECTO
+  try {
+    const destino = new URL(valor, PROPIO)
+    if (destino.origin !== PROPIO || destino.pathname.replace(/\/+$/, '') === '/ingresar') return POR_DEFECTO
+    return valor
+  } catch {
+    return POR_DEFECTO
+  }
 }
 
 export function rutaParaVolver({ pathname = '', search = '', hash = '' } = {}) {
