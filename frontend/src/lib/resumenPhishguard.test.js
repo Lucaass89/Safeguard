@@ -4,6 +4,7 @@ import {
   areasParaReforzar,
   campanasConDatos,
   embudoCampana,
+  equipoDeHoy,
   fraseCampana,
   pasoActual,
   pasosPhishguard,
@@ -151,5 +152,38 @@ describe('embudoCampana', () => {
 
   test('sin campaña no hay embudo', () => {
     assert.deepEqual(embudoCampana(null), [])
+  })
+})
+
+describe('la tarjeta del equipo en el inicio de la app', () => {
+  const campana = (datos) => ({ enviados: 10, clics: 2, capacitados: 1, reciente: false, ...datos })
+
+  test('compara con la última campaña que le llegó a alguien', () => {
+    const equipo = equipoDeHoy([campana({ id: 'c3' }), campana({ id: 'c2', enviados: 0, clics: 0 }), campana({ id: 'c1', clics: 5 })])
+    assert.equal(equipo.ultima.id, 'c3')
+    assert.equal(equipo.porcentaje, 20)
+    assert.deepEqual(equipo.cambio, { texto: '30 puntos menos que la anterior', tono: 'mejor' })
+  })
+
+  test('cuenta la explicación solo entre quienes tocaron el enlace, igual que el panel', () => {
+    assert.equal(equipoDeHoy([campana()]).explicacion, '1 de 2 terminó la explicación.')
+    assert.equal(equipoDeHoy([campana({ capacitados: 2 })]).explicacion, 'Las 2 terminaron la explicación.')
+    assert.equal(equipoDeHoy([campana({ clics: 0, capacitados: 0 })]).explicacion, '')
+  })
+
+  test('si la nueva todavía no salió muestra la anterior', () => {
+    assert.equal(equipoDeHoy([campana({ id: 'c2', enviados: 0, clics: 0 }), campana({ id: 'c1' })]).ultima.id, 'c1')
+  })
+
+  test('una campaña recién salida no se festeja como una mejora', () => {
+    const equipo = equipoDeHoy([campana({ id: 'c2', clics: 0, reciente: true }), campana({ id: 'c1', clics: 5 })])
+    assert.equal(equipo.cambio.texto, 'Recién salió: todavía puede cambiar')
+  })
+
+  test('sin nada enviado no hay tarjeta y con una sola no compara', () => {
+    assert.equal(equipoDeHoy([]), null)
+    assert.equal(equipoDeHoy(null), null)
+    assert.equal(equipoDeHoy([campana({ enviados: 0, clics: 0 })]), null)
+    assert.equal(equipoDeHoy([campana({ id: 'c1' })]).cambio, null)
   })
 })

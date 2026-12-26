@@ -329,8 +329,8 @@ html[data-tema] body .sg-landing .panel-lienzo .ae-bloque .ae-tarjeta h2 {
   padding: 2px 8px;
   border-radius: var(--sg-radio-pill);
   background: color-mix(in srgb, var(--sg-precaucion) 16%, transparent);
-  color: var(--sg-precaucion-texto);
-  font-size: 11px;
+  color: color-mix(in srgb, var(--sg-precaucion-texto) 86%, var(--sg-tinta));
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -644,6 +644,17 @@ html[data-tema='oscuro'] .ae-filtro-activo {
 .ae-buscar {
   display: flex;
   min-width: 240px;
+}
+
+.ae-buscar input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--sg-esp-4);
+  border: 1px solid var(--sg-line);
+  background: var(--sg-surface);
+  color: var(--sg-text);
+  font: inherit;
+  border-radius: var(--sg-radio-md);
 }
 
 html[data-tema] body .panel-lienzo .ae-buscar input:not([type='checkbox']):not([type='radio']) {

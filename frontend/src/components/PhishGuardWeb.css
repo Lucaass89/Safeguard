@@ -372,7 +372,7 @@ html[data-tema='claro'] .pgw-paso-hecho .pgw-paso-marca {
   padding: 2px 10px;
   border-radius: var(--sg-radio-pill, 999px);
   background: color-mix(in srgb, var(--sg-precaucion) 16%, transparent);
-  color: var(--sg-precaucion-texto);
+  color: color-mix(in srgb, var(--sg-precaucion-texto) 86%, var(--sg-tinta));
   font-size: var(--sg-texto-xs, 0.8125rem);
   font-weight: 700;
   vertical-align: 2px;
@@ -488,8 +488,8 @@ html[data-tema] body .sg-landing .panel-lienzo .pgw-cabeza h2 {
   margin-top: var(--sg-esp-2);
   padding: 2px 8px;
   border-radius: var(--sg-radio-pill);
-  background: color-mix(in srgb, currentColor 18%, transparent);
-  font-size: 11px;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 60%, transparent) inset;
+  font-size: var(--sg-texto-xs);
   font-weight: 700;
 }
 

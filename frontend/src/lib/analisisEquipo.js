@@ -24,6 +24,11 @@ export function cifrasEquipo(porPersona) {
   }
 }
 
+export function deQuienesCayeron({ cayeron, pctCapacitados, mejoraron }) {
+  if (!cayeron) return { explicacion: '—', sinRecaer: '—' }
+  return { explicacion: `${pctCapacitados} %`, sinRecaer: `${mejoraron} de ${cayeron}` }
+}
+
 export function evolucionCampanas(campanas, eventos, maximo = 8) {
   return campanasConDatos({ campanas, eventos })
     .slice(0, maximo)

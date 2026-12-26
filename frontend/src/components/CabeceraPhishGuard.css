@@ -98,6 +98,40 @@ html[data-tema] body .sg-landing .panel-lienzo .pgc-hero h1 {
   gap: var(--sg-esp-3);
 }
 
+.pgc-nota {
+  margin: var(--sg-esp-4) 0 0;
+}
+
+.app-shell .panel-header .pgc-extra {
+  grid-column: 1 / -1;
+  margin-top: var(--sg-esp-4);
+}
+
+.app-shell .panel-header .pgc-acciones > * {
+  display: inline-flex;
+  flex: 1 1 160px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: var(--sg-radio-md);
+  font: 600 var(--sg-texto-sm) / 1.2 var(--sg-sans);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.app-shell .panel-header .pgc-boton {
+  background: var(--app-acento);
+  color: #fff;
+}
+
+.app-shell .panel-header .pgc-boton-sec {
+  background: var(--app-acento-suave);
+  color: var(--app-acento-texto);
+}
+
 .sg-landing .pgc-hero .pgc-boton,
 .sg-landing .pgc-hero .pgc-boton-sec {
   display: inline-flex;

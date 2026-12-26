@@ -1,19 +1,21 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { rutaEnApp } from '../lib/esAppNativa.js'
+import { imprimir } from '../lib/imprimir.js'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
 import Logo from '../components/Logo.jsx'
+import NoCargo from '../components/NoCargo.jsx'
 import { cantidadCampanas, periodoDelInforme, resumenDelInforme } from '../lib/informe.js'
 import { nombreEmpresa } from '../lib/formato.js'
 import { areasConPorcentaje, fueraDelEquipo, historialCaidas, resumirEquipo } from '../lib/tableroEquipo.js'
-import { supabase } from '../lib/supabase.js'
 import { MapaCalor, Protagonista, Recomendaciones, TablaPersonas } from '../components/AnalisisEquipo.jsx'
-import { cifrasEquipo, evolucionCampanas, mapaDeCalor, recomendaciones } from '../lib/analisisEquipo.js'
+import { cifrasEquipo, deQuienesCayeron, evolucionCampanas, mapaDeCalor, recomendaciones } from '../lib/analisisEquipo.js'
 import { ultimaCampana } from '../lib/resumenPhishguard.js'
+import { useTablero } from '../lib/useTablero.js'
 import './Panel.css'
 import './Informe.css'
 
-const CANAL_ETIQUETA = { email: 'Mail', whatsapp: 'WhatsApp', sms: 'SMS' }
+const CANAL_ETIQUETA = { email: 'Correo', whatsapp: 'WhatsApp', sms: 'SMS' }
 
 function etiquetaCanal(canal) {
   return CANAL_ETIQUETA[canal] ?? canal ?? ''
@@ -57,7 +59,7 @@ function PortadaInforme({ organizacion, fecha, cifras, ultima, evolucion }) {
         </div>
         <div>
           <dt>de quienes cayeron terminó la explicación</dt>
-          <dd>{cifras.pctCapacitados} %</dd>
+          <dd>{deQuienesCayeron(cifras).explicacion}</dd>
         </div>
       </dl>
       <p className="inf-portada-resumen">{resumenDelInforme(evolucion)}</p>
@@ -69,43 +71,8 @@ function PortadaInforme({ organizacion, fecha, cifras, ultima, evolucion }) {
 }
 
 function PanelInforme() {
-  const [organizacion, setOrganizacion] = useState(undefined)
-  const [empleados, setEmpleados] = useState([])
-  const [eventos, setEventos] = useState([])
-  const [campanas, setCampanas] = useState([])
-  const [error, setError] = useState(null)
-  const [cargando, setCargando] = useState(true)
-
-  useEffect(() => {
-    let activo = true
-
-    async function cargar() {
-      const { data, error: fallo } = await supabase.rpc('phishguard_tablero')
-      if (!activo) return
-      if (fallo) {
-        setError(fallo.message)
-        setOrganizacion(null)
-        setCargando(false)
-        return
-      }
-      setOrganizacion(data?.organizacion ?? null)
-      setEmpleados(Array.isArray(data?.empleados) ? data.empleados : [])
-      setEventos(Array.isArray(data?.eventos) ? data.eventos : [])
-      setCampanas(Array.isArray(data?.campanas) ? data.campanas : [])
-      setCargando(false)
-    }
-
-    cargar().catch((fallo) => {
-      if (!activo) return
-      setError(fallo.message ?? 'No se pudo armar el informe.')
-      setOrganizacion(null)
-      setCargando(false)
-    })
-
-    return () => {
-      activo = false
-    }
-  }, [])
+  const { cargando, fallo, organizacion, empleados, eventos, campanas, reintentar } = useTablero()
+  const [sinImpresion, setSinImpresion] = useState(false)
 
   const { porPersona, porArea } = useMemo(
     () => resumirEquipo(empleados, eventos, campanas),
@@ -132,12 +99,12 @@ function PanelInforme() {
   const sinResultados = cifras.evaluadas === 0
 
   if (cargando) return <p className="panel-estado">Armando el informe…</p>
+  if (fallo) return <NoCargo titulo="No pudimos armar el informe" alReintentar={reintentar} />
 
   if (!organizacion) {
     return (
       <div className="panel panel-empresas">
         <CabeceraPhishGuard seccion="Informe" titulo="Informe" texto="Esta cuenta todavía no tiene PhishGuard. SafeLink sigue disponible." />
-        {error && <p className="panel-error">{error}</p>}
         <p className="panel-vacio">
           PhishGuard empieza con un piloto gratis. <Link to="/piloto">Pedí un piloto</Link>.
         </p>
@@ -153,16 +120,20 @@ function PanelInforme() {
         texto="Quién tocó el enlace, quién terminó la explicación y quién mejoró. Es para la empresa o la escuela. No es una sanción."
       >
         <div className="panel-acciones pgc-acciones informe-no-imprimir">
-          <button type="button" className="pgc-boton" onClick={() => window.print()}>
+          <button type="button" className="pgc-boton" onClick={() => setSinImpresion(!imprimir())}>
             Guardar o imprimir
           </button>
           <Link className="pgc-boton-sec" to={rutaEnApp('/panel/tablero')}>
             Ver el tablero
           </Link>
         </div>
+        {sinImpresion ? (
+          <p className="panel-aviso pgc-nota" role="status">
+            Desde la app todavía no se puede imprimir. Entrá con tu cuenta a safeguard-ar.vercel.app en una compu y ahí lo
+            guardás en PDF o lo imprimís.
+          </p>
+        ) : null}
       </CabeceraPhishGuard>
-
-      {error && <p className="panel-error">{error}</p>}
 
       {sinEquipo || sinResultados ? (
         <section className="panel-seccion tablero-vacio">
@@ -171,7 +142,7 @@ function PanelInforme() {
               <p>Todavía no cargaste a nadie.</p>
               <p>Cargá al equipo y armá una campaña para tener un informe.</p>
               <Link className="panel-boton" to={rutaEnApp('/panel/empresa')}>
-                Cargar empleados
+                Cargar personas
               </Link>
             </>
           ) : (
@@ -208,7 +179,7 @@ function PanelInforme() {
                 De lo más reciente a lo más viejo.
               </p>
               <div className="tabla-wrap">
-                <table className="tabla-equipo">
+                <table className="tabla-equipo tabla-personas">
                   <thead>
                     <tr>
                       <th>Fecha</th>

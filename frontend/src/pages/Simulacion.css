@@ -11,6 +11,32 @@ html[data-tema] body :is(.trampa, .tienda, .pago) h1 {
   font-family: var(--sg-sans);
 }
 
+.trampa-reintento {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  max-width: 360px;
+  padding: 24px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.trampa-reintento p {
+  margin: 0;
+}
+
+.trampa-reintento button {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #1e293b;
+  font: 600 16px / 1 var(--sg-sans);
+  cursor: pointer;
+}
+
 .trampa {
   --trampa: #1e4e8c;
   --trampa-suave: #e8eef6;
@@ -173,7 +199,7 @@ html[data-tema] body :is(.trampa, .tienda, .pago) h1 {
 .trampa-pie {
   margin: 0;
   padding: 16px;
-  color: #6b7280;
+  color: #5b6472;
   font-size: 15px;
   text-align: center;
 }

@@ -10,6 +10,7 @@ import AsiLeLlega from '../components/AsiLeLlega.jsx'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
 import GenerarPlantillaIA from '../components/GenerarPlantillaIA.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
+import NoCargo from '../components/NoCargo.jsx'
 import { destinatarios } from '../lib/asiLeLlega.js'
 import { enlaceCorreo } from '../lib/contacto.js'
 import { copiarTexto } from '../lib/copiar.js'
@@ -25,6 +26,8 @@ import {
   textoSimulacion,
 } from '../lib/enviosCampana.js'
 import { etiquetaEstado } from '../lib/estados.js'
+import { completarEventos, leerTodo } from '../lib/leerTodo.js'
+import { mensajeDeError, SIN_CONEXION } from '../lib/mensajeDeError.js'
 import { mandarHastaTerminar, progresoDelEnvio, textoDelEnvio, textoDelRefuerzo } from '../lib/mandarCampana.js'
 import { notaDelRefuerzo, pausaDelPlan, vigenciaDelPlan } from '../lib/planPhishguard.js'
 import { supabase } from '../lib/supabase.js'
@@ -43,7 +46,6 @@ import {
   filtrarPorCategoria,
   nombrePorDefecto,
   PASOS_CAMPANA,
-  plantillaDeAmenaza,
   puedeIrAlPaso,
   resumenFila,
   textoDeFila,
@@ -170,68 +172,55 @@ function EstadoDelEnvio({ envio, respuesta }) {
   )
 }
 
-async function inspirarDesdeSafeLink() {
-  const { data: amenazas } = await supabase
-    .from('amenazas')
-    .select('dominio, motivo')
-    .eq('nivel', 'rojo')
-    .eq('origen', 'reporte')
-
-  if (!amenazas?.length) return 0
-
-  const ya = new Set(
-    (await supabase.from('plantillas_phishing').select('amenaza_dominio')).data
-      ?.map((p) => p.amenaza_dominio)
-      .filter(Boolean) ?? [],
-  )
-
-  const nuevas = amenazas.filter((a) => !ya.has(a.dominio))
-  if (nuevas.length === 0) return 0
-
-  const { error: fallo } = await supabase.from('plantillas_phishing').insert(
-    nuevas.map(plantillaDeAmenaza),
-  )
-
-  return fallo ? 0 : nuevas.length
-}
+const EVENTO = '*, empleados(nombre, email, departamento, estado)'
 
 async function cargar() {
-  const vacio = { organizacion: null, plantillas: [], empleados: [], campanas: [], error: null }
+  const vacio = { fallo: false, organizacion: null, plantillas: [], empleados: [], campanas: [] }
 
   const { data: orgs, error: falloOrg } = await supabase
     .from('organizaciones')
     .select('*')
     .limit(1)
 
-  if (falloOrg) return { ...vacio, error: falloOrg.message }
+  if (falloOrg) return { ...vacio, fallo: true }
 
   const org = orgs?.[0] ?? null
   if (!org) return vacio
 
-  const [{ data: tpls }, { data: emps }, { data: camps, error: falloCamps }] = await Promise.all([
+  const [mensajes, personas, leidas] = await Promise.all([
     supabase
       .from('plantillas_phishing')
       .select('id, titulo, categoria, nivel_dificultad, canal, asunto_mail, remitente_falso, cuerpo_html, amenaza_dominio')
       .order('nivel_dificultad'),
-    supabase
-      .from('empleados')
-      .select('id, nombre, email, departamento')
-      .eq('estado', 'activo')
-      .order('nombre'),
+    leerTodo((desde, hasta) =>
+      supabase
+        .from('empleados')
+        .select('id, nombre, email, departamento')
+        .eq('estado', 'activo')
+        .order('nombre')
+        .order('id')
+        .range(desde, hasta),
+    ),
     supabase
       .from('campanas')
       .select(
-        'id, nombre_campana, estado, canal, es_refuerzo, fecha_inicio, creado_en, plantilla_id, extra, plantillas_phishing(titulo, asunto_mail, remitente_falso, cuerpo_html), eventos_simulacion(*, empleados(nombre, email, departamento, estado))',
+        `id, nombre_campana, estado, canal, es_refuerzo, fecha_inicio, creado_en, plantilla_id, extra, plantillas_phishing(titulo, asunto_mail, remitente_falso, cuerpo_html), eventos_simulacion(${EVENTO})`,
       )
       .order('creado_en', { ascending: false }),
   ])
+  if (mensajes.error || personas.error || leidas.error) return { ...vacio, fallo: true }
+
+  const completas = await completarEventos(leidas.data, (campanaId, desde, hasta) =>
+    supabase.from('eventos_simulacion').select(EVENTO).eq('campana_id', campanaId).order('id').range(desde, hasta),
+  )
+  if (completas.error) return { ...vacio, fallo: true }
 
   return {
+    fallo: false,
     organizacion: org,
-    plantillas: tpls ?? [],
-    empleados: emps ?? [],
-    campanas: [...(camps ?? [])].sort(porFechaDeSalida),
-    error: falloCamps ? falloCamps.message : null,
+    plantillas: mensajes.data ?? [],
+    empleados: personas.data,
+    campanas: [...completas.campanas].sort(porFechaDeSalida),
   }
 }
 
@@ -243,6 +232,8 @@ function PanelCampanas() {
   const [empleados, setEmpleados] = useState([])
   const [campanas, setCampanas] = useState([])
   const [cargando, setCargando] = useState(true)
+  const [noCargo, setNoCargo] = useState(false)
+  const [intento, setIntento] = useState(0)
   const [error, setError] = useState(null)
   const [aviso, setAviso] = useState(null)
 
@@ -309,22 +300,15 @@ function PanelCampanas() {
   useEffect(() => {
     let activo = true
 
-    async function preparar() {
-      const n = await inspirarDesdeSafeLink()
-      const estado = await cargar()
-      if (n > 0) {
-        estado.aviso = `SafeLink aportó ${n} plantilla${n === 1 ? '' : 's'} nueva${n === 1 ? '' : 's'} a partir de amenazas reales.`
-      }
-      return estado
-    }
-
-    preparar().then((estado) => {
+    cargar().then((estado) => {
       if (!activo) return
+      setNoCargo(estado.fallo)
+      setCargando(false)
+      if (estado.fallo) return
       setOrganizacion(estado.organizacion)
       setPlantillas(estado.plantillas)
       setEmpleados(estado.empleados)
       setCampanas(estado.campanas)
-      if (estado.error) setError(estado.error)
       const delArea = areaPedida
         ? estado.empleados.filter((persona) => (persona.departamento?.trim() || 'General') === areaPedida).map((persona) => persona.id)
         : []
@@ -333,13 +317,12 @@ function PanelCampanas() {
         setAviso(
           `Ya elegimos a ${delArea.length === 1 ? 'la persona' : `las ${delArea.length} personas`} de ${areaPedida} para el refuerzo. Elegí por dónde y qué mensaje.`,
         )
-      } else if (estado.aviso) setAviso(estado.aviso)
-      setCargando(false)
+      }
     })
     return () => {
       activo = false
     }
-  }, [areaPedida])
+  }, [areaPedida, intento])
 
   function alternar(id) {
     setElegidos((previo) =>
@@ -386,41 +369,51 @@ function PanelCampanas() {
 
     setCreando(true)
     const id = crypto.randomUUID()
-    const nombreFinal = nombre.trim() || nombrePorDefecto(plantillaElegida)
-    const { error: falloCampana } = await supabase.from('campanas').insert({
+    const ahora = new Date().toISOString()
+    const campana = {
       id,
-      organizacion_id: organizacion.id,
       plantilla_id: plantillaId || null,
-      nombre_campana: nombreFinal,
+      nombre_campana: nombre.trim() || nombrePorDefecto(plantillaElegida),
       estado: 'en_proceso',
       canal,
-      fecha_inicio: new Date().toISOString(),
-    })
+      fecha_inicio: ahora,
+    }
+    const envios = elegidos.map((empleadoId) => ({
+      campana_id: id,
+      empleado_id: empleadoId,
+      token_unico: crypto.randomUUID().replaceAll('-', ''),
+    }))
+    const { error: falloCampana } = await supabase.from('campanas').insert({ ...campana, organizacion_id: organizacion.id })
 
     if (falloCampana) {
       setCreando(false)
-      setError(falloCampana.code === 'SG002' ? falloCampana.message : `No se pudo crear la campaña: ${falloCampana.message}`)
+      setError(mensajeDeError(falloCampana, `No se pudo crear la campaña. ${SIN_CONEXION}`))
       return
     }
 
-    const { error: falloEventos } = await supabase.from('eventos_simulacion').insert(
-      elegidos.map((empleadoId) => ({
-        campana_id: id,
-        empleado_id: empleadoId,
-        token_unico: crypto.randomUUID().replaceAll('-', ''),
-      })),
-    )
+    const { error: falloEventos } = await supabase.from('eventos_simulacion').insert(envios)
 
     if (falloEventos) {
       await supabase.from('campanas').delete().eq('id', id)
       setCreando(false)
-      setError(falloEventos.code === 'SG002' ? falloEventos.message : `No se pudo crear la campaña: ${falloEventos.message}`)
+      setError(mensajeDeError(falloEventos, `No se pudo crear la campaña. ${SIN_CONEXION}`))
       return
     }
 
     const estado = await cargar()
+    const creada = estado.campanas.find((c) => c.id === id) ?? {
+      ...campana,
+      creado_en: ahora,
+      plantillas_phishing: plantillaElegida,
+      eventos_simulacion: envios.map((envioNuevo) => ({
+        ...envioNuevo,
+        id: envioNuevo.token_unico,
+        empleados: empleados.find((persona) => persona.id === envioNuevo.empleado_id),
+      })),
+    }
     setCreando(false)
-    setCampanas(estado.campanas)
+    if (estado.fallo) setCampanas((previas) => [creada, ...previas])
+    else setCampanas(estado.campanas)
     setNombre('')
     setElegidos([])
     setPlantillaId('')
@@ -430,7 +423,7 @@ function PanelCampanas() {
       setAbierta(id)
     })
     document.getElementById(`campana-${id}`)?.scrollIntoView({ block: 'start' })
-    await mandar(estado.campanas.find((c) => c.id === id) ?? { id, canal, eventos_simulacion: elegidos.map(() => ({})) })
+    await mandar(creada)
   }
 
   async function mandar(campana, { reintentar = false } = {}) {
@@ -454,7 +447,7 @@ function PanelCampanas() {
       },
     )
     const estado = await cargar()
-    if (!estado.error) setCampanas(estado.campanas)
+    if (!estado.fallo) setCampanas(estado.campanas)
     setEnvio(null)
 
     const mensaje = textoDelEnvio(resultado, campana.canal)
@@ -472,7 +465,7 @@ function PanelCampanas() {
   async function copiarYMarcar(clave, texto) {
     const ok = await copiarTexto(texto)
     if (!ok) {
-      setError('No se pudo copiar. Seleccioná el texto y copialo a mano.')
+      setRespuesta({ id: abierta, tono: 'mal', texto: 'No se pudo copiar. Seleccioná el enlace de esa persona y copialo a mano.' })
       return
     }
     setCopiado(clave)
@@ -489,13 +482,12 @@ function PanelCampanas() {
     const { error: fallo } = await supabase.from('campanas').delete().eq('id', id)
     setBorrando(null)
     if (fallo) {
-      setError(`No se pudo borrar la campaña: ${fallo.message}`)
+      setRespuesta({ id, tono: 'mal', texto: mensajeDeError(fallo, `No se pudo borrar la campaña. ${SIN_CONEXION}`) })
       return
     }
     setConfirmarBorrar(null)
     if (abierta === id) setAbierta(null)
-    const estado = await cargar()
-    setCampanas(estado.campanas)
+    setCampanas((previas) => previas.filter((campana) => campana.id !== id))
     setAviso('La campaña se borró. Los clics de esa ronda ya no entran en el informe.')
   }
 
@@ -509,11 +501,15 @@ function PanelCampanas() {
     })
     if (fallo) {
       setLanzando(null)
-      setRespuesta({ id, tono: 'mal', texto: fallo.message })
+      setRespuesta({ id, tono: 'mal', texto: mensajeDeError(fallo, `No se pudo lanzar el refuerzo. ${SIN_CONEXION}`) })
       return
     }
     const estado = await cargar()
     setLanzando(null)
+    if (estado.fallo) {
+      await mandar({ ...campanas.find((c) => c.id === id), eventos_simulacion: [] })
+      return
+    }
     setCampanas(estado.campanas)
     setAbierta(id)
     const lanzada = estado.campanas.find((c) => c.id === id)
@@ -529,6 +525,18 @@ function PanelCampanas() {
   }
 
   if (cargando) return <p className="panel-estado">Cargando tus campañas…</p>
+
+  if (noCargo) {
+    return (
+      <NoCargo
+        titulo="No pudimos cargar tus campañas"
+        alReintentar={() => {
+          setCargando(true)
+          setIntento((previo) => previo + 1)
+        }}
+      />
+    )
+  }
 
   if (!organizacion) {
     return (
@@ -553,8 +561,7 @@ function PanelCampanas() {
         }
       />
 
-      {error && <p className="panel-error">{error}</p>}
-      {aviso && <p className="panel-aviso">{aviso}</p>}
+      {aviso && <p className="panel-aviso" role="status">{aviso}</p>}
       {enviada && !envioEnLaFila && <EstadoDelEnvio envio={envio} respuesta={respuesta} />}
 
       <div className="nc-vistas" role="tablist" aria-label="Campañas">
@@ -847,6 +854,8 @@ function PanelCampanas() {
                     </>
                   )}
 
+                  {error && <p className="panel-error" role="alert">{error}</p>}
+
                   <div className="nc-pie">
                     {paso > 0 ? (
                       <button type="button" className="nc-atras" onClick={() => irAlPaso(paso - 1)}>
@@ -1057,6 +1066,7 @@ function PanelCampanas() {
                             <button
                               type="button"
                               className="panel-boton panel-boton-borde"
+                              disabled={envio?.id === campana.id}
                               onClick={() => setConfirmarBorrar(campana.id)}
                             >
                               Eliminar campaña

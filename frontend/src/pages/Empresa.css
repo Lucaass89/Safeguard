@@ -12,6 +12,19 @@ html[data-tema] body .panel-lienzo .panel-plan.te-plan {
   gap: var(--sg-esp-6) var(--sg-esp-12);
 }
 
+.app-shell .panel-plan.te-plan {
+  display: grid;
+  gap: var(--sg-esp-5);
+  margin: 0;
+  padding: var(--sg-esp-5);
+  border: 1px solid var(--app-borde);
+  border-radius: var(--sg-radio-lg);
+}
+
+.app-shell .te-plan .te-plan-lugares {
+  background: var(--app-dominante);
+}
+
 .te-plan-texto {
   display: grid;
   justify-items: start;
@@ -378,6 +391,17 @@ html[data-tema] body .sg-landing .panel-lienzo .te-personas-cabeza h2 {
 
 .te-buscar {
   min-width: 260px;
+}
+
+.te-buscar input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--sg-esp-4);
+  border: 1px solid var(--sg-line);
+  background: var(--sg-surface);
+  color: var(--sg-text);
+  font: inherit;
+  border-radius: var(--sg-radio-md);
 }
 
 html[data-tema] body .panel-lienzo .te-buscar input:not([type='checkbox']):not([type='radio']) {

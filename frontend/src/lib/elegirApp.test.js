@@ -5,6 +5,7 @@ import { cifraPhishGuard, cifraSafeLink, datoPhishGuard, datoSafeLink } from './
 describe('datoSafeLink', () => {
   test('sin revisiones', () => {
     assert.equal(datoSafeLink({ total: 0 }), 'Todavía no revisaste nada')
+    assert.equal(datoSafeLink({ total: 0, error: true }), 'No pudimos contar tus revisiones')
   })
 
   test('cuenta revisiones y engaños en singular y plural', () => {
@@ -41,6 +42,7 @@ describe('cifraSafeLink', () => {
       detalle: 'Todavía no revisaste nada. Probá con algo que te llegó.',
     })
     assert.equal(cifraSafeLink().cifra, '')
+    assert.equal(cifraSafeLink({ error: true }).detalle, 'No pudimos contar tus revisiones.')
   })
 
   test('muestra el total grande y los engaños frenados', () => {

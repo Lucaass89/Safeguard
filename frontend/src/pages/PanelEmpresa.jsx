@@ -2,12 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
 import { Chip } from '../components/ChipEstado.jsx'
-import { analizarCsv, decodificarCsv, leerXlsx, LIMITE_BYTES, plantillaCsv, reporteErrores } from '../lib/csvPersonas.js'
+import Confirmar from '../components/Confirmar.jsx'
+import NoCargo from '../components/NoCargo.jsx'
+import { analizarCsv, decodificarCsv, leerXlsx, LIMITE_BYTES, personaManual, reporteErrores } from '../lib/csvPersonas.js'
 import { estadosDe, etiquetaEstado } from '../lib/estados.js'
 import { nombreEmpresa } from '../lib/formato.js'
 import FormEmpresa from '../components/FormEmpresa.jsx'
 import { empresaDesdeOrganizacion, TIPOS_ORGANIZACION, validarEmpresa } from '../lib/datosEmpresa.js'
 import { cargarEmpresaGuardada } from '../lib/empresaGuardada.js'
+import { AVISO_AL_GUARDAR, guardarArchivo } from '../lib/guardarArchivo.js'
+import { enPartes, leerTodo } from '../lib/leerTodo.js'
+import { mensajeDeError, SIN_CONEXION } from '../lib/mensajeDeError.js'
 import { accionDelPlan, estadoDelPlan, vigenciaDelPlan } from '../lib/planPhishguard.js'
 import { estadoPlan, formatoUsd, MINIMO_USD, puedeActivar } from '../lib/precioPhishguard.js'
 import { supabase } from '../lib/supabase.js'
@@ -115,11 +120,15 @@ function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
   const [guardando, setGuardando] = useState(false)
   const [aviso, setAviso] = useState(null)
   const [falla, setFalla] = useState(null)
+  const [noCargo, setNoCargo] = useState(false)
+  const [intento, setIntento] = useState(0)
 
   useEffect(() => {
     let activo = true
-    cargarEmpresaGuardada().then(({ organizacion, areas }) => {
+    cargarEmpresaGuardada().then(({ organizacion, areas, error }) => {
       if (!activo) return
+      setNoCargo(Boolean(error))
+      if (error) return
       const form = empresaDesdeOrganizacion(organizacion, areas, correo)
       setValor(form)
       const falta = !organizacion?.tipo_organizacion || !form.nombre_empresa
@@ -130,7 +139,7 @@ function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
     return () => {
       activo = false
     }
-  }, [correo, puedeEditar, alGuardar])
+  }, [correo, puedeEditar, alGuardar, intento])
 
   async function guardar(evento) {
     evento.preventDefault()
@@ -146,13 +155,25 @@ function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
     const { error } = await supabase.rpc('phishguard_guardar_empresa', { p_datos: revision.datos })
     setGuardando(false)
     if (error) {
-      setFalla(error.message || 'No se pudieron guardar los datos.')
+      setFalla(mensajeDeError(error, `No se pudieron guardar los datos. ${SIN_CONEXION}`))
       return
     }
     setIncompleta(false)
     setAbierta(false)
     setAviso('Guardamos los datos de la empresa.')
     alGuardar(valor, true)
+  }
+
+  if (!valor && noCargo) {
+    return (
+      <section className="panel-seccion panel-datos-empresa">
+        <h2>Datos de la empresa</h2>
+        <p className="panel-error" role="alert">No pudimos leer los datos de tu empresa. {SIN_CONEXION}</p>
+        <button type="button" className="panel-boton-borde" onClick={() => setIntento((previo) => previo + 1)}>
+          Probar de nuevo
+        </button>
+      </section>
+    )
   }
 
   if (!valor) return null
@@ -229,32 +250,21 @@ async function cargar() {
     .select('*')
     .limit(1)
 
-  if (falloOrg) {
-    return { organizacion: null, empleados: [], error: falloOrg.message }
-  }
+  if (falloOrg) return { fallo: true, organizacion: null, empleados: [] }
 
   const org = orgs?.[0] ?? null
-  if (!org) return { organizacion: null, empleados: [], error: null }
+  if (!org) return { fallo: false, organizacion: null, empleados: [] }
 
-  const { data: personas, error: falloEmp } = await supabase
-    .from('empleados')
-    .select('id, nombre, email, departamento, estado, origen')
-    .order('creado_en', { ascending: false })
+  const { data: personas, error: falloEmp } = await leerTodo((desde, hasta) =>
+    supabase
+      .from('empleados')
+      .select('id, nombre, email, departamento, estado, origen')
+      .order('creado_en', { ascending: false })
+      .order('id')
+      .range(desde, hasta),
+  )
 
-  return {
-    organizacion: org,
-    empleados: personas ?? [],
-    error: falloEmp ? falloEmp.message : null,
-  }
-}
-
-function descargarTexto(nombre, texto) {
-  const url = URL.createObjectURL(new Blob([texto], { type: 'text/csv;charset=utf-8' }))
-  const enlace = document.createElement('a')
-  enlace.href = url
-  enlace.download = nombre
-  enlace.click()
-  URL.revokeObjectURL(url)
+  return { fallo: Boolean(falloEmp), organizacion: org, empleados: personas ?? [] }
 }
 
 function dominioDe(correo) {
@@ -315,10 +325,22 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
   const [autoriza, setAutoriza] = useState(false)
   const [creaAreas, setCreaAreas] = useState(false)
   const [resultado, setResultado] = useState(null)
+  const [reporte, setReporte] = useState(null)
+
+  async function bajarReporte() {
+    setReporte(
+      await guardarArchivo({
+        nombre: 'errores-importacion.csv',
+        texto: reporteErrores(vista.filas),
+        tipo: 'text/csv;charset=utf-8',
+      }),
+    )
+  }
 
   async function leerArchivo(archivo) {
     setError(null)
     setResultado(null)
+    setReporte(null)
     setAutoriza(false)
     setCreaAreas(false)
     if (!archivo) return
@@ -387,7 +409,7 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
     })
     setImportando(false)
     if (fallo) {
-      setError(fallo.message || 'No se pudo importar el archivo.')
+      setError(mensajeDeError(fallo, `No se pudo importar el archivo. ${SIN_CONEXION}`))
       return
     }
     setResultado({
@@ -438,9 +460,9 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
             Excel
           </a>{' '}
           o en{' '}
-          <button type="button" className="te-link" onClick={() => descargarTexto('plantilla-personas.csv', plantillaCsv())}>
+          <a href="/plantilla-personas.csv" download="plantilla-personas.csv">
             CSV
-          </button>
+          </a>
           .
         </p>
         <input
@@ -505,14 +527,13 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
             <p className="csv-ayuda">Mostrando {primeras.length} de {vista.filas.length} filas.</p>
           )}
           {(vista.invalidas.length > 0 || vista.duplicadas > 0) && (
-            <button
-              type="button"
-              className="panel-boton-borde"
-              onClick={() => descargarTexto('errores-importacion.csv', reporteErrores(vista.filas))}
-            >
+            <button type="button" className="panel-boton-borde" onClick={bajarReporte}>
               Descargar reporte de errores
             </button>
           )}
+          {AVISO_AL_GUARDAR[reporte] ? (
+            <p className={reporte === 'fallo' ? 'panel-error' : 'panel-aviso'}>{AVISO_AL_GUARDAR[reporte]}</p>
+          ) : null}
           {vista.areasNuevas.length > 0 && (
             <label className="csv-check">
               <input type="checkbox" checked={creaAreas} onChange={(evento) => setCreaAreas(evento.target.checked)} />
@@ -559,7 +580,14 @@ function PanelEmpresa() {
   const [organizacion, setOrganizacion] = useState(null)
   const [empleados, setEmpleados] = useState([])
   const [cargando, setCargando] = useState(true)
+  const [noCargo, setNoCargo] = useState(false)
+  const [intento, setIntento] = useState(0)
   const [error, setError] = useState(null)
+  const [errorLista, setErrorLista] = useState(null)
+  const [agregando, setAgregando] = useState(false)
+  const [porQuitar, setPorQuitar] = useState(null)
+  const [quitando, setQuitando] = useState(false)
+  const [errorQuitar, setErrorQuitar] = useState(null)
   const plan = useMemo(
     () => (organizacion ? estadoPlan(organizacion.usuarios_contratados, empleados) : null),
     [organizacion, empleados],
@@ -589,40 +617,45 @@ function PanelEmpresa() {
     let activo = true
     cargar().then((estado) => {
       if (!activo) return
-      setOrganizacion(estado.organizacion)
-      setEmpleados(estado.empleados)
-      if (estado.error) setError(estado.error)
+      setNoCargo(estado.fallo)
+      if (!estado.fallo) {
+        setOrganizacion(estado.organizacion)
+        setEmpleados(estado.empleados)
+      }
       setCargando(false)
     })
     return () => {
       activo = false
     }
-  }, [])
+  }, [intento])
 
   async function agregarEmpleado(evento) {
     evento.preventDefault()
+    if (agregando) return
     setError(null)
     if (plan?.lleno) {
       setError(mensajeLleno(plan))
       return
     }
+    const revision = personaManual({ nombre, correo, area }, { empleados, areas: areasEmpresa })
+    if (revision.error) {
+      setError(revision.error)
+      return
+    }
 
+    setAgregando(true)
     const { data, error: fallo } = await supabase
       .from('empleados')
-      .insert({
-        organizacion_id: organizacion.id,
-        nombre: nombre.trim(),
-        email: correo.trim().toLowerCase(),
-        departamento: area.trim() || 'General',
-      })
+      .insert({ organizacion_id: organizacion.id, ...revision.persona })
       .select('id, nombre, email, departamento, estado, origen')
       .single()
+    setAgregando(false)
 
     if (fallo) {
       setError(
         fallo.code === '23505'
           ? 'Ese correo ya está cargado en tu empresa.'
-          : `No se pudo agregar: ${fallo.message}`,
+          : mensajeDeError(fallo, `No se pudo agregar. ${SIN_CONEXION}`),
       )
       return
     }
@@ -633,14 +666,19 @@ function PanelEmpresa() {
     setArea('')
   }
 
-  async function quitarEmpleado(id) {
-    setError(null)
+  async function quitarEmpleado() {
+    const { id } = porQuitar
+    setQuitando(true)
+    setErrorQuitar(null)
     const { error: fallo } = await supabase.from('empleados').delete().eq('id', id)
-    if (fallo) setError(`No se pudo quitar: ${fallo.message}`)
-    else {
-      setEmpleados((previo) => previo.filter((e) => e.id !== id))
-      setElegidos((previo) => previo.filter((item) => item !== id))
+    setQuitando(false)
+    if (fallo) {
+      setErrorQuitar(mensajeDeError(fallo, `No se pudo quitar. ${SIN_CONEXION}`))
+      return
     }
+    setPorQuitar(null)
+    setEmpleados((previo) => previo.filter((e) => e.id !== id))
+    setElegidos((previo) => previo.filter((item) => item !== id))
   }
 
   const areas = useMemo(() => {
@@ -683,12 +721,12 @@ function PanelEmpresa() {
 
   async function cambiarEstado(ids, estado) {
     if (!ids.length || resolviendo.length) return
-    setError(null)
+    setErrorLista(null)
     setAvisoLista(null)
     if (estado === 'activo' && plan) {
       const nuevas = empleados.filter((persona) => ids.includes(persona.id) && persona.estado !== 'activo').length
       if (!puedeActivar(plan, nuevas)) {
-        setError(
+        setErrorLista(
           plan.lugares === 0
             ? mensajeLleno(plan)
             : `Elegiste ${nuevas} personas y tu plan tiene ${plan.lugares} ${plan.lugares === 1 ? 'lugar libre' : 'lugares libres'}. Aprobá menos o ampliá el plan.`,
@@ -697,19 +735,20 @@ function PanelEmpresa() {
       }
     }
     setResolviendo(ids)
-    const { data, error: fallo } = await supabase
-      .from('empleados')
-      .update({ estado })
-      .in('id', ids)
-      .select('id, estado')
-    setResolviendo([])
-    if (fallo) {
-      setError(fallo.message || 'No se pudo cambiar el estado.')
-      return
+    const cambiados = new Set()
+    let fallo = null
+    for (const parte of enPartes(ids)) {
+      const respuesta = await supabase.from('empleados').update({ estado }).in('id', parte).select('id, estado')
+      if (respuesta.error) {
+        fallo = respuesta.error
+        break
+      }
+      for (const fila of respuesta.data ?? []) cambiados.add(fila.id)
     }
-    const cambiados = new Set((data ?? []).map((fila) => fila.id))
+    setResolviendo([])
+    if (fallo) setErrorLista(mensajeDeError(fallo, `No se pudo cambiar el estado. ${SIN_CONEXION}`))
     if (cambiados.size === 0) {
-      setError('No se pudo cambiar el estado. Solo un administrador de la empresa puede hacerlo.')
+      if (!fallo) setErrorLista('No se pudo cambiar el estado. Solo un administrador de la empresa puede hacerlo.')
       return
     }
     setEmpleados((previo) => previo.map((persona) => (
@@ -722,6 +761,18 @@ function PanelEmpresa() {
 
   if (cargando) return <p className="panel-estado">Cargando tu empresa…</p>
 
+  if (noCargo) {
+    return (
+      <NoCargo
+        titulo="No pudimos cargar tu empresa"
+        alReintentar={() => {
+          setCargando(true)
+          setIntento((previo) => previo + 1)
+        }}
+      />
+    )
+  }
+
   return (
     <div className="panel panel-empresas">
       <CabeceraPhishGuard
@@ -730,7 +781,7 @@ function PanelEmpresa() {
         texto={
           organizacion
             ? 'Las personas de tu equipo que van a recibir los mensajes de prueba. Sumalas de a una o con una planilla de Excel.'
-            : 'Empieza con un piloto gratis. SafeLink sigue disponible.'
+            : 'Se empieza con un piloto gratis. SafeLink sigue disponible.'
         }
       />
 
@@ -745,8 +796,6 @@ function PanelEmpresa() {
           />
         )}
       </div>
-
-      {error && <p className="panel-error">{error}</p>}
 
       {!organizacion ? (
         <p className="panel-vacio">
@@ -771,16 +820,20 @@ function PanelEmpresa() {
               <>
                 <p className="te-ayuda">Antes de cargar te mostramos qué va a entrar, persona por persona.</p>
                 <ImportarCsv
-                empleados={empleados}
-                plan={plan}
-                correoAdmin={sesion?.user?.email ?? ''}
-                alTerminar={async () => {
-                  const estado = await cargar()
-                  setOrganizacion(estado.organizacion)
-                  setEmpleados(estado.empleados)
-                  if (estado.error) setError(estado.error)
-                }}
-              />
+                  empleados={empleados}
+                  plan={plan}
+                  correoAdmin={sesion?.user?.email ?? ''}
+                  alTerminar={async () => {
+                    const estado = await cargar()
+                    if (estado.fallo || !estado.organizacion) {
+                      setErrorLista('Las personas ya se cargaron, pero no pudimos actualizar esta lista. Volvé a abrir la página para verlas.')
+                      return
+                    }
+                    setErrorLista(null)
+                    setOrganizacion(estado.organizacion)
+                    setEmpleados(estado.empleados)
+                  }}
+                />
               </>
             ) : (
               <>
@@ -819,10 +872,11 @@ function PanelEmpresa() {
                   ))}
                 </datalist>
               </label>
-              <button type="submit" className="panel-boton">
-                Agregar
+              <button type="submit" className="panel-boton" disabled={agregando} aria-busy={agregando}>
+                {agregando ? 'Agregando…' : 'Agregar'}
               </button>
             </form>
+                {error && <p className="panel-error" role="alert">{error}</p>}
               </>
             )}
           </section>
@@ -837,6 +891,7 @@ function PanelEmpresa() {
                 </label>
               ) : null}
             </div>
+            {errorLista && <p className="panel-error" role="alert">{errorLista}</p>}
             {empleados.length === 0 ? (
               <p className="panel-vacio">
                 Todavía no cargaste a nadie. Sin personas no hay campaña.
@@ -1024,7 +1079,11 @@ function PanelEmpresa() {
                                     type="button"
                                     className="empleado-quitar"
                                     disabled={ocupado}
-                                    onClick={() => quitarEmpleado(empleado.id)}
+                                    aria-label={`Quitar a ${empleado.nombre}`}
+                                    onClick={() => {
+                                      setErrorQuitar(null)
+                                      setPorQuitar(empleado)
+                                    }}
                                   >
                                     Quitar
                                   </button>
@@ -1045,6 +1104,19 @@ function PanelEmpresa() {
           </section>
         </>
       )}
+
+      {porQuitar ? (
+        <Confirmar
+          titulo={`¿Quitar a ${porQuitar.nombre}?`}
+          texto="También se borra cómo le fue en las simulaciones. No se puede deshacer."
+          accion="Quitar"
+          accionOcupada="Quitando…"
+          ocupado={quitando}
+          error={errorQuitar}
+          alConfirmar={quitarEmpleado}
+          alCerrar={() => setPorQuitar(null)}
+        />
+      ) : null}
     </div>
   )
 }

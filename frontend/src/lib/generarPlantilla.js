@@ -17,11 +17,13 @@ export const DIFICULTADES_GENERADOR = [
 
 export const CANALES_GENERADOR = ['email', 'whatsapp', 'sms']
 
+export const LARGO_MENSAJE = 1400
+
 const TOPES = {
   titulo: 80,
   asunto: 120,
   remitente: 60,
-  cuerpo: 1400,
+  cuerpo: LARGO_MENSAJE,
   leccionTitulo: 100,
   leccionCuerpo: 500,
 }
@@ -68,7 +70,7 @@ export function pedidoGenerador({ canal, tema, dificultad, area } = {}) {
   return pedido
 }
 
-export function normalizarBorrador(crudo) {
+export function normalizarBorrador(crudo, pedido = null) {
   if (!crudo || typeof crudo !== 'object') return null
   const cuerpoBase = sinEnlacesReales(recortar(crudo.cuerpo_html ?? crudo.cuerpo, TOPES.cuerpo))
   const cuerpo = cuerpoBase.includes('{link}') ? cuerpoBase : `${cuerpoBase}\n\n{link}`.trim()
@@ -77,10 +79,10 @@ export function normalizarBorrador(crudo) {
   const remitente = soloNombre(crudo.remitente_falso ?? crudo.remitente).slice(0, TOPES.remitente)
   if (!titulo || !cuerpo || cuerpo === '{link}') return null
 
-  const nivel = DIFICULTADES_GENERADOR.some((d) => d.id === crudo.nivel_dificultad)
-    ? crudo.nivel_dificultad
-    : 'medio'
-  const categoria = temaValido(crudo.categoria) ? crudo.categoria : 'BANCO'
+  const pedida = pedido?.dificultad ?? crudo.nivel_dificultad
+  const nivel = DIFICULTADES_GENERADOR.some((d) => d.id === pedida) ? pedida : 'medio'
+  const tema = pedido?.tema ?? crudo.categoria
+  const categoria = temaValido(tema) ? tema : 'BANCO'
 
   const lecc = crudo.lesson && typeof crudo.lesson === 'object' ? crudo.lesson : {}
   const leccionTitulo = recortar(lecc.titulo, TOPES.leccionTitulo)
@@ -97,6 +99,26 @@ export function normalizarBorrador(crudo) {
       leccionTitulo && leccionCuerpo
         ? { titulo: leccionTitulo, cuerpo: leccionCuerpo }
         : null,
+  }
+}
+
+export function revisarBorrador(borrador) {
+  const titulo = recortar(borrador?.titulo, TOPES.titulo)
+  const cuerpo = sinEnlacesReales(recortar(borrador?.cuerpo_html, TOPES.cuerpo))
+  if (!titulo) return { borrador: null, error: 'Escribí un título para reconocer la plantilla después.' }
+  if (!cuerpo.replaceAll('{link}', '').trim()) return { borrador: null, error: 'Escribí el mensaje que le va a llegar a la persona.' }
+  if (!cuerpo.includes('{link}')) {
+    return { borrador: null, error: 'Al mensaje le falta el enlace. Escribí {link} en el lugar donde va.' }
+  }
+  return {
+    borrador: {
+      ...borrador,
+      titulo,
+      asunto_mail: recortar(borrador.asunto_mail, TOPES.asunto) || titulo,
+      remitente_falso: soloNombre(borrador.remitente_falso).slice(0, TOPES.remitente).trim() || 'Notificaciones',
+      cuerpo_html: cuerpo,
+    },
+    error: null,
   }
 }
 

@@ -208,7 +208,8 @@ function mapearTabla(encabezados, datos) {
   return { filas }
 }
 
-export function analizarFilas(filas, { correos = [], areas = [], dominios = [], hoja = '', masHojas = false } = {}) {
+export function analizarFilas(filas, { correos = [], areas: conocidas = [], dominios = [], hoja = '', masHojas = false } = {}) {
+  const areas = conocidas.filter((area) => typeof area === 'string')
   const yaCargados = new Set(correos.map((correo) => correo.trim().toLowerCase()))
   const vistos = new Map()
   const dominiosConocidos = new Set(dominios.map((dominio) => dominio.trim().toLowerCase()).filter(Boolean))
@@ -275,6 +276,18 @@ export function analizarFilas(filas, { correos = [], areas = [], dominios = [], 
   }
 }
 
+export function personaManual({ nombre, correo, area }, { empleados = [], areas = [] } = {}) {
+  const fila = analizarFilas(
+    [{ fila: 1, nombre: textoCelda(nombre), correo: normalizarCorreo(correo), area: textoCelda(area) }],
+    {
+      correos: empleados.map((persona) => persona.email ?? ''),
+      areas: [...empleados.map((persona) => persona.departamento), ...areas],
+    },
+  ).filas[0]
+  if (fila.resultado !== 'valida') return { persona: null, error: fila.motivo }
+  return { persona: { nombre: fila.nombre, email: fila.correo, departamento: fila.area }, error: null }
+}
+
 export function analizarCsv(texto, opciones = {}) {
   const numeradas = filasCrudas(texto).map((linea, indice) => ({ linea, numero: indice + 1 }))
   const utiles = numeradas.filter((fila) => fila.linea.trim() !== '')
@@ -331,10 +344,6 @@ export async function leerXlsx(archivo, opciones = {}) {
   } catch {
     return { error: MENSAJE_ILEGIBLE }
   }
-}
-
-export function plantillaCsv() {
-  return '\uFEFFnombre;correo;area\r\nAna Pérez;ana.perez@empresa.com;Ventas\r\n'
 }
 
 export function reporteErrores(filas) {

@@ -4,6 +4,7 @@ import {
   borradorAPlantilla,
   normalizarBorrador,
   pedidoGenerador,
+  revisarBorrador,
 } from './generarPlantilla.js'
 
 describe('pedidoGenerador', () => {
@@ -72,6 +73,50 @@ describe('normalizarBorrador', () => {
   test('recorta textos muy largos', () => {
     const r = normalizarBorrador({ ...base, titulo: 'a'.repeat(200) })
     assert.ok(r.titulo.length <= 81)
+  })
+})
+
+test('la plantilla queda con el tema y la dificultad que se eligieron', () => {
+  const crudo = { titulo: 'Paquete retenido', cuerpo_html: 'Pagá la tasa: {link}', nivel_dificultad: 'bajo', categoria: 'BANCO' }
+  const pedido = pedidoGenerador({ canal: 'sms', tema: 'PAQUETE', dificultad: 'alto' })
+  const limpio = normalizarBorrador(crudo, pedido)
+  assert.equal(limpio.categoria, 'PAQUETE')
+  assert.equal(limpio.nivel_dificultad, 'alto')
+  assert.equal(normalizarBorrador({ ...crudo, categoria: undefined, nivel_dificultad: undefined }, pedido).categoria, 'PAQUETE')
+})
+
+describe('revisarBorrador', () => {
+  const base = {
+    titulo: ' Paquete  retenido ',
+    asunto_mail: '',
+    remitente_falso: 'Rutamax <avisos@rutamax-envios.com>',
+    cuerpo_html: 'No pudimos entregar tu pedido: {link}',
+    nivel_dificultad: 'medio',
+    categoria: 'PAQUETE',
+    lesson: null,
+  }
+
+  test('ordena lo que se editó y conserva el resto', () => {
+    const { borrador, error } = revisarBorrador(base)
+    assert.equal(error, null)
+    assert.equal(borrador.titulo, 'Paquete retenido')
+    assert.equal(borrador.asunto_mail, 'Paquete retenido')
+    assert.equal(borrador.remitente_falso, 'Rutamax')
+    assert.equal(borrador.categoria, 'PAQUETE')
+  })
+
+  test('no deja guardar un mensaje sin el enlace, sin texto o sin título', () => {
+    assert.match(revisarBorrador({ ...base, cuerpo_html: 'No pudimos entregar tu pedido.' }).error, /\{link\}/)
+    assert.match(revisarBorrador({ ...base, cuerpo_html: ' {link} ' }).error, /mensaje/)
+    assert.match(revisarBorrador({ ...base, cuerpo_html: '' }).error, /mensaje/)
+    assert.match(revisarBorrador({ ...base, titulo: '  ' }).error, /título/)
+    assert.equal(revisarBorrador({ ...base, titulo: '  ' }).borrador, null)
+    assert.ok(revisarBorrador(null).error)
+  })
+
+  test('una dirección de verdad escrita al editar pasa a ser el enlace de la práctica', () => {
+    const { borrador } = revisarBorrador({ ...base, cuerpo_html: 'Entrá a https://banco-real.com/login hoy' })
+    assert.equal(borrador.cuerpo_html, 'Entrá a {link} hoy')
   })
 })
 

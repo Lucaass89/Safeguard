@@ -90,10 +90,10 @@ export function pasoActual(pasos) {
 
 function fraseExplicacion({ clics, capacitacion }) {
   if (clics === 0) return ''
-  if (clics === 1) return capacitacion === 1 ? ' Terminó la explicación.' : ' Todavía no terminó la explicación.'
-  if (capacitacion === 0) return ' Todavía nadie terminó la explicación.'
-  if (capacitacion === clics) return ` Las ${clics} terminaron la explicación.`
-  return ` ${capacitacion} de ${clics} ${capacitacion === 1 ? 'terminó' : 'terminaron'} la explicación.`
+  if (clics === 1) return capacitacion === 1 ? 'Terminó la explicación.' : 'Todavía no terminó la explicación.'
+  if (capacitacion === 0) return 'Todavía nadie terminó la explicación.'
+  if (capacitacion === clics) return `Las ${clics} terminaron la explicación.`
+  return `${capacitacion} de ${clics} ${capacitacion === 1 ? 'terminó' : 'terminaron'} la explicación.`
 }
 
 export function fraseCampana(ultima) {
@@ -101,7 +101,7 @@ export function fraseCampana(ultima) {
   const personas = ultima.recibieron === 1 ? '1 persona' : `${ultima.recibieron} personas`
   const clic = ultima.clics === 1 ? 'tocó' : 'tocaron'
   const datos = ultima.datos === 0 ? 'nadie cargó datos' : ultima.datos === 1 ? '1 cargó datos' : `${ultima.datos} cargaron datos`
-  return `En «${ultima.nombre}», ${ultima.clics} de ${personas} ${clic} el enlace y ${datos}.${fraseExplicacion(ultima)}`
+  return `En «${ultima.nombre}», ${ultima.clics} de ${personas} ${clic} el enlace y ${datos}. ${fraseExplicacion(ultima)}`.trim()
 }
 
 export function embudoCampana(campana) {
@@ -152,4 +152,16 @@ export function textoDiferencia(diferencia, reciente = false) {
   return diferencia < 0
     ? { texto: `${puntos} menos que la anterior`, tono: 'mejor' }
     : { texto: `${puntos} más que la anterior`, tono: 'peor' }
+}
+
+export function equipoDeHoy(campanas) {
+  const [ultima, anterior] = (campanas ?? []).filter((campana) => campana.enviados > 0)
+  if (!ultima) return null
+  const actual = porcentaje(ultima.clics, ultima.enviados)
+  return {
+    ultima,
+    porcentaje: actual,
+    explicacion: fraseExplicacion({ clics: ultima.clics, capacitacion: ultima.capacitados }),
+    cambio: textoDiferencia(anterior ? actual - porcentaje(anterior.clics, anterior.enviados) : null, ultima.reciente),
+  }
 }

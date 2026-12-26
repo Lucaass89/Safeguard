@@ -16,14 +16,16 @@ function avisarCaida(token) {
 
 export function useSimulacion(token) {
   const { sesion } = useSesion()
-  const { cargando, pertenece, rol } = useMembresia()
+  const { cargando, fallo: sinMembresia, pertenece, rol } = useMembresia()
   const [inicial, setInicial] = useState(null)
   const [ficha, setFicha] = useState(null)
   const [error, setError] = useState('')
+  const [noCargo, setNoCargo] = useState(false)
+  const [intento, setIntento] = useState(0)
   const contado = useRef(false)
   const sinGuardar = useRef(null)
 
-  const listo = !cargando && (!sesion || pertenece !== null)
+  const listo = !cargando && (!sesion || pertenece !== null || sinMembresia)
   const administra = listo && esAdministrador(rol)
   const automatico = pareceAutomatico(window.navigator)
 
@@ -31,10 +33,9 @@ export function useSimulacion(token) {
     let activo = true
     supabase.rpc('phishguard_ver_simulacion', { p_token: token }).then(({ data, error: fallo }) => {
       if (!activo) return
-      if (fallo || !data) {
-        setError('Ese enlace no existe o ya no está activo.')
-        return
-      }
+      setNoCargo(Boolean(fallo))
+      setError(fallo || data ? '' : 'Ese enlace no existe o ya no está activo.')
+      if (fallo || !data) return
       contado.current = Boolean(data.hizo_clic)
       setInicial(data)
       setFicha(data)
@@ -42,7 +43,12 @@ export function useSimulacion(token) {
     return () => {
       activo = false
     }
-  }, [token])
+  }, [token, intento])
+
+  const reintentar = useCallback(() => {
+    setNoCargo(false)
+    setIntento((valor) => valor + 1)
+  }, [])
 
   const guardar = useCallback(
     async (evento, escrito) => {
@@ -81,5 +87,5 @@ export function useSimulacion(token) {
     [administra, automatico, guardar],
   )
 
-  return { inicial: listo ? inicial : null, ficha, error, administra, registrar }
+  return { inicial: listo ? inicial : null, ficha, error, noCargo, reintentar, administra, registrar }
 }

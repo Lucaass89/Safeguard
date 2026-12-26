@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { rutaEnApp } from '../lib/esAppNativa.js'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
+import NoCargo from '../components/NoCargo.jsx'
 import { nombreEmpresa } from '../lib/formato.js'
 import { areasConPorcentaje, fueraDelEquipo, resumirEquipo } from '../lib/tableroEquipo.js'
-import { supabase } from '../lib/supabase.js'
 import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight'
 import { ComoLeer, Evolucion, MapaCalor, Protagonista, Recomendaciones, TablaPersonas } from '../components/AnalisisEquipo.jsx'
 import { cifrasEquipo, evolucionCampanas, filtroPedido, mapaDeCalor, recomendaciones } from '../lib/analisisEquipo.js'
 import { ultimaCampana } from '../lib/resumenPhishguard.js'
+import { useTablero } from '../lib/useTablero.js'
 import './Panel.css'
 
 function irALasPersonas(tabla) {
@@ -20,47 +21,9 @@ function irALasPersonas(tabla) {
 
 function PanelTablero() {
   const pedido = filtroPedido(useLocation().state)
-  const [organizacion, setOrganizacion] = useState(undefined)
-  const [empleados, setEmpleados] = useState([])
-  const [eventos, setEventos] = useState([])
-  const [campanas, setCampanas] = useState([])
-  const [error, setError] = useState(null)
-  const [cargando, setCargando] = useState(true)
+  const { cargando, fallo, organizacion, empleados, eventos, campanas, reintentar } = useTablero()
   const [filtro, setFiltro] = useState(pedido)
   const tabla = useRef(null)
-
-  useEffect(() => {
-    let activo = true
-
-    async function cargar() {
-      const { data, error: fallo } = await supabase.rpc('phishguard_tablero')
-      if (!activo) return
-
-      if (fallo) {
-        setError(fallo.message)
-        setOrganizacion(null)
-        setCargando(false)
-        return
-      }
-
-      setOrganizacion(data?.organizacion ?? null)
-      setEmpleados(Array.isArray(data?.empleados) ? data.empleados : [])
-      setEventos(Array.isArray(data?.eventos) ? data.eventos : [])
-      setCampanas(Array.isArray(data?.campanas) ? data.campanas : [])
-      setCargando(false)
-    }
-
-    cargar().catch((fallo) => {
-      if (!activo) return
-      setError(fallo.message ?? 'No se pudo armar el tablero.')
-      setOrganizacion(null)
-      setCargando(false)
-    })
-
-    return () => {
-      activo = false
-    }
-  }, [])
 
   const { porPersona, porArea } = useMemo(
     () => resumirEquipo(empleados, eventos, campanas),
@@ -109,12 +72,12 @@ function PanelTablero() {
   const sinResultados = cifras.evaluadas === 0
 
   if (cargando) return <p className="panel-estado">Armando el tablero…</p>
+  if (fallo) return <NoCargo titulo="No pudimos armar el tablero" alReintentar={reintentar} />
 
   if (!organizacion) {
     return (
       <div className="panel panel-empresas">
         <CabeceraPhishGuard seccion="Tablero" titulo="Vulnerabilidad del equipo" texto="Esta cuenta todavía no tiene PhishGuard. SafeLink sigue disponible." />
-        {error && <p className="panel-error">{error}</p>}
         <p className="panel-vacio">
           PhishGuard empieza con un piloto gratis. <Link to="/piloto">Pedí un piloto</Link>.
         </p>
@@ -139,8 +102,6 @@ function PanelTablero() {
           </Link>
         </p>
       </CabeceraPhishGuard>
-
-      {error && <p className="panel-error">{error}</p>}
 
       {sinEquipo || sinResultados ? (
         <section className="panel-seccion tablero-vacio">

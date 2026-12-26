@@ -11,7 +11,7 @@ function CabeceraPhishGuard({ titulo, texto, organizacion = '', seccion = '', ch
         </Link>
         <h1>{titulo}</h1>
         {texto ? <p className="panel-lead">{texto}</p> : null}
-        {children}
+        {children ? <div className="pgc-extra">{children}</div> : null}
       </header>
     )
   }

@@ -8,6 +8,7 @@ import { Embudo, Tendencia } from '../components/AnalisisEquipo.jsx'
 import { Chip } from '../components/ChipEstado.jsx'
 import CifraQueCuenta from '../components/CifraQueCuenta.jsx'
 import { DibujoAnzuelo } from '../components/Ilustraciones.jsx'
+import NoCargo from '../components/NoCargo.jsx'
 import { PhishGuardPago } from '../components/PhishGuardAcceso.jsx'
 import { iniciales } from '../lib/analisisEquipo.js'
 import { botonDePago, estadoDelPlan } from '../lib/planPhishguard.js'
@@ -171,6 +172,8 @@ function PhishGuard() {
 
   if (!listo) return <p className="phish-estado">Revisando tu plan…</p>
 
+  if (membresia.fallo) return <NoCargo titulo="No pudimos revisar tu plan" alReintentar={membresia.reintentar} />
+
   if (!admin) {
     return (
       <div className="phish">
@@ -180,6 +183,8 @@ function PhishGuard() {
   }
 
   if (datos.cargando) return <p className="phish-estado">Buscando tus campañas…</p>
+
+  if (datos.error) return <NoCargo titulo="No pudimos leer tus campañas" alReintentar={datos.reintentar} />
 
   const [ultima, ...anteriores] = datos.campanas
   const enviada = Boolean(ultima?.enviados)
@@ -192,9 +197,6 @@ function PhishGuard() {
   return (
     <div className={hayCampanas && !enPausa ? 'phish phish-con-fab' : 'phish'}>
       <PlanDeLaApp vigencia={vigencia} />
-      {datos.error ? (
-        <p className="phish-estado">No se pudieron leer tus campañas. Probá de nuevo en un rato.</p>
-      ) : null}
       {enviada ? (
         <CampanaActiva campana={ultima} previa={previa} />
       ) : ultima ? (

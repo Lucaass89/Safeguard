@@ -120,7 +120,7 @@ function Leccion({ ficha, onEntendido }) {
 
 function Simulacion() {
   const { token } = useParams()
-  const { inicial, ficha, error, administra, registrar } = useSimulacion(token)
+  const { inicial, ficha, error, noCargo, reintentar, administra, registrar } = useSimulacion(token)
   const [salio, setSalio] = useState(false)
   const escribio = useRef(false)
 
@@ -167,6 +167,19 @@ function Simulacion() {
           </section>
         }
       />
+    )
+  }
+
+  if (noCargo) {
+    return (
+      <main className="trampa-espera" role="alert">
+        <div className="trampa-reintento">
+          <p>No pudimos cargar la página. Fijate si tenés conexión.</p>
+          <button type="button" onClick={reintentar}>
+            Probar de nuevo
+          </button>
+        </div>
+      </main>
     )
   }
 

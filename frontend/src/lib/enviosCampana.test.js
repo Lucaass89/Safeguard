@@ -174,6 +174,11 @@ describe('los mensajes para copiar', () => {
     )
   })
 
+  test('un mensaje que se guardó sin el lugar del enlace igual lo lleva', () => {
+    const sinLugar = { ...campana, canal: 'sms', plantillas_phishing: { cuerpo_html: 'Tu clave vence hoy. ' } }
+    assert.equal(textoSimulacion(sinLugar, TOCO, ORIGEN), `Tu clave vence hoy.\n${ORIGEN}/simulacion/tok-1`)
+  })
+
   test('la explicación aclara que era un ejercicio y abre la misma página, que ya va directo a la explicación', () => {
     const texto = textoExplicacion(TOCO, ORIGEN)
     assert.match(texto, /^Ana, el mensaje que te llegó era un ejercicio de PhishGuard/)

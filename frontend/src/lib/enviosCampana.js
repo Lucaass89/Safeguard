@@ -138,10 +138,9 @@ function saludo(evento) {
 
 export function textoSimulacion(campana, evento, origen) {
   const plantilla = plantillaDe(campana)
-  const cuerpo = (plantilla?.cuerpo_html ?? CUERPO_CHAT_POR_DEFECTO).replaceAll(
-    '{link}',
-    enlaceDePractica(origen, evento.token_unico),
-  )
+  const enlace = enlaceDePractica(origen, evento.token_unico)
+  const crudo = plantilla?.cuerpo_html ?? CUERPO_CHAT_POR_DEFECTO
+  const cuerpo = crudo.includes('{link}') ? crudo.replaceAll('{link}', enlace) : `${crudo.trimEnd()}\n${enlace}`
   if (campana.canal !== 'email') return cuerpo
   const de = plantilla?.remitente_falso ? `De: ${plantilla.remitente_falso}\n` : ''
   const asunto = plantilla?.asunto_mail ? `Asunto: ${plantilla.asunto_mail}\n\n` : ''

@@ -1,6 +1,10 @@
 import { textoDiferencia, ultimaCampana } from './resumenPhishguard.js'
+import { toco } from './tableroEquipo.js'
 
-export function datoSafeLink({ total = 0, peligrosos = 0 } = {}) {
+const SIN_CONTAR = 'No pudimos contar tus revisiones'
+
+export function datoSafeLink({ total = 0, peligrosos = 0, error = false } = {}) {
+  if (error) return SIN_CONTAR
   if (!total) return 'Todavía no revisaste nada'
   const revisiones = total === 1 ? '1 revisión' : `${total} revisiones`
   if (!peligrosos) return `${revisiones} · ningún engaño por ahora`
@@ -15,11 +19,12 @@ export function datoPhishGuard(tablero) {
   if (campanas === 0) return 'Todavía no armaste ninguna campaña'
   const enCampanas = campanas === 1 ? '1 campaña' : `${campanas} campañas`
   if (correos === 0) return `${enCampanas} · todavía no salió ningún correo`
-  const clics = tablero.eventos.filter((evento) => evento.hizo_clic).length
-  return `${enCampanas} · ${Math.round((clics / correos) * 100)} % tocó el enlace`
+  const tocaron = tablero.eventos.filter(toco).length
+  return `${enCampanas} · ${Math.round((tocaron / correos) * 100)} % tocó el enlace`
 }
 
-export function cifraSafeLink({ total = 0, peligrosos = 0 } = {}) {
+export function cifraSafeLink({ total = 0, peligrosos = 0, error = false } = {}) {
+  if (error) return { cifra: '', unidad: '', detalle: `${SIN_CONTAR}.` }
   if (!total) {
     return { cifra: '', unidad: '', detalle: 'Todavía no revisaste nada. Probá con algo que te llegó.' }
   }

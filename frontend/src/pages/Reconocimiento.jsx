@@ -13,6 +13,7 @@ import {
   PistaDelCaso,
   VistaDeAdministracion,
 } from '../components/LeccionSimulacion.jsx'
+import { SIN_CONEXION } from '../lib/mensajeDeError.js'
 import { pistasDelMensaje, SENALES_RECONOCIDAS, textoDeLeccion } from '../lib/pistasMensaje.js'
 import { vigilarPersona } from '../lib/senalPersona.js'
 import { useSimulacion } from '../lib/useSimulacion.js'
@@ -21,7 +22,7 @@ const CONFETI = Array.from({ length: 8 }, (_, indice) => indice)
 
 function Reconocimiento() {
   const { token } = useParams()
-  const { inicial, ficha, error, administra, registrar } = useSimulacion(token)
+  const { inicial, ficha, error, noCargo, reintentar, administra, registrar } = useSimulacion(token)
   const falta = Boolean(inicial) && !inicial.hizo_clic && !inicial.reconocio
 
   useEffect(() => {
@@ -39,6 +40,23 @@ function Reconocimiento() {
             <Link to="/" className="sg-boton-sec">
               Ir a SafeGuard
             </Link>
+          </section>
+        }
+      />
+    )
+  }
+
+  if (noCargo) {
+    return (
+      <MarcoLeccion
+        portada={
+          <section className="lec-portada" role="alert">
+            <FaroPersonaje className="lec-faro" sinLuz animo="dudando" />
+            <h1>No pudimos cargar esta página</h1>
+            <p className="lec-bajada">{SIN_CONEXION}</p>
+            <button type="button" className="sg-boton sg-boton-pg" onClick={reintentar}>
+              Probar de nuevo
+            </button>
           </section>
         }
       />

@@ -10,6 +10,7 @@ import { TrendUp } from '@phosphor-icons/react/dist/csr/TrendUp'
 import CifraQueCuenta from './CifraQueCuenta.jsx'
 import IconoDuo from './IconoDuo.jsx'
 import {
+  deQuienesCayeron,
   despuesPersona,
   filtrarPersonas,
   FILTROS_PERSONAS,
@@ -66,6 +67,7 @@ export function Embudo({ campana, titulo = 'Qué pasó con el mensaje' }) {
 
 export function Protagonista({ ultima, cifras, animar = true }) {
   if (!ultima) return null
+  const cayeron = deQuienesCayeron(cifras)
   return (
     <section className="ae-prota" aria-labelledby="ae-prota-titulo">
       <div className="ae-prota-cifra">
@@ -91,13 +93,11 @@ export function Protagonista({ ultima, cifras, animar = true }) {
           </div>
           <div>
             <dt>De quienes cayeron, terminó la explicación</dt>
-            <dd>{cifras.pctCapacitados} %</dd>
+            <dd>{cayeron.explicacion}</dd>
           </div>
           <div>
             <dt>De quienes cayeron, no volvió a caer</dt>
-            <dd>
-              {cifras.mejoraron} de {cifras.cayeron}
-            </dd>
+            <dd>{cayeron.sinRecaer}</dd>
           </div>
         </dl>
       </div>

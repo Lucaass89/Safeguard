@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import {
   cifrasEquipo,
+  deQuienesCayeron,
   despuesPersona,
   evolucionCampanas,
   filtrarPersonas,
@@ -32,6 +33,12 @@ const porArea = [
   { area: 'Docentes', total: 2, cayo: 0, noCayo: 1 },
   { area: 'Administración', total: 2, cayo: 1, noCayo: 1 },
 ]
+
+test('si nadie cayó no se dice que el 0 % terminó la explicación', () => {
+  assert.deepEqual(deQuienesCayeron({ cayeron: 0, pctCapacitados: 0, mejoraron: 0 }), { explicacion: '—', sinRecaer: '—' })
+  assert.deepEqual(deQuienesCayeron({ cayeron: 4, pctCapacitados: 75, mejoraron: 1 }), { explicacion: '75 %', sinRecaer: '1 de 4' })
+  assert.deepEqual(deQuienesCayeron({ cayeron: 2, pctCapacitados: 0, mejoraron: 0 }), { explicacion: '0 %', sinRecaer: '0 de 2' })
+})
 
 describe('cifrasEquipo', () => {
   test('cuenta solo a quienes recibieron una simulación', () => {

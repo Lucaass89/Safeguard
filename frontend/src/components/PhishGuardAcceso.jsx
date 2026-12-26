@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase.js'
 import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
 import { useSesion } from '../lib/useSesion.js'
 import { olvidarAcceso, verificarPagoPhishguard } from '../lib/verificarPago.js'
+import NoCargo from './NoCargo.jsx'
 import '../pages/PhishGuard.css'
 
 export function PhishGuardPago() {
@@ -43,7 +44,7 @@ export function PhishGuardPago() {
 
   return (
     <section className="phish-pago" aria-labelledby="phish-pago-titulo">
-      <h2 id="phish-pago-titulo">Empieza con un piloto gratis</h2>
+      <h2 id="phish-pago-titulo">Empezá con un piloto gratis</h2>
       <p>
         PhishGuard entrena a tu equipo con mensajes trampa que no hacen daño. Lo probás {DIAS_DE_PILOTO} días con hasta{' '}
         {PERSONAS_DE_PILOTO} personas, sin pagar.
@@ -75,6 +76,10 @@ function PhishGuardAcceso() {
 
   if (cargando || membresia.cargando) {
     return <p className="phish-estado">Revisando tu plan…</p>
+  }
+
+  if (membresia.fallo) {
+    return <NoCargo titulo="No pudimos revisar tu plan" alReintentar={membresia.reintentar} />
   }
 
   if (sesion && esAdministrador(membresia.rol)) {

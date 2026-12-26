@@ -49,40 +49,6 @@ export function filtrarPorCategoria(plantillas, etiqueta) {
   return (plantillas ?? []).filter((p) => etiquetaCategoria(p.categoria, p.amenaza_dominio) === etiqueta)
 }
 
-export const LARGO_DOMINIO = 32
-
-export function dominioCorto(dominio, largo = LARGO_DOMINIO) {
-  const texto = String(dominio ?? '').trim()
-  if (texto.length <= largo) return texto
-  const partes = texto.split('.')
-  const base = partes.length >= 2 ? partes.slice(-2).join('.') : ''
-  if (base && base.length < largo - 4) {
-    const inicio = texto.slice(0, largo - base.length - 2)
-    return `${inicio}….${base}`
-  }
-  return `${texto.slice(0, largo - 1)}…`
-}
-
-export function plantillaDeAmenaza({ dominio, motivo } = {}) {
-  const corto = dominioCorto(dominio)
-  return {
-    titulo: `Estafa real: ${corto}`,
-    asunto_mail: 'Tenés un reclamo pendiente',
-    remitente_falso: 'Soporte de tu cuenta',
-    cuerpo_html: 'Hola, te escribimos de soporte. Tenés un reclamo pendiente. Entrá ahora o se vence el plazo: {link}',
-    nivel_dificultad: 'alto',
-    categoria: 'AMENAZA_REAL',
-    canal: 'whatsapp',
-    amenaza_dominio: dominio,
-    metadata: {
-      lesson: {
-        titulo: `Esta estafa ya circuló: ${corto}`,
-        cuerpo: `SafeLink marcó ${corto} en rojo${motivo ? ` (${motivo})` : ''}. El mensaje apura y usa un nombre que parece conocido. Nadie de un sitio serio te pide por WhatsApp que entres a un link así.`,
-      },
-    },
-  }
-}
-
 export function vistaPrevia(plantilla, largo = 150) {
   const texto = String(plantilla?.cuerpo_html ?? '')
     .replace(/<br\s*\/?>/gi, '\n')

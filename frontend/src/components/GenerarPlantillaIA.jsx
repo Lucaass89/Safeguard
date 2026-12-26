@@ -3,12 +3,15 @@ import { supabase } from '../lib/supabase.js'
 import {
   DIFICULTADES_GENERADOR,
   FUNCION_GENERAR,
+  LARGO_MENSAJE,
   TEMAS_GENERADOR,
   borradorAPlantilla,
   normalizarBorrador,
   pedidoGenerador,
+  revisarBorrador,
 } from '../lib/generarPlantilla.js'
 import { etiquetaDificultad, vistaPrevia } from '../lib/armarCampana.js'
+import { mensajeDeError, mensajeDeFuncion, SIN_CONEXION } from '../lib/mensajeDeError.js'
 
 function GenerarPlantillaIA({ canal, organizacionId, onCreada }) {
   const [abierto, setAbierto] = useState(false)
@@ -36,12 +39,13 @@ function GenerarPlantillaIA({ canal, organizacionId, onCreada }) {
     const { data, error: fallo } = await supabase.functions.invoke(FUNCION_GENERAR, {
       body: { ...pedido, incluir_leccion: conLeccion },
     })
-    setGenerando(false)
     if (fallo || !data?.ok) {
-      setError(data?.error || 'No se pudo generar la plantilla. Probá de nuevo en un rato.')
+      setError(await mensajeDeFuncion({ data, error: fallo }, 'No se pudo generar la plantilla. Probá de nuevo en un rato.'))
+      setGenerando(false)
       return
     }
-    const limpio = normalizarBorrador(data.borrador)
+    setGenerando(false)
+    const limpio = normalizarBorrador(data.borrador, pedido)
     if (!limpio) {
       setError('El modelo no devolvió una plantilla usable. Probá de nuevo.')
       return
@@ -51,13 +55,15 @@ function GenerarPlantillaIA({ canal, organizacionId, onCreada }) {
 
   async function usar() {
     if (!borrador) return
-    setError(null)
+    const revision = revisarBorrador(borrador)
+    setError(revision.error)
+    if (revision.error) return
     setGuardando(true)
-    const fila = { id: crypto.randomUUID(), ...borradorAPlantilla(borrador, canal, organizacionId) }
+    const fila = { id: crypto.randomUUID(), ...borradorAPlantilla(revision.borrador, canal, organizacionId) }
     const { error: fallo } = await supabase.from('plantillas_phishing').insert(fila)
     setGuardando(false)
     if (fallo) {
-      setError(`No se pudo guardar la plantilla: ${fallo.message}`)
+      setError(mensajeDeError(fallo, `No se pudo guardar la plantilla. ${SIN_CONEXION}`))
       return
     }
     onCreada({ ...fila, amenaza_dominio: null })
@@ -122,7 +128,7 @@ function GenerarPlantillaIA({ canal, organizacionId, onCreada }) {
         {generando ? 'Generando…' : borrador ? 'Generar otra' : 'Generar'}
       </button>
 
-      {error && (
+      {error && !borrador && (
         <p className="nc-ia-error" role="alert">
           {error}
         </p>
@@ -155,6 +161,7 @@ function GenerarPlantillaIA({ canal, organizacionId, onCreada }) {
             <textarea
               value={borrador.cuerpo_html}
               onChange={(e) => cambiar('cuerpo_html', e.target.value)}
+              maxLength={LARGO_MENSAJE}
               rows={6}
             />
           </label>
@@ -166,6 +173,11 @@ function GenerarPlantillaIA({ canal, organizacionId, onCreada }) {
             <span>Vista previa</span>
             {vistaPrevia(borrador)}
           </div>
+          {error && (
+            <p className="nc-ia-error" role="alert">
+              {error}
+            </p>
+          )}
           <button type="button" className="nc-ia-usar" onClick={usar} disabled={guardando}>
             {guardando ? 'Guardando…' : 'Usar esta plantilla'}
           </button>

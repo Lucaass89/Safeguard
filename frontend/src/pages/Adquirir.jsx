@@ -8,6 +8,7 @@ import { LockSimple } from '@phosphor-icons/react/dist/csr/LockSimple'
 import { RocketLaunch } from '@phosphor-icons/react/dist/csr/RocketLaunch'
 import { SignIn } from '@phosphor-icons/react/dist/csr/SignIn'
 import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
+import { WifiSlash } from '@phosphor-icons/react/dist/csr/WifiSlash'
 import { ElegirCantidad } from '../components/CalculadoraPrecio.jsx'
 import FormEmpresa from '../components/FormEmpresa.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
@@ -17,6 +18,7 @@ import { EMPRESA_VACIA, empresaDesdeOrganizacion, guardarBorrador, leerBorrador,
 import { cantidadDePersonas, detalleDelPrecio } from '../lib/deslizadorPrecio.js'
 import { cargarEmpresaGuardada, contarActivas } from '../lib/empresaGuardada.js'
 import { rutaEnApp } from '../lib/esAppNativa.js'
+import { mensajeDeFuncion, SIN_CONEXION } from '../lib/mensajeDeError.js'
 import { DIAS_DE_PILOTO, PERSONAS_DE_PILOTO } from '../lib/pedidoPiloto.js'
 import { faltanLugares, personasSugeridas, resumenDelPlan, vigenciaConPago, vigenciaDelPlan } from '../lib/planPhishguard.js'
 import { personasRecordadas, recordarPersonas } from '../lib/planRecordado.js'
@@ -39,19 +41,6 @@ function esCheckoutReal(valor) {
   } catch {
     return false
   }
-}
-
-async function mensajeDe(error, data) {
-  if (data?.error) return data.error
-  if (error?.context && typeof error.context.json === 'function') {
-    try {
-      const cuerpo = await error.context.json()
-      if (cuerpo?.error) return cuerpo.error
-    } catch {
-      void 0
-    }
-  }
-  return 'No se pudo abrir Mercado Pago.'
 }
 
 function empresaInicial(organizacion, areas, correo) {
@@ -147,7 +136,7 @@ function PagarUnMes({ usuarioId, plan, correo, pedidas }) {
     setEnviando(false)
 
     if (fallo || !esCheckoutReal(data?.url)) {
-      setError(await mensajeDe(fallo, data))
+      setError(await mensajeDeFuncion({ data, error: fallo }, 'No se pudo abrir Mercado Pago. Probá de nuevo en un rato.'))
       return
     }
 
@@ -312,6 +301,8 @@ function Adquirir() {
   const navegar = useNavigate()
   const [params] = useSearchParams()
   const [plan, setPlan] = useState(null)
+  const [falloPlan, setFalloPlan] = useState(false)
+  const [intento, setIntento] = useState(0)
   const pedidas = leerPersonas(params.get('personas'))
   const usuarioId = sesion?.user?.id ?? null
   const administra = !membresia.cargando && esAdministrador(membresia.rol)
@@ -334,13 +325,24 @@ function Adquirir() {
   useEffect(() => {
     if (!organizacionId) return undefined
     let activo = true
-    Promise.all([cargarEmpresaGuardada(), contarActivas(organizacionId)]).then(([empresa, activas]) => {
-      if (activo) setPlan({ ...empresa, activas })
+    Promise.all([cargarEmpresaGuardada(), contarActivas(organizacionId)]).then(([empresa, conteo]) => {
+      if (!activo) return
+      if (empresa.error || conteo.error || !empresa.organizacion) {
+        setFalloPlan(true)
+        return
+      }
+      setPlan({ organizacion: empresa.organizacion, areas: empresa.areas, activas: conteo.activas })
     })
     return () => {
       activo = false
     }
-  }, [organizacionId])
+  }, [organizacionId, intento])
+
+  function reintentar() {
+    if (membresia.fallo) membresia.reintentar()
+    setFalloPlan(false)
+    setIntento((valor) => valor + 1)
+  }
 
   let contenido = (
     <p className="adq-cargando" aria-live="polite">
@@ -360,6 +362,14 @@ function Adquirir() {
         <Link className="sg-boton-sec" to={`/piloto${conPersonas}`}>
           Todavía no lo tengo
         </Link>
+      </Aviso>
+    )
+  } else if (!cargando && (membresia.fallo || (falloPlan && !plan))) {
+    contenido = (
+      <Aviso icono={WifiSlash} titulo="No pudimos cargar tu plan" texto={SIN_CONEXION}>
+        <button type="button" className="sg-boton sg-boton-pg" onClick={reintentar}>
+          Probar de nuevo
+        </button>
       </Aviso>
     )
   } else if (!cargando && !membresia.cargando && !membresia.pertenece) {

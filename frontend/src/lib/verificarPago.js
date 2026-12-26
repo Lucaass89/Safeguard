@@ -1,3 +1,5 @@
+import { olvidarMembresia } from './membresia.js'
+
 const SIN_PAGO = { aprobado: false, nuevo: false, planHasta: null }
 
 export async function verificarPagoPhishguard(cliente, usuarioId, personas = null) {
@@ -14,6 +16,7 @@ export async function verificarPagoPhishguard(cliente, usuarioId, personas = nul
 }
 
 export function olvidarAcceso(usuarioId, lugar = globalThis.sessionStorage) {
+  olvidarMembresia()
   if (!usuarioId || !lugar) return
   try {
     lugar.removeItem(`sg-acceso:${usuarioId}`)
