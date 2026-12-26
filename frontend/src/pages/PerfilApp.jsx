@@ -15,17 +15,13 @@ import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import IconoDuo from '../components/IconoDuo.jsx'
-import { DibujoFamilia, EscudoNivel } from '../components/Ilustraciones.jsx'
+import { DibujoFamilia } from '../components/Ilustraciones.jsx'
 import { etiquetaRol, fotoDe, metodosDe } from '../lib/cuentaUsuario.js'
 import { codigoValido, formatoCodigo, minutosRestantes, normalizarCodigo, textoVinculo } from '../lib/familia.js'
 import { nombreEmpresa } from '../lib/formato.js'
-import { leerVistas } from '../lib/lecciones.js'
 import { alternarEnLista } from '../lib/guardadoLocal.js'
 import { estadoLista, guardarHechas, leerHechas } from '../lib/listaSeguridad.js'
-import { calcularLogros } from '../lib/logros.js'
 import { usePortapapeles } from '../lib/portapapeles.js'
-import { nivelProteccion, tonoProteccion } from '../lib/proteccion.js'
-import { leerRacha, textoRacha } from '../lib/racha.js'
 import { textoInvitacion } from '../lib/reportesPropios.js'
 import { supabase } from '../lib/supabase.js'
 import { textoEstado } from '../lib/avisos.js'
@@ -35,7 +31,7 @@ import { appParaAvisos, useAvisos } from '../lib/useAvisos.js'
 import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
 import { useSesion } from '../lib/useSesion.js'
 import PanelPerfil from './PanelPerfil.jsx'
-import { CuidadosCuenta, Logros } from '../components/MiProgreso.jsx'
+import CuidadosCuenta from '../components/CuidadosCuenta.jsx'
 import MisReportes from '../components/MisReportes.jsx'
 import './PerfilApp.css'
 
@@ -115,42 +111,7 @@ function TarjetaCuenta({ usuario, membresia, empresa }) {
   )
 }
 
-function abrirLista() {
-  const lista = document.getElementById('prog-lista')
-  if (!lista) return
-  lista.open = true
-  lista.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
-function Proteccion({ nivel }) {
-  return (
-    <section className="pa-proteccion" aria-labelledby="pa-proteccion-titulo">
-      <EscudoNivel porcentaje={nivel.porcentaje} tono={tonoProteccion(nivel.porcentaje)} className="pa-escudo" />
-      <div>
-        <h2 id="pa-proteccion-titulo">{nivel.frase}</h2>
-        <p className="visualmente-oculto">Nivel de protección: {nivel.porcentaje} por ciento.</p>
-        {nivel.proximo ? (
-          <>
-            <p>Lo que más suma ahora: {nivel.proximo.consejo}</p>
-            {nivel.proximo.id === 'lista' ? (
-              <button type="button" className="pa-boton" onClick={abrirLista}>
-                {nivel.proximo.accion}
-              </button>
-            ) : (
-              <Link className="pa-boton" to={nivel.proximo.to}>
-                {nivel.proximo.accion}
-              </Link>
-            )}
-          </>
-        ) : (
-          <p>Tenés todo lo importante activado.</p>
-        )}
-      </div>
-    </section>
-  )
-}
-
-function Actividad({ totales, racha }) {
+function Actividad({ totales }) {
   return (
     <section className="pa-actividad" aria-labelledby="pa-actividad-titulo">
       <div className="pa-fila-titulo">
@@ -169,7 +130,6 @@ function Actividad({ totales, racha }) {
           </li>
         ))}
       </ul>
-      <p className="pa-actividad-pie">{textoRacha(racha)}</p>
     </section>
   )
 }
@@ -212,28 +172,12 @@ function PerfilApp() {
   const portapapeles = usePortapapeles()
   const actualizacion = useActualizacion()
   const totales = useTotalesPropios()
-  const [racha] = useState(() => leerRacha())
   const [hechas, setHechas] = useState(() => leerHechas())
-  const [vistas] = useState(() => leerVistas())
   const [invitado, setInvitado] = useState('')
   const [saliendo, setSaliendo] = useState(false)
   const { reportes, familia } = useResumenCuenta(usuario.id)
 
   const lista = estadoLista(hechas, { portapapeles: portapapeles.preferencia === 'si' })
-  const nivel = nivelProteccion({
-    avisos: app === 'lista' ? avisos.activos && avisos.permiso === 'si' : app === 'vieja' ? false : null,
-    portapapeles: portapapeles.disponible ? portapapeles.preferencia === 'si' : null,
-    app: actualizacion.enApp && actualizacion.instalada > 0 && actualizacion.ultima ? !actualizacion.hayNueva : null,
-    listaListas: lista.listas,
-    listaTotal: lista.total,
-  })
-  const logros = calcularLogros({
-    peligrosos: totales.peligrosos,
-    total: totales.total,
-    mejorRacha: racha.mejor,
-    listaCompleta: lista.completa,
-    lecciones: vistas.length,
-  })
 
   function alternarTarea(id) {
     const nuevas = alternarEnLista(hechas, id)
@@ -281,10 +225,8 @@ function PerfilApp() {
         </Link>
       ) : null}
 
-      <Proteccion nivel={nivel} />
       <CuidadosCuenta estado={lista} onAlternar={alternarTarea} />
-      <Actividad totales={totales} racha={racha} />
-      <Logros logros={logros} />
+      <Actividad totales={totales} />
 
       <nav className="pa-grupos" aria-label="Ajustes">
         <section className="pa-grupo" aria-labelledby="pa-grupo-0">

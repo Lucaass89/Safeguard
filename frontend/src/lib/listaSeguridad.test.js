@@ -18,7 +18,6 @@ describe('lista de seguridad', () => {
     const estado = estadoLista(['whatsapp', 'bloqueo'])
     assert.equal(estado.listas, 2)
     assert.equal(estado.total, TAREAS.length)
-    assert.equal(estado.completa, false)
     assert.equal(estado.tareas.find((t) => t.id === 'whatsapp').hecha, true)
   })
 
@@ -32,12 +31,13 @@ describe('lista de seguridad', () => {
     assert.equal(estado.total, TAREAS.length - 1)
     assert.equal(estado.listas, 1)
     assert.equal(estado.tareas.some((t) => t.id === 'portapapeles'), false)
-    const todas = TAREAS.filter((t) => !t.soloApp).map((t) => t.id)
-    assert.equal(estadoLista(todas, { enWeb: true }).completa, true)
   })
 
-  test('completa con todo', () => {
-    assert.equal(estadoLista(TAREAS.map((t) => t.id)).completa, true)
+  test('con todo hecho no falta nada', () => {
+    const todas = estadoLista(TAREAS.map((t) => t.id))
+    assert.equal(todas.listas, todas.total)
+    const enWeb = estadoLista(TAREAS.filter((t) => !t.soloApp).map((t) => t.id), { enWeb: true })
+    assert.equal(enWeb.listas, enWeb.total)
   })
 
   test('guarda y descarta ids que no existen', () => {

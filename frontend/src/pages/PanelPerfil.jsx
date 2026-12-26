@@ -20,13 +20,9 @@ import './Panel.css'
 import { etiquetaRol, fotoDe, metodosDe, ROLES, textoMetodo } from '../lib/cuentaUsuario.js'
 import './PerfilWeb.css'
 import { LARGO_MINIMO, problemaDeClave } from '../lib/claveSegura.js'
-import { CuidadosCuenta, Logros } from '../components/MiProgreso.jsx'
+import CuidadosCuenta from '../components/CuidadosCuenta.jsx'
 import { alternarEnLista } from '../lib/guardadoLocal.js'
-import { leerVistas } from '../lib/lecciones.js'
 import { estadoLista, guardarHechas, leerHechas } from '../lib/listaSeguridad.js'
-import { calcularLogros } from '../lib/logros.js'
-import { nivelProteccion, tonoProteccion } from '../lib/proteccion.js'
-import { leerRacha, textoRacha } from '../lib/racha.js'
 import { useTotalesPropios } from '../lib/useAnalisisPropios.js'
 
 const AVISO_UNICO_ADMIN =
@@ -569,65 +565,7 @@ function nombreInicial(usuario) {
   return nombre
 }
 
-function AnilloProteccion({ porcentaje }) {
-  const radio = 52
-  const largo = 2 * Math.PI * radio
-  return (
-    <span className={`pw-anillo pw-anillo-${tonoProteccion(porcentaje)}`} aria-hidden="true">
-      <svg viewBox="0 0 120 120">
-        <circle cx="60" cy="60" r={radio} className="pw-anillo-fondo" />
-        {porcentaje > 0 ? (
-          <circle
-            cx="60"
-            cy="60"
-            r={radio}
-            className="pw-anillo-avance"
-            strokeDasharray={largo}
-            strokeDashoffset={largo * (1 - porcentaje / 100)}
-          />
-        ) : null}
-      </svg>
-      <strong>
-        {porcentaje}
-        <small>%</small>
-      </strong>
-    </span>
-  )
-}
-
-function abrirLista() {
-  const lista = document.getElementById('prog-lista')
-  if (!lista) return
-  lista.open = true
-  const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  lista.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' })
-  lista.querySelector('summary')?.focus({ preventScroll: true })
-}
-
-function ProteccionWeb({ nivel }) {
-  return (
-    <section className="pw-proteccion" aria-labelledby="pw-proteccion-titulo">
-      <AnilloProteccion porcentaje={nivel.porcentaje} />
-      <div className="pw-proteccion-texto">
-        <p className="pw-eti">Tu protección</p>
-        <h2 id="pw-proteccion-titulo">{nivel.frase}</h2>
-        <p className="visualmente-oculto">Nivel de protección: {nivel.porcentaje} por ciento.</p>
-        {nivel.proximo?.id === 'lista' ? (
-          <>
-            <p>Lo que más suma ahora: {nivel.proximo.consejo}</p>
-            <button type="button" className="pw-proteccion-boton" onClick={abrirLista}>
-              {nivel.proximo.accion}
-            </button>
-          </>
-        ) : (
-          <p>Tenés todo lo importante hecho.</p>
-        )}
-      </div>
-    </section>
-  )
-}
-
-function CabeceraPerfilWeb({ usuario, nombre, correo, rol, nivel }) {
+function CabeceraPerfilWeb({ usuario, nombre, correo, rol }) {
   const foto = fotoDe(usuario)
   const etiqueta = etiquetaRol(rol)
   const metodo = textoMetodo(metodosDe(usuario))
@@ -652,7 +590,7 @@ function CabeceraPerfilWeb({ usuario, nombre, correo, rol, nivel }) {
             </ul>
           </div>
         </div>
-        <ProteccionWeb nivel={nivel} />
+        <LoQueRevisaste usuarioId={usuario.id} />
       </div>
     </header>
   )
@@ -676,45 +614,37 @@ function useCantidadReportes(usuarioId) {
   return cantidad
 }
 
-function ProgresoWeb({ usuarioId, listaCompleta }) {
+function LoQueRevisaste({ usuarioId }) {
   const totales = useTotalesPropios()
   const reportes = useCantidadReportes(usuarioId)
-  const [racha] = useState(() => leerRacha())
-  const [vistas] = useState(() => leerVistas())
-  const logros = calcularLogros(
-    { peligrosos: totales.peligrosos, total: totales.total, mejorRacha: racha.mejor, listaCompleta, lecciones: vistas.length },
-    { enWeb: true },
-  )
-  const pie = [textoRacha(racha), reportes ? `${reportes} ${reportes === 1 ? 'reporte enviado' : 'reportes enviados'}` : '']
-    .filter(Boolean)
-    .join(' · ')
   const valor = (numero) => (totales.cargando ? '–' : numero)
 
   return (
-    <div className="pw-progreso">
-      <Logros logros={logros} />
-      <section className="pw-revisado" aria-labelledby="pw-revisado-titulo" aria-busy={totales.cargando}>
-        <div className="pw-revisado-cabeza">
-          <h2 id="pw-revisado-titulo">Lo que revisaste</h2>
-          <Link to="/panel/historial">Ver historial</Link>
-        </div>
-        <ul className="pw-luces">
-          <li className="pw-luz pw-luz-verde">
-            <strong>{valor(totales.seguros)}</strong>
-            <span>Seguros</span>
-          </li>
-          <li className="pw-luz pw-luz-amarillo">
-            <strong>{valor(totales.dudosos)}</strong>
-            <span>Precaución</span>
-          </li>
-          <li className="pw-luz pw-luz-rojo">
-            <strong>{valor(totales.peligrosos)}</strong>
-            <span>Peligrosos</span>
-          </li>
-        </ul>
-        {pie ? <p className="pw-revisado-pie">{pie}</p> : null}
-      </section>
-    </div>
+    <section className="pw-revisado" aria-labelledby="pw-revisado-titulo" aria-busy={totales.cargando}>
+      <div className="pw-revisado-cabeza">
+        <h2 id="pw-revisado-titulo">Lo que revisaste</h2>
+        <Link to="/panel/historial">Ver historial</Link>
+      </div>
+      <ul className="pw-luces">
+        <li className="pw-luz pw-luz-verde">
+          <strong>{valor(totales.seguros)}</strong>
+          <span>Seguros</span>
+        </li>
+        <li className="pw-luz pw-luz-amarillo">
+          <strong>{valor(totales.dudosos)}</strong>
+          <span>Precaución</span>
+        </li>
+        <li className="pw-luz pw-luz-rojo">
+          <strong>{valor(totales.peligrosos)}</strong>
+          <span>Peligrosos</span>
+        </li>
+      </ul>
+      {reportes ? (
+        <p className="pw-revisado-pie">
+          {reportes} {reportes === 1 ? 'reporte enviado' : 'reportes enviados'}
+        </p>
+      ) : null}
+    </section>
   )
 }
 
@@ -954,11 +884,9 @@ function PanelPerfil({ variante, seccion = null }) {
 
   if (!enApp) {
     const lista = estadoLista(hechas, { enWeb: true })
-    const nivel = nivelProteccion({ avisos: null, portapapeles: null, app: null, listaListas: lista.listas, listaTotal: lista.total })
     return (
       <div className="panel panel-personas perfil perfil-web">
-        <CabeceraPerfilWeb usuario={usuario} nombre={nombreVisible} correo={correo} rol={pertenece ? rol : null} nivel={nivel} />
-        <ProgresoWeb usuarioId={usuario.id} listaCompleta={lista.completa} />
+        <CabeceraPerfilWeb usuario={usuario} nombre={nombreVisible} correo={correo} rol={pertenece ? rol : null} />
         <div className="pw-grid">
           <div className="pw-col pw-tarjeta">
             <section className="ajuste perfil-cuenta" aria-labelledby="perfil-cuenta-titulo">

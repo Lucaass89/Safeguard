@@ -24,7 +24,6 @@ import {
 import IconoDuo from '../components/IconoDuo.jsx'
 import Logo from '../components/Logo.jsx'
 import Marco from '../components/Marco.jsx'
-import SpotlightCard from '../components/SpotlightCard.jsx'
 import VideoPhishGuard from '../components/VideoPhishGuard.jsx'
 import { pasosCampana } from '../lib/pasosCampana.js'
 import { DIAS_DE_PILOTO, PERSONAS_DE_PILOTO } from '../lib/pedidoPiloto.js'
@@ -175,9 +174,9 @@ function Empresas() {
                 const Pantalla = PANTALLAS_PASOS[indice]
                 return (
                   <li key={paso.titulo} className="em-paso">
-                    <SpotlightCard variant="dark" className="em-paso-pantalla" aria-hidden="true">
+                    <div className="em-paso-pantalla" aria-hidden="true">
                       <Pantalla />
-                    </SpotlightCard>
+                    </div>
                     <span className="em-paso-numero" aria-hidden="true">
                       {indice + 1}
                     </span>
@@ -211,7 +210,7 @@ function Empresas() {
             <p className="em-incluye-texto">Un pedacito de cada pantalla, con datos de ejemplo.</p>
             <div className="em-bento">
               {BENTO.map(({ id, titulo, texto, Dibujo }) => (
-                <SpotlightCard as="article" variant="light" key={id} className={`em-celda em-celda-${id}`}>
+                <article key={id} className={`em-celda em-celda-${id}`}>
                   <div className="em-celda-texto">
                     <h3>{titulo}</h3>
                     <p>{texto}</p>
@@ -219,7 +218,7 @@ function Empresas() {
                   <div className="em-celda-dibujo" aria-hidden="true">
                     <Dibujo />
                   </div>
-                </SpotlightCard>
+                </article>
               ))}
             </div>
           </div>

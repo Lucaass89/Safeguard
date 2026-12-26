@@ -419,48 +419,6 @@ html[data-tema='oscuro'] .ilu-tono-indigo {
   }
 }
 
-.ilu-escudo {
-  --ilu-escudo: #10b981;
-}
-
-.ilu-escudo-amarillo {
-  --ilu-escudo: #f59e0b;
-}
-
-.ilu-escudo-rojo {
-  --ilu-escudo: #ef4444;
-}
-
-.ilu-escudo-fondo {
-  fill: color-mix(in srgb, var(--ilu-escudo) 14%, transparent);
-}
-
-.ilu-escudo-nivel {
-  transform: translateY(var(--nivel, 106px));
-}
-
-.ilu-escudo-agua {
-  fill: var(--ilu-escudo);
-  opacity: 0.9;
-}
-
-.ilu-escudo-borde {
-  fill: none;
-  stroke: var(--ilu-escudo);
-  stroke-width: 4;
-  stroke-linejoin: round;
-}
-
-.ilu-escudo-cifra {
-  fill: var(--sg-text, #0f172a);
-  stroke: var(--sg-surface, #ffffff);
-  stroke-width: 5px;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  font: 800 23px var(--sg-titulos, sans-serif);
-  font-variant-numeric: tabular-nums;
-}
-
 .ilu-familia .ilu-brillo {
   fill: #3b82f6;
   opacity: 0.12;
@@ -537,30 +495,10 @@ html[data-tema='oscuro'] .ilu-tono-indigo {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ilu-escudo-nivel {
-    animation: ilu-subir 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-
-  .ilu-escudo-agua {
-    animation: ilu-ola 3.2s linear infinite;
-  }
-
   .ilu-familia-aviso {
     transform-box: fill-box;
     transform-origin: center top;
     animation: ilu-campana 3.6s ease-in-out infinite;
-  }
-}
-
-@keyframes ilu-subir {
-  from {
-    transform: translateY(106px);
-  }
-}
-
-@keyframes ilu-ola {
-  to {
-    transform: translateX(-48px);
   }
 }
 
