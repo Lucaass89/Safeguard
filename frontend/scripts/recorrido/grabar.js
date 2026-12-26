@@ -404,10 +404,10 @@ function capitulos(sesion, idUsuario) {
       preparar: (p) => p.goto(`${BASE}/perfil`, { waitUntil: 'networkidle' }),
       pasos: async (p) => {
         await p.waitForTimeout(1800)
-        for (let i = 0; i < 3; i += 1) {
-          await bajar(p, 420)
-          await p.waitForTimeout(1300)
-        }
+        await p.getByText('Tu cuenta, más segura').click()
+        await p.waitForTimeout(2200)
+        await bajar(p, 420)
+        await p.waitForTimeout(2400)
         await p.getByRole('link', { name: /Cuidar a un familiar/ }).click()
         await p.waitForTimeout(2600)
       },

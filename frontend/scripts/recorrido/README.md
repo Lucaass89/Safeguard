@@ -12,7 +12,9 @@
    publicada (`pagina.js`). Para cualquier otra dirección contesta que el dominio no existe.
 2. Graba siete capítulos en tema oscuro y claro: QR (desde el botón del medio), enlace, mensaje, PDF, Faro, ingreso y
    perfil. Cada uno es una grabación real de la app, cuadro por cuadro, a resolución completa. El reloj del navegador
-   arranca a las 10:30 de Buenos Aires del día en que se graba, así la bienvenida y el inicio dicen "Buen día".
+   arranca a las 10:30 de Buenos Aires del día en que se graba, así la bienvenida y el inicio dicen "Buen día". Si ese día
+   todavía se muestran las estafas de la semana (`estafasSemana.js`), arranca el primer día en que ya vencieron: así la
+   tarjeta "Ojo hoy" muestra un consejo que sirve todo el año y el video no queda viejo.
 3. El QR se lee con una cámara de prueba de Chrome que muestra `cartel-qr.png`, un cartel de estacionamiento con un QR
    a `https://mercadopago-cobro.com/pagar`. El PDF es `aviso-cuenta.pdf`, un aviso falso de Banco Nación con un enlace a
    `bna-acceso.com`. Las dos direcciones son inventadas.

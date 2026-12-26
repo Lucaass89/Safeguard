@@ -1,9 +1,11 @@
 import { analizar, motivosLimpios } from '../../src/lib/analisis.js'
+import { edicionVigente } from '../../src/lib/estafasSemana.js'
 import { leerPagina } from '../../../supabase/functions/safelink-enriquecer/pagina.js'
 
 export const CORREO = 'cuenta.demo@example.com'
 export const CLAVE = 'una-clave-inventada'
 export const ZONA = 'America/Argentina/Buenos_Aires'
+const DIA = 24 * 60 * 60 * 1000
 
 export const USUARIO = {
   id: '6b1f5c2e-0d4a-4f7b-9c3e-a11ce0de0a7a',
@@ -28,7 +30,9 @@ const ANTERIORES = [
 
 export function horaDeGrabacion(ahora = new Date()) {
   const dia = new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(ahora)
-  return new Date(`${dia}T10:30:00-03:00`).getTime()
+  let hora = new Date(`${dia}T10:30:00-03:00`)
+  while (edicionVigente(undefined, hora)) hora = new Date(hora.getTime() + DIA)
+  return hora.getTime()
 }
 
 export function historialInicial(ahora) {

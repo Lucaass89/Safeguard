@@ -9,7 +9,7 @@ export const CAPITULOS = [
   { id: 'pdf', titulo: 'Revisá un PDF', texto: 'Te muestra cómo es por dentro, con lo raro marcado. También sirve para otros archivos.', inicio: tiempos.inicios.pdf },
   { id: 'faro', titulo: 'Preguntale a Faro', texto: 'Te explica el resultado con palabras simples.', inicio: tiempos.inicios.faro },
   { id: 'ingreso', titulo: 'Ingresá', texto: 'Con Google o con tu correo. Con cuenta guardás tu historial.', inicio: tiempos.inicios.ingreso },
-  { id: 'perfil', titulo: 'Tu perfil', texto: 'Tu nivel de protección, lo que revisaste, tus avisos y cuidar a un familiar.', inicio: tiempos.inicios.perfil },
+  { id: 'perfil', titulo: 'Tu perfil', texto: 'Los cuidados para tu cuenta, lo que revisaste, tus avisos y cuidar a un familiar.', inicio: tiempos.inicios.perfil },
 ]
 
 export function capituloEn(tiempo, capitulos = CAPITULOS) {
