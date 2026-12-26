@@ -220,7 +220,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   equipo, informe, mensajes listos y soporte, cada uno con un pedacito de pantalla y el foco del cursor en `variant="light"`); la banda de colegios e institutos con las dos plantillas
   de colegio; los precios con `components/CalculadoraPrecio.jsx` (precio grande en vivo, los tramos como
   escalones y un deslizador cuyos cuartos son los tramos, hasta 2.000 personas, `lib/deslizadorPrecio.js`; el campo acepta hasta 10.000 y el
-  botón «Pedí un piloto gratis» lleva a `/piloto?personas=…`; quien ya tiene un piloto o un plan tiene abajo el enlace a `/adquirir`); preguntas frecuentes y un cierre en banda cian con Faro saludando y "Escribinos". El soporte de los planes de hasta 100 personas es solo por correo (respuesta en 2 días hábiles y una guía escrita); desde 101 personas suma WhatsApp y la primera campaña juntos. Sale de `docs/Costos_y_equilibrio_PhishGuard.xlsx`: si cambia, revisar la tarjeta de soporte, la pregunta "¿Cómo es el soporte?" y esa planilla. Si cambian los precios o las
+  botón «Pedí un piloto gratis» lleva a `/piloto?personas=…`; quien ya tiene un piloto o un plan tiene abajo el enlace a `/adquirir`); preguntas frecuentes y un cierre en banda cian con Faro saludando y "Escribinos". El soporte de los planes de hasta 100 personas es solo por correo (respuesta en 2 días hábiles y una guía escrita); desde 101 personas suma WhatsApp y la primera campaña juntos. Sale de `docs/Costos_y_equilibrio_PhishGuard.xlsx`: si cambia, revisar la tarjeta de soporte y la pregunta "¿Cómo es el soporte?". Si cambian los precios o las
   reglas del plan, revisar también los textos de esta página.
 - **Ingresar** (`/ingresar`, `pages/Ingresar.jsx`, `Ingresar.css`): a la izquierda qué da la cuenta en SafeLink y PhishGuard con una
   escena (`components/EscenaIngresar.jsx`, prefijo `ei-`): un celular con lo último revisado en SafeLink (los colores salen del detector,
@@ -347,7 +347,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   - `eval/` — set de URLs etiquetadas que mide el detector. El build falla si no pasa los umbrales (`eval/umbrales.json`).
     Aparte se mide una muestra fija de 1000 sitios de phishing real (`eval/datos/phishing-database-2026-11-29-1000.txt`,
     de Phishing.Database, uno por dominio) con su propio umbral `deteccionRealMin` (hoy 41,8 % en amarillo o rojo).
-    Si se cambia la muestra, hay que actualizar `PHISHING_REAL` en `casos.js` y las cifras de la Propuesta.
+    Si se cambia la muestra, hay que actualizar `PHISHING_REAL` en `casos.js`.
     También mide 970 mensajes (`eval/datos/mensajes.json`; los de `fuente` `parecido` son mensajes comunes escritos para hacer fallar las reglas) y 64 correos completos (`eval/datos/correos.json`): cuántas estafas avisa,
     cuántos mensajes comunes marca por error y si dice bien qué te piden. Las reglas se ajustaron con esos textos, así que esas cifras sirven
     para no volver atrás. Lo que acierta con textos nuevos está en `eval/datos/primeras_pasadas.json` (la primera vez que leyó cada
@@ -448,7 +448,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `textoRevision`) avisa el color con una notificación. "Ver el análisis completo" abre
   `/panel/enlaces?url=…`, que lleva a `/revisar` y solo completa la caja, sin pedir la cuenta.
 - `backend/` — solo un `package.json` de Express, sin uso real.
-- `docs/` — entregables del TFC (propuesta, ERS, casos de prueba, benchmark, competencia, diagramas, evidencia).
+- `docs/` — documentos del TFC, que ya no se actualizan (propuesta, ERS, casos de prueba, benchmark, competencia, diagramas, evidencia), y
+  tres notas con lo que falta: `Revision_legal_pendiente.md`, `Dominio_de_envio.md` y `Publicar_en_tiendas.md`.
 
 ## Comandos (desde `frontend/`, Node 22+)
 
@@ -527,18 +528,23 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
 - Mensajes de commit: una oración completa en español que describe el resultado del cambio.
 - Toda lógica nueva en `src/lib/` va con su `*.test.js`.
 
-## Documentación del TFC
+## Documentos del TFC
 
-Los documentos de `docs/` describen solo lo que el código y la base publicada hacen de verdad. Cada función
-lleva su estado: "Implementada", "Implementada en el repositorio, falta aplicarla en la base publicada",
-"Prototipo", "Planificada" o "Fuera del trabajo final". Al cambiar algo del producto, revisar que la propuesta,
-el ERS y los casos de prueba sigan coincidiendo, incluidos los conteos de pruebas y commits que cita el anexo
-(tag `entrega-tfc`). La revisión de un abogado sobre los términos y el convenio está pendiente
-(`docs/Revision_legal_pendiente.md`), y el dominio propio de envío con SPF, DKIM y DMARC es requisito antes del primer
-cliente pago (`docs/Dominio_de_envio.md`; ahí también está por qué conviene pasar la página de la práctica a otro dominio y qué proveedores de correo no
-dejan mandar simulaciones: Brevo, Resend, Amazon SES, SMTP2GO y Twilio SendGrid). Lo que falta para publicar la extensión y la app en sus tiendas está en
-`docs/Publicar_en_tiendas.md`. Al 24/12/2026 está aplicado en la base publicada todo menos `20261224120000_phishguard_plan_piloto_y_envios.sql`, que se
-aplica antes de publicar las funciones de PhishGuard y la web. Las nuevas se
+El equipo ya se recibió: los documentos de la entrega (los Word, las planillas, los diagramas y la evidencia de `docs/`) no se
+actualizan más, aunque cambie el producto. Quedaron como estaban al 24/12/2026, y algunos todavía dicen que falta publicar el piloto
+gratis, la pausa del plan y el refuerzo automático, que ya están publicados. Para saber cómo funciona algo valen el código, la base
+publicada y este archivo. El tag `entrega-tfc` marca la entrega del 2/12/2026.
+
+## Base publicada y pendientes
+
+Al 26/12/2026 la base publicada tiene todas las migraciones del repo, hasta
+`20261224120000_phishguard_plan_piloto_y_envios.sql`, y las funciones de PhishGuard que la usan están publicadas. Las migraciones nuevas se
 aplican a mano o con el MCP de Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo
 porque los números de versión de las migraciones publicadas no son los de los archivos: no hay que borrar el historial, y
 conviene dejar apagado "Deploy to production".
+
+La revisión de un abogado sobre los términos y el convenio está pendiente
+(`docs/Revision_legal_pendiente.md`), y el dominio propio de envío con SPF, DKIM y DMARC es requisito antes del primer
+cliente pago (`docs/Dominio_de_envio.md`; ahí también está por qué conviene pasar la página de la práctica a otro dominio y qué proveedores de correo no
+dejan mandar simulaciones: Brevo, Resend, Amazon SES, SMTP2GO y Twilio SendGrid). Lo que falta para publicar la extensión y la app en sus tiendas está en
+`docs/Publicar_en_tiendas.md`.
