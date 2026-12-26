@@ -11,16 +11,18 @@ import {
   esPagina,
   estadoDe,
   indiceDeAmenazas,
+  leerTodo,
   listaVigente,
   marcaDeEnlace,
   marcasDeResultados,
+  MIRANDO,
+  paginaDeLista,
   recordar,
   textoAviso,
   textoRevision,
   urlParaAbrir,
 } from './detector.js'
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config.js'
-
 
 const CLAVE_LISTA = 'amenazas'
 const CLAVE_AVISAR = 'avisar'
@@ -32,6 +34,10 @@ const generacion = new Map()
 let indice = null
 const avisadosAhora = new Set()
 let bajando = null
+
+function claveDeTab(tabId) {
+  return `tab:${tabId}`
+}
 
 function estadoNeutro(hacer) {
   return { nivel: 'neutro', dominio: '', url: '', motivos: [], hacer, aviso: '' }
@@ -98,7 +104,7 @@ async function pintar(tabId, estado) {
   await chrome.action.setIcon({ tabId, imageData: iconos(estado.nivel) })
   await chrome.action.setBadgeText({ tabId, text: '' })
   await chrome.action.setTitle({ tabId, title: tituloIcono(estado) })
-  await chrome.storage.session.set({ [`tab:${tabId}`]: estado })
+  await chrome.storage.session.set({ [claveDeTab(tabId)]: estado })
 }
 
 async function avisarSiHaceFalta(estado) {
@@ -179,14 +185,16 @@ function abrirAnalisis(idAviso) {
   })
 }
 
+async function pedirPagina(desde, hasta) {
+  const respuesta = await fetch(paginaDeLista(SUPABASE_URL, desde, hasta), { headers: encabezados() })
+  if (!respuesta.ok) return { data: null, error: `respondió ${respuesta.status}` }
+  const data = await respuesta.json()
+  return Array.isArray(data) ? { data, error: null } : { data: null, error: 'llegó sin filas' }
+}
+
 async function bajarLista() {
-  const consulta = new URL('/rest/v1/amenazas', SUPABASE_URL)
-  consulta.searchParams.set('select', 'dominio,nivel,motivo,veces_reportado,origen')
-  consulta.searchParams.set('limit', '20000')
-  const respuesta = await fetch(consulta, { headers: encabezados() })
-  if (!respuesta.ok) throw new Error(`amenazas ${respuesta.status}`)
-  const filas = await respuesta.json()
-  if (!Array.isArray(filas)) throw new Error('amenazas sin filas')
+  const { data: filas, error } = await leerTodo(pedirPagina)
+  if (error) throw new Error(`La lista de amenazas ${error}`)
   await chrome.storage.local.set({ [CLAVE_LISTA]: { filas, guardadaEn: Date.now() } })
   return filas
 }
@@ -254,9 +262,24 @@ async function revisar(tabId, url) {
   await avisarSiHaceFalta(final)
 }
 
+async function revisarActivas() {
+  const tabs = await chrome.tabs.query({ active: true })
+  await Promise.allSettled(tabs.map((tab) => revisar(tab.id, tab.url ?? '')))
+}
+
+async function estadoActual() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+  if (!tab?.id) return estadoNeutro('No hay una pestaña activa.')
+  const clave = claveDeTab(tab.id)
+  const guardado = (await chrome.storage.session.get(clave))[clave]
+  if (!guardado) revisar(tab.id, tab.url ?? '').catch(() => {})
+  return { ...(guardado ?? estadoNeutro(MIRANDO)), clave }
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   listaDeAmenazas()
   crearMenu()
+  revisarActivas().catch(() => {})
 })
 
 chrome.runtime.onStartup.addListener(() => {
@@ -269,7 +292,12 @@ chrome.contextMenus.onClicked.addListener((info) => {
 })
 
 chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
-  if (info.url || info.status === 'complete') revisar(tabId, tab.url ?? info.url ?? '')
+  if (info.url || info.status === 'complete') revisar(tabId, tab.url ?? info.url ?? '').catch(() => {})
+})
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  generacion.delete(tabId)
+  chrome.storage.session.remove(claveDeTab(tabId))
 })
 
 chrome.tabs.onActivated.addListener(({ tabId }) => {
@@ -309,14 +337,6 @@ chrome.runtime.onMessage.addListener((mensaje, _emisor, responder) => {
 
 chrome.runtime.onMessage.addListener((mensaje, _emisor, responder) => {
   if (mensaje?.tipo !== 'actual') return
-  chrome.tabs.query({ active: true, currentWindow: true }).then(async (tabs) => {
-    const tab = tabs[0]
-    if (!tab?.id) {
-      responder(estadoNeutro('No hay una pestaña activa.'))
-      return
-    }
-    const guardado = await chrome.storage.session.get(`tab:${tab.id}`)
-    responder(guardado[`tab:${tab.id}`] ?? estadoNeutro('SafeLink está mirando esta pestaña.'))
-  })
+  estadoActual().then(responder, () => responder(estadoNeutro('No pudimos mirar esta pestaña. Cerrá esta ventana y abrila de nuevo.')))
   return true
 })

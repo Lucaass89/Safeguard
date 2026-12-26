@@ -36,7 +36,21 @@ function mostrar(estado) {
   if (!completo.hidden) completo.href = enlaceAlPanel(estado.url)
 }
 
-chrome.runtime.sendMessage({ tipo: 'actual' }, mostrar)
+const recientes = new Map()
+let clave = null
+
+chrome.storage.onChanged.addListener((cambios, area) => {
+  if (area !== 'session') return
+  for (const [cual, { newValue }] of Object.entries(cambios)) {
+    if (newValue) recientes.set(cual, newValue)
+  }
+  if (clave && cambios[clave]?.newValue) mostrar(cambios[clave].newValue)
+})
+
+chrome.runtime.sendMessage({ tipo: 'actual' }, (estado) => {
+  clave = estado?.clave ?? null
+  mostrar(recientes.get(clave) ?? estado)
+})
 
 chrome.storage.sync.get(['avisar', 'marcar']).then(({ avisar: activo = true, marcar: marcas = true }) => {
   avisar.checked = activo

@@ -24668,6 +24668,12 @@ function queHacer(nivel) {
 	return "No encontramos señales de riesgo. Esto no garantiza que el sitio sea seguro: antes de poner una clave, fijate que la dirección sea exactamente la del sitio oficial.";
 }
 var LISTAS_EXTERNAS = { openphish: "OpenPhish" };
+function amenazaCreible(amenaza, dominio) {
+	if (!amenaza) return null;
+	if (amenaza.origen !== "reporte") return amenaza;
+	const host = String(dominio ?? "").toLowerCase().replace(/^www\./, "");
+	return esDominioOficial(host) || plataformaDe(host)?.plataforma === host ? null : amenaza;
+}
 function combinarConAmenaza(local, amenaza) {
 	if (!amenaza) return {
 		...local,
@@ -25028,6 +25034,27 @@ function enlacesEn(texto) {
 	return enlacesDelTexto((texto ?? "").trim()).filter((enlace) => analizar(enlace));
 }
 //#endregion
+//#region src/lib/leerTodo.js
+var POR_PAGINA = 1e3;
+var MAX_FILAS = 5e4;
+async function leerTodo(pedir, { porPagina = POR_PAGINA, maximo = MAX_FILAS } = {}) {
+	const filas = [];
+	for (let desde = 0; desde < maximo; desde += porPagina) {
+		const { data, error } = await pedir(desde, desde + porPagina - 1);
+		if (error) return {
+			data: null,
+			error
+		};
+		const pagina = data ?? [];
+		filas.push(...pagina);
+		if (pagina.length < porPagina) break;
+	}
+	return {
+		data: filas,
+		error: null
+	};
+}
+//#endregion
 //#region src/lib/veredicto.js
 var SIN_ABRIR = "No pudimos abrir el sitio para confirmarlo: puede que no exista o que no haya respondido.";
 var SIN_BASE = "No pudimos consultar la base de amenazas.";
@@ -25063,11 +25090,19 @@ function listaVigente(guardada, ahora = Date.now(), horas = 6) {
 	const edad = ahora - guardada.guardadaEn;
 	return edad >= 0 && edad < horas * 60 * 60 * 1e3;
 }
+function paginaDeLista(servidor, desde, hasta) {
+	const consulta = new URL("/rest/v1/amenazas", servidor);
+	consulta.searchParams.set("select", "dominio,nivel,motivo,veces_reportado,origen");
+	consulta.searchParams.set("order", "dominio");
+	consulta.searchParams.set("offset", String(desde));
+	consulta.searchParams.set("limit", String(hasta - desde + 1));
+	return consulta;
+}
 function indiceDeAmenazas(filas) {
 	const indice = /* @__PURE__ */ new Map();
 	for (const fila of filas ?? []) {
 		const dominio = String(fila?.dominio ?? "").trim().toLowerCase();
-		if (!dominio.includes(".") || !PESO[fila.nivel]) continue;
+		if (!dominio.includes(".") || !PESO[fila.nivel] || !amenazaCreible(fila, dominio)) continue;
 		const previa = indice.get(dominio);
 		if (!previa || PESO[fila.nivel] > PESO[previa.nivel]) indice.set(dominio, {
 			nivel: fila.nivel,
@@ -25353,4 +25388,4 @@ function barrasLogo(lado, margen = .06) {
 	}));
 }
 //#endregion
-export { HORAS_LISTA, ICONOS, LOGO, MAX_LARGO_AVISO, MAX_MOTIVOS, MAX_RECORDADAS, MAX_RESULTADOS, MIRANDO, NIVELES_MARCA, NOMBRES_CIRCULO, SITIO, TITULOS_REVISION, VENTANA, analizar, barrasLogo, debeAbrir, debeAvisar, destinoDeResultado, dominiosARevisar, enlaceAlPanel, enlaceDeContexto, esPagina, estadoDe, iconoDe, indiceDeAmenazas, listaVigente, marcaDeEnlace, marcaDeResultado, marcasDeResultados, peorAmenaza, recordar, textoAviso, textoCirculo, textoRevision, tituloIcono, trazosSimbolo, urlParaAbrir, ventanaDe };
+export { HORAS_LISTA, ICONOS, LOGO, MAX_LARGO_AVISO, MAX_MOTIVOS, MAX_RECORDADAS, MAX_RESULTADOS, MIRANDO, NIVELES_MARCA, NOMBRES_CIRCULO, SITIO, TITULOS_REVISION, VENTANA, analizar, barrasLogo, debeAbrir, debeAvisar, destinoDeResultado, dominiosARevisar, enlaceAlPanel, enlaceDeContexto, esPagina, estadoDe, iconoDe, indiceDeAmenazas, leerTodo, listaVigente, marcaDeEnlace, marcaDeResultado, marcasDeResultados, paginaDeLista, peorAmenaza, recordar, textoAviso, textoCirculo, textoRevision, tituloIcono, trazosSimbolo, urlParaAbrir, ventanaDe };

@@ -1,6 +1,7 @@
 const CLAVE = 'circulos'
 const HECHO = 'data-sl-circulo'
 const ESPERA = 400
+const MAX_POR_VEZ = 60
 
 const BUSCADORES = [
   { host: /(^|\.)google\.[a-z.]+$/, titulos: '#search a:has(h3), #rso a:has(h3)', lugar: (a) => a.querySelector('h3') },
@@ -17,6 +18,7 @@ const marcas = new Map()
 let activo = false
 let observador = null
 let tiempo = null
+let turno = 0
 
 function hayExtension() {
   try {
@@ -69,11 +71,14 @@ function revisar() {
   const faltan = [...new Set(lista.filter(({ href }) => href && !marcas.has(href)).map(({ href }) => href))]
   for (const uno of lista) pintar(uno)
   if (faltan.length === 0) return
+  const enlaces = faltan.slice(0, MAX_POR_VEZ)
   try {
-    chrome.runtime.sendMessage({ tipo: 'marcar-resultados', enlaces: faltan, pagina: location.href }, (respuesta) => {
+    chrome.runtime.sendMessage({ tipo: 'marcar-resultados', enlaces, pagina: location.href }, (respuesta) => {
       if (chrome.runtime.lastError || !respuesta) return
-      for (const href of faltan) marcas.set(href, respuesta.marcas?.[href] ?? null)
-      if (activo) for (const uno of resultados()) pintar(uno)
+      for (const href of enlaces) marcas.set(href, respuesta.marcas?.[href] ?? null)
+      if (!activo) return
+      for (const uno of resultados()) pintar(uno)
+      if (faltan.length > enlaces.length) agendar(50)
     })
   } catch {
     activo = false
@@ -81,8 +86,14 @@ function revisar() {
 }
 
 function agendar(espera = ESPERA) {
+  const cuando = Date.now() + espera
+  if (tiempo && turno <= cuando) return
   clearTimeout(tiempo)
-  tiempo = setTimeout(revisar, espera)
+  turno = cuando
+  tiempo = setTimeout(() => {
+    tiempo = null
+    revisar()
+  }, espera)
 }
 
 function prender() {
@@ -95,6 +106,7 @@ function prender() {
 function apagar() {
   activo = false
   clearTimeout(tiempo)
+  tiempo = null
   observador?.disconnect()
   quitarTodo()
 }

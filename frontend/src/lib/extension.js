@@ -1,4 +1,5 @@
 import {
+  amenazaCreible,
   analizar,
   combinarConAmenaza,
   combinarConEnriquecimiento,
@@ -9,9 +10,10 @@ import {
 } from './analisis.js'
 import { enlacesEn } from './enlacesTexto.js'
 import { conYSinWww, dominiosDelRecorrido, sinFragmento } from './enlace.js'
+import { leerTodo } from './leerTodo.js'
 import { SIN_ABRIR, SIN_BASE } from './veredicto.js'
 
-export { analizar }
+export { analizar, leerTodo }
 
 export const HORAS_LISTA = 6
 export const MAX_MOTIVOS = 4
@@ -45,11 +47,20 @@ export function listaVigente(guardada, ahora = Date.now(), horas = HORAS_LISTA) 
   return edad >= 0 && edad < horas * 60 * 60 * 1000
 }
 
+export function paginaDeLista(servidor, desde, hasta) {
+  const consulta = new URL('/rest/v1/amenazas', servidor)
+  consulta.searchParams.set('select', 'dominio,nivel,motivo,veces_reportado,origen')
+  consulta.searchParams.set('order', 'dominio')
+  consulta.searchParams.set('offset', String(desde))
+  consulta.searchParams.set('limit', String(hasta - desde + 1))
+  return consulta
+}
+
 export function indiceDeAmenazas(filas) {
   const indice = new Map()
   for (const fila of filas ?? []) {
     const dominio = String(fila?.dominio ?? '').trim().toLowerCase()
-    if (!dominio.includes('.') || !PESO[fila.nivel]) continue
+    if (!dominio.includes('.') || !PESO[fila.nivel] || !amenazaCreible(fila, dominio)) continue
     const previa = indice.get(dominio)
     if (!previa || PESO[fila.nivel] > PESO[previa.nivel]) {
       indice.set(dominio, {

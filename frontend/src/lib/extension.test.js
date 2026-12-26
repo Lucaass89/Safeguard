@@ -18,6 +18,8 @@ import {
   indiceDeAmenazas,
   listaVigente,
   MAX_MOTIVOS,
+  leerTodo,
+  paginaDeLista,
   peorAmenaza,
   recordar,
   urlParaAbrir,
@@ -73,6 +75,32 @@ test('el índice se queda con el peor nivel de cada dominio e ignora filas raras
   assert.equal(indice.size, 1)
   assert.equal(indice.get('trucho.com').nivel, 'rojo')
   assert.equal(indice.get('trucho.com').veces_reportado, 3)
+})
+
+test('la lista de amenazas se pide de a páginas ordenadas, para que no se corte en 1000', async () => {
+  const pagina = paginaDeLista('https://base.example', 1000, 1999)
+  assert.equal(pagina.pathname, '/rest/v1/amenazas')
+  assert.equal(pagina.searchParams.get('order'), 'dominio')
+  assert.equal(pagina.searchParams.get('offset'), '1000')
+  assert.equal(pagina.searchParams.get('limit'), '1000')
+  const total = 2300
+  const { data } = await leerTodo(async (desde, hasta) => {
+    const consulta = paginaDeLista('https://base.example', desde, hasta).searchParams
+    const primero = Number(consulta.get('offset'))
+    const cuantos = Math.min(Number(consulta.get('limit')), 1000, Math.max(0, total - primero))
+    return { data: Array.from({ length: cuantos }, (_, i) => ({ dominio: `d${primero + i}.com`, nivel: 'rojo' })), error: null }
+  })
+  assert.equal(indiceDeAmenazas(data).size, total)
+})
+
+test('un reporte no pone en rojo un sitio oficial ni una plataforma entera', () => {
+  const indice = indiceDeAmenazas([
+    { dominio: 'google.com', nivel: 'rojo', origen: 'reporte' },
+    { dominio: 'bit.ly', nivel: 'rojo', origen: 'reporte' },
+    { dominio: 'trucho-pagos.com', nivel: 'rojo', origen: 'reporte' },
+  ])
+  assert.deepEqual([...indice.keys()], ['trucho-pagos.com'])
+  assert.equal(estadoDe(analizar('https://www.google.com/'), { indice }).nivel, 'verde')
 })
 
 test('peorAmenaza busca en todos los dominios del recorrido', () => {

@@ -8,6 +8,7 @@ const cache = new Map()
 let activo = true
 let observador = null
 let tiempo = null
+let turno = 0
 let globo = null
 
 function hayExtension() {
@@ -88,8 +89,14 @@ function escanear() {
 }
 
 function agendar(espera = ESPERA) {
-  if (tiempo) clearTimeout(tiempo)
-  tiempo = setTimeout(escanear, espera)
+  const cuando = Date.now() + espera
+  if (tiempo && turno <= cuando) return
+  clearTimeout(tiempo)
+  turno = cuando
+  tiempo = setTimeout(() => {
+    tiempo = null
+    escanear()
+  }, espera)
 }
 
 function globoTip() {
@@ -131,7 +138,7 @@ function prender() {
   activo = true
   if (!observador) {
     observador = new MutationObserver(() => agendar())
-    observador.observe(document.documentElement, { childList: true, subtree: true })
+    observador.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] })
     document.addEventListener('mouseover', alPasar, true)
     document.addEventListener('mouseout', esconderGlobo, true)
     window.addEventListener('scroll', esconderGlobo, true)
@@ -141,7 +148,8 @@ function prender() {
 
 function apagar() {
   activo = false
-  if (tiempo) clearTimeout(tiempo)
+  clearTimeout(tiempo)
+  tiempo = null
   quitarTodo()
 }
 
