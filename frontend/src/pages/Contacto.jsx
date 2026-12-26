@@ -18,6 +18,7 @@ const ICONO_MOTIVO = {
 
 function Contacto() {
   const conWhatsapp = hayWhatsapp()
+  const [usuario, dominio] = CONTACTO.correo.split('@')
   return (
     <Marco interior>
       <div className="ct">
@@ -36,7 +37,10 @@ function Contacto() {
                 <IconoDuo icono={EnvelopeSimple} />
                 <span className="ct-canal-texto">
                   <span className="ct-canal-tipo">Correo</span>
-                  <strong>{CONTACTO.correo}</strong>
+                  <strong>
+                    {usuario}@<wbr />
+                    {dominio}
+                  </strong>
                 </span>
                 <span className="ct-canal-accion">Escribir →</span>
               </a>

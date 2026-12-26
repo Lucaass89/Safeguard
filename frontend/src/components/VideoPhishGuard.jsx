@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { CAPITULOS_PHISHGUARD, DURACION } from '../lib/videoPhishguard.js'
 import { capituloEn } from '../lib/recorridoApp.js'
 import { elementoVisible } from '../lib/reproduccion.js'
+import { useVideoSegunTema } from '../lib/useVideoSegunTema.js'
 import './VideoInstalar.css'
 
 const TEMAS = ['claro', 'oscuro']
@@ -11,6 +12,7 @@ const DESCRIPCION =
 function VideoPhishGuard({ notebook = false }) {
   const videos = useRef({})
   const [tiempo, setTiempo] = useState(0)
+  useVideoSegunTema(videos)
   const actual = capituloEn(tiempo, CAPITULOS_PHISHGUARD)
 
   function irA(indice) {

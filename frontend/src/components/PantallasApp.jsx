@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { avanceDeCapitulo, CAPITULOS, capituloEn } from '../lib/recorridoApp.js'
 import { debeAndar, elementoVisible, leerModo, UMBRAL_VISIBLE } from '../lib/reproduccion.js'
+import { useVideoSegunTema } from '../lib/useVideoSegunTema.js'
 import './PantallasApp.css'
 
 const TEMAS = ['claro', 'oscuro']
@@ -19,6 +20,7 @@ function PantallasApp({ conBoton = true }) {
   const [tiempo, setTiempo] = useState(0)
   const reproducir = debeAndar({ modo, visible, pedido, pausado })
   const actual = capituloEn(tiempo)
+  useVideoSegunTema(videos)
 
   function videoActivo() {
     return elementoVisible(TEMAS.map((tema) => videos.current[tema]))

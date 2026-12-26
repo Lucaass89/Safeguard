@@ -73,7 +73,7 @@ html[data-tema='claro'] .sg-invertida {
 
   --sg-tinta: #f1f5f9;
   --sg-tinta-2: #94a3b8;
-  --sg-tinta-3: #64748b;
+  --sg-tinta-3: #8495ad;
 
   --sg-seguro: #10b981;
   --sg-seguro-texto: #34d399;
@@ -140,7 +140,7 @@ html[data-tema='oscuro'] .sg-invertida {
 
   --sg-tinta: #0f172a;
   --sg-tinta-2: #475569;
-  --sg-tinta-3: #64748b;
+  --sg-tinta-3: #5e6e85;
 
   --sg-seguro: #10b981;
   --sg-seguro-texto: #047857;
@@ -507,19 +507,19 @@ html[data-tema] body .sg-chip.sg-chip-pg {
 html[data-tema] body .sg-chip.sg-chip-verde {
   background: color-mix(in srgb, var(--sg-seguro) 14%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-seguro) 30%, transparent) inset;
-  color: var(--sg-seguro-texto);
+  color: color-mix(in srgb, var(--sg-seguro-texto) 86%, var(--sg-tinta));
 }
 
 html[data-tema] body .sg-chip.sg-chip-amarillo {
   background: color-mix(in srgb, var(--sg-precaucion) 16%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-precaucion) 32%, transparent) inset;
-  color: var(--sg-precaucion-texto);
+  color: color-mix(in srgb, var(--sg-precaucion-texto) 86%, var(--sg-tinta));
 }
 
 html[data-tema] body .sg-chip.sg-chip-rojo {
   background: color-mix(in srgb, var(--sg-peligro) 14%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--sg-peligro) 30%, transparent) inset;
-  color: var(--sg-peligro-texto);
+  color: color-mix(in srgb, var(--sg-peligro-texto) 86%, var(--sg-tinta));
 }
 
 html[data-tema] body .sg-chip.sg-chip-gris {

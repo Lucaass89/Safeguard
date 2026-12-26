@@ -92,9 +92,12 @@ function Privacidad() {
                 archivo <code>safelink.zip</code> que se descarga desde SafeLink: lee la
                 dirección de la pestaña activa si es http o https. En las páginas de
                 resultados de Google, Bing y DuckDuckGo lee además los enlaces de los
-                resultados para ponerles un círculo de color; esa revisión se hace en el
-                navegador y esos enlaces no se mandan a ningún servidor. Fuera de eso no
-                lee el contenido de las páginas y no bloquea la navegación.
+                resultados para ponerles un círculo de color, y en las demás páginas lee la
+                dirección de los enlaces para marcar los rojos y los amarillos. Esas dos
+                revisiones se hacen en el navegador, esos enlaces no se mandan a ningún servidor
+                y las podés apagar en la ventanita de la extensión. Con «Revisar con SafeLink»,
+                del botón derecho, revisa el enlace o el texto que elegiste. No lee nada más de
+                las páginas y no bloquea la navegación.
               </li>
               <li>
                 Códigos QR, en <code>/revisar/qr</code>: la cámara del celular lee el código
@@ -144,7 +147,7 @@ function Privacidad() {
               cuenta.
             </p>
             <p>
-              Pendiente de definir. El texto del WhatsApp, el correo, el PDF y los otros archivos se leen en el
+              El texto del WhatsApp, el correo, el PDF y los otros archivos se leen en el
               navegador. Si ahí aparece un enlace, esa dirección se manda a la misma función. De un correo se
               puede mandar además el dominio de quien lo envía, sin la dirección completa, para saber desde
               cuándo existe. El archivo y el mensaje completo no se suben; lo que se guarda después es el
@@ -170,7 +173,8 @@ function Privacidad() {
               el id del usuario si hay sesión y un identificador al azar del dispositivo. El
               contenido de un QR que no es una dirección web no se manda, y tampoco el nombre de un
               archivo ni el asunto de un correo. Una persona revisa cada
-              caso; el reporte no cambia el veredicto ni agrega el sitio a ninguna lista.
+              caso; el reporte no cambia el veredicto ni agrega el sitio a ninguna lista. Con
+              cuenta, los tuyos se ven en «Tus reportes» y van en la copia de tus datos.
             </p>
             </Seccion>
 
@@ -197,12 +201,24 @@ function Privacidad() {
             </p>
             <p>
               La extensión no escribe en <code>safelink_analisis</code>. Si{' '}
-              <code>extension/config.js</code> tiene la clave publishable, manda la
-              dirección a <code>safelink-enriquecer</code> y consulta{' '}
-              <code>amenazas</code>, igual que la web. Sin esa clave, el color sale
-              solo de la dirección y no sale nada del navegador.
+              <code>extension/config.js</code> tiene la clave publishable, baja cada 6 horas la
+              lista <code>amenazas</code> y busca ahí en tu compu, sin mandar qué página abriste. Solo
+              si la pestaña, o lo que revisás con el botón derecho, no da verde manda esa dirección a{' '}
+              <code>safelink-enriquecer</code>, sin la parte después de #. Sin esa clave, el color
+              sale solo de la dirección y no sale nada del navegador.
             </p>
-            <p>Pendiente de definir.</p>
+            <p>
+              Tu historial queda guardado hasta que borres cada revisión en el Historial, en la web o en la app, o hasta
+              que borres la cuenta.
+            </p>
+            <p>
+              «Cuidar a un familiar», en la app, une dos cuentas solo si una crea un código y la otra lo escribe. El
+              código vence a los 30 minutos. En <code>familia_vinculos</code> guardamos qué cuenta cuida a cuál, desde
+              cuándo y cuándo salió el último aviso; cada una ve el nombre de la otra. Si la persona cuidada revisa con su
+              cuenta algo que da rojo, a quien la cuida le llega al celular un aviso con su nombre y el dominio, como mucho
+              uno cada 10 minutos. No se comparte el historial ni el mensaje. Cualquiera de las dos puede cortar el vínculo
+              en Perfil, y se borra al borrar la cuenta.
+            </p>
             </Seccion>
 
             <Seccion id="estafa-o-real" numero={4} titulo="¿Estafa o real?: qué se guarda">
@@ -253,11 +269,12 @@ function Privacidad() {
             </p>
             <p>
               Si quien administra activó los avisos en la app de Android, el mismo aviso
-              le llega al celular con el nombre y el área. Para eso guardamos en{' '}
-              <code>push_dispositivos</code> el identificador que Firebase Cloud Messaging
-              (Google) le da a ese celular, unido a su cuenta. Se borra al apagar los
-              avisos de PhishGuard en Perfil, al borrar la cuenta o cuando Firebase dice
-              que ya no sirve. Los avisos de mantenimientos y de estafas de la semana
+              le llega al celular con el nombre y el área. Para mandar los avisos de una
+              cuenta (este, el de un ingreso desde un aparato nuevo y el de «Cuidar a un
+              familiar») guardamos en <code>push_dispositivos</code> el identificador que
+              Firebase Cloud Messaging (Google) le da a ese celular, unido a la cuenta. Se
+              borra al apagar todos los avisos en Perfil, al cerrar la sesión en ese celular,
+              al borrar la cuenta o cuando Firebase dice que ya no sirve. Los avisos de mantenimientos y de estafas de la semana
               van a todos los celulares anotados en ese tema y no usan la cuenta.
             </p>
             <p>

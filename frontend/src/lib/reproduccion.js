@@ -21,3 +21,13 @@ export function debeAndar({ modo, visible = false, pedido = false, pausado = fal
 export function elementoVisible(elementos, estilo = (el) => globalThis.getComputedStyle(el)) {
   return elementos.find((el) => el && estilo(el).display !== 'none') ?? null
 }
+
+export function seguirEnElVisible(videos, estilo) {
+  const visible = elementoVisible(videos, estilo)
+  const oculto = videos.find((video) => video && video !== visible && (!video.paused || video.currentTime > 0))
+  if (!visible || !oculto) return
+  const andaba = !oculto.paused
+  visible.currentTime = oculto.currentTime
+  oculto.pause()
+  if (andaba) visible.play()?.catch(() => {})
+}

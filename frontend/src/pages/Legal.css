@@ -5,7 +5,7 @@
 
 .lg {
   --lg-acento: #60a5fa;
-  --lg-boton: #3b82f6;
+  --lg-boton: #2563eb;
   --lg-hero: #0b192e;
   --lg-verde: #34d399;
   --lg-rojo: #f87171;
@@ -291,7 +291,7 @@ html[data-tema] body .lg-corto .sg-icono-duo svg {
   width: 44px;
   height: 52px;
   border-radius: 8px;
-  background: var(--lg-rojo);
+  background: #b91c1c;
   color: #ffffff;
   font-size: 12px;
   font-weight: 800;

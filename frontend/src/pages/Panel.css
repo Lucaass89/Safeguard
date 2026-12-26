@@ -1095,11 +1095,11 @@ table.persona-tabla td:first-child,
   --sg-text: #0f172a;
   --sg-muted: #475569;
   --sg-line: #e2e8f0;
-  --sg-teal: #3d68c4;
+  --sg-teal: var(--sg-phishguard);
   --sg-blue: #2563eb;
-  --sg-green: #3f9a78;
-  --sg-yellow: #b0893e;
-  --sg-red: #c46b62;
+  --sg-green: var(--sg-seguro-texto);
+  --sg-yellow: var(--sg-precaucion-texto);
+  --sg-red: var(--sg-peligro-texto);
   --sg-accent: #2563eb;
   color: #0f172a;
 }
@@ -1479,8 +1479,8 @@ table.persona-tabla td:first-child,
   padding: 0 18px;
   border: 1px solid transparent;
   border-radius: var(--sg-radius-sm);
-  background: color-mix(in srgb, var(--sg-red) 78%, var(--sg-bg));
-  color: var(--sg-text);
+  background: #b91c1c;
+  color: #ffffff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -1488,7 +1488,7 @@ table.persona-tabla td:first-child,
 
 .perfil-borrar:hover:not(:disabled),
 .perfil-borrar:focus-visible:not(:disabled) {
-  background: color-mix(in srgb, var(--sg-red) 88%, var(--sg-text));
+  background: #991b1b;
   box-shadow: 0 0 18px color-mix(in srgb, var(--sg-red) 45%, transparent);
 }
 

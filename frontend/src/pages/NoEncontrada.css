@@ -2,9 +2,9 @@
   display: grid;
   justify-items: center;
   gap: var(--sg-esp-5);
-  max-width: 640px;
+  max-width: calc(640px + 2 * var(--sg-margen));
   margin: 0 auto;
-  padding: clamp(40px, 8vw, 96px) 0 clamp(56px, 9vw, 120px);
+  padding: clamp(40px, 8vw, 96px) var(--sg-margen) clamp(56px, 9vw, 120px);
   text-align: center;
 }
 

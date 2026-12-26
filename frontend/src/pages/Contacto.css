@@ -286,6 +286,7 @@ a.ct-canal:hover {
     grid-column: 2;
   }
 
+  .ct-canal-correo strong,
   .ct-numeros strong {
     font-size: var(--sg-texto-base);
   }
