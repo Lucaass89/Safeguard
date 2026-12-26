@@ -175,17 +175,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   y lo que se anima adentro espera a que aparezca; la prueba falla si una clase de la lista ya no existe. Los brillos de los hero derivan,
   el celular de `/personas` y la tarjeta de PhishGuard de la portada flotan, el semáforo del cierre de la portada se enciende por turnos,
   la cabecera toma sombra al bajar y los botones se hunden al tocarlos. Todo eso se apaga con movimiento reducido y al imprimir se ve todo.
-  Foco del cursor (desde el 22/12/2026): `components/SpotlightCard.jsx` (`SpotlightCard.css`, prefijo `spot`, `lib/spotlight.js`) dibuja
-  el mismo elemento que reemplaza (`as` y `className`) y, solo con un mouse de verdad (`pointerType` y `(hover: hover) and (pointer: fine)`,
-  `CON_MOUSE`), un halo radial sigue al cursor (`::after`, arriba del contenido para que también ilumine las cajas internas, con
-  `mix-blend-mode: screen` sobre lo oscuro y `multiply` sobre lo claro, que no lavan el texto) y enciende el borde de 1 px (`::before`, arriba
-  del halo, con `mask-composite: exclude`); ninguno tapa clics ni la selección. `--mouse-x`, `--mouse-y` y `data-foco` se escriben directo en
-  el elemento, sin estado de React; un toque lo apaga. En pantallas táctiles no se crea ni se calcula nada. `variant` es el tono de la sección
-  en el tema oscuro: `dark` da borde y halo cian (420 px), y `light`, borde y halo celestes (400 px) y la tarjeta sube 2 px con sombra; en el
-  tema claro las secciones se invierten y los colores y la mezcla también. La tarjeta que ya tiene una sombra propia la pasa en
-  `--spot-sombra-base` para no perderla al subir. Con movimiento reducido no sube ni se desvanece, pero el foco sigue al cursor. Está solo en
-  `/empresas`: las pantallas de "Una campaña, cuatro pasos" y las tarjetas de "Qué tenés en el panel" (la prueba falla si un efecto queda fuera
-  de `CON_MOUSE` o si el halo, que va arriba del texto, pierde su mezcla).
+  Nada sigue al cursor: el brillo que tenían las tarjetas de `/empresas` se sacó el 26/12/2026.
   Letra de 15 px como mínimo en textos de lectura, áreas táctiles de 48 px, sin mayúsculas espaciadas. Mientras la app carga
   el sitio se ve la pantalla de arranque de `index.html` (`.sg-arranque` dentro de `#root`, solo con `SafeGuardApp` en el user agent):
   el degradado cian, azul y añil con las barras del logo. En Android, `drawable/arranque.xml` (fondo de la ventana), la vista
@@ -212,12 +202,12 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   que copia el correo, las lecciones y las plantillas de las migraciones, el aviso de `phishguard-avisar-caida` y usa las etiquetas, áreas y
   recomendaciones de `analisisEquipo.js` (la prueba falla si dejan de coincidir). Hero con la historia de una campaña superpuesta (el correo
   trampa de Banco Aurora con el clic, la explicación y el tablero atrás, numerados del 1 al 4 con la leyenda a mano); "Una campaña, cuatro
-  pasos" (`pasosCampana.js`) con una mini pantalla por paso (armar, bandeja, registro y explicación, con el foco del cursor en `variant="dark"`) unidas por una línea; el video "Mirá cómo
+  pasos" (`pasosCampana.js`) con una mini pantalla por paso (armar, bandeja, registro y explicación) unidas por una línea; el video "Mirá cómo
   se usa" dentro de una notebook (`components/VideoPhishGuard.jsx` con `notebook`,
   `public/capturas/phishguard-{claro,oscuro}.mp4`, capítulos en `lib/videoPhishguard.js` y segundos en `data/videoPhishguard.json`;
   se graba con `npm run video:phishguard`, ver `scripts/video-phishguard/README.md`, con datos inventados y sin tocar la base;
   si cambian esas pantallas del panel hay que volver a grabarlo); "Qué tenés en el panel" como bento en banda invertida (tablero, aviso,
-  equipo, informe, mensajes listos y soporte, cada uno con un pedacito de pantalla y el foco del cursor en `variant="light"`); la banda de colegios e institutos con las dos plantillas
+  equipo, informe, mensajes listos y soporte, cada uno con un pedacito de pantalla); la banda de colegios e institutos con las dos plantillas
   de colegio; los precios con `components/CalculadoraPrecio.jsx` (precio grande en vivo, los tramos como
   escalones y un deslizador cuyos cuartos son los tramos, hasta 2.000 personas, `lib/deslizadorPrecio.js`; el campo acepta hasta 10.000 y el
   botón «Pedí un piloto gratis» lleva a `/piloto?personas=…`; quien ya tiene un piloto o un plan tiene abajo el enlace a `/adquirir`); preguntas frecuentes y un cierre en banda cian con Faro saludando y "Escribinos". El soporte de los planes de hasta 100 personas es solo por correo (respuesta en 2 días hábiles y una guía escrita); desde 101 personas suma WhatsApp y la primera campaña juntos. Sale de `docs/Costos_y_equilibrio_PhishGuard.xlsx`: si cambia, revisar la tarjeta de soporte y la pregunta "¿Cómo es el soporte?". Si cambian los precios o las
@@ -375,7 +365,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   (`lecciones.js`) como lista con una miniatura dibujada de cada una (`MiniaturaLeccion`) y la barra de avance, tu equipo con un anillo
   del % que cayó y las novedades de
   `src/data/novedades.json` (para avisar mantenimientos o funciones nuevas, se agrega ahí). La lista "Tu cuenta, más
-  segura" (`listaSeguridad.js`) y los logros (`logros.js`) están en el Perfil (`components/MiProgreso.jsx`, prefijo `prog-`).
+  segura" (`listaSeguridad.js`) está en el Perfil (`components/CuidadosCuenta.jsx`, prefijo `prog-`).
 - PhishGuard en la app (`src/pages/PhishGuard.jsx`, `PhishGuard.css`): para quien administra, la última campaña con un anillo del %
   que tocó el enlace (con `CifraQueCuenta`), la tendencia contra la anterior (`Tendencia`) y el embudo (`Embudo` de `AnalisisEquipo.jsx`);
   "Para reforzar" con las iniciales en el tono de cada área (`tonoDeArea` con las áreas de las campañas leídas) y si cargó datos o solo
@@ -403,18 +393,15 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   (`assembleRelease`) al cambiar `android/` o a mano, y lo deja como artefacto. Para compilar en una compu: variables
   `SG_FIRMA_ARCHIVO` (ruta al `.jks`) y `SG_FIRMA_CLAVE`. Sin la clave, el APK de publicación sale sin firmar. Si se pierde,
   las apps instaladas no se pueden actualizar sin desinstalar.
-- Perfil de la app (`src/pages/PerfilApp.jsx`): tarjeta de la cuenta, el nivel de protección (`proteccion.js`) como un escudo que se
-  llena con el color de `tonoProteccion` (`EscudoNivel`), la lista "Tu cuenta, más segura" plegada, lo revisado por color como un
-  semáforo, tus logros como medallas (con cinta las ganadas y un candado las que faltan; igual en la web) y el menú agrupado con íconos
-  de Phosphor en duotono (Seguridad y avisos, Tu actividad, La app, Ayuda y
+- Perfil de la app (`src/pages/PerfilApp.jsx`): tarjeta de la cuenta, la lista "Tu cuenta, más segura" plegada, lo revisado por color
+  como un semáforo y el menú agrupado con íconos de Phosphor en duotono (Seguridad y avisos, Tu actividad, La app, Ayuda y
   cuenta) con subpantallas `/perfil/:seccion` (seguridad, avisos, familia, reportes, apariencia, datos, version, ayuda, cuenta; familia
   empieza con el dibujo de los dos celulares y el aviso, `DibujoFamilia`);
   las de configuración reusan `PanelPerfil` con `seccion`. En la web, `/panel/perfil` usa su propio diseño en `PanelPerfil` (`CabeceraPerfilWeb`,
-  `pages/PerfilWeb.css`): franja con foto, nombre, correo y chips (rol y forma de entrar) y, al lado, el anillo de protección
-  (`nivelProteccion` y `tonoProteccion`; en la web solo cuenta la lista, porque los avisos, el aviso de enlaces copiados y la versión son
-  de la app) con lo que más suma y "Ver la lista"; debajo, los logros que se pueden ganar en la web (`calcularLogros` con `enWeb`) junto a
-  lo revisado por color y los reportes enviados; después, una tarjeta con Cuenta, Organización, Apariencia y Tus datos, y al lado
-  Seguridad, la lista "Tu cuenta, más segura" abierta (`estadoLista` con `enWeb`, sin la tarea del portapapeles) y la zona de peligro. "Celulares con avisos" usa `push_mis_dispositivos` y `push_borrar_otros`.
+  `pages/PerfilWeb.css`): franja con foto, nombre, correo y chips (rol y forma de entrar) y, al lado, lo revisado por color con "Ver
+  historial" y los reportes enviados (`LoQueRevisaste`); debajo, una tarjeta con Cuenta, Organización, Apariencia y Tus datos, y al lado
+  Seguridad, la lista "Tu cuenta, más segura" abierta (`estadoLista` con `enWeb`, sin la tarea del portapapeles) y la zona de peligro. Los
+  logros y el nivel de protección se sacaron de la web y de la app el 26/12/2026; la racha queda solo en el juego «¿Estafa o real?». "Celulares con avisos" usa `push_mis_dispositivos` y `push_borrar_otros`.
   "Cuidar a un familiar" (`familia.js`): la persona cuidada crea un código de 6 letras que vence a los 30 minutos
   (`familia_crear_codigo`), quien cuida lo carga (`familia_aceptar`), y cuando la persona cuidada guarda un análisis rojo
   la función `familia-avisar` manda un aviso al celular de quien la cuida (como mucho uno cada 10 minutos). Migración
@@ -423,7 +410,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `/personas` muestra `public/capturas/recorrido-{claro,oscuro}.mp4`, una grabación real de la app con capítulos
   (textos en `src/lib/recorridoApp.js`, segundos de inicio en `src/data/recorridoApp.json`). Se graba con
   `npm run recorrido` (`scripts/recorrido/`, ver su README) con una cuenta y datos inventados ("Ana Prueba",
-  `scripts/recorrido/datos.js`), sin tocar la base y con el reloj a las 10:30 de Buenos Aires; la foto fija es el inicio
+  `scripts/recorrido/datos.js`), sin tocar la base y con el reloj a las 10:30 de Buenos Aires de un día sin estafas de la semana, para que
+  "Ojo hoy" muestre un consejo que no queda viejo; la foto fija es el inicio
   de la app. Si cambian esas pantallas hay que volver a grabarla.
 - `extension/` — extensión de Chrome (MV3) "SafeLink": sin resultado el ícono es el logo de SafeGuard; con resultado, un escudo del color con su símbolo
   (dibujado en `background.js` con `iconoDe`, `trazosSimbolo` y `barrasLogo`). Avisa, no bloquea. La ventanita (`popup.html`, `popup.css`

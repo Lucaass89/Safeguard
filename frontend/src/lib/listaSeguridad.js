@@ -45,5 +45,5 @@ export function estadoLista(hechas, { portapapeles = false, enWeb = false } = {}
   if (portapapeles) marcadas.add('portapapeles')
   const tareas = TAREAS.filter((tarea) => !enWeb || !tarea.soloApp).map((tarea) => ({ ...tarea, hecha: marcadas.has(tarea.id) }))
   const listas = tareas.filter((tarea) => tarea.hecha).length
-  return { tareas, listas, total: tareas.length, completa: listas === tareas.length }
+  return { tareas, listas, total: tareas.length }
 }

@@ -315,34 +315,6 @@ export function DibujoEscanear({ className = '' }) {
   )
 }
 
-const ESCUDO = 'M48 6 86 19v31c0 27-16 46-38 56C26 96 10 77 10 50V19L48 6Z'
-const OLA = 'M-96 0q12-6 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0V120H-96Z'
-
-export function EscudoNivel({ porcentaje, tono = 'verde', className = '' }) {
-  const id = useId().replace(/:/g, '')
-  const valor = Math.min(100, Math.max(0, Math.round(Number(porcentaje) || 0)))
-  const nivel = 106 - valor
-  return (
-    <Svg vista="0 0 96 112" className={`ilu-escudo ilu-escudo-${tono} ${className}`}>
-      <defs>
-        <clipPath id={`ilu-escudo-${id}`}>
-          <path d={ESCUDO} />
-        </clipPath>
-      </defs>
-      <path d={ESCUDO} className="ilu-escudo-fondo" />
-      <g clipPath={`url(#ilu-escudo-${id})`}>
-        <g className="ilu-escudo-nivel" style={{ '--nivel': `${nivel}px` }}>
-          <path d={OLA} className="ilu-escudo-agua" />
-        </g>
-      </g>
-      <path d={ESCUDO} className="ilu-escudo-borde" />
-      <text x="48" y="64" textAnchor="middle" className="ilu-escudo-cifra">
-        {valor}%
-      </text>
-    </Svg>
-  )
-}
-
 export function DibujoFamilia({ className = '' }) {
   return (
     <Svg vista="0 0 300 128" className={`ilu-familia ${className}`}>

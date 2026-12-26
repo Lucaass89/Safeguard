@@ -1,16 +1,8 @@
 import { useState } from 'react'
-import { BookOpen } from '@phosphor-icons/react/dist/csr/BookOpen'
-import { Compass } from '@phosphor-icons/react/dist/csr/Compass'
-import { Flame } from '@phosphor-icons/react/dist/csr/Flame'
-import { HandPalm } from '@phosphor-icons/react/dist/csr/HandPalm'
 import { ListChecks } from '@phosphor-icons/react/dist/csr/ListChecks'
-import { LockSimple } from '@phosphor-icons/react/dist/csr/LockSimple'
-import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
-import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
 import IconoDuo from './IconoDuo.jsx'
-import { resumenLogros } from '../lib/logros.js'
 import { elegirPortapapeles } from '../lib/portapapeles.js'
-import './MiProgreso.css'
+import './CuidadosCuenta.css'
 
 function Tilde() {
   return (
@@ -20,12 +12,12 @@ function Tilde() {
   )
 }
 
-export function CuidadosCuenta({ estado, onAlternar, abiertaAlEmpezar = false }) {
+function CuidadosCuenta({ estado, onAlternar, abiertaAlEmpezar = false }) {
   const avance = Math.round((estado.listas / estado.total) * 100)
   const [abierta, setAbierta] = useState(abiertaAlEmpezar)
 
   return (
-    <details id="prog-lista" className="prog prog-caja prog-plegable" open={abierta} onToggle={(evento) => setAbierta(evento.currentTarget.open)}>
+    <details className="prog prog-caja prog-plegable" open={abierta} onToggle={(evento) => setAbierta(evento.currentTarget.open)}>
       <summary className="prog-cabeza">
         <IconoDuo icono={ListChecks} tamano="chico" />
         <span className="prog-cabeza-texto">
@@ -76,34 +68,4 @@ export function CuidadosCuenta({ estado, onAlternar, abiertaAlEmpezar = false })
   )
 }
 
-const ICONOS_LOGRO = {
-  primera: MagnifyingGlass,
-  freno: HandPalm,
-  diez: Compass,
-  racha: Flame,
-  lecciones: BookOpen,
-  lista: ShieldCheck,
-}
-
-export function Logros({ logros }) {
-  return (
-    <section className="prog prog-caja" aria-labelledby="prog-logros-titulo">
-      <div className="prog-cabeza">
-        <h2 id="prog-logros-titulo">Tus logros</h2>
-        <span className="prog-cuenta">{resumenLogros(logros)}</span>
-      </div>
-      <ul className="prog-logros">
-        {logros.map((logro) => (
-          <li key={logro.id} className={logro.logrado ? 'prog-logro prog-logro-hecho' : 'prog-logro'}>
-            <span className={`prog-medalla prog-medalla-${logro.tono}`} aria-hidden="true">
-              <IconoDuo icono={ICONOS_LOGRO[logro.id] ?? ShieldCheck} tono={logro.tono} className="prog-logro-icono" />
-              {logro.logrado ? null : <LockSimple className="prog-candado" weight="fill" />}
-            </span>
-            <span>{logro.titulo}</span>
-            <span className="visualmente-oculto">{logro.logrado ? ' (logrado)' : ' (pendiente)'}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
+export default CuidadosCuenta

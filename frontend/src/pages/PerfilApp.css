@@ -107,15 +107,6 @@ html[data-tema] body .pa-cuenta h1 {
   font-weight: 700;
 }
 
-.pa-chips .pa-chip-falta {
-  background: #fde3e1;
-  color: #8f2e26;
-}
-
-.pa-chips .pa-chip-bien {
-  background: rgb(255 255 255 / 22%);
-}
-
 .pa-alerta {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr);
@@ -139,37 +130,12 @@ html[data-tema] body .pa-cuenta h1 {
   font-size: 14px;
 }
 
-.pa-proteccion,
 .pa-actividad,
 .pa-caja {
   padding: 16px;
   border: 1px solid var(--sg-line);
   border-radius: 20px;
   background: var(--sg-surface);
-}
-
-.pa-proteccion {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: 16px;
-  align-items: center;
-}
-
-.pa-escudo {
-  width: 84px;
-  height: auto;
-}
-
-.pa-proteccion h2 {
-  font-size: 17px;
-  line-height: 1.25;
-}
-
-.pa-proteccion p {
-  margin: 4px 0 0;
-  color: var(--sg-muted);
-  font-size: 14px;
-  line-height: 1.4;
 }
 
 .pa-boton {
@@ -207,7 +173,7 @@ html[data-tema] body .pa-cuenta h1 {
 }
 
 .pa-fila-titulo a {
-  color: var(--sg-accent);
+  color: var(--sg-enlace);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
@@ -263,17 +229,6 @@ html[data-tema] body .pa-cuenta h1 {
   background: color-mix(in srgb, var(--luz) 22%, #0b1220);
   box-shadow: none;
   color: color-mix(in srgb, var(--luz) 70%, #ffffff);
-}
-
-.pa-actividad-pie {
-  margin: 10px 0 0;
-  color: var(--sg-muted);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.pa-actividad-pie:empty {
-  display: none;
 }
 
 .pa-menu {
