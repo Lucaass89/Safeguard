@@ -7,6 +7,7 @@ const CONFIRMAR_MS = 1500
 const INTERVALO_MS = 120
 const FOCO_MS = 3000
 const YA_USADA = 'sg-camara-qr'
+const SE_CORTO = 'La cámara se cortó. Tocá «Usar la cámara» para abrirla de nuevo.'
 const SIN_EXTRAS = { linterna: false, zoom: false, enfoque: false }
 
 const ERRORES = {
@@ -36,6 +37,10 @@ function recordarCamara(uso) {
   }
 }
 
+function soltar(stream) {
+  stream?.getTracks().forEach((pista) => pista.stop())
+}
+
 async function aplicar(pista, ajuste) {
   try {
     await pista.applyConstraints({ advanced: [ajuste] })
@@ -59,7 +64,8 @@ async function mejorarPista(pista) {
 
 export function useEscaner({ alEncontrar }) {
   const video = useRef(null)
-  const pistas = useRef({ stream: null, activa: false, cuadro: 0, lienzo: null, ultimo: 0, intento: 0, candidato: null, zoom: null, foco: 0 })
+  const pistas = useRef({ stream: null, activa: false, turno: 0, enPausa: false, cuadro: 0, lienzo: null, ultimo: 0, intento: 0, candidato: null, zoom: null, foco: 0 })
+  const avisar = useRef(alEncontrar)
   const [fase, setFase] = useState('apagada')
   const [visto, setVisto] = useState(null)
   const [extras, setExtras] = useState(SIN_EXTRAS)
@@ -73,10 +79,12 @@ export function useEscaner({ alEncontrar }) {
 
   function apagar() {
     const estado = pistas.current
+    estado.turno += 1
     estado.activa = false
+    estado.enPausa = false
     estado.candidato = null
     cancelAnimationFrame(estado.cuadro)
-    estado.stream?.getTracks().forEach((pista) => pista.stop())
+    soltar(estado.stream)
     estado.stream = null
     if (video.current) video.current.srcObject = null
   }
@@ -91,14 +99,37 @@ export function useEscaner({ alEncontrar }) {
     setFoco(null)
   }
 
+  function pausar() {
+    detener()
+    pistas.current.enPausa = true
+  }
+
   const alSalir = useEffectEvent(() => {
     clearTimeout(pistas.current.foco)
     apagar()
   })
 
+  const alCambiarVista = useEffectEvent(() => {
+    const { activa, enPausa } = pistas.current
+    if (document.visibilityState === 'hidden') {
+      if (activa) pausar()
+    } else if (enPausa) {
+      iniciar()
+    }
+  })
+
+  useEffect(() => {
+    avisar.current = alEncontrar
+  })
+
   useEffect(() => {
     prepararLector().catch(() => setSinLector(true))
-    return () => alSalir()
+    const alCambiar = () => alCambiarVista()
+    document.addEventListener('visibilitychange', alCambiar)
+    return () => {
+      document.removeEventListener('visibilitychange', alCambiar)
+      alSalir()
+    }
   }, [])
 
   function confirmar(codigos) {
@@ -116,8 +147,9 @@ export function useEscaner({ alEncontrar }) {
   async function mirar(ahora = performance.now()) {
     const estado = pistas.current
     if (!estado.activa) return
+    const { turno } = estado
     const seguir = () => {
-      if (estado.activa) estado.cuadro = requestAnimationFrame(mirar)
+      estado.cuadro = requestAnimationFrame(mirar)
     }
     const actual = video.current
     if (!actual || actual.readyState < 2 || ahora - estado.ultimo < INTERVALO_MS) {
@@ -129,19 +161,19 @@ export function useEscaner({ alEncontrar }) {
     const modo = estado.intento % 2 === 0 ? 'ajustado' : 'completo'
     estado.intento += 1
     const codigos = await codigosDelCuadro(actual, estado.lienzo, modo)
-    if (!estado.activa) return
+    if (estado.turno !== turno) return
 
     if (codigos.length) {
       setVisto({ lugar: codigos[0].lugar, ancho: actual.videoWidth, alto: actual.videoHeight })
       const seguros = confirmar(codigos)
       if (seguros) {
         const enElCuadro = await codigosDelCuadro(actual, estado.lienzo, 'completo')
-        if (!estado.activa) return
+        if (estado.turno !== turno) return
         const todos = new Map([...seguros, ...enElCuadro].map((codigo) => [codigo.texto, codigo]))
         const captura = congelar(actual, [...todos.values()])
         navigator.vibrate?.(40)
         detener()
-        alEncontrar(captura)
+        avisar.current(captura)
         return
       }
     } else if (estado.candidato && performance.now() - estado.candidato.momento > CONFIRMAR_MS) {
@@ -152,34 +184,53 @@ export function useEscaner({ alEncontrar }) {
   }
 
   async function iniciar() {
+    const estado = pistas.current
+    detener()
+    const { turno } = estado
+    const vigente = () => estado.turno === turno
     setError('')
     setFase('abriendo')
     try {
       await prepararLector()
     } catch {
       setSinLector(true)
-      setFase('apagada')
+      if (vigente()) setFase('apagada')
       return
     }
+    if (!vigente()) return
+    let stream = null
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
         audio: false,
       })
-      if (!video.current) {
-        stream.getTracks().forEach((pista) => pista.stop())
+      if (!vigente() || !video.current) {
+        soltar(stream)
         return
       }
+      estado.stream = stream
       const pista = stream.getVideoTracks()[0]
       const capacidades = pista ? await mejorarPista(pista) : SIN_EXTRAS
-      Object.assign(pistas.current, { stream, activa: true, ultimo: 0, intento: 0, candidato: null, zoom: capacidades.zoom || null })
+      if (!vigente()) return
       video.current.srcObject = stream
       await video.current.play()
+      if (!vigente()) return
+      Object.assign(estado, { activa: true, ultimo: 0, intento: 0, candidato: null, zoom: capacidades.zoom || null })
+      pista?.addEventListener('ended', () => {
+        if (!vigente()) return
+        detener()
+        setError(SE_CORTO)
+      })
       recordarCamara(true)
       setExtras({ ...capacidades, zoom: Boolean(capacidades.zoom) })
       setFase('mirando')
       mirar()
+      if (document.visibilityState === 'hidden') pausar()
     } catch (fallo) {
+      if (!vigente()) {
+        soltar(stream)
+        return
+      }
       detener()
       if (fallo?.name === 'NotAllowedError') recordarCamara(false)
       setError(ERRORES[fallo?.name] ?? 'No se pudo abrir la cámara. Probá de nuevo.')
@@ -220,13 +271,15 @@ export function useEscaner({ alEncontrar }) {
   async function leerImagen(archivo) {
     if (!archivo) return
     detener()
+    const { turno } = pistas.current
     setError('')
     setFase('leyendo')
     const leida = await codigosDeArchivo(archivo).catch(() => null)
+    if (pistas.current.turno !== turno) return
     setFase('apagada')
     if (!leida) setError('No se pudo leer la imagen. Probá con otra.')
     else if (!leida.codigos.length) setError('No encontramos un QR en esa imagen. Probá con una captura más nítida o más cerca del código.')
-    else alEncontrar(leida)
+    else avisar.current(leida)
   }
 
   return { video, fase, visto, extras, linterna, acercado, foco, error, sinLector, setError, iniciar, detener, enfocar, alternarLinterna, alternarZoom, leerImagen }

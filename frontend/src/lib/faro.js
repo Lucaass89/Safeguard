@@ -353,11 +353,11 @@ function textoPorque(codigo, caso, modo, motivos) {
 }
 
 const COSA_DE = {
-  whatsapp: { que: 'el mensaje', no: 'No contestes ni hagas lo que te pide', clic: 'Si ya contestaste' },
-  correo: { que: 'el correo', no: 'No contestes ni abras los adjuntos', clic: 'Si ya contestaste' },
-  pdf: { que: 'el PDF', no: 'No lo abras ni completes nada adentro', clic: 'Si ya lo abriste' },
-  archivo: { que: 'el archivo', no: 'No lo abras ni lo instales', clic: 'Si ya lo abriste' },
-  qr: { que: 'el código', no: 'No lo uses ni lo abras con otra app', clic: 'Si ya lo usaste' },
+  whatsapp: { que: 'el mensaje', no: 'No contestes ni hagas lo que te pide', clic: 'Si ya contestaste', ejemplo: 'alguien que escribe desde un número nuevo, dice ser un familiar y pide plata' },
+  correo: { que: 'el correo', no: 'No contestes ni abras los adjuntos', clic: 'Si ya contestaste', ejemplo: 'un correo que usa el nombre de tu banco y te apura para que entres o mandes un dato' },
+  pdf: { que: 'el PDF', no: 'No lo abras ni completes nada adentro', clic: 'Si ya lo abriste', ejemplo: 'una factura que no esperabas, con otra cuenta para pagar' },
+  archivo: { que: 'el archivo', no: 'No lo abras ni lo instales', clic: 'Si ya lo abriste', ejemplo: 'un archivo que se llama «factura» y en realidad es un programa' },
+  qr: { que: 'el código', no: 'No lo uses ni lo abras con otra app', clic: 'Si ya lo usaste', ejemplo: 'un código pegado arriba del original para que la plata vaya a otra cuenta' },
 }
 
 function cosaSinEnlace(caso) {
@@ -424,6 +424,8 @@ function textoQueEra(codigo, caso, motivos) {
 
 function textoEjemplo(codigo, caso) {
   const nombre = nombreNivel(codigo, caso?.titulo)
+  const cosa = cosaSinEnlace(caso)
+  if (cosa) return `Un engaño conocido es ${cosa.ejemplo}. Este caso quedó en ${nombre} por lo que vimos en ${cosa.que}.`
   return `Un caso parecido es un aviso que usa el nombre de una tienda en un dominio recién creado y pide entrar. Este quedó en ${nombre} por lo que vimos en esta dirección.`
 }
 

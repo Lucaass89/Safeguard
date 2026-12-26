@@ -11,7 +11,7 @@ import IconoDuo from './IconoDuo.jsx'
 import MisReportes from './MisReportes.jsx'
 import { agruparActividad, detalleDe } from '../lib/agruparActividad.js'
 import { EJEMPLOS_PARA_PROBAR, textoDeEjemplo } from '../lib/carruselEstafas.js'
-import { buscarEnRevisados, conteoPorNivel, FILTROS_HISTORIAL, horaDe, motivoCorto, partesDeTotales, tramosDelAnillo } from '../lib/revisados.js'
+import { buscarEnRevisados, conteoDeTotales, conteoPorNivel, FILTROS_HISTORIAL, horaDe, motivoCorto, partesDeTotales, tramosDelAnillo } from '../lib/revisados.js'
 import { casoDeRevisado } from '../lib/revisarSafeLink.js'
 import { ingresoDesde, RUTA_REVISAR, tomarParaRevisar } from '../lib/revisionPendiente.js'
 import { agruparPorDia, enlaceTraido, filtrarPorNivel, NOMBRE_TIPO, tipoDeEntrada, titularActividad } from '../lib/safelinkApp.js'
@@ -82,6 +82,13 @@ function Actividad({ totales }) {
       <h2 id="slw-actividad-titulo">Tu actividad</h2>
       {totales.cargando ? (
         <p className="slw-nota">Contando tus revisiones…</p>
+      ) : totales.error ? (
+        <p className="slw-nota">
+          No pudimos contar tus revisiones.{' '}
+          <button type="button" className="sg-enlace" onClick={totales.recargar}>
+            Probar de nuevo
+          </button>
+        </p>
       ) : partes.length === 0 ? (
         <p className="slw-nota">Acá vas a ver cuántas cosas revisaste y de qué color dieron.</p>
       ) : (
@@ -125,7 +132,18 @@ function Actividad({ totales }) {
 
 const FECHA_CORTA = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' })
 
-function Ultimos({ items, cargando, onAbrir }) {
+function NoSeLeyeron({ onReintentar }) {
+  return (
+    <p className="slw-nota" role="status">
+      No pudimos leer tus revisiones.{' '}
+      <button type="button" className="sg-enlace" onClick={onReintentar}>
+        Probar de nuevo
+      </button>
+    </p>
+  )
+}
+
+function Ultimos({ items, cargando, error, onReintentar, onAbrir }) {
   return (
     <section className="slw-ultimos" aria-labelledby="slw-ultimos-titulo">
       <div className="slw-cabeza">
@@ -138,6 +156,8 @@ function Ultimos({ items, cargando, onAbrir }) {
       </div>
       {cargando ? (
         <p className="slw-nota">Buscando tus revisiones…</p>
+      ) : error && items.length === 0 ? (
+        <NoSeLeyeron onReintentar={onReintentar} />
       ) : items.length === 0 ? (
         <div className="slw-vacio">
           <FaroPersonaje className="slw-vacio-faro" brazos="saluda" />
@@ -322,7 +342,13 @@ export function InicioSafeLinkWeb({ pie = null }) {
         <SinCuenta onProbar={(ejemplo) => revisar({ texto: ejemplo, archivo: null })} />
       ) : (
         <div className="slw-cuerpo">
-          <Ultimos items={ultimos} cargando={revisados.cargando} onAbrir={(item) => revision.abrir(casoDeRevisado(item))} />
+          <Ultimos
+            items={ultimos}
+            cargando={revisados.cargando}
+            error={revisados.error}
+            onReintentar={revisados.recargar}
+            onAbrir={(item) => revision.abrir(casoDeRevisado(item))}
+          />
           <Actividad totales={totales} />
         </div>
       )}
@@ -330,6 +356,8 @@ export function InicioSafeLinkWeb({ pie = null }) {
     </div>
   )
 }
+
+const POR_TANDA = 200
 
 const ENTRADA_DE_EJEMPLO = { mensaje: 'whatsapp', correo: 'correo', enlace: 'web' }
 
@@ -353,20 +381,22 @@ function IconoEntrada({ entrada }) {
 }
 
 export function HistorialWeb() {
-  const revisados = useAnalisisPropios({ limite: 200 })
+  const [limite, setLimite] = useState(POR_TANDA)
+  const revisados = useAnalisisPropios({ limite })
   const totales = useTotalesPropios()
-  const [filtro, setFiltro] = useState('todos')
+  const [elegido, setFiltro] = useState('todos')
   const [busqueda, setBusqueda] = useState('')
   const [aviso, setAviso] = useState('')
   const revision = useRevisionWeb(() => {
     revisados.recargar()
     totales.recargar()
   })
-  const agrupados = agruparActividad(revisados.items, 200)
-  const conteo = conteoPorNivel(agrupados)
+  const agrupados = agruparActividad(revisados.items, limite)
+  const conteo = revisados.hayMas && totales.total > 0 ? conteoDeTotales(totales) : conteoPorNivel(agrupados)
+  const filtros = FILTROS_HISTORIAL.filter((opcion) => opcion.id !== 'gris' || conteo.gris > 0)
+  const filtro = filtros.some((opcion) => opcion.id === elegido) ? elegido : 'todos'
   const visibles = buscarEnRevisados(filtrarPorNivel(agrupados, filtro), busqueda)
   const dias = agruparPorDia(visibles)
-  const filtros = FILTROS_HISTORIAL.filter((opcion) => opcion.id !== 'gris' || conteo.gris > 0)
 
   async function borrar(item) {
     const listo = await borrarAnalisis(item.ids ?? [item.id])
@@ -427,9 +457,11 @@ export function HistorialWeb() {
               <span className="visualmente-oculto">Buscar en el historial</span>
               <input type="search" value={busqueda} onChange={(evento) => setBusqueda(evento.target.value)} placeholder="Buscar un sitio, un mensaje o un correo" />
             </label>
-            <span className="slh-cantidad">
-              {visibles.length === 1 ? '1 resultado' : `${visibles.length} resultados`}
-            </span>
+            {agrupados.length > 0 ? (
+              <span className="slh-cantidad">
+                {visibles.length === 1 ? '1 resultado' : `${visibles.length} resultados`}
+              </span>
+            ) : null}
           </div>
 
           {aviso || revision.aviso ? (
@@ -440,8 +472,8 @@ export function HistorialWeb() {
 
           {revisados.cargando ? (
             <p className="slw-nota">Buscando tus revisiones…</p>
-          ) : revisados.error ? (
-            <p className="slw-nota">No se pudieron leer tus revisiones. Probá de nuevo en un rato.</p>
+          ) : revisados.error && agrupados.length === 0 ? (
+            <NoSeLeyeron onReintentar={revisados.recargar} />
           ) : agrupados.length === 0 ? (
             <section className="slh-vacio">
               <FaroPersonaje className="slh-vacio-faro" brazos="saluda" />
@@ -506,9 +538,20 @@ export function HistorialWeb() {
             ))
           )}
 
+          {agrupados.length > 0 && revisados.error ? (
+            <NoSeLeyeron onReintentar={revisados.recargar} />
+          ) : revisados.hayMas ? (
+            <div className="slh-mas">
+              <p className="slw-nota">Estás viendo las últimas {revisados.items.length} revisiones.</p>
+              <button type="button" className="sg-boton-sec" disabled={revisados.cargandoMas} onClick={() => setLimite((actual) => actual + POR_TANDA)}>
+                {revisados.cargandoMas ? 'Buscando…' : 'Ver más antiguas'}
+              </button>
+            </div>
+          ) : null}
+
           <section className="slh-reportes" aria-labelledby="slw-reportes-titulo">
             <h2 id="slw-reportes-titulo">Tus reportes</h2>
-            <p className="slw-nota">Lo que nos avisaste que era un engaño y en qué quedó.</p>
+            <p className="slw-nota">Lo que nos avisaste y en qué quedó.</p>
             <MisReportes />
           </section>
         </div>

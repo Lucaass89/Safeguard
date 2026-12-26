@@ -869,6 +869,14 @@ export function queHacer(nivel) {
 
 export const LISTAS_EXTERNAS = { openphish: 'OpenPhish' }
 
+export function amenazaCreible(amenaza, dominio) {
+  if (!amenaza) return null
+  if (amenaza.origen !== 'reporte') return amenaza
+  const host = String(dominio ?? '').toLowerCase().replace(/^www\./, '')
+  const esDeTodos = esDominioOficial(host) || plataformaDe(host)?.plataforma === host
+  return esDeTodos ? null : amenaza
+}
+
 export function combinarConAmenaza(local, amenaza) {
   if (!amenaza) return { ...local, motivos: motivosLimpios(local.motivos) }
 

@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { animoDeNivel } from '../lib/animoFaro.js'
 import { consultarFaro } from '../lib/consultarFaro.js'
 import { MODOS, PREGUNTAS_LISTAS, SALUDO, SALUDO_SIN_CUENTA, bloquesRespuesta, modoValido, partesTexto, plano, recortarTexto, textoTokens } from '../lib/faro.js'
+import { esTactil } from '../lib/leerCopiado.js'
 import { ingresoDesde } from '../lib/revisionPendiente.js'
 import { useSesion } from '../lib/useSesion.js'
 import FaroPersonaje from './FaroPersonaje.jsx'
@@ -53,7 +54,9 @@ function Faro({ casoId, nivel, motivos, caso }) {
   }, [casoId])
 
   useEffect(() => {
-    if (abierto) (entrada.current ?? charla.current)?.focus()
+    if (!abierto) return
+    if (esTactil()) charla.current?.focus({ preventScroll: true })
+    else (entrada.current ?? charla.current)?.focus()
   }, [abierto])
 
   function abrir() {

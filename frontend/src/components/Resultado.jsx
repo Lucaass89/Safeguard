@@ -8,6 +8,7 @@ import { Password } from '@phosphor-icons/react/dist/csr/Password'
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { motivosLimpios } from '../lib/analisis.js'
 import { consejoDe } from '../lib/consejos.js'
+import { copiarTexto } from '../lib/copiar.js'
 import { pedidosDe } from '../lib/engano.js'
 import { numerosDe } from '../lib/marcasVista.js'
 import { pistasDominio } from '../lib/pistasDominio.js'
@@ -171,12 +172,8 @@ function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbr
         if (error?.name === 'AbortError') return
       }
     }
-    try {
-      await navigator.clipboard.writeText(texto)
-      setAviso('Copiamos la alerta para que la compartas.')
-    } catch {
-      setAviso('No se pudo compartir desde este navegador.')
-    }
+    const copiado = await copiarTexto(texto)
+    setAviso(copiado ? 'Copiamos la alerta para que la compartas.' : 'No se pudo compartir desde este navegador.')
   }
 
   const faro = conFaro ? (

@@ -335,6 +335,10 @@ html[data-tema='oscuro'] .slapp {
   stroke: #ef4444;
 }
 
+.slapp-anillo-tramo.slapp-nivel-gris {
+  stroke: #94a3b8;
+}
+
 .slapp-anillo strong {
   font: 800 24px/1 var(--sg-titulos, var(--sg-sans));
   font-variant-numeric: tabular-nums;
@@ -394,6 +398,10 @@ html[data-tema='oscuro'] .slapp {
   background: #ef4444;
 }
 
+.slapp-leyenda .slapp-nivel-gris .slapp-leyenda-punto {
+  background: #94a3b8;
+}
+
 .slapp-vacio-dibujo {
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr);
@@ -436,7 +444,36 @@ html[data-tema='oscuro'] .slapp {
   height: 22px;
 }
 
+.slapp-mas {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 1.5px solid var(--sl-hero-borde);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--sg-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.slapp-reintentar {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sg-enlace);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .slapp-pegar-grande:focus-visible,
+.slapp-mas:focus-visible,
+.slapp-reintentar:focus-visible,
 .slapp-subir:focus-visible,
 .slapp-filtro:focus-visible,
 .slapp-resultado-barra button:focus-visible,

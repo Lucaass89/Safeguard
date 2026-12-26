@@ -154,7 +154,11 @@ function nombreDeCabecera(linea) {
   return { clave: claro, valor: linea.slice(corte + 1).trim() }
 }
 
-export function separarCabeceras(fuente) {
+function conAcentos(texto, binario) {
+  return binario && /[\u0080-\u00ff]/.test(texto) ? decodificarTexto(latinABytes(texto)) : texto
+}
+
+export function separarCabeceras(fuente, { binario = false } = {}) {
   const cabeceras = new Map()
   let posicion = 0
   let ultima = null
@@ -163,7 +167,7 @@ export function separarCabeceras(fuente) {
   while (posicion < fuente.length && vistas < LIMITE_CABECERAS) {
     let fin = fuente.indexOf('\n', posicion)
     if (fin === -1) fin = fuente.length
-    const linea = fuente.slice(posicion, fin).replace(/\r$/, '')
+    const linea = conAcentos(fuente.slice(posicion, fin).replace(/\r$/, ''), binario)
     if (!linea.trim()) {
       if (vistas > 0) {
         posicion = fin + 1
@@ -225,7 +229,7 @@ function cuerpoEnBytes(texto, codificacion) {
 
 function leerParte(fuente, salida, nivel, binario) {
   if (nivel > LIMITE_NIVELES || salida.length >= LIMITE_PARTES) return
-  const { cabeceras, cuerpo } = separarCabeceras(fuente)
+  const { cabeceras, cuerpo } = separarCabeceras(fuente, { binario })
   leerContenido(cabeceras, fuente.slice(cuerpo), salida, nivel, binario)
 }
 
@@ -351,10 +355,10 @@ function soloElOriginal(texto) {
 export function leerCorreo(entrada) {
   const binario = entrada instanceof Uint8Array
   const fuente = soloElOriginal((binario ? bytesALatin(entrada) : String(entrada ?? '')).replace(/^(?:\ufeff|\u00ef\u00bb\u00bf)/, ''))
-  const { cabeceras, cuerpo } = separarCabeceras(fuente)
+  const { cabeceras, cuerpo } = separarCabeceras(fuente, { binario })
   const partes = []
   leerContenido(cabeceras, fuente.slice(cuerpo), partes, 0, binario)
-  return interpretarCorreo({ cabeceras, partes, fuente })
+  return interpretarCorreo({ cabeceras, partes, fuente: conAcentos(fuente, binario) })
 }
 
 export function interpretarCorreo({ cabeceras, partes, fuente = '' }) {

@@ -27,6 +27,43 @@ describe('leerCorreo', () => {
     assert.equal(leerCorreo(Uint8Array.from(fuente, (letra) => letra.charCodeAt(0))).texto, 'Mañana')
   })
 
+  test('un .eml con los acentos sin codificar se lee igual que uno codificado', () => {
+    const fuente = [
+      'From: Banco Nación <avisos@example.com>',
+      'To: Iñaki <ana@example.com>',
+      'Subject: Verificá tu cuenta: acción',
+      '  requerida — último aviso',
+      'MIME-Version: 1.0',
+      'Content-Type: multipart/mixed; boundary="x"',
+      '',
+      '--x',
+      'Content-Type: text/plain; charset=utf-8',
+      'Content-Transfer-Encoding: 8bit',
+      '',
+      'Ingresá tu contraseña',
+      '--x',
+      'Content-Type: application/pdf; name="liquidación.pdf"',
+      'Content-Disposition: attachment; filename="liquidación de año.pdf"',
+      '',
+      '%PDF-1.4',
+      '--x--',
+    ].join('\r\n')
+    const correo = leerCorreo(new TextEncoder().encode(fuente))
+    assert.equal(correo.de[0].nombre, 'Banco Nación')
+    assert.equal(correo.para[0].nombre, 'Iñaki')
+    assert.equal(correo.asunto, 'Verificá tu cuenta: acción requerida — último aviso')
+    assert.equal(correo.texto, 'Ingresá tu contraseña')
+    assert.equal(correo.adjuntos[0].nombre, 'liquidación de año.pdf')
+    assert.deepEqual(correo.de, leerCorreo(fuente).de)
+  })
+
+  test('también lee cabeceras viejas en Latin-1', () => {
+    const fuente = 'From: Direcci\u00f3n <ana@example.com>\r\nSubject: A\u00f1o\r\n\r\nHola'
+    const correo = leerCorreo(Uint8Array.from(fuente, (letra) => letra.charCodeAt(0)))
+    assert.equal(correo.de[0].nombre, 'Dirección')
+    assert.equal(correo.asunto, 'Año')
+  })
+
   test('acepta lo que copia Gmail en español', () => {
     const correo = leerCorreo('De: Banco Prueba <avisos@example.com>\nPara: ana@example.com\nAsunto: Tu cuenta\n\nIngresá ahora')
     assert.equal(correo.de[0].email, 'avisos@example.com')

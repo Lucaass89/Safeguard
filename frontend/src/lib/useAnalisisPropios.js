@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { diferenciaDominio, dominioBase } from './analisis.js'
 import { leerFragmento } from './fragmentos.js'
+import { leerTodo } from './leerTodo.js'
 import { conteoSemaforo, inicioDeSemana, resumenSemana } from './resumenSemana.js'
 import { partesDeFila } from './revisados.js'
 import { supabase } from './supabase.js'
@@ -73,31 +74,35 @@ function armarItem(fila) {
   }
 }
 
+const SIN_LEER = { usuarioId: null, limite: 0, items: [], hayMas: false, error: false }
+
 export function useAnalisisPropios({ limite = 5 } = {}) {
   const { sesion, cargando: cargandoSesion } = useSesion()
   const usuarioId = sesion?.user?.id ?? null
-  const clave = usuarioId ? `${usuarioId}:${limite}` : null
-  const [leido, setLeido] = useState({ clave: null, items: [], error: false })
+  const [leido, setLeido] = useState(SIN_LEER)
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
     if (!usuarioId) return undefined
     let activo = true
 
-    supabase
-      .from('safelink_analisis')
-      .select(COLUMNAS)
-      .eq('usuario_id', usuarioId)
-      .order('fecha_analisis', { ascending: false })
-      .limit(limite)
-      .then(({ data, error }) => {
-        if (!activo) return
-        setLeido({
-          clave: `${usuarioId}:${limite}`,
-          items: error ? [] : (data ?? []).map(armarItem),
-          error: Boolean(error),
-        })
+    leerTodo(
+      (desde, hasta) =>
+        supabase
+          .from('safelink_analisis')
+          .select(COLUMNAS)
+          .eq('usuario_id', usuarioId)
+          .order('fecha_analisis', { ascending: false })
+          .range(desde, Math.min(hasta, limite)),
+      { maximo: limite + 1 },
+    ).then(({ data, error }) => {
+      if (!activo) return
+      setLeido((previo) => {
+        const mismo = previo.usuarioId === usuarioId ? previo : SIN_LEER
+        if (error) return { ...mismo, usuarioId, limite, error: true }
+        return { usuarioId, limite, items: data.slice(0, limite).map(armarItem), hayMas: data.length > limite, error: false }
       })
+    })
 
     return () => {
       activo = false
@@ -106,9 +111,9 @@ export function useAnalisisPropios({ limite = 5 } = {}) {
 
   const recargar = () => setVersion((actual) => actual + 1)
 
-  if (!usuarioId) return { cargando: cargandoSesion, items: [], error: false, recargar }
-  if (leido.clave !== clave) return { cargando: true, items: [], error: false, recargar }
-  return { cargando: false, items: leido.items, error: leido.error, recargar }
+  if (!usuarioId) return { cargando: cargandoSesion, cargandoMas: false, items: [], hayMas: false, error: false, recargar }
+  if (leido.usuarioId !== usuarioId) return { cargando: true, cargandoMas: false, items: [], hayMas: false, error: false, recargar }
+  return { cargando: false, cargandoMas: leido.limite !== limite, items: leido.items, hayMas: leido.hayMas, error: leido.error, recargar }
 }
 
 export function useResumenSemana() {
@@ -149,7 +154,7 @@ export function useResumenSemana() {
 export function useTotalesPropios() {
   const { sesion } = useSesion()
   const usuarioId = sesion?.user?.id ?? null
-  const [leido, setLeido] = useState({ usuarioId: null, total: 0, peligrosos: 0, seguros: 0, dudosos: 0 })
+  const [leido, setLeido] = useState({ usuarioId: null, total: 0, peligrosos: 0, seguros: 0, dudosos: 0, error: false })
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
@@ -165,8 +170,16 @@ export function useTotalesPropios() {
       contar(base().eq('nivel_riesgo', 'verde')),
       contar(base().eq('nivel_riesgo', 'amarillo')),
     ]).then(([total, peligrosos, seguros, dudosos]) => {
-      if (!activo || [total, peligrosos, seguros, dudosos].includes(null)) return
-      setLeido({ usuarioId, total, peligrosos, seguros, dudosos })
+      if (!activo) return
+      if ([total, peligrosos, seguros, dudosos].includes(null)) {
+        setLeido((previo) =>
+          previo.usuarioId === usuarioId && !previo.error
+            ? previo
+            : { usuarioId, total: 0, peligrosos: 0, seguros: 0, dudosos: 0, error: true },
+        )
+        return
+      }
+      setLeido({ usuarioId, total, peligrosos, seguros, dudosos, error: false })
     })
 
     return () => {
@@ -182,6 +195,7 @@ export function useTotalesPropios() {
     seguros: vigente ? leido.seguros : 0,
     dudosos: vigente ? leido.dudosos : 0,
     cargando: Boolean(usuarioId) && !vigente,
+    error: Boolean(vigente && leido.error),
     recargar,
   }
 }

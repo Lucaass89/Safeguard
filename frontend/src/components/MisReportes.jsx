@@ -1,56 +1,60 @@
 import { useEffect, useState } from 'react'
-import { estadoReporte } from '../lib/reportesPropios.js'
+import { leerReportes } from '../lib/reportesPropios.js'
 import { supabase } from '../lib/supabase.js'
 import { useSesion } from '../lib/useSesion.js'
 import '../pages/PerfilApp.css'
 
 function MisReportes() {
   const { sesion } = useSesion()
-  const [filas, setFilas] = useState(null)
+  const usuarioId = sesion.user.id
+  const [leido, setLeido] = useState(null)
+  const [intento, setIntento] = useState(0)
 
   useEffect(() => {
     let activo = true
-    supabase
-      .from('safelink_reportes')
-      .select('id, dominio, motivo, estado, cierre, fecha_reporte')
-      .eq('usuario_id', sesion.user.id)
-      .order('fecha_reporte', { ascending: false })
-      .limit(50)
-      .then(({ data, error }) => {
-        if (activo) setFilas(error ? [] : data ?? [])
-      })
+    leerReportes(supabase, usuarioId).then((respuesta) => {
+      if (activo) setLeido(respuesta)
+    })
     return () => {
       activo = false
     }
-  }, [sesion.user.id])
+  }, [usuarioId, intento])
 
-  if (filas === null) return <p className="pa-estado">Buscando tus reportes…</p>
-  if (filas.length === 0) {
+  if (!leido) return <p className="pa-estado">Buscando tus reportes…</p>
+  if (leido.error) {
+    return (
+      <p className="pa-estado" role="status">
+        No pudimos leer tus reportes.{' '}
+        <button type="button" className="pa-reintentar" onClick={() => setIntento((actual) => actual + 1)}>
+          Probar de nuevo
+        </button>
+      </p>
+    )
+  }
+  if (leido.reportes.length === 0) {
     return (
       <p className="pa-estado">
-        Todavía no reportaste nada. Cuando un resultado te parezca un engaño, tocá Reportar y aparece acá.
+        Todavía no reportaste nada. Si un resultado te parece equivocado, tocá «Reportar» ahí mismo y contanos qué pasó.
       </p>
     )
   }
 
   return (
     <ul className="pa-reportes">
-      {filas.map((fila) => {
-        const estado = estadoReporte(fila.estado)
-        return (
-          <li key={fila.id} className="pa-reporte">
-            <div className="pa-reporte-cabeza">
-              <strong>{fila.dominio}</strong>
-              <span className={`pa-reporte-estado pa-reporte-${estado.nivel}`}>{estado.etiqueta}</span>
-            </div>
-            <p className="pa-reporte-fecha">
-              {new Date(fila.fecha_reporte).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })}
-            </p>
-            {fila.motivo ? <p>{fila.motivo}</p> : null}
-            {fila.cierre ? <p className="pa-reporte-cierre">{fila.cierre}</p> : null}
-          </li>
-        )
-      })}
+      {leido.reportes.map((reporte) => (
+        <li key={reporte.id} className="pa-reporte">
+          <div className="pa-reporte-cabeza">
+            <strong>{reporte.titulo}</strong>
+            <span className={`pa-reporte-estado pa-reporte-${reporte.estado.nivel}`}>{reporte.estado.etiqueta}</span>
+          </div>
+          <p className="pa-reporte-fecha">
+            {new Date(reporte.fecha).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })}
+          </p>
+          {reporte.texto ? <p>{reporte.texto}</p> : null}
+          {reporte.comentario ? <p className="pa-reporte-comentario">«{reporte.comentario}»</p> : null}
+          {reporte.cierre ? <p className="pa-reporte-cierre">{reporte.cierre}</p> : null}
+        </li>
+      ))}
     </ul>
   )
 }

@@ -10,6 +10,12 @@ export function useRevision({ alGuardar } = {}) {
   const [resultado, setResultado] = useState(null)
   const [aviso, setAviso] = useState('')
   const guardado = useRef(null)
+  const turno = useRef({ numero: 0, ocupado: false })
+
+  function liberar() {
+    turno.current = { numero: turno.current.numero + 1, ocupado: false }
+    setRevisando(null)
+  }
 
   function anotar(promesa) {
     promesa.then(
@@ -22,11 +28,14 @@ export function useRevision({ alGuardar } = {}) {
   }
 
   async function ejecutar(tipo, texto, archivo = null, { desdeQr = false } = {}) {
-    if (revisando) return null
+    if (turno.current.ocupado) return null
+    const mio = { numero: turno.current.numero + 1, ocupado: true }
+    turno.current = mio
     setAviso('')
     setRevisando(tipo)
     const caso = await revisarTipo(tipo, texto, archivo).catch(() => null)
-    setRevisando(null)
+    if (turno.current !== mio) return null
+    liberar()
     if (!caso) {
       setAviso(archivo ? 'No se pudo leer el archivo. Probá de nuevo o con otro.' : 'No se pudo revisar. Probá de nuevo en un momento.')
       return null
@@ -55,6 +64,7 @@ export function useRevision({ alGuardar } = {}) {
   }
 
   function mostrar(caso) {
+    liberar()
     guardado.current = null
     if (!caso) recordarRevision()
     setAviso('')

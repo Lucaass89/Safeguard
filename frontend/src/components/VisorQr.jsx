@@ -4,7 +4,8 @@ import { ImageSquare } from '@phosphor-icons/react/dist/csr/ImageSquare'
 import { MagnifyingGlassMinus } from '@phosphor-icons/react/dist/csr/MagnifyingGlassMinus'
 import { MagnifyingGlassPlus } from '@phosphor-icons/react/dist/csr/MagnifyingGlassPlus'
 import { X } from '@phosphor-icons/react/dist/csr/X'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { vigilarCaja } from '../lib/cajaALaVista.js'
 import { lugarEnPantalla, marcoAlrededor } from '../lib/recorteQr.js'
 import { pasoEn } from '../lib/safelinkApp.js'
 import { DibujoEscanear } from './Ilustraciones.jsx'
@@ -74,6 +75,7 @@ function VisorQr({ escaner, camara, onElegirImagen }) {
   const [caja, medida] = useCaja()
   const mirando = fase === 'mirando'
   const abierto = mirando || fase === 'abriendo'
+  useLayoutEffect(() => vigilarCaja(caja.current), [caja])
   return (
     <div ref={caja} className={mirando ? 'vqr vqr-mirando' : 'vqr'}>
       <video ref={video} autoPlay muted playsInline hidden={!mirando} onClick={mirando ? escaner.enfocar : undefined} />

@@ -223,7 +223,7 @@ html[data-tema='claro'] .veredicto-peligroso {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--sg-accent);
+  color: var(--sg-enlace);
   font: inherit;
   font-size: 15px;
   font-weight: 600;

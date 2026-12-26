@@ -1,8 +1,11 @@
 import { X } from '@phosphor-icons/react/dist/csr/X'
 import { useEffect, useRef } from 'react'
+import { useAtras } from '../lib/useAtras.js'
 
 function VisorGrande({ titulo, nota, tono = 'gris', onCerrar, children }) {
   const ref = useRef(null)
+
+  useAtras(true, () => ref.current?.close())
 
   useEffect(() => {
     const dialogo = ref.current

@@ -3,6 +3,7 @@ import { describe, test } from 'node:test'
 import {
   buscarEnRevisados,
   casoDeRevisado,
+  conteoDeTotales,
   conteoPorNivel,
   fechaDeTabla,
   motivoCorto,
@@ -108,6 +109,13 @@ describe('partesDeTotales', () => {
     assert.deepEqual(partes.map((parte) => parte.porcentaje), [50, 25, 25])
   })
 
+  test('lo que quedó en gris también cuenta, así la leyenda suma el total', () => {
+    const partes = partesDeTotales({ total: 10, seguros: 4, dudosos: 1, peligrosos: 1 })
+    assert.deepEqual(partes.map((parte) => [parte.id, parte.cantidad]), [['verde', 4], ['amarillo', 1], ['rojo', 1], ['gris', 4]])
+    assert.deepEqual(partesDeTotales({ total: 1 }).at(-1), { id: 'gris', etiqueta: 'Sin verificar', cantidad: 1, porcentaje: 100 })
+    assert.equal(partesDeTotales({ total: 6, seguros: 4, dudosos: 1, peligrosos: 1 }).length, 3)
+  })
+
   test('sin revisiones no hay partes', () => {
     assert.deepEqual(partesDeTotales({}), [])
   })
@@ -131,6 +139,14 @@ describe('resumenDe', () => {
   test('recorta lo largo y usa el nombre del PDF', () => {
     assert.equal(resumenDe('pdf', '', 'aviso.pdf'), 'aviso.pdf')
     assert.equal(resumenDe('mensaje', 'x'.repeat(100), '').length, 73)
+  })
+})
+
+describe('conteoDeTotales', () => {
+  test('usa los mismos filtros que la lista y lo que falta es gris', () => {
+    assert.deepEqual(conteoDeTotales({ total: 350, peligrosos: 40, dudosos: 60, seguros: 230 }), { todos: 350, rojo: 40, amarillo: 60, verde: 230, gris: 20 })
+    assert.deepEqual(conteoDeTotales(), { todos: 0, rojo: 0, amarillo: 0, verde: 0, gris: 0 })
+    assert.deepEqual(Object.keys(conteoDeTotales()).sort(), Object.keys(conteoPorNivel([])).sort())
   })
 })
 

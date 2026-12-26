@@ -1,6 +1,7 @@
 import { ArrowBendDownRight } from '@phosphor-icons/react/dist/csr/ArrowBendDownRight'
 import { WarningCircle } from '@phosphor-icons/react/dist/csr/WarningCircle'
 import { useState } from 'react'
+import { copiarTexto } from '../lib/copiar.js'
 import { crudoParaVer } from '../lib/qrContenido.js'
 import { partesDelHost } from '../lib/vistaPrevia.js'
 import { vistaDeQr } from '../lib/vistaQr.js'
@@ -33,18 +34,13 @@ function Crudo({ texto }) {
 }
 
 function Copiar({ rotulo, valor }) {
-  const [copiado, setCopiado] = useState(false)
+  const [estado, setEstado] = useState('')
   async function copiar() {
-    try {
-      await navigator.clipboard.writeText(valor)
-      setCopiado(true)
-    } catch {
-      setCopiado(false)
-    }
+    setEstado((await copiarTexto(valor)) ? 'Copiado' : 'No se pudo copiar')
   }
   return (
     <button type="button" className="cqr-boton" onClick={copiar}>
-      {copiado ? 'Copiado' : rotulo}
+      <span aria-live="polite">{estado || rotulo}</span>
     </button>
   )
 }

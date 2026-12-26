@@ -9,7 +9,7 @@ import {
   motivoParaDescartar,
   sinWww,
 } from '../../../supabase/functions/safelink-listas/listas.js'
-import { combinarConAmenaza, analizar } from './analisis.js'
+import { amenazaCreible, analizar, combinarConAmenaza } from './analisis.js'
 import { dominioRegistrable } from './enlace.js'
 
 const leer = (ruta) => readFileSync(new URL(ruta, import.meta.url), 'utf8')
@@ -101,4 +101,18 @@ test('un dominio de la lista externa dice de qué lista sale y queda en rojo', (
 test('un reporte de la gente sigue diciendo que está denunciado en SafeLink', () => {
   const final = combinarConAmenaza(analizar('https://promo-del-dia.com.ar/'), { nivel: 'rojo', veces_reportado: 2, origen: 'reporte' })
   assert.match(final.motivos[0], /denunciado en la base de SafeLink \(2 veces\)/)
+})
+
+test('un reporte equivocado no pesa sobre un sitio oficial, una plataforma entera ni un acortador', () => {
+  const reporte = { nivel: 'rojo', veces_reportado: 1, origen: 'reporte' }
+  for (const dominio of ['google.com', 'www.mercadopago.com.ar', 'safeguard-ar.vercel.app', 'vercel.app', 'bit.ly', 'WWW.Google.com']) {
+    assert.equal(amenazaCreible(reporte, dominio), null, dominio)
+  }
+  for (const dominio of ['pagos-seguridad-ar.com', 'trucho.vercel.app', 'google.com.trucho.net']) {
+    assert.equal(amenazaCreible(reporte, dominio), reporte, dominio)
+  }
+  const lista = { nivel: 'rojo', veces_reportado: 1, origen: 'openphish' }
+  assert.equal(amenazaCreible(lista, 'google.com'), lista)
+  assert.equal(amenazaCreible(null, 'google.com'), null)
+  assert.equal(amenazaCreible(undefined, undefined), null)
 })

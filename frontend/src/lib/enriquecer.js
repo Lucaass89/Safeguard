@@ -1,4 +1,5 @@
 import {
+  amenazaCreible,
   combinarConAmenaza,
   combinarConEnriquecimiento,
   marcarSinAbrir,
@@ -37,7 +38,7 @@ export async function consultarAmenaza(dominio) {
     .eq('dominio', dominio)
     .maybeSingle()
 
-  return { amenaza: data, fallo: error }
+  return { amenaza: amenazaCreible(data, dominio), fallo: error }
 }
 
 function peso(nivel) {

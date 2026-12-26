@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { vigilarCaja } from '../lib/cajaALaVista.js'
 import { ejemploEnMomento } from '../lib/ejemplosEscritos.js'
+import { avisoDeCopiado, esTactil, leerCopiado } from '../lib/leerCopiado.js'
 import './CajaRevisar.css'
 
 const TRAZOS = {
@@ -11,7 +12,6 @@ const TRAZOS = {
 }
 
 const SIN_NADA = 'Pegá o escribí algo para revisarlo.'
-const SIN_COPIAR = 'No encontramos nada copiado. Copiá el enlace o el mensaje y volvé a probar.'
 
 function Icono({ nombre }) {
   return (
@@ -76,9 +76,10 @@ function CajaRevisar({ texto, onTexto, onRevisar, ocupada = false, aviso = '', o
   }
 
   async function pegar() {
-    const copiado = await navigator.clipboard.readText().catch(() => '')
+    const { texto: copiado, leido } = await leerCopiado()
     if (!copiado.trim()) {
-      onAviso(SIN_COPIAR)
+      onAviso(avisoDeCopiado({ leido, tactil: esTactil() }))
+      if (!leido) campo.current?.focus()
       return
     }
     onTexto(copiado.trim())

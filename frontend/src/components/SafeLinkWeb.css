@@ -127,6 +127,14 @@ html[data-tema] body .sg-landing .panel-lienzo .slw-cuerpo h2 {
   font-size: var(--sg-texto-sm);
 }
 
+.slw-nota button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
 .slw-fila {
   display: grid;
   grid-template-columns: 140px minmax(0, 1fr) 120px 80px;
@@ -265,6 +273,10 @@ html[data-tema='claro'] .slw-actividad {
 
 .slw-nivel-rojo {
   --slw-luz: var(--sg-peligro);
+}
+
+.slw-nivel-gris {
+  --slw-luz: #94a3b8;
 }
 
 .slw-anillo-centro {
@@ -532,6 +544,18 @@ html[data-tema] body .panel-lienzo .slh-buscar input:focus-visible {
   color: var(--sg-tinta-3);
   font-size: var(--sg-texto-sm);
   font-variant-numeric: tabular-nums;
+}
+
+.slh-mas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sg-esp-4);
+  margin-top: var(--sg-esp-6);
+}
+
+.slh-mas .slw-nota {
+  margin: 0;
 }
 
 .slh-dia {

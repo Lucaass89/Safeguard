@@ -11,6 +11,7 @@ import IconoDuo from '../components/IconoDuo.jsx'
 import VisorQr, { VisorQuieto } from '../components/VisorQr.jsx'
 import { esAppNativa, rutaEnApp } from '../lib/esAppNativa.js'
 import { leerQr, resultadoDeQr } from '../lib/qrContenido.js'
+import { useAtras } from '../lib/useAtras.js'
 import { camaraYaUsada, hayCamara, useEscaner } from '../lib/useEscaner.js'
 import { useRevision } from '../lib/useRevision.js'
 import { conSentido, resumenDeQr } from '../lib/vistaQr.js'
@@ -108,6 +109,7 @@ function PanelQr() {
   }, [])
 
   const listo = Boolean(codigo) && !revision.revisando
+  useAtras(Boolean(codigo || codigos), limpiar)
   useEffect(() => {
     if (listo || codigos) arriba.current?.scrollIntoView({ block: 'start' })
   }, [listo, codigos])

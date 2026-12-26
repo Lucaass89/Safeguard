@@ -92,14 +92,17 @@ export function buscarEnRevisados(items, texto) {
   )
 }
 
-export function partesDeTotales({ seguros = 0, dudosos = 0, peligrosos = 0 } = {}) {
-  const total = seguros + dudosos + peligrosos
-  if (!total) return []
+export function partesDeTotales({ total = 0, seguros = 0, dudosos = 0, peligrosos = 0 } = {}) {
+  const conColor = seguros + dudosos + peligrosos
+  const grises = Math.max(0, total - conColor)
+  const suma = conColor + grises
+  if (!suma) return []
   return [
     { id: 'verde', etiqueta: 'Seguros', cantidad: seguros },
     { id: 'amarillo', etiqueta: 'Precaución', cantidad: dudosos },
     { id: 'rojo', etiqueta: 'Peligrosos', cantidad: peligrosos },
-  ].map((parte) => ({ ...parte, porcentaje: Math.round((parte.cantidad / total) * 1000) / 10 }))
+    ...(grises > 0 ? [{ id: 'gris', etiqueta: 'Sin verificar', cantidad: grises }] : []),
+  ].map((parte) => ({ ...parte, porcentaje: Math.round((parte.cantidad / suma) * 1000) / 10 }))
 }
 
 const redondear = (valor) => Math.round(valor * 100) / 100
@@ -149,6 +152,11 @@ export function conteoPorNivel(items) {
     conteo[nivel] += veces
   }
   return conteo
+}
+
+export function conteoDeTotales({ total = 0, seguros = 0, dudosos = 0, peligrosos = 0 } = {}) {
+  const gris = Math.max(0, total - seguros - dudosos - peligrosos)
+  return { todos: total, rojo: peligrosos, amarillo: dudosos, verde: seguros, gris }
 }
 
 export function motivoCorto(item, largo = 110) {

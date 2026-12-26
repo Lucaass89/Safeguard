@@ -34,14 +34,14 @@ export function direccionPedida(crudo) {
 }
 
 export async function POST(pedido) {
+  const url = direccionPedida((await pedido.json().catch(() => null))?.url)
+  if (!url) return fallar('direccion')
   const permiso = await revisarPermiso(fichaDe(pedido), {
     base: process.env.VITE_SUPABASE_URL,
     clave: process.env.VITE_SUPABASE_PUBLISHABLE_KEY,
   })
   if (permiso) return fallar(permiso)
 
-  const url = direccionPedida((await pedido.json().catch(() => null))?.url)
-  if (!url) return fallar('direccion')
   try {
     await direccionPublica(url.hostname)
   } catch (error) {

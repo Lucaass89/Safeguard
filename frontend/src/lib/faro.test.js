@@ -388,3 +388,12 @@ test('si el enlace redirige, Faro dice a qué sitio termina mandando', () => {
     /no hay una dirección web guardada/,
   )
 })
+
+test('el ejemplo habla de lo que se revisó y no de una dirección que no hay', () => {
+  for (const [canal, que] of [['whatsapp', 'el mensaje'], ['correo', 'el correo'], ['pdf', 'el PDF'], ['archivo', 'el archivo'], ['qr', 'el código']]) {
+    const texto = respuestaLocal('rojo', [], 'Dame un ejemplo', 'simple', { canal, url: '', titulo: 'Peligroso' })
+    assert.ok(texto.endsWith(`por lo que vimos en ${que}.`), texto)
+    assert.doesNotMatch(texto, /esta dirección/)
+  }
+  assert.match(respuestaLocal('rojo', [], 'Dame un ejemplo', 'simple', { canal: 'enlace', url: 'https://ejemplo.com' }), /esta dirección/)
+})

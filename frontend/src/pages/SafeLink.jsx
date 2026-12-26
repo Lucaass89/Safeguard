@@ -3,7 +3,7 @@ import { EnvelopeSimple } from '@phosphor-icons/react/dist/csr/EnvelopeSimple'
 import { FileText } from '@phosphor-icons/react/dist/csr/FileText'
 import { Flag } from '@phosphor-icons/react/dist/csr/Flag'
 import { LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigationType, useSearchParams } from 'react-router'
 import FaroPersonaje from '../components/FaroPersonaje.jsx'
 import FilaActividad, { ListaActividad } from '../components/FilaActividad.jsx'
@@ -11,7 +11,9 @@ import IconoDuo from '../components/IconoDuo.jsx'
 import { DibujoRevisar } from '../components/Ilustraciones.jsx'
 import Resultado from '../components/Resultado.jsx'
 import { agruparActividad } from '../lib/agruparActividad.js'
-import { usePortapapeles } from '../lib/portapapeles.js'
+import { crearLugar, irAlLugar } from '../lib/irAlLugar.js'
+import { avisoDeCopiado, leerCopiado } from '../lib/leerCopiado.js'
+import { olvidarCopiado, usePortapapeles } from '../lib/portapapeles.js'
 import { partesDeTotales, tramosDelAnillo } from '../lib/revisados.js'
 import {
   agruparPorDia,
@@ -27,6 +29,7 @@ import {
 import { casoDeRevisado } from '../lib/revisarSafeLink.js'
 import { tomarParaRevisar } from '../lib/revisionPendiente.js'
 import { borrarAnalisis, useAnalisisPropios, useTotalesPropios } from '../lib/useAnalisisPropios.js'
+import { useAtras } from '../lib/useAtras.js'
 import { useFotoDelSitio } from '../lib/useFotoDelSitio.js'
 import { useRevision } from '../lib/useRevision.js'
 import { useSesion } from '../lib/useSesion.js'
@@ -153,6 +156,8 @@ export function Pasos({ tipo }) {
   )
 }
 
+const POR_TANDA = 60
+
 const TIPOS = [
   { id: 'enlace', etiqueta: 'Enlace', icono: LinkSimple },
   { id: 'mensaje', etiqueta: 'WhatsApp o SMS', icono: ChatCircleText },
@@ -216,7 +221,7 @@ function Actividad({ totales }) {
   )
 }
 
-export function PantallaResultado({ resultado, onCerrar, alSubir, otra = 'Revisar otra cosa', antes = null, web = false }) {
+export function PantallaResultado({ resultado, onCerrar, onAtras = onCerrar, alSubir, otra = 'Revisar otra cosa', antes = null, web = false }) {
   const contenedor = useRef(null)
   const captura = useFotoDelSitio(resultado.caso, { alSubir })
   const { resultado: caso } = captura
@@ -232,6 +237,11 @@ export function PantallaResultado({ resultado, onCerrar, alSubir, otra = 'Revisa
     captura,
     antes,
   }
+
+  useAtras(!web, onAtras)
+  useLayoutEffect(() => {
+    if (!web) window.scrollTo(0, 0)
+  }, [web])
 
   if (web) return <Resultado variante="web" {...detalle} />
 
@@ -276,14 +286,28 @@ export function PantallaResultado({ resultado, onCerrar, alSubir, otra = 'Revisa
   )
 }
 
+function NoSeLeyeron({ onReintentar }) {
+  return (
+    <p className="slapp-vacio" role="status">
+      No pudimos leer tus revisiones.{' '}
+      <button type="button" className="slapp-reintentar" onClick={onReintentar}>
+        Probar de nuevo
+      </button>
+    </p>
+  )
+}
+
 function SafeLink() {
   const archivoRef = useRef(null)
+  const campo = useRef(null)
+  const [lugar] = useState(() => crearLugar(window))
   const [entrada, setEntrada] = useState('')
   const [filtro, setFiltro] = useState('todos')
   const { sesion, cargando: cargandoSesion } = useSesion()
   const [parametros, setParametros] = useSearchParams()
   const compartido = parametros.get('compartido')
-  const revisados = useAnalisisPropios({ limite: 60 })
+  const [limite, setLimite] = useState(POR_TANDA)
+  const revisados = useAnalisisPropios({ limite })
   const totales = useTotalesPropios()
   const { ejecutar, revisando, resultado, mostrar, alSubir, aviso, setAviso } = useRevision({
     alGuardar: () => {
@@ -293,7 +317,7 @@ function SafeLink() {
   })
   const portapapeles = usePortapapeles()
   const detectado = tipoDeEntrada(entrada)
-  const agrupados = agruparActividad(revisados.items, 40)
+  const agrupados = agruparActividad(revisados.items, limite)
   const filtrados = filtrarPorNivel(agrupados, filtro)
   const dias = agruparPorDia(filtrados)
 
@@ -334,13 +358,36 @@ function SafeLink() {
   }, [cargandoSesion])
 
   async function pegarYRevisar() {
-    const texto = await navigator.clipboard.readText().catch(() => portapapeles.enlace ?? '')
-    if (!texto.trim()) {
-      setAviso('No encontramos nada copiado. Copiá el enlace o el mensaje y volvé a tocar.')
+    const { texto: copiado, leido } = await leerCopiado()
+    const ofrecido = portapapeles.enlace ?? ''
+    const texto = leido ? copiado.trim() : ofrecido
+    if (!texto) {
+      setAviso(avisoDeCopiado({ leido, tactil: true }))
+      if (!leido) campo.current?.focus()
       return
     }
-    setEntrada(texto.trim())
+    if (ofrecido && texto.includes(ofrecido)) olvidarCopiado()
+    setEntrada(texto)
     revisarTexto(texto)
+  }
+
+  function abrirRevisado(item) {
+    lugar.guardar()
+    mostrar(casoDeRevisado(item))
+  }
+
+  function revisarDeNuevo(item) {
+    lugar.guardar()
+    window.scrollTo(0, 0)
+    ejecutar('enlace', item.url)
+  }
+
+  function cerrarResultado({ alVolver = false } = {}) {
+    const guardado = lugar.tomar()
+    const destino = alVolver ? guardado : 0
+    mostrar(null)
+    if (!alVolver) setEntrada('')
+    window.requestAnimationFrame(() => irAlLugar(window, destino))
   }
 
   function revisar(evento) {
@@ -362,7 +409,7 @@ function SafeLink() {
     if (!sesion) return null
     const acciones = []
     if ((item.entrada === 'web' || item.entrada === 'qr') && item.url) {
-      acciones.push({ etiqueta: 'Revisar de nuevo', tono: 'otra', onClick: () => ejecutar('enlace', item.url) })
+      acciones.push({ etiqueta: 'Revisar de nuevo', tono: 'otra', onClick: () => revisarDeNuevo(item) })
     }
     acciones.push({ etiqueta: 'Borrar', tono: 'borrar', onClick: () => borrar(item) })
     return acciones
@@ -374,10 +421,8 @@ function SafeLink() {
         key={resultado.id}
         resultado={resultado}
         alSubir={alSubir}
-        onCerrar={() => {
-          mostrar(null)
-          setEntrada('')
-        }}
+        onCerrar={() => cerrarResultado()}
+        onAtras={() => cerrarResultado({ alVolver: true })}
       />
     )
   }
@@ -399,6 +444,7 @@ function SafeLink() {
         <label>
           <span className="slapp-etiqueta">O escribilo acá</span>
           <textarea
+            ref={campo}
             value={entrada}
             onChange={(evento) => {
               setEntrada(evento.target.value)
@@ -473,8 +519,8 @@ function SafeLink() {
         ) : null}
         {revisados.cargando ? (
           <p className="slapp-vacio">Buscando tus revisiones…</p>
-        ) : revisados.error ? (
-          <p className="slapp-vacio">No se pudieron leer tus revisiones. Probá de nuevo en un rato.</p>
+        ) : revisados.error && agrupados.length === 0 ? (
+          <NoSeLeyeron onReintentar={revisados.recargar} />
         ) : agrupados.length === 0 ? (
           <div className="slapp-vacio slapp-vacio-dibujo">
             <FaroPersonaje className="slapp-vacio-faro" />
@@ -497,7 +543,7 @@ function SafeLink() {
                     <FilaActividad
                       key={item.id}
                       item={item}
-                      onClick={() => mostrar(casoDeRevisado(item))}
+                      onClick={() => abrirRevisado(item)}
                       acciones={accionesDe(item)}
                     />
                   ))}
@@ -507,6 +553,13 @@ function SafeLink() {
             {sesion ? <p className="slapp-ayuda">Deslizá una fila hacia la izquierda para borrarla o revisarla de nuevo.</p> : null}
           </>
         )}
+        {revisados.error && agrupados.length > 0 ? (
+          <NoSeLeyeron onReintentar={revisados.recargar} />
+        ) : revisados.hayMas ? (
+          <button type="button" className="slapp-mas" disabled={revisados.cargandoMas} onClick={() => setLimite((actual) => actual + POR_TANDA)}>
+            {revisados.cargandoMas ? 'Buscando…' : 'Ver más antiguas'}
+          </button>
+        ) : null}
       </section>
       {sesion ? (
         <Link className="slapp-reportes" to="/perfil/reportes">
