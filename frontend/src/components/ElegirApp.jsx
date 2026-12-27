@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { datoPhishGuard, datoSafeLink } from '../lib/elegirApp.js'
 import { DIAS_DE_PILOTO } from '../lib/pedidoPiloto.js'
 import { saludo } from '../lib/saludo.js'
+import { useAhora } from '../lib/useAhora.js'
 import { useTotalesPropios } from '../lib/useAnalisisPropios.js'
 import { CorreoYTablero } from './DibujosEmpresas.jsx'
 import { CelularResultado } from './DibujosPersonas.jsx'
@@ -10,7 +11,7 @@ import './ElegirApp.css'
 
 function ElegirApp({ nombre, acceso, tablero, onElegir }) {
   const totales = useTotalesPropios()
-  const hora = new Date().getHours()
+  const hora = useAhora().getHours()
   const hola = nombre ? `${saludo(hora)}, ${nombre}` : saludo(hora)
   const datoPhish = acceso ? datoPhishGuard(tablero) : ''
   const flecha = <ArrowRight weight="bold" className="ea-flecha" aria-hidden="true" />

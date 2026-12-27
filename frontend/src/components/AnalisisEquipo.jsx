@@ -15,8 +15,9 @@ import {
   filtrarPersonas,
   FILTROS_PERSONAS,
   iniciales,
-  lecturaEvolucion,
   NIVELES_CALOR,
+  notaDelGrafico,
+  PUNTOS_DEL_GRAFICO,
   resultadoPersona,
   vecesPersona,
 } from '../lib/analisisEquipo.js'
@@ -142,7 +143,8 @@ export function ComoLeer() {
   )
 }
 
-export function Evolucion({ puntos }) {
+export function Evolucion({ evolucion }) {
+  const puntos = evolucion.slice(-PUNTOS_DEL_GRAFICO)
   if (puntos.length < 2) {
     return (
       <section className="ae-tarjeta ae-evolucion" aria-labelledby="ae-evolucion">
@@ -184,7 +186,7 @@ export function Evolucion({ puntos }) {
           </g>
         ))}
       </svg>
-      <p className="ae-nota">% que cayó en cada campaña. {lecturaEvolucion(puntos)}</p>
+      <p className="ae-nota">{notaDelGrafico(evolucion)}</p>
     </section>
   )
 }

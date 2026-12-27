@@ -1078,7 +1078,7 @@ function PanelCampanas() {
                                 <button
                                   type="button"
                                   className="perfil-borrar"
-                                  disabled={borrando === campana.id}
+                                  disabled={borrando === campana.id || envio?.id === campana.id}
                                   onClick={() => borrarCampana(campana.id)}
                                 >
                                   {borrando === campana.id ? 'Borrando…' : 'Sí, borrar'}

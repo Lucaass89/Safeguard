@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { pedidoPorMensaje, pedirPiloto } from './pedirPiloto.js'
+import { completarConLaCuenta, pedidoPorMensaje, pedirPiloto } from './pedirPiloto.js'
 
 const PEDIDO = {
   organizacion: 'Colegio Ejemplo',
@@ -23,6 +23,12 @@ describe('pedirPiloto', () => {
     }, PEDIDO)
     assert.equal(respuesta.estado, 'mandado')
     assert.deepEqual(mandados, [{ ...PEDIDO, personas: 40, correo: 'ana@ejemplo.com', sitio: '' }])
+  })
+
+  test('entiende las personas escritas con el punto de los miles', async () => {
+    const respuesta = await pedirPiloto(async () => ({ data: { ok: true }, error: null }), { ...PEDIDO, personas: '1.200' })
+    assert.equal(respuesta.estado, 'mandado')
+    assert.equal(respuesta.datos.personas, 1200)
   })
 
   test('si falta algo no llama al servidor y dice qué revisar', async () => {
@@ -64,6 +70,13 @@ describe('pedirPiloto', () => {
     assert.equal(respuesta.estado, 'fallo')
     assert.match(respuesta.texto, /varios pedidos/)
   })
+})
+
+test('cuando se sabe de quién es la cuenta completa lo que falta, sin tocar lo ya escrito', () => {
+  const cuenta = { nombre: 'Ana Prueba', correo: 'ana@ejemplo.com' }
+  const escrito = { ...PEDIDO, organizacion: 'Colegio Ejemplo', nombre: '', correo: '' }
+  assert.deepEqual(completarConLaCuenta(escrito, cuenta), { ...escrito, ...cuenta })
+  assert.equal(completarConLaCuenta({ ...escrito, correo: 'otra@ejemplo.com' }, cuenta).correo, 'otra@ejemplo.com')
 })
 
 test('el mensaje para WhatsApp o correo lleva los mismos datos', () => {

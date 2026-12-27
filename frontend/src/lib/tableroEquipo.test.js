@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import { SECCIONES_GUIA } from './guiaPhishguard.js'
 import {
@@ -230,5 +231,15 @@ describe('historialCaidas', () => {
         ['Ana', 'Primera', 'Tocó el enlace', false],
       ],
     )
+  })
+
+  test('terminar la explicación días después no corre la fecha del clic', () => {
+    const carpeta = new URL('../../../supabase/migrations/', import.meta.url)
+    const ultima = readdirSync(carpeta)
+      .sort()
+      .map((archivo) => readFileSync(new URL(archivo, carpeta), 'utf8'))
+      .filter((sql) => /create or replace function public\.phishguard_registrar\(/.test(sql))
+      .pop()
+    assert.match(ultima, /fecha_evento = case when hizo_clic or ingreso_datos then fecha_evento else now\(\) end/)
   })
 })

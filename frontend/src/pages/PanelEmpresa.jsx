@@ -13,6 +13,7 @@ import FormEmpresa from '../components/FormEmpresa.jsx'
 import { empresaDesdeOrganizacion, mismosDatos, TIPOS_ORGANIZACION, validarEmpresa } from '../lib/datosEmpresa.js'
 import { botonDeLote, pendientesElegidas, textoSinPersonas } from '../lib/aprobarPersonas.js'
 import { alternarGrupo } from '../lib/armarCampana.js'
+import { coincideBusqueda } from '../lib/buscarTexto.js'
 import { cargarEmpresaGuardada } from '../lib/empresaGuardada.js'
 import { esAppNativa } from '../lib/esAppNativa.js'
 import { AVISO_AL_GUARDAR, guardarArchivo } from '../lib/guardarArchivo.js'
@@ -586,7 +587,7 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
                 <p className="panel-aviso" role="status">
                   {plan.lugares === 0
                     ? 'Tu plan no tiene lugares libres: no se va a cargar nadie hasta que lo amplíes.'
-                    : `Tu plan tiene ${plan.lugares} ${plan.lugares === 1 ? 'lugar libre' : 'lugares libres'}. Se cargan las primeras ${plan.lugares} y el resto queda afuera hasta que amplíes el plan.`}
+                    : `Tu plan tiene ${plan.lugares} ${plan.lugares === 1 ? 'lugar libre' : 'lugares libres'}. ${plan.lugares === 1 ? 'Se carga la primera persona' : `Se cargan las primeras ${plan.lugares}`} y el resto queda afuera hasta que amplíes el plan.`}
                 </p>
               )}
               <button type="button" className="panel-boton" disabled={!puedeConfirmar} onClick={confirmar}>
@@ -637,7 +638,7 @@ function PanelEmpresa() {
   const [area, setArea] = useState('')
   const [filtroEstado, setFiltroEstado] = useState('todos')
   const [filtroOrigen, setFiltroOrigen] = useState('todos')
-  const [filtroArea, setFiltroArea] = useState('todas')
+  const [areaElegida, setFiltroArea] = useState('todas')
   const [elegidos, setElegidos] = useState([])
   const [resolviendo, setResolviendo] = useState([])
   const [avisoLista, setAvisoLista] = useState(null)
@@ -646,7 +647,7 @@ function PanelEmpresa() {
   const [busqueda, setBusqueda] = useState('')
   const sumar = useRef(null)
   const lista = useRef(null)
-  const filtros = `${filtroEstado}·${filtroOrigen}·${filtroArea}`
+  const filtros = `${filtroEstado}·${filtroOrigen}·${areaElegida}`
   const filtrosVistos = useRef(filtros)
 
   useEffect(() => {
@@ -737,6 +738,7 @@ function PanelEmpresa() {
     return [...new Set(nombres)].sort((a, b) => a.localeCompare(b, 'es'))
   }, [empleados])
   const areasTono = useMemo(() => areasOrdenadas(empleados), [empleados])
+  const filtroArea = areas.includes(areaElegida) ? areaElegida : 'todas'
 
   const pendientes = empleados.filter((persona) => persona.estado === 'pendiente_aprobacion')
   const vistaPendientes = filtroEstado === 'pendiente_aprobacion' && filtroOrigen === 'todos' && filtroArea === 'todas'
@@ -744,9 +746,7 @@ function PanelEmpresa() {
     if (filtroEstado !== 'todos' && persona.estado !== filtroEstado) return false
     if (filtroOrigen !== 'todos' && (persona.origen || 'manual') !== filtroOrigen) return false
     if (filtroArea !== 'todas' && (persona.departamento || 'General') !== filtroArea) return false
-    const texto = busqueda.trim().toLowerCase()
-    if (texto && ![persona.nombre, persona.email].some((campo) => String(campo ?? '').toLowerCase().includes(texto))) return false
-    return true
+    return coincideBusqueda([persona.nombre, persona.email], busqueda)
   })
   const pendientesVisibles = visibles.filter((persona) => persona.estado === 'pendiente_aprobacion')
   const enElLote = pendientesElegidas(visibles, elegidos)
@@ -766,6 +766,7 @@ function PanelEmpresa() {
     setFiltroEstado('pendiente_aprobacion')
     setFiltroOrigen('todos')
     setFiltroArea('todas')
+    setBusqueda('')
   }
 
   function alternarElegido(id) {

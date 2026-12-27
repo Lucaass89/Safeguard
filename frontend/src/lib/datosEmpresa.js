@@ -136,20 +136,20 @@ export function empresaDesdeOrganizacion(organizacion, areas = [], correoPorDefe
   }
 }
 
-export function leerBorrador(almacen) {
+export function leerBorrador(guardada, almacen) {
   try {
     const crudo = (almacen ?? globalThis.sessionStorage)?.getItem('sg-empresa-borrador')
-    const datos = crudo ? JSON.parse(crudo) : null
-    if (!datos || typeof datos !== 'object') return null
+    const { datos, desde } = crudo ? JSON.parse(crudo) : {}
+    if (!datos || typeof datos !== 'object' || JSON.stringify(desde) !== JSON.stringify(guardada)) return null
     return Object.fromEntries(Object.keys(EMPRESA_VACIA).map((clave) => [clave, String(datos[clave] ?? '')]))
   } catch {
     return null
   }
 }
 
-export function guardarBorrador(valor, almacen) {
+export function guardarBorrador(datos, desde, almacen) {
   try {
-    (almacen ?? globalThis.sessionStorage)?.setItem('sg-empresa-borrador', JSON.stringify(valor))
+    (almacen ?? globalThis.sessionStorage)?.setItem('sg-empresa-borrador', JSON.stringify({ datos, desde }))
   } catch {
     void 0
   }

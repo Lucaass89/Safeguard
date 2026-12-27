@@ -404,7 +404,7 @@ export function HistorialWeb() {
   const filtros = FILTROS_HISTORIAL.filter((opcion) => opcion.id !== 'gris' || conteo.gris > 0)
   const filtro = filtros.some((opcion) => opcion.id === elegido) ? elegido : 'todos'
   const visibles = buscarEnRevisados(filtrarPorNivel(agrupados, filtro), busqueda)
-  const dias = agruparPorDia(visibles)
+  const dias = agruparPorDia(visibles, revisados.ahora)
 
   async function borrar(item) {
     const listo = await borrarAnalisis(item.ids ?? [item.id])

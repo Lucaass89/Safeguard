@@ -22,10 +22,12 @@ import { cerrarSesion } from '../lib/cerrarSesion.js'
 import { copiarTexto } from '../lib/copiar.js'
 import { etiquetaRol, fotoDe, metodosDe } from '../lib/cuentaUsuario.js'
 import {
+  avisoDeCuidador,
   codigoValido,
   formatoCodigo,
   minutosRestantes,
   normalizarCodigo,
+  nuevoCuidador,
   preguntaAlQuitar,
   textoVinculo,
 } from '../lib/familia.js'
@@ -306,6 +308,8 @@ function PerfilApp() {
   )
 }
 
+const CADA_CUANTO_MIRAR = 15000
+
 function AvisoFamilia({ aviso, donde }) {
   if (aviso?.donde !== donde) return null
   return <AvisoALaVista className="pa-aviso">{aviso.texto}</AvisoALaVista>
@@ -324,7 +328,7 @@ function Familia() {
   const [errorQuitar, setErrorQuitar] = useState('')
   const [version, setVersion] = useState(0)
   const [ahora, setAhora] = useState(() => Date.now())
-  const reloj = useRef(null)
+  const antesDelCodigo = useRef(null)
 
   useEffect(() => {
     let activo = true
@@ -340,8 +344,34 @@ function Familia() {
 
   useEffect(() => {
     if (!codigo) return undefined
-    reloj.current = window.setInterval(() => setAhora(Date.now()), 30000)
-    return () => window.clearInterval(reloj.current)
+    let activo = true
+
+    function verSiLoUsaron() {
+      if (document.hidden) return
+      setAhora(Date.now())
+      supabase.rpc('familia_mis_vinculos').then(({ data, error }) => {
+        if (!activo) return
+        if (!error) {
+          const cuidador = nuevoCuidador(antesDelCodigo.current, data)
+          antesDelCodigo.current ??= data ?? []
+          setFallo(false)
+          setVinculos(data ?? [])
+          if (cuidador) {
+            setAviso({ donde: 'crear', texto: avisoDeCuidador(cuidador) })
+            setCodigo(null)
+          }
+        }
+        if (minutosRestantes(codigo.vence) === 0) setCodigo(null)
+      })
+    }
+
+    const reloj = window.setInterval(verSiLoUsaron, CADA_CUANTO_MIRAR)
+    document.addEventListener('visibilitychange', verSiLoUsaron)
+    return () => {
+      activo = false
+      window.clearInterval(reloj)
+      document.removeEventListener('visibilitychange', verSiLoUsaron)
+    }
   }, [codigo])
 
   async function crearCodigo() {
@@ -355,6 +385,7 @@ function Familia() {
       return
     }
     const fila = Array.isArray(data) ? data[0] : data
+    antesDelCodigo.current = vinculos
     setAhora(Date.now())
     setCodigo(fila)
   }

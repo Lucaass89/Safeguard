@@ -6,6 +6,7 @@ import {
   conteoDeTotales,
   conteoPorNivel,
   fechaDeTabla,
+  haceCuanto,
   motivoCorto,
   partesDeFila,
   partesDeTotales,
@@ -14,6 +15,7 @@ import {
   tituloDeFila,
   tramosDelAnillo,
 } from './revisados.js'
+import { tituloDelDia } from './safelinkApp.js'
 
 const enlace = {
   id: 'a1',
@@ -98,8 +100,36 @@ describe('buscarEnRevisados', () => {
     assert.deepEqual(buscarEnRevisados(items, 'MERCADO').map((item) => item.id), ['b'])
   })
 
+  test('busca sin importar las tildes', () => {
+    const mensaje = { ...enlace, id: 'c', texto: 'Tu envío está retenido', tipo: 'Mensaje' }
+    assert.deepEqual(buscarEnRevisados([...items, mensaje], 'envio retenido').map((item) => item.id), ['c'])
+  })
+
   test('aguanta una lista vacía', () => {
     assert.deepEqual(buscarEnRevisados(null, 'x'), [])
+  })
+})
+
+describe('haceCuanto', () => {
+  const domingo = new Date(2026, 11, 27, 8, 0)
+  const antes = (dia, hora, minuto = 0) => new Date(2026, 11, dia, hora, minuto).toISOString()
+
+  test('cuenta minutos y horas dentro de las primeras 24', () => {
+    assert.equal(haceCuanto(antes(27, 8), domingo), 'Recién')
+    assert.equal(haceCuanto(antes(27, 7, 35), domingo), 'Hace 25 min')
+    assert.equal(haceCuanto(antes(26, 23), domingo), 'Hace 9 h')
+  })
+
+  test('dice «Ayer» solo si fue ayer en el calendario, igual que el título del grupo', () => {
+    assert.equal(haceCuanto(antes(26, 7), domingo), 'Ayer')
+    assert.equal(haceCuanto(antes(25, 23), domingo), 'Hace 2 días')
+    assert.equal(tituloDelDia(antes(26, 7), domingo), 'Ayer')
+    assert.notEqual(tituloDelDia(antes(25, 23), domingo), 'Ayer')
+  })
+
+  test('desde una semana muestra la fecha', () => {
+    assert.equal(haceCuanto(antes(21, 23), domingo), 'Hace 6 días')
+    assert.equal(haceCuanto(antes(20, 23), domingo), '20/12')
   })
 })
 

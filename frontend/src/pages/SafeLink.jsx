@@ -15,7 +15,7 @@ import { agruparActividad } from '../lib/agruparActividad.js'
 import { crearLugar, irAlLugar } from '../lib/irAlLugar.js'
 import { avisoDeCopiado, leerCopiado } from '../lib/leerCopiado.js'
 import { olvidarCopiado, usePortapapeles } from '../lib/portapapeles.js'
-import { partesDeTotales, tramosDelAnillo } from '../lib/revisados.js'
+import { haceCuanto, partesDeTotales, tramosDelAnillo } from '../lib/revisados.js'
 import {
   agruparPorDia,
   avisoDelResultado,
@@ -324,7 +324,7 @@ function SafeLink() {
   const detectado = tipoDeEntrada(entrada)
   const agrupados = agruparActividad(revisados.items, limite)
   const filtrados = filtrarPorNivel(agrupados, filtro)
-  const dias = agruparPorDia(filtrados)
+  const dias = agruparPorDia(filtrados, revisados.ahora)
 
   function revisarTexto(texto) {
     const tipo = tipoDeEntrada(texto)
@@ -547,6 +547,7 @@ function SafeLink() {
                     <FilaActividad
                       key={item.id}
                       item={item}
+                      cuando={haceCuanto(item.fecha, revisados.ahora)}
                       onClick={() => abrirRevisado(item)}
                       acciones={accionesDe(item)}
                     />

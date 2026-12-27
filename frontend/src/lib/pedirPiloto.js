@@ -1,4 +1,5 @@
 import { leerPedido, textoDelPedido } from './pedidoPiloto.js'
+import { leerPersonas } from './precioPhishguard.js'
 
 async function cuerpoDe(error) {
   try {
@@ -18,7 +19,7 @@ async function respuestaDe(invocar, cuerpo) {
 }
 
 export async function pedirPiloto(invocar, pedido) {
-  const { datos, errores, valido } = leerPedido(pedido)
+  const { datos, errores, valido } = leerPedido({ ...pedido, personas: leerPersonas(pedido?.personas) ?? pedido?.personas })
   if (!valido) return { estado: 'revisar', datos, errores }
 
   const cuerpo = await respuestaDe(invocar, { ...datos, sitio: pedido?.sitio ?? '' })
@@ -33,6 +34,10 @@ export async function pedirPiloto(invocar, pedido) {
         ? 'Ya llegaron varios pedidos desde tu conexión, así que este no salió.'
         : 'No pudimos mandar tu pedido.',
   }
+}
+
+export function completarConLaCuenta(pedido, cuenta) {
+  return { ...pedido, nombre: pedido.nombre || cuenta.nombre, correo: pedido.correo || cuenta.correo }
 }
 
 export function pedidoPorMensaje(datos) {

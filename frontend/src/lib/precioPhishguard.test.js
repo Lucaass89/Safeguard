@@ -82,9 +82,17 @@ test('rechaza cantidades que no son un número entero de personas', () => {
   assert.equal(leerPersonas('2.5'), null)
   assert.equal(leerPersonas('abc'), null)
   assert.equal(leerPersonas('10001'), null)
+  assert.equal(leerPersonas('10.001'), null)
+  assert.equal(leerPersonas('1.00'), null)
   assert.equal(leerPersonas(' 42 '), 42)
   assert.equal(leerPersonas(42), 42)
   assert.equal(precioPhishguard('cero'), null)
+})
+
+test('entiende una cantidad escrita con el punto de los miles', () => {
+  assert.equal(leerPersonas('1.000'), 1000)
+  assert.equal(leerPersonas('10.000'), 10000)
+  assert.deepEqual(precioPhishguard('1.200'), precioPhishguard(1200))
 })
 
 test('muestra los montos y los tramos en formato argentino', () => {

@@ -1,3 +1,4 @@
+import { coincideBusqueda } from './buscarTexto.js'
 import { contenidoDe } from './veredicto.js'
 
 export const ENTRADA_DE = {
@@ -85,11 +86,7 @@ export function casoDeRevisado(item) {
 }
 
 export function buscarEnRevisados(items, texto) {
-  const buscado = String(texto ?? '').trim().toLowerCase()
-  if (!buscado) return items ?? []
-  return (items ?? []).filter((item) =>
-    [item.texto, item.dominio, item.url, item.tipo].some((campo) => String(campo ?? '').toLowerCase().includes(buscado)),
-  )
+  return (items ?? []).filter((item) => coincideBusqueda([item.texto, item.dominio, item.url, item.tipo], texto))
 }
 
 export function partesDeTotales({ total = 0, seguros = 0, dudosos = 0, peligrosos = 0 } = {}) {
@@ -133,6 +130,24 @@ export function fechaDeTabla(fecha, hoy = new Date()) {
   const opciones = { day: 'numeric', month: 'short' }
   if (d.getFullYear() !== hoy.getFullYear()) opciones.year = 'numeric'
   return `${d.toLocaleDateString('es-AR', opciones)}, ${hora}`
+}
+
+function diasDeCalendario(fecha, hoy) {
+  const inicio = (dia) => new Date(dia.getFullYear(), dia.getMonth(), dia.getDate())
+  return Math.round((inicio(hoy) - inicio(fecha)) / 86400000)
+}
+
+export function haceCuanto(fecha, hoy = new Date()) {
+  const d = new Date(fecha)
+  const minutos = Math.floor((hoy.getTime() - d.getTime()) / 60000)
+  if (minutos < 1) return 'Recién'
+  if (minutos < 60) return `Hace ${minutos} min`
+  const horas = Math.floor(minutos / 60)
+  if (horas < 24) return `Hace ${horas} h`
+  const dias = diasDeCalendario(d, hoy)
+  if (dias === 1) return 'Ayer'
+  if (dias < 7) return `Hace ${dias} días`
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })
 }
 
 export const FILTROS_HISTORIAL = [

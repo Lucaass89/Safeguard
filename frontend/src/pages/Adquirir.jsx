@@ -15,7 +15,7 @@ import FormEmpresa from '../components/FormEmpresa.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
 import Marco from '../components/Marco.jsx'
 import { vigilarCaja } from '../lib/cajaALaVista.js'
-import { EMPRESA_VACIA, empresaDesdeOrganizacion, guardarBorrador, leerBorrador, validarEmpresa } from '../lib/datosEmpresa.js'
+import { empresaDesdeOrganizacion, guardarBorrador, leerBorrador, validarEmpresa } from '../lib/datosEmpresa.js'
 import { cantidadDePersonas, detalleDelPrecio } from '../lib/deslizadorPrecio.js'
 import { cargarEmpresaGuardada, contarActivas } from '../lib/empresaGuardada.js'
 import { rutaEnApp } from '../lib/esAppNativa.js'
@@ -44,12 +44,6 @@ function esCheckoutReal(valor) {
   }
 }
 
-function empresaInicial(organizacion, areas, correo) {
-  const borrador = leerBorrador() ?? EMPRESA_VACIA
-  const guardada = empresaDesdeOrganizacion(organizacion, areas, correo)
-  return Object.fromEntries(Object.keys(EMPRESA_VACIA).map((clave) => [clave, borrador[clave] || guardada[clave] || '']))
-}
-
 function Aviso({ icono, titulo, texto, children }) {
   return (
     <section className="adq-aviso">
@@ -69,7 +63,8 @@ function PagarUnMes({ usuarioId, plan, correo, pedidas }) {
   const [personas, setPersonas] = useState(() =>
     String(pedidas ?? personasSugeridas({ contratadas, activas, piloto: vigencia?.piloto })),
   )
-  const [empresa, setEmpresa] = useState(() => empresaInicial(organizacion, areas, correo))
+  const [guardada] = useState(() => empresaDesdeOrganizacion(organizacion, areas, correo))
+  const [empresa, setEmpresa] = useState(() => leerBorrador(guardada) ?? guardada)
   const [erroresEmpresa, setErroresEmpresa] = useState({})
   const [acepta, setAcepta] = useState(false)
   const [error, setError] = useState(null)
@@ -86,8 +81,8 @@ function PagarUnMes({ usuarioId, plan, correo, pedidas }) {
   useLayoutEffect(() => vigilarCaja(pasos.current), [])
 
   useEffect(() => {
-    guardarBorrador(empresa)
-  }, [empresa])
+    guardarBorrador(empresa, guardada)
+  }, [empresa, guardada])
 
   useEffect(() => {
     if (!elegidas) return undefined

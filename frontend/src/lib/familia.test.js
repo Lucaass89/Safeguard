@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { codigoValido, formatoCodigo, minutosRestantes, normalizarCodigo, preguntaAlQuitar, textoVinculo } from './familia.js'
+import {
+  avisoDeCuidador,
+  codigoValido,
+  formatoCodigo,
+  minutosRestantes,
+  normalizarCodigo,
+  nuevoCuidador,
+  preguntaAlQuitar,
+  textoVinculo,
+} from './familia.js'
 
 describe('cuidar a un familiar', () => {
   test('limpia el código que escriben', () => {
@@ -23,6 +32,22 @@ describe('cuidar a un familiar', () => {
     const ahora = new Date('2026-11-18T10:00:00Z')
     assert.equal(minutosRestantes('2026-11-18T10:29:10Z', ahora), 30)
     assert.equal(minutosRestantes('2026-11-18T09:59:00Z', ahora), 0)
+  })
+
+  test('se da cuenta de que alguien ya usó tu código', () => {
+    const marta = { rol: 'me_cuida', otro_id: 'marta', nombre: 'Marta' }
+    const papa = { rol: 'cuido', otro_id: 'papa', nombre: 'Papá' }
+    assert.equal(nuevoCuidador([papa], [papa, marta]), marta)
+    assert.equal(nuevoCuidador([], [papa]), null)
+    assert.equal(nuevoCuidador([marta], [marta, papa]), null)
+    assert.equal(nuevoCuidador([{ ...papa, otro_id: 'marta' }], [marta]), marta)
+    assert.match(avisoDeCuidador(marta), /^Listo: ahora te cuida Marta\./)
+    assert.match(avisoDeCuidador({ nombre: '' }), /te cuida esa persona\./)
+  })
+
+  test('si no se sabía quiénes estaban antes, no inventa que alguien se sumó', () => {
+    assert.equal(nuevoCuidador(null, [{ rol: 'me_cuida', otro_id: 'marta' }]), null)
+    assert.equal(nuevoCuidador([], null), null)
   })
 
   test('antes de quitar a alguien dice qué se pierde', () => {

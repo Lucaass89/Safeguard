@@ -13,8 +13,11 @@ export const MIN_PERSONAS = 1
 export const MAX_PERSONAS = 10000
 export const PERSONAS_POR_DEFECTO = 25
 
+const CON_PUNTO_DE_MILES = /^\d{1,3}(\.\d{3})+$/
+
 export function leerPersonas(valor) {
-  const texto = String(valor ?? '').trim()
+  const escrito = String(valor ?? '').trim()
+  const texto = CON_PUNTO_DE_MILES.test(escrito) ? escrito.replaceAll('.', '') : escrito
   if (!/^\d{1,6}$/.test(texto)) return null
   const numero = Number(texto)
   if (numero < MIN_PERSONAS || numero > MAX_PERSONAS) return null

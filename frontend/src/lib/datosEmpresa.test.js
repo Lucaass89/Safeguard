@@ -112,12 +112,25 @@ test('no muestra el nombre provisorio de las organizaciones creadas sin datos', 
 test('guarda y recupera el borrador, y no rompe si el almacenamiento falla', () => {
   const datos = new Map()
   const lugar = { getItem: (k) => datos.get(k) ?? null, setItem: (k, v) => datos.set(k, v) }
-  guardarBorrador({ nombre_empresa: 'Acme', areas: 'Ventas', extra: 'x' }, lugar)
-  const borrador = leerBorrador(lugar)
+  const guardada = { nombre_empresa: 'Acme SA' }
+  guardarBorrador({ nombre_empresa: 'Acme', areas: 'Ventas', extra: 'x' }, guardada, lugar)
+  const borrador = leerBorrador(guardada, lugar)
   assert.equal(borrador.nombre_empresa, 'Acme')
   assert.equal(borrador.areas, 'Ventas')
   assert.equal(borrador.extra, undefined)
   const roto = { getItem() { throw new Error('no') }, setItem() { throw new Error('no') } }
-  assert.equal(leerBorrador(roto), null)
-  assert.doesNotThrow(() => guardarBorrador({}, roto))
+  assert.equal(leerBorrador(guardada, roto), null)
+  assert.doesNotThrow(() => guardarBorrador({}, guardada, roto))
+})
+
+test('si los datos guardados cambiaron, el borrador viejo no los pisa', () => {
+  const datos = new Map()
+  const lugar = { getItem: (k) => datos.get(k) ?? null, setItem: (k, v) => datos.set(k, v) }
+  const antes = empresaDesdeOrganizacion({ nombre_empresa: 'Taller Viejo', contacto_telefono: '1155667788' }, ['Ventas'])
+  guardarBorrador({ ...antes, contacto_telefono: '' }, antes, lugar)
+  assert.equal(leerBorrador(antes, lugar).contacto_telefono, '')
+  const despues = empresaDesdeOrganizacion({ nombre_empresa: 'Taller Nuevo', contacto_telefono: '1199990000' }, ['Ventas', 'Depósito'])
+  assert.equal(leerBorrador(despues, lugar), null)
+  datos.set('sg-empresa-borrador', JSON.stringify(antes))
+  assert.equal(leerBorrador(antes, lugar), null)
 })

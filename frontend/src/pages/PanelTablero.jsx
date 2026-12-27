@@ -23,6 +23,7 @@ function PanelTablero() {
   const pedido = filtroPedido(useLocation().state)
   const { cargando, fallo, organizacion, empleados, eventos, campanas, reintentar } = useTablero()
   const [filtro, setFiltro] = useState(pedido)
+  const [pedidos, setPedidos] = useState(0)
   const tabla = useRef(null)
 
   const { porPersona, porArea } = useMemo(
@@ -46,6 +47,7 @@ function PanelTablero() {
 
   function verFalta() {
     setFiltro('falta')
+    setPedidos((previos) => previos + 1)
     requestAnimationFrame(() => irALasPersonas(tabla.current))
   }
 
@@ -128,12 +130,12 @@ function PanelTablero() {
           <Protagonista ultima={ultima} cifras={cifras} />
           <Recomendaciones lista={consejos} accion={accion} />
           <div className="ae-dos">
-            <Evolucion puntos={evolucion} />
+            <Evolucion evolucion={evolucion} />
             <MapaCalor mapa={mapa} />
           </div>
           <ComoLeer />
           <div ref={tabla}>
-            <TablaPersonas porPersona={porPersona} fuera={fueraDelEquipo(empleados, eventos)} filtro={filtro} onFiltro={setFiltro} />
+            <TablaPersonas key={pedidos} porPersona={porPersona} fuera={fueraDelEquipo(empleados, eventos)} filtro={filtro} onFiltro={setFiltro} />
           </div>
         </div>
       )}

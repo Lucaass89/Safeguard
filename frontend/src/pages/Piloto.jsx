@@ -18,7 +18,7 @@ import { enlaceCorreo, enlaceWhatsapp, hayWhatsapp } from '../lib/contacto.js'
 import { rutaEnApp } from '../lib/esAppNativa.js'
 import { mostrarEntero } from '../lib/irAlLugar.js'
 import { DIAS_DE_PILOTO, PEDIDO_VACIO, PERSONAS_DE_PILOTO, TIPOS_DE_PEDIDO } from '../lib/pedidoPiloto.js'
-import { pedidoPorMensaje, pedirPiloto } from '../lib/pedirPiloto.js'
+import { completarConLaCuenta, pedidoPorMensaje, pedirPiloto } from '../lib/pedirPiloto.js'
 import { formatoUsd, leerPersonas, MINIMO_USD, precioPhishguard } from '../lib/precioPhishguard.js'
 import { supabase } from '../lib/supabase.js'
 import { useMembresia } from '../lib/useMembresia.js'
@@ -143,10 +143,16 @@ function FormPiloto({ inicial, conCuenta }) {
   const id = useId()
   const formulario = useRef(null)
   const [pedido, setPedido] = useState(inicial)
+  const [cuenta, setCuenta] = useState(inicial.correo)
   const [errores, setErrores] = useState({})
   const [enviando, setEnviando] = useState(false)
   const [respuesta, setRespuesta] = useState(null)
   const muchas = (leerPersonas(pedido.personas) ?? 0) > PERSONAS_DE_PILOTO
+
+  if (cuenta !== inicial.correo) {
+    setCuenta(inicial.correo)
+    setPedido((antes) => completarConLaCuenta(antes, inicial))
+  }
 
   useLayoutEffect(() => vigilarCaja(formulario.current), [])
 
@@ -225,7 +231,7 @@ function FormPiloto({ inicial, conCuenta }) {
         }
         error={errores.personas}
       >
-        <input {...propiedades('personas', true)} type="text" inputMode="numeric" maxLength={5} required />
+        <input {...propiedades('personas', true)} type="text" inputMode="numeric" maxLength={6} required />
       </Campo>
 
       <div className="pil-dos">
@@ -316,7 +322,7 @@ function Piloto() {
             {pertenece ? (
               <YaTiene />
             ) : (
-              <FormPiloto key={usuario?.id ?? 'sin-cuenta'} inicial={pedidoInicial(usuario, pedidas)} conCuenta={Boolean(usuario)} />
+              <FormPiloto inicial={pedidoInicial(usuario, pedidas)} conCuenta={Boolean(usuario)} />
             )}
             <div className="pil-arranque">
               <h2>Qué pasa después de pedirlo</h2>

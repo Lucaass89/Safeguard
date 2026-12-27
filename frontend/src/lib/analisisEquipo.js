@@ -1,3 +1,4 @@
+import { coincideBusqueda } from './buscarTexto.js'
 import { campanasConDatos } from './resumenPhishguard.js'
 import { soloCerradas, toco } from './tableroEquipo.js'
 
@@ -29,9 +30,10 @@ export function deQuienesCayeron({ cayeron, pctCapacitados, mejoraron }) {
   return { explicacion: `${pctCapacitados} %`, sinRecaer: `${mejoraron} de ${cayeron}` }
 }
 
-export function evolucionCampanas(campanas, eventos, maximo = 8) {
+export const PUNTOS_DEL_GRAFICO = 8
+
+export function evolucionCampanas(campanas, eventos) {
   return campanasConDatos({ campanas, eventos })
-    .slice(0, maximo)
     .reverse()
     .map((campana) => ({
       id: campana.id,
@@ -50,6 +52,12 @@ export function lecturaEvolucion(puntos, ahora = Date.now()) {
   if (diferencia < 0) return 'Cada vez cae menos gente: el equipo está aprendiendo.'
   if (diferencia > 0) return 'Cae más gente que al principio: conviene reforzar.'
   return 'Se mantiene igual que en la primera campaña.'
+}
+
+export function notaDelGrafico(evolucion, ahora = Date.now()) {
+  const lectura = lecturaEvolucion(evolucion, ahora)
+  if (evolucion.length <= PUNTOS_DEL_GRAFICO) return `% que cayó en cada campaña. ${lectura}`
+  return `% que cayó en las últimas ${PUNTOS_DEL_GRAFICO} campañas. En la primera fue ${evolucion[0].porcentaje} %. ${lectura}`
 }
 
 export function recomendaciones({ areas, porPersona, evolucion: todas, ahora = Date.now() }) {
@@ -164,14 +172,10 @@ export const FILTROS_PERSONAS = [
 ]
 
 export function filtrarPersonas(porPersona, filtro = 'todos', busqueda = '') {
-  const texto = busqueda.trim().toLowerCase()
   return porPersona.filter((persona) => {
     if (filtro === 'falta' && !persona.falta) return false
     if (filtro !== 'falta' && filtro !== 'todos' && persona.resultado !== filtro) return false
-    if (!texto) return true
-    return [persona.nombre, persona.email, persona.departamento].some((campo) =>
-      String(campo ?? '').toLowerCase().includes(texto),
-    )
+    return coincideBusqueda([persona.nombre, persona.email, persona.departamento], busqueda)
   })
 }
 

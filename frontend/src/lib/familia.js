@@ -22,6 +22,16 @@ export function minutosRestantes(vence, ahora = new Date()) {
   return diferencia > 0 ? Math.ceil(diferencia / 60000) : 0
 }
 
+export function nuevoCuidador(antes, despues) {
+  if (!antes) return null
+  const conocidos = new Set(antes.filter((vinculo) => vinculo.rol === 'me_cuida').map((vinculo) => vinculo.otro_id))
+  return (despues ?? []).find((vinculo) => vinculo.rol === 'me_cuida' && !conocidos.has(vinculo.otro_id)) ?? null
+}
+
+export function avisoDeCuidador(vinculo) {
+  return `Listo: ahora te cuida ${vinculo.nombre || 'esa persona'}. Si revisás algo peligroso, le avisamos al celular.`
+}
+
 export function preguntaAlQuitar(vinculo) {
   const nombre = vinculo.nombre || 'esta persona'
   const volver = 'Para volver a vincularse hace falta un código nuevo.'

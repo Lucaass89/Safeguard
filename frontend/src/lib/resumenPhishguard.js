@@ -31,6 +31,11 @@ export function campanasConDatos(tablero) {
     .sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
 }
 
+export function campanasHechas(tablero) {
+  const conEventos = new Set((tablero?.eventos ?? []).map((evento) => evento.campana_id))
+  return (tablero?.campanas ?? []).filter((campana) => !campana.es_refuerzo || conEventos.has(campana.id)).length
+}
+
 export function ultimaCampana(tablero, ahora = Date.now()) {
   const [ultima, anterior] = campanasConDatos(tablero)
   if (!ultima) return null
@@ -48,7 +53,7 @@ export function areasParaReforzar(tablero, ahora = Date.now()) {
 
 export function pasosPhishguard(tablero) {
   const personas = tablero?.empleados?.length ?? 0
-  const campanas = tablero?.campanas?.length ?? 0
+  const campanas = campanasHechas(tablero)
   const conDatos = campanasConDatos(tablero).length
   const peor = areasParaReforzar(tablero).find((area) => area.reforzar)
   return [

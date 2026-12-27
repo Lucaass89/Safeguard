@@ -13,10 +13,13 @@ import {
   mapaDeCalor,
   nivelDeCalor,
   NIVELES_CALOR,
+  notaDelGrafico,
+  PUNTOS_DEL_GRAFICO,
   recomendaciones,
   resultadoPersona,
   vecesPersona,
 } from './analisisEquipo.js'
+import { cantidadCampanas, periodoDelInforme, resumenDelInforme } from './informe.js'
 import { areasConPorcentaje } from './tableroEquipo.js'
 
 const AHORA = new Date('2026-12-04T12:00:00Z').getTime()
@@ -76,6 +79,33 @@ describe('evolucionCampanas', () => {
       ['Primera', 50],
       ['Segunda', 0],
     ])
+  })
+
+  test('las trae todas: compara con la primera de verdad y no con la primera del gráfico', () => {
+    const muchas = Array.from({ length: 12 }, (_, i) => ({
+      id: `c${i}`,
+      nombre_campana: `Campaña ${i + 1}`,
+      creado_en: new Date(Date.UTC(2026, i, 5)).toISOString(),
+    }))
+    const caen = [1, 1, 1, 1, 10, 9, 8, 7, 6, 5, 4, 3]
+    const eventos = muchas.flatMap((campana, i) =>
+      Array.from({ length: 10 }, (_, persona) => ({ campana_id: campana.id, hizo_clic: persona < caen[i] })),
+    )
+    const evolucion = evolucionCampanas(muchas, eventos)
+    const ahora = Date.UTC(2027, 0, 5)
+    assert.equal(evolucion.length, 12)
+    assert.equal(cantidadCampanas(evolucion), '12 campañas')
+    assert.equal(periodoDelInforme(evolucion), 'Del 4 de enero al 4 de diciembre de 2026')
+    assert.equal(resumenDelInforme(evolucion, ahora), 'Cae más gente que al principio: pasó de 10 % a 30 % en 12 campañas. Conviene reforzar.')
+    assert.equal(
+      notaDelGrafico(evolucion, ahora),
+      '% que cayó en las últimas 8 campañas. En la primera fue 10 %. Cae más gente que al principio: conviene reforzar.',
+    )
+    assert.equal(
+      notaDelGrafico(evolucion.slice(-PUNTOS_DEL_GRAFICO), ahora),
+      '% que cayó en cada campaña. Cada vez cae menos gente: el equipo está aprendiendo.',
+    )
+    assert.equal(mapaDeCalor({ areas: [], empleados: [], eventos, campanas: muchas }).columnas.length, 4)
   })
 })
 
@@ -236,6 +266,13 @@ describe('filtrarPersonas', () => {
 
   test('busca por nombre o área sin importar mayúsculas', () => {
     assert.deepEqual(filtrarPersonas(porPersona, 'todos', 'DOCEN').map((p) => p.id), ['c', 'd'])
+  })
+
+  test('busca a alguien aunque escribas el nombre sin la tilde', () => {
+    const equipo = [{ id: 's', nombre: 'Sofía Núñez', email: 's@x.com', departamento: 'Administración', resultado: 'cayo' }]
+    assert.equal(filtrarPersonas(equipo, 'todos', 'sofia nunez').length, 1)
+    assert.equal(filtrarPersonas(equipo, 'cayo', 'administracion').length, 1)
+    assert.equal(filtrarPersonas(equipo, 'nocayo', 'sofia').length, 0)
   })
 })
 

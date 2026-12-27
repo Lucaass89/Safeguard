@@ -3,6 +3,7 @@ import { describe, test } from 'node:test'
 import {
   areasParaReforzar,
   campanasConDatos,
+  campanasHechas,
   embudoCampana,
   equipoDeHoy,
   fraseCampana,
@@ -50,6 +51,16 @@ describe('campanasConDatos y ultimaCampana', () => {
     assert.equal(ultima.capacitacion, 1)
     assert.equal(ultima.porcentaje, 25)
     assert.equal(ultima.diferencia, -25)
+  })
+
+  test('un refuerzo programado se cuenta recién cuando sale', () => {
+    const refuerzo = { id: 'r1', nombre_campana: 'Refuerzo · Primera', es_refuerzo: true, creado_en: '2026-10-02T10:00:00Z' }
+    const conRefuerzo = { ...tablero, campanas: [...tablero.campanas, refuerzo] }
+    assert.equal(campanasHechas(tablero), 3)
+    assert.equal(campanasHechas(conRefuerzo), 3)
+    assert.equal(pasosPhishguard(conRefuerzo).find((paso) => paso.id === 'simulacion').detalle, '3 campañas')
+    assert.equal(campanasHechas({ ...conRefuerzo, eventos: [...tablero.eventos, { campana_id: 'r1', empleado_id: 'a' }] }), 4)
+    assert.equal(campanasHechas(null), 0)
   })
 
   test('avisa si la última recién salió', () => {

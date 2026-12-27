@@ -34,6 +34,7 @@ import { dejarParaRevisar } from '../lib/revisionPendiente.js'
 import { momentoDelDia, saludoPara } from '../lib/saludo.js'
 import { activarAvisos, apagarAvisos, appParaAvisos, useAvisos } from '../lib/useAvisos.js'
 import { useActualizacion } from '../lib/useActualizacion.js'
+import { useAhora } from '../lib/useAhora.js'
 import { useAtras } from '../lib/useAtras.js'
 import { useCampanas } from '../lib/useCampanas.js'
 import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
@@ -73,8 +74,7 @@ function Dialogo({ abierto, titulo, onCerrar, children }) {
   )
 }
 
-function Escena({ usuario }) {
-  const [hora] = useState(() => new Date().getHours())
+function Escena({ usuario, hora }) {
   const momento = momentoDelDia(hora)
 
   return (
@@ -103,8 +103,8 @@ function Atajos() {
   )
 }
 
-function OjoHoy({ edicion }) {
-  const estafa = edicion?.estafas[0] ?? consejoDelDia()
+function OjoHoy({ edicion, hoy }) {
+  const estafa = edicion?.estafas[0] ?? consejoDelDia(hoy)
   const otras = edicion ? edicion.estafas.length - 1 : 0
   const { ejemplo, marcado } = dibujoDeEstafa(estafa)
   const sinMarcas = marcado.notas.length === 0
@@ -609,7 +609,8 @@ function Inicio() {
   const navegar = useNavigate()
   const compartido = textoCompartido(useLocation())
   const portapapeles = usePortapapeles()
-  const [estafas] = useState(() => edicionVigente())
+  const ahora = useAhora()
+  const estafas = edicionVigente(undefined, ahora)
   const [racha, setRacha] = useState(() => leerRacha())
   const [vistas, setVistas] = useState(() => leerVistas())
 
@@ -629,12 +630,12 @@ function Inicio() {
 
   return (
     <div className="inicio">
-      <Escena usuario={sesion?.user} />
+      <Escena usuario={sesion?.user} hora={ahora.getHours()} />
       <Atajos />
       {portapapeles.enlace ? <OfertaCopiado enlace={portapapeles.enlace} /> : null}
       <OfertaActualizar />
       <OfertaAvisos />
-      <OjoHoy edicion={estafas} />
+      <OjoHoy edicion={estafas} hoy={ahora} />
       <MePaso />
       <EstafaOReal racha={racha} onRacha={cambiarRacha} />
       <Lecciones vistas={vistas} onVista={(id) => setVistas(marcarVista(vistas, id))} />

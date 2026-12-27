@@ -1,4 +1,4 @@
-import { textoDiferencia, ultimaCampana } from './resumenPhishguard.js'
+import { campanasHechas, textoDiferencia, ultimaCampana } from './resumenPhishguard.js'
 import { toco } from './tableroEquipo.js'
 
 const SIN_CONTAR = 'No pudimos contar tus revisiones'
@@ -15,7 +15,7 @@ export function datoSafeLink({ total = 0, peligrosos = 0, error = false } = {}) 
 export function datoPhishGuard(tablero) {
   if (!tablero) return ''
   const correos = tablero.eventos?.length ?? 0
-  const campanas = tablero.campanas?.length ?? 0
+  const campanas = campanasHechas(tablero)
   if (campanas === 0) return 'Todavía no armaste ninguna campaña'
   const enCampanas = campanas === 1 ? '1 campaña' : `${campanas} campañas`
   if (correos === 0) return `${enCampanas} · todavía no salió ningún correo`

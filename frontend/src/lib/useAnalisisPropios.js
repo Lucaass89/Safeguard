@@ -5,6 +5,7 @@ import { leerTodo } from './leerTodo.js'
 import { conteoSemaforo, inicioDeSemana, resumenSemana } from './resumenSemana.js'
 import { partesDeFila } from './revisados.js'
 import { supabase } from './supabase.js'
+import { useAhora } from './useAhora.js'
 import { useSesion } from './useSesion.js'
 
 const COLUMNAS = 'id, url_analizada, dominio, nivel_riesgo, explicacion, puntuacion_riesgo, entrada, fecha_analisis'
@@ -23,18 +24,6 @@ const NIVELES = {
   amarillo: 'sospechoso',
   rojo: 'peligroso',
   gris: 'sin_verificar',
-}
-
-export function haceCuanto(fecha) {
-  const minutos = Math.floor((Date.now() - new Date(fecha).getTime()) / 60000)
-  if (minutos < 1) return 'Recién'
-  if (minutos < 60) return `Hace ${minutos} min`
-  const horas = Math.floor(minutos / 60)
-  if (horas < 24) return `Hace ${horas} h`
-  const dias = Math.floor(horas / 24)
-  if (dias === 1) return 'Ayer'
-  if (dias < 7) return `Hace ${dias} días`
-  return new Date(fecha).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })
 }
 
 function diferenciaDe(fila, host) {
@@ -69,18 +58,18 @@ function armarItem(fila) {
     nivelRiesgo: NIVELES[fila.nivel_riesgo] ? fila.nivel_riesgo : 'gris',
     url: fila.url_analizada,
     dominio: fila.dominio,
-    cuando: haceCuanto(fila.fecha_analisis),
     motivos: fila.explicacion ? [fila.explicacion] : [],
   }
 }
 
-const SIN_LEER = { usuarioId: null, limite: 0, items: [], hayMas: false, error: false }
+const SIN_LEER = { usuarioId: null, limite: 0, items: [], hayMas: false, error: false, cuando: 0 }
 
 export function useAnalisisPropios({ limite = 5 } = {}) {
   const { sesion, cargando: cargandoSesion } = useSesion()
   const usuarioId = sesion?.user?.id ?? null
   const [leido, setLeido] = useState(SIN_LEER)
   const [version, setVersion] = useState(0)
+  const alVolver = useAhora()
 
   useEffect(() => {
     if (!usuarioId) return undefined
@@ -100,7 +89,8 @@ export function useAnalisisPropios({ limite = 5 } = {}) {
       setLeido((previo) => {
         const mismo = previo.usuarioId === usuarioId ? previo : SIN_LEER
         if (error) return { ...mismo, usuarioId, limite, error: true }
-        return { usuarioId, limite, items: data.slice(0, limite).map(armarItem), hayMas: data.length > limite, error: false }
+        const items = data.slice(0, limite).map(armarItem)
+        return { usuarioId, limite, items, hayMas: data.length > limite, error: false, cuando: new Date() }
       })
     })
 
@@ -110,10 +100,20 @@ export function useAnalisisPropios({ limite = 5 } = {}) {
   }, [usuarioId, limite, version])
 
   const recargar = () => setVersion((actual) => actual + 1)
+  const ahora = leido.cuando > alVolver ? leido.cuando : alVolver
+  const vacio = { cargandoMas: false, items: [], hayMas: false, error: false, ahora, recargar }
 
-  if (!usuarioId) return { cargando: cargandoSesion, cargandoMas: false, items: [], hayMas: false, error: false, recargar }
-  if (leido.usuarioId !== usuarioId) return { cargando: true, cargandoMas: false, items: [], hayMas: false, error: false, recargar }
-  return { cargando: false, cargandoMas: leido.limite !== limite, items: leido.items, hayMas: leido.hayMas, error: leido.error, recargar }
+  if (!usuarioId) return { ...vacio, cargando: cargandoSesion }
+  if (leido.usuarioId !== usuarioId) return { ...vacio, cargando: true }
+  return {
+    cargando: false,
+    cargandoMas: leido.limite !== limite,
+    items: leido.items,
+    hayMas: leido.hayMas,
+    error: leido.error,
+    ahora,
+    recargar,
+  }
 }
 
 export function useResumenSemana() {

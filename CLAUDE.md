@@ -47,7 +47,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   responsable y áreas). La función de cobro los valida con `phishguard_empresa_normalizada`, los guarda en
   `phishguard_solicitudes` y los aplica al aprobarse el pago; el panel los edita con `phishguard_guardar_empresa`.
   La validación del navegador (`datosEmpresa.js`) tiene que coincidir con la de la base. `organizaciones` no se
-  escribe desde el navegador.
+  escribe desde el navegador. Lo que queda a medio escribir en `/adquirir` se guarda en esa pestaña (`guardarBorrador`) y vuelve solo si los datos
+  guardados siguen siendo los mismos (`leerBorrador`): si se cambiaron en Tu empresa, valen esos.
   Los pagos de ARS 37.500 hechos antes cuentan como 25 personas, los viejos de prueba de ARS 500 siguen valiendo y
   `montosAceptados` también acepta un pago hecho con USD 1 = ARS 1.500, con los tramos de hoy o los anteriores.
   Los cobros van a la cuenta de Mercado Pago de SafeGuard (saafeguardd@gmail.com, desde el 29/11/2026): la función lee el
@@ -305,7 +306,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     que cuenta hasta su valor con `components/CifraQueCuenta.jsx` y `lib/contar.js`, salvo con movimiento reducido, la tendencia, cuatro cifras
     chicas y el embudo de `embudoCampana`: lo recibieron, tocaron el enlace, cargaron datos y terminaron la explicación), "Qué hacer ahora" en
     tarjetas con ícono y su botón (recomendaciones armadas con los datos; el refuerzo abre Campañas con `state.area`), evolución por
-    campaña, "Por área" como mapa de calor (`mapaDeCalor`: el % que tocó el enlace en cada área en las últimas cuatro campañas y,
+    campaña (el gráfico dibuja las últimas `PUNTOS_DEL_GRAFICO`, 8; la portada y las cuentas del informe usan todas), "Por área" como mapa de calor (`mapaDeCalor`: el % que tocó el enlace en cada área en las últimas cuatro campañas y,
     en la última columna, según el último resultado de cada persona, con los niveles de `NIVELES_CALOR` y el rótulo "Reforzar") y la tabla
     por persona con filtros y búsqueda (el informe, sin filtros). Cómo le fue a cada persona sale de una sola cuenta, `resumirEquipo` en
     `lib/tableroEquipo.js`, que usan el tablero, el informe, los pendientes, las áreas y las recomendaciones: `resultado` es el de la última
@@ -411,7 +412,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   logros y el nivel de protección se sacaron de la web y de la app el 26/12/2026; la racha queda solo en el juego «¿Estafa o real?». "Celulares con avisos" usa `push_mis_dispositivos` y `push_borrar_otros`.
   "Cuidar a un familiar" (`familia.js`): la persona cuidada crea un código de 6 letras que vence a los 30 minutos
   (`familia_crear_codigo`), quien cuida lo carga (`familia_aceptar`), y cuando la persona cuidada guarda un análisis rojo
-  la función `familia-avisar` manda un aviso al celular de quien la cuida (como mucho uno cada 10 minutos). Migración
+  la función `familia-avisar` manda un aviso al celular de quien la cuida (como mucho uno cada 10 minutos). Mientras el código está en
+  pantalla, la app mira cada 15 segundos si alguien lo usó y ahí lo saca y dice quién quedó cuidando (`nuevoCuidador`). Migración
   `20261118120000_perfil_familia.sql`.
 - `android/` — contenedor WebView en Java (`com.safeguard.app`) que carga el sitio publicado; usa la cámara para QR.
   Desde la 1.9 (`MainActivity`): adentro se abren solo el sitio, Supabase, el ingreso con Google y Mercado Pago (`Destinos.java`); lo demás va al navegador. Girar el
@@ -454,7 +456,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     que falle la lectura no es lo mismo que no administrar (`lib/membresia.js`). Tablero e Informe leen con `lib/useTablero.js`.
   - Cerrar sesión es siempre `cerrarSesion` (`lib/cerrarSesion.js`): deja de mandar avisos a ese celular, olvida lo que se sabía de la cuenta y dice a qué
     pantalla ir. «En todos los dispositivos» cierra primero los demás.
-  - Antes de borrar algo se pregunta con `components/Confirmar.jsx`.
+  - Antes de borrar algo se pregunta con `components/Confirmar.jsx`. La excepción es una fila del historial de SafeLink, que se borra al tocar «Borrar».
+  - Las búsquedas (Tu empresa, Tablero e Historial) no distinguen tildes ni mayúsculas (`coincideBusqueda`, `lib/buscarTexto.js`).
+  - Lo que depende de la hora o del día (el saludo, "Ojo hoy", «Hoy» y «Ayer» en lo que revisaste) se calcula otra vez al volver a la app o a la pestaña
+    (`lib/useAhora.js`), porque en el celular la app puede quedar abierta de un día para el otro.
   - En la app, el botón Atrás del celular cierra primero lo que está abierto (`useAtras`, `lib/atras.js`): un resultado, una ventana, una lección.
   - Al volver a una página se ve donde la dejaste (`lib/useLugar.js`, en `Marco` y `AppShell`); una página nueva empieza arriba o en su ancla.
   - Pegar, guardar e imprimir pasan por `lib/leerCopiado.js`, `lib/guardarArchivo.js` y `lib/imprimir.js`, porque en la app no andan como en un navegador. Copiar es
@@ -578,7 +583,8 @@ publicada y este archivo. El tag `entrega-tfc` marca la entrega del 2/12/2026.
 Al 27/12/2026 la base publicada tiene las migraciones del repo hasta
 `20261224120000_phishguard_plan_piloto_y_envios.sql`, y las funciones de PhishGuard que la usan están publicadas. Falta aplicar
 `20261226120000_reportes_propios_y_permisos.sql`: sin ella, "Tus reportes" muestra solo los de `safelink_reportes` (nadie puede leer los suyos en `safelink_errores`)
-y cualquier cuenta puede llamar a `safelink_reportar` y `safelink_compartir`. Las migraciones nuevas se aplican a mano o con el MCP de Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo
+y cualquier cuenta puede llamar a `safelink_reportar` y `safelink_compartir`. También falta `20261227120000_fecha_del_clic.sql`: sin ella, terminar la
+explicación semanas después corre la fecha en que la persona tocó el enlace, que es la que muestran Campañas y el informe. Las migraciones nuevas se aplican a mano o con el MCP de Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo
 porque los números de versión de las migraciones publicadas no son los de los archivos: no hay que borrar el historial, y
 conviene dejar apagado "Deploy to production".
 

@@ -4,6 +4,7 @@ import CifraQueCuenta from './CifraQueCuenta.jsx'
 import { nivelDeCalor } from '../lib/analisisEquipo.js'
 import {
   areasParaReforzar,
+  campanasHechas,
   fraseCampana,
   pasoActual,
   pasosPhishguard,
@@ -80,7 +81,7 @@ function PhishGuardWeb({ tablero, pendientes = [], vigencia = null }) {
   const nombre = tablero?.organizacion?.nombre_empresa
   const personas = tablero?.empleados?.length ?? 0
   const cantidadAreas = new Set((tablero?.empleados ?? []).map((persona) => persona.departamento || 'General')).size
-  const campanas = tablero?.campanas?.length ?? 0
+  const campanas = campanasHechas(tablero)
 
   const accesos = [
     { to: '/panel/empresa', icono: 'empresa', titulo: 'Tu empresa', nota: sinDatos ? 'Personas y áreas' : `${personas === 1 ? '1 persona' : `${personas} personas`} · ${cantidadAreas === 1 ? '1 área' : `${cantidadAreas} áreas`}` },

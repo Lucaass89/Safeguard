@@ -171,9 +171,9 @@ function Deslizable({ acciones, children }) {
   )
 }
 
-function FilaActividad({ item, to, onClick, acciones = null }) {
+function FilaActividad({ item, cuando, to, onClick, acciones = null }) {
   const esDireccion = item.entrada === 'web' || item.entrada === 'qr'
-  const detalle = [item.diferencia && item.veces === 1 ? null : detalleDe(item), item.cuando].filter(Boolean).join(' · ')
+  const detalle = [item.diferencia && item.veces === 1 ? null : detalleDe(item), cuando].filter(Boolean).join(' · ')
   const contenido = (
     <>
       <span className={`fila-actividad-icono fila-actividad-icono-${item.nivelRiesgo ?? 'gris'}`}>
