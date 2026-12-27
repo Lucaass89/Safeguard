@@ -72,7 +72,7 @@ function delCorreoMismo(de, consultado) {
   const ajena = marca && dominio && !remitenteEsMarca(dominio, marca.marca) && !popular ? marca : null
   const personal = esCuentaPersonal(dominio)
 
-  const mostrado = nombre.match(/[\w.+-]+@([\w-]+(?:\.[\w-]+)+)/)?.[1]?.toLowerCase()
+  const mostrado = nombre.match(/(?<![\w.+-])[\w.+-]+@([\w-]+(?:\.[\w-]+)+)/)?.[1]?.toLowerCase()
   if (mostrado && dominio && dominioBase(mostrado) !== dominioBase(dominio)) {
     senales.push(senal('cor_otra_direccion', 'cor_nombre', 50, 'fuerte', `En el nombre muestra una dirección de ${mostrado}, pero escribe desde ${dominio}.`))
   }

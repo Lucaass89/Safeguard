@@ -272,7 +272,7 @@ export function hostParaComparar(escrito) {
   const etiquetas = (escrito ?? '')
     .toLowerCase()
     .split('.')
-    .map((etiqueta) => etiqueta.replace(/[^\p{L}\p{N}-]/gu, '').replace(/^-+|-+$/g, ''))
+    .map((etiqueta) => etiqueta.replace(/[^\p{L}\p{N}-]/gu, '').replace(/^-+|(?<!-)-+$/g, ''))
     .filter(Boolean)
   return etiquetas.length >= 2 ? etiquetas.join('.') : null
 }

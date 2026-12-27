@@ -20,6 +20,21 @@ describe('leerOle', () => {
     assert.equal(esOle(null), false)
   })
 
+  test('un tamaño falso no hace fallar la lectura ni la deja dando vueltas', () => {
+    const con = (cambios) => {
+      const bytes = Uint8Array.from(armarOle([{ ruta: 'WordDocument', datos: 'x'.repeat(5000) }, { ruta: 'Macros/VBA/dir', datos: 'corto' }]))
+      const vista = new DataView(bytes.buffer)
+      for (const [lugar, largo, valor] of cambios) vista[`setUint${largo}`](lugar, valor, true)
+      return bytes
+    }
+    assert.equal(leerOle(con([[32, 16, 31]])), null)
+    const inicio = performance.now()
+    for (const cambios of [[[68, 32, 0]], [[30, 16, 16], [68, 32, 0]], [[48, 32, 0xfffffff0]], [[60, 32, 1], [64, 32, 9000]]]) {
+      assert.doesNotThrow(() => leerOle(con(cambios))?.entradas.forEach((entrada) => entrada.leer()))
+    }
+    assert.ok(performance.now() - inicio < 400)
+  })
+
   test('un archivo cortado no hace fallar la lectura', () => {
     const entero = armarOle([{ ruta: 'WordDocument', datos: 'x'.repeat(5000) }])
     assert.doesNotThrow(() => leerOle(entero.subarray(0, 900))?.entradas.forEach((entrada) => entrada.leer()))

@@ -30,13 +30,15 @@ function leerCifrasComoLetras(letras) {
   })
 }
 
+const SON_REPETIDAS = 3
+
 function sinRepetidas(letras) {
   return letras.filter((letra, indice) => {
     if (!/[a-z]/.test(letra.c) || letras[indice - 1]?.c !== letra.c) return true
     let largo = 1
-    for (let i = indice - 1; letras[i]?.c === letra.c; i -= 1) largo += 1
-    for (let i = indice + 1; letras[i]?.c === letra.c; i += 1) largo += 1
-    return largo < 3
+    for (let i = indice - 1; largo < SON_REPETIDAS && letras[i]?.c === letra.c; i -= 1) largo += 1
+    for (let i = indice + 1; largo < SON_REPETIDAS && letras[i]?.c === letra.c; i += 1) largo += 1
+    return largo < SON_REPETIDAS
   })
 }
 

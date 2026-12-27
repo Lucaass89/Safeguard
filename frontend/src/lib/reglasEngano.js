@@ -1029,7 +1029,7 @@ const BASE = [
     peso: 20,
     texto: 'Alguien que no conocés te busca charla y te quiere llevar a otro chat. Así empiezan las estafas de citas y las extorsiones con fotos: no mandes fotos tuyas ni plata.',
     patrones: [patron('vi tu perfil', 'me (?:gusto|encanto) tu (?:perfil|foto)', '(?:te (?:mando|mande|paso|envio)|que te mande) (?:unas |mis )?fotos(?: mias| privadas| intimas| hot)?')],
-    con: /(?=[^]*(?<![a-z])(?:vi tu perfil|me (?:gusto|encanto) tu (?:perfil|foto)))(?=[^]*(?<![a-z])(?:escrib|habl|agreg|contact|mand)\w*[^.!?\n]{0,40}(?:telegram|whats ?app|(?:otro|este|mi) (?:otro |nuevo )?numero|privado))/,
+    con: /^(?=[^]*(?<![a-z])(?:vi tu perfil|me (?:gusto|encanto) tu (?:perfil|foto)))(?=[^]*(?<![a-z])(?:escrib|habl|agreg|contact|mand)\w*[^.!?\n]{0,40}(?:telegram|whats ?app|(?:otro|este|mi) (?:otro |nuevo )?numero|privado))/,
     sin: /linkedin|curriculum|entrevista|busqueda laboral|puesto|vacante|currículum/,
   },
   {

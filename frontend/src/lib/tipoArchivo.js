@@ -128,7 +128,7 @@ const EXTENSIONES = {
 const POR_EXTENSION = new Map(Object.entries(EXTENSIONES).flatMap(([tipo, lista]) => lista.split(' ').map((extension) => [extension, tipo])))
 
 export function extensionDe(nombre) {
-  const limpio = String(nombre ?? '').split(/[/\\]/).pop().trim().replace(/[.\s]+$/, '')
+  const limpio = String(nombre ?? '').split(/[/\\]/).pop().trim().replace(/(?<![.\s])[.\s]+$/, '')
   const hallada = limpio.match(/\.([a-z0-9][a-z0-9-]{0,17})$/i)?.[1] ?? ''
   return hallada.toLowerCase()
 }
@@ -323,7 +323,7 @@ export function trucosDelNombre(nombre) {
   return {
     alReves: /[\u202a-\u202e\u2066-\u2069]/.test(texto),
     dobleExtension: riesgosa && INOFENSIVA.test(texto.trim()),
-    espacios: riesgosa && /\s{6,}\.[a-z0-9]+$/i.test(texto),
+    espacios: riesgosa && /(?<!\s)\s{6,}\.[a-z0-9]+$/i.test(texto),
   }
 }
 

@@ -23860,7 +23860,7 @@ function marcaEnCamino(url) {
 	return null;
 }
 function hostParaComparar(escrito) {
-	const etiquetas = (escrito ?? "").toLowerCase().split(".").map((etiqueta) => etiqueta.replace(/[^\p{L}\p{N}-]/gu, "").replace(/^-+|-+$/g, "")).filter(Boolean);
+	const etiquetas = (escrito ?? "").toLowerCase().split(".").map((etiqueta) => etiqueta.replace(/[^\p{L}\p{N}-]/gu, "").replace(/^-+|(?<!-)-+$/g, "")).filter(Boolean);
 	return etiquetas.length >= 2 ? etiquetas.join(".") : null;
 }
 //#endregion
@@ -24914,8 +24914,8 @@ function combinarConEnriquecimiento(local, extra) {
 //#region src/lib/enlacesTexto.js
 var CON_ESQUEMA = /(?:https?:\/\/|(?<![\p{L}\p{N}@.-])w{2,}\.)[^\s<>"“”«»]+/giu;
 var SIN_ESQUEMA = /(?<![\p{L}\p{N}@._/-])(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+[a-z]{2,24}(?::\d{2,5})?(?:[/?#][^\s<>"“”«»]*)?(?![\p{L}\p{N}@-])/giu;
-var CORREO = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
-var COLA = /[)\]},.;:!?…'’*_]+$/u;
+var CORREO = /(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
+var COLA = /(?<![)\]},.;:!?…'’*_])[)\]},.;:!?…'’*_]+$/u;
 var PALABRAS_COMUNES = /* @__PURE__ */ new Set([
 	"me",
 	"es",
@@ -24974,7 +24974,7 @@ function destapar(texto) {
 }
 function recortar(texto) {
 	let limpio = texto.replace(COLA, "");
-	if (/\)$/.test(texto.replace(/[.,;:!?…]+$/u, "")) && limpio.includes("(") && !limpio.includes(")")) limpio += ")";
+	if (/\)$/.test(texto.replace(/(?<![.,;:!?…])[.,;:!?…]+$/u, "")) && limpio.includes("(") && !limpio.includes(")")) limpio += ")";
 	return limpio;
 }
 function esPalabraPegada(texto) {
@@ -24999,7 +24999,7 @@ function sirve(texto, conEsquema, antes) {
 }
 function tramosDeCorreo(texto) {
 	return [...String(texto ?? "").matchAll(CORREO)].map((hallado) => {
-		const limpio = hallado[0].replace(/[.-]+$/, "");
+		const limpio = hallado[0].replace(/(?<![.-])[.-]+$/, "");
 		return {
 			desde: hallado.index,
 			hasta: hallado.index + limpio.length,

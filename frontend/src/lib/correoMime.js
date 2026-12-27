@@ -64,7 +64,7 @@ export function deBase64(texto) {
 }
 
 export function deQuotedPrintable(texto, { guionBajo = false } = {}) {
-  const fuente = texto.replace(/[ \t]+(?=\r?\n)/g, '').replace(/=\r?\n/g, '')
+  const fuente = texto.replace(/(?<![ \t])[ \t]+(?=\r?\n)/g, '').replace(/=\r?\n/g, '')
   const bytes = []
   const codificador = new TextEncoder()
   for (let i = 0; i < fuente.length; i += 1) {
@@ -98,7 +98,8 @@ export function decodificarCabecera(valor) {
       const propio = nombre.split('*')[0].toLowerCase()
       if (propio !== juego) cerrar()
       juego = propio
-      bytes.push(...(modo.toLowerCase() === 'b' ? deBase64(datos) : deQuotedPrintable(datos, { guionBajo: true })))
+      const leidos = modo.toLowerCase() === 'b' ? deBase64(datos) : deQuotedPrintable(datos, { guionBajo: true })
+      for (const byte of leidos) bytes.push(byte)
     }
     cerrar()
     return salida
@@ -261,7 +262,7 @@ function leerContenido(cabeceras, cuerpo, salida, nivel, binario) {
   })
 }
 
-const CORREO = /[^\s<>"',;:()[\]\\]+@[\p{L}\p{N}](?:[\p{L}\p{N}.-]*[\p{L}\p{N}])?/gu
+const CORREO = /(?<![^\s<>"',;:()[\]\\])[^\s<>"',;:()[\]\\]+@[\p{L}\p{N}](?:[\p{L}\p{N}.-]*[\p{L}\p{N}])?/gu
 
 export function leerDirecciones(valor) {
   const texto = decodificarCabecera(valor).replace(/\s+/g, ' ').trim()
@@ -271,7 +272,7 @@ export function leerDirecciones(valor) {
   for (const hallado of texto.matchAll(/<\s*([^<>\s]*@[^<>\s]*)\s*>/g)) {
     const corte = resto.indexOf(hallado[0])
     const nombre = resto.slice(0, corte).replace(/^[\s,;]+/, '').replace(/^"|"$/g, '').replace(/\\"/g, '"').trim()
-    salida.push({ nombre: nombre.replace(/^["']+|["']+$/g, '').trim(), email: hallado[1].toLowerCase(), dominio: hallado[1].split('@').pop().toLowerCase().replace(/\.$/, '') })
+    salida.push({ nombre: nombre.replace(/^["']+|(?<!["'])["']+$/g, '').trim(), email: hallado[1].toLowerCase(), dominio: hallado[1].split('@').pop().toLowerCase().replace(/\.$/, '') })
     resto = resto.slice(corte + hallado[0].length)
   }
   if (salida.length) return salida
@@ -361,6 +362,14 @@ export function leerCorreo(entrada) {
   return interpretarCorreo({ cabeceras, partes, fuente: conAcentos(fuente, binario) })
 }
 
+const ABRE_HTML = /<(?:html|body|table|div|a)\b[^<>]*>/i
+const CIERRA_HTML = /<\/(?:html|body|table|div|a)>/i
+
+function traeHtml(texto) {
+  const abre = texto.match(ABRE_HTML)
+  return Boolean(abre) && CIERRA_HTML.test(texto.slice(abre.index + abre[0].length))
+}
+
 export function interpretarCorreo({ cabeceras, partes, fuente = '' }) {
   const visibles = partes.filter((parte) => !parte.adjunta)
   const enHtml = visibles.filter((parte) => parte.tipo === 'text/html')
@@ -368,7 +377,7 @@ export function interpretarCorreo({ cabeceras, partes, fuente = '' }) {
   const calendario = partes.filter((parte) => parte.tipo === 'text/calendar')
   let html = enHtml.map((parte) => parte.texto).join('\n')
   let texto = enTexto.map((parte) => parte.texto).join('\n').replace(/\r\n?/g, '\n')
-  if (!html && /<(?:html|body|table|div|a)\b[^>]*>[\s\S]*<\/(?:html|body|table|div|a)>/i.test(texto)) html = texto
+  if (!html && traeHtml(texto)) html = texto
   if (!html && !texto.trim() && calendario.length) texto = deCalendario(calendario[0].texto)
 
   const cabecera = (nombre) => cabeceras.get(nombre)?.[0] ?? ''

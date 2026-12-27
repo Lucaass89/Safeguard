@@ -15,7 +15,8 @@ export function leerOle(bytes) {
   const tamano = 1 << leer.u16(30)
   const tamanoChico = 1 << leer.u16(32)
   const corte = leer.u32(56) || 4096
-  if (tamano < 128 || tamano > 65_536 || tamanoChico > tamano) return null
+  if (tamano < 128 || tamano > 65_536 || tamanoChico < 1 || tamanoChico > tamano) return null
+  const enElArchivo = Math.ceil(leer.largo / tamano)
   const lugarDe = (sector) => (sector + 1) * tamano
   const porSector = tamano / 4
 
@@ -25,7 +26,7 @@ export function leerOle(bytes) {
     if (sector < FIN) sectoresFat.push(sector)
   }
   let siguiente = leer.u32(68)
-  for (let vueltas = 0; siguiente < FIN && vueltas < 2000; vueltas += 1) {
+  for (let vueltas = 0; siguiente < enElArchivo && vueltas < enElArchivo; vueltas += 1) {
     const lugar = lugarDe(siguiente)
     for (let i = 0; i < porSector - 1; i += 1) {
       const sector = leer.u32(lugar + i * 4)
@@ -37,11 +38,11 @@ export function leerOle(bytes) {
     const propio = sectoresFat[Math.floor(sector / porSector)]
     return propio === undefined ? LIBRE : leer.u32(lugarDe(propio) + (sector % porSector) * 4)
   }
-  const cadena = (primero, seguir) => {
+  const cadena = (primero, seguir = enFat, tope = enElArchivo) => {
     const lista = []
     const vistos = new Set()
     let sector = primero
-    while (sector < FIN && !vistos.has(sector) && lista.length < LIMITE_SECTORES) {
+    while (sector < tope && !vistos.has(sector) && lista.length < LIMITE_SECTORES) {
       vistos.add(sector)
       lista.push(sector)
       sector = seguir(sector)
@@ -62,7 +63,7 @@ export function leerOle(bytes) {
     return salida
   }
 
-  const directorio = juntar(cadena(leer.u32(48), enFat), Infinity, lugarDe, tamano)
+  const directorio = juntar(cadena(leer.u32(48)), Infinity, lugarDe, tamano)
   const enDirectorio = lector(directorio)
   const crudas = []
   for (let i = 0; i + 128 <= directorio.length && crudas.length < LIMITE_ENTRADAS; i += 128) {
@@ -79,13 +80,14 @@ export function leerOle(bytes) {
   }
   const raiz = crudas[0]
   if (!raiz) return null
-  const chica = juntar(cadena(raiz.primero, enFat), raiz.tamano, lugarDe, tamano)
-  const fatChica = lector(juntar(cadena(leer.u32(60), enFat), Infinity, lugarDe, tamano))
+  const chica = juntar(cadena(raiz.primero), raiz.tamano, lugarDe, tamano)
+  const fatChica = lector(juntar(cadena(leer.u32(60)), Infinity, lugarDe, tamano))
+  const chicosEnElArchivo = Math.ceil(chica.length / tamanoChico)
   const enFatChica = (sector) => (sector * 4 + 4 <= fatChica.largo ? fatChica.u32(sector * 4) : LIBRE)
 
   const contenido = (entrada) => {
-    if (entrada.tamano >= corte) return juntar(cadena(entrada.primero, enFat), entrada.tamano, lugarDe, tamano)
-    const sectores = cadena(entrada.primero, enFatChica)
+    if (entrada.tamano >= corte) return juntar(cadena(entrada.primero), entrada.tamano, lugarDe, tamano)
+    const sectores = cadena(entrada.primero, enFatChica, chicosEnElArchivo)
     const salida = new Uint8Array(Math.min(entrada.tamano, sectores.length * tamanoChico))
     let escrito = 0
     for (const sector of sectores) {

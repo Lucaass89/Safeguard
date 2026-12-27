@@ -63,7 +63,7 @@ const SIN_RUIDO = /(?:schemas\.(?:microsoft|openxmlformats|xmlsoap)|www\.w3\.org
 export function direccionesEn(texto, maximo = 40) {
   const halladas = new Set()
   for (const hallado of String(texto ?? '').slice(0, LARGO).matchAll(/https?:\/\/[^\s"'<>()\\^`{}|\u0000-\u001f\u007f-\u009f]{4,2000}/gi)) {
-    const limpia = hallado[0].replace(/[.,;:!?]+$/, '')
+    const limpia = hallado[0].replace(/(?<![.,;:!?])[.,;:!?]+$/, '')
     if (!SIN_RUIDO.test(limpia)) halladas.add(limpia)
     if (halladas.size >= maximo) break
   }

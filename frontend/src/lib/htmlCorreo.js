@@ -142,7 +142,7 @@ function sinBloquesAnidados(css) {
 
 function clasesOcultas(css) {
   const clases = new Set()
-  for (const [, selectores, reglas] of sinBloquesAnidados(css.replace(/\/\*[\s\S]*?\*\//g, '')).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  for (const [, selectores, reglas] of sinBloquesAnidados(css.replace(/\/\*[\s\S]*?\*\//g, '')).matchAll(/(?<![^{}])([^{}]+)\{([^{}]*)\}/g)) {
     if (!OCULTA.test(reglas)) continue
     for (const selector of selectores.split(',')) {
       const clase = selector.trim().match(/^(?:[a-z]+)?\.([\w-]+)$/i)?.[1]

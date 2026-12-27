@@ -4,8 +4,8 @@ import { marcaOficialDe, plataformaDe } from './marcas.js'
 
 const CON_ESQUEMA = /(?:https?:\/\/|(?<![\p{L}\p{N}@.-])w{2,}\.)[^\s<>"“”«»]+/giu
 const SIN_ESQUEMA = /(?<![\p{L}\p{N}@._/-])(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+[a-z]{2,24}(?::\d{2,5})?(?:[/?#][^\s<>"“”«»]*)?(?![\p{L}\p{N}@-])/giu
-const CORREO = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu
-const COLA = /[)\]},.;:!?…'’*_]+$/u
+const CORREO = /(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu
+const COLA = /(?<![)\]},.;:!?…'’*_])[)\]},.;:!?…'’*_]+$/u
 
 const PALABRAS_COMUNES = new Set([
   'me', 'es', 'de', 'la', 'no', 'se', 'si', 'su', 'al', 'ir', 'pa', 've', 'va', 'do', 'as', 'so', 'id', 'in', 'is', 'it', 'us', 'to',
@@ -26,7 +26,7 @@ export function destapar(texto) {
 
 function recortar(texto) {
   let limpio = texto.replace(COLA, '')
-  if (/\)$/.test(texto.replace(/[.,;:!?…]+$/u, '')) && limpio.includes('(') && !limpio.includes(')')) limpio += ')'
+  if (/\)$/.test(texto.replace(/(?<![.,;:!?…])[.,;:!?…]+$/u, '')) && limpio.includes('(') && !limpio.includes(')')) limpio += ')'
   return limpio
 }
 
@@ -55,7 +55,7 @@ function sirve(texto, conEsquema, antes) {
 
 export function tramosDeCorreo(texto) {
   return [...String(texto ?? '').matchAll(CORREO)].map((hallado) => {
-    const limpio = hallado[0].replace(/[.-]+$/, '')
+    const limpio = hallado[0].replace(/(?<![.-])[.-]+$/, '')
     return { desde: hallado.index, hasta: hallado.index + limpio.length, texto: limpio }
   })
 }
