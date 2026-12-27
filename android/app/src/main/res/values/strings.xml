@@ -1,7 +1,16 @@
 <resources>
     <string name="app_name">SafeGuard</string>
     <string name="sin_conexion">No hay conexión. Revisá internet y probá de nuevo.</string>
+    <string name="conexion_insegura">Esta conexión no es segura. Fijate que la fecha y la hora del celular estén bien, o probá con otra red.</string>
+    <string name="se_cerro">Algo falló y la pantalla se cerró. Tocá Reintentar para volver al inicio.</string>
     <string name="reintentar">Reintentar</string>
+    <string name="bajando">Bajando el archivo. Cuando termine te avisa una notificación.</string>
+    <string name="guardado">Listo, quedó guardado.</string>
+    <string name="no_se_pudo_guardar">No se pudo guardar. Probá de nuevo.</string>
+    <string name="no_se_pudo_imprimir">Este celular no puede imprimir ni guardar en PDF.</string>
+    <string name="nombre_impresion">Informe de SafeGuard</string>
+    <string name="sin_app_de_archivos">Este celular no tiene una app para elegir archivos.</string>
+    <string name="sin_app_para_abrir">No encontramos una app para abrir eso.</string>
     <string name="canal_avisos" translatable="false">avisos</string>
     <string name="canal_avisos_nombre">Avisos de SafeGuard</string>
     <string name="canal_avisos_descripcion">Mantenimientos, estafas de la semana y avisos de PhishGuard.</string>

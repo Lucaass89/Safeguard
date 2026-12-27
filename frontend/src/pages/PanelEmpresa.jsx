@@ -10,6 +10,7 @@ import { nombreEmpresa } from '../lib/formato.js'
 import FormEmpresa from '../components/FormEmpresa.jsx'
 import { empresaDesdeOrganizacion, TIPOS_ORGANIZACION, validarEmpresa } from '../lib/datosEmpresa.js'
 import { cargarEmpresaGuardada } from '../lib/empresaGuardada.js'
+import { esAppNativa } from '../lib/esAppNativa.js'
 import { AVISO_AL_GUARDAR, guardarArchivo } from '../lib/guardarArchivo.js'
 import { enPartes, leerTodo } from '../lib/leerTodo.js'
 import { mensajeDeError, SIN_CONEXION } from '../lib/mensajeDeError.js'
@@ -23,6 +24,8 @@ import { lugaresDelPlan, titularDelPlan } from '../lib/lugaresPlan.js'
 import { areasOrdenadas, tonoDeArea } from '../lib/tonoArea.js'
 import './Panel.css'
 import './Empresa.css'
+
+const PLANILLAS = '.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 function mensajeLleno(plan) {
   return `Llegaste al límite de tu plan: ${plan.limite} personas activas (${plan.contratados} contratadas más el 10 %). Ampliá el plan para sumar más.`
@@ -469,7 +472,7 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
           ref={archivoRef}
           className="csv-input"
           type="file"
-          accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          accept={esAppNativa() ? undefined : PLANILLAS}
           onChange={(evento) => leerArchivo(evento.target.files?.[0])}
         />
       </div>

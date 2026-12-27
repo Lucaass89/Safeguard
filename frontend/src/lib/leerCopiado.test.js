@@ -15,12 +15,15 @@ function almacenDePrueba(inicial = {}) {
 function ventanaDePrueba({ responde = () => {}, guardado = {} } = {}) {
   const ventana = new EventTarget()
   const pedidos = []
+  const esperas = []
   let reloj = null
   Object.assign(ventana, {
     pedidos,
+    esperas,
     localStorage: almacenDePrueba(guardado),
-    setTimeout: (tarea) => {
+    setTimeout: (tarea, espera) => {
       reloj = tarea
+      esperas.push(espera)
       return 1
     },
     clearTimeout: () => {
@@ -86,6 +89,15 @@ describe('leer lo copiado', () => {
     assert.deepEqual(ventana.pedidos, ['safeguard://pegar'])
     const vacia = ventanaDePrueba({ responde: avisar('sg-pegado', '') })
     assert.deepEqual(await leerCopiado({ version: 9, ventana: vacia, portapapeles: niega }), { texto: '', leido: true })
+  })
+
+  test('a la app nueva, que siempre contesta, la espera más que a las anteriores', async () => {
+    const nueva = ventanaDePrueba({ responde: (propia) => propia.vencer() })
+    assert.deepEqual(await leerCopiado({ version: 9, ventana: nueva, portapapeles: niega }), { texto: '', leido: false })
+    const anterior = ventanaDePrueba({ responde: (propia) => propia.vencer() })
+    await leerCopiado({ version: 8, ventana: anterior, portapapeles: niega })
+    assert.ok(nueva.esperas[0] >= 3000)
+    assert.ok(anterior.esperas[0] <= 1000)
   })
 
   test('dos toques seguidos hacen un solo pedido', async () => {

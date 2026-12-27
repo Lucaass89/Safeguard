@@ -1,3 +1,6 @@
+import { versionApp } from './esAppNativa.js'
+
+export const VERSION_QUE_PINTA_LAS_BARRAS = 9
 const CLAVE = 'sg-tema'
 let media = null
 let alCambiarSistema = null
@@ -24,6 +27,7 @@ function pintar(preferencia) {
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) meta.setAttribute('content', siguiente === 'oscuro' ? '#071120' : '#f8fafc')
   window.dispatchEvent(new CustomEvent('sg-tema', { detail: siguiente }))
+  if (versionApp() >= VERSION_QUE_PINTA_LAS_BARRAS) window.location.assign('safeguard://tema')
   return siguiente
 }
 

@@ -8,12 +8,14 @@ import { Megaphone } from '@phosphor-icons/react/dist/csr/Megaphone'
 import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
 import { WarningOctagon } from '@phosphor-icons/react/dist/csr/WarningOctagon'
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { BotonActualizar } from '../components/ActualizarApp.jsx'
 import { Paisaje } from '../components/Paisaje.jsx'
 import { Marcado, Mensaje, Notas } from '../components/CarruselEstafas.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
 import { CartelQr, DibujoQr, DibujoRevisar, MiniaturaLeccion, Salvavidas } from '../components/Ilustraciones.jsx'
+import { noSaludar } from '../lib/bienvenida.js'
+import { textoCompartido } from '../lib/compartido.js'
 import { consejoDelDia } from '../lib/consejoDelDia.js'
 import { registrarRespuesta } from '../lib/entrenamiento.js'
 import { versionApp } from '../lib/esAppNativa.js'
@@ -27,6 +29,7 @@ import { comoLlega, dibujoDeEstafa } from '../lib/ojoHoy.js'
 import { olvidarCopiado, usePortapapeles } from '../lib/portapapeles.js'
 import { guardarRacha, leerRacha, siguienteRacha, textoRacha } from '../lib/racha.js'
 import { equipoDeHoy } from '../lib/resumenPhishguard.js'
+import { dejarParaRevisar } from '../lib/revisionPendiente.js'
 import { momentoDelDia, saludoPara } from '../lib/saludo.js'
 import { activarAvisos, apagarAvisos, appParaAvisos, useAvisos } from '../lib/useAvisos.js'
 import { useActualizacion } from '../lib/useActualizacion.js'
@@ -599,16 +602,21 @@ function OfertaCopiado({ enlace }) {
 
 function Inicio() {
   const { sesion } = useSesion()
-  const [parametros] = useSearchParams()
-  const compartido = parametros.get('compartido')
+  const navegar = useNavigate()
+  const compartido = textoCompartido(useLocation())
   const portapapeles = usePortapapeles()
   const [estafas] = useState(() => edicionVigente())
   const [racha, setRacha] = useState(() => leerRacha())
   const [vistas, setVistas] = useState(() => leerVistas())
 
-  if (compartido?.trim()) {
-    return <Navigate to={`/safelink?compartido=${encodeURIComponent(compartido)}`} replace />
-  }
+  useEffect(() => {
+    if (!compartido) return
+    noSaludar()
+    dejarParaRevisar({ texto: compartido })
+    navegar('/safelink', { replace: true })
+  }, [compartido, navegar])
+
+  if (compartido) return null
 
   function cambiarRacha(nueva) {
     setRacha(nueva)

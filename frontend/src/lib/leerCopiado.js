@@ -4,7 +4,8 @@ export const PREFERENCIA_COPIADO = 'sg-portapapeles'
 export const VERSION_QUE_PEGA = 9
 const VERSION_CON_ENLACES = 2
 const PREFERENCIA_PREVIA = 'sg-portapapeles-previa'
-const ESPERA_APP_MS = 1000
+const ESPERA_ENLACE_MS = 1000
+const ESPERA_PEGADO_MS = 4000
 
 let pidiendo = false
 let enCurso = null
@@ -38,7 +39,7 @@ async function leerDelNavegador(portapapeles) {
   }
 }
 
-function pedirALaApp(ventana, evento, direccion) {
+function pedirALaApp(ventana, evento, direccion, espera) {
   return new Promise((listo) => {
     function terminar(texto) {
       ventana.clearTimeout(reloj)
@@ -46,7 +47,7 @@ function pedirALaApp(ventana, evento, direccion) {
       listo(texto)
     }
     const alLlegar = ({ detail }) => terminar(String(detail ?? ''))
-    const reloj = ventana.setTimeout(() => terminar(null), ESPERA_APP_MS)
+    const reloj = ventana.setTimeout(() => terminar(null), espera)
     ventana.addEventListener(evento, alLlegar)
     ventana.location.assign(direccion)
   })
@@ -62,7 +63,7 @@ async function pedirEnlaceCopiado(ventana) {
   }
   pidiendo = true
   try {
-    return await pedirALaApp(ventana, 'sg-portapapeles', 'safeguard://portapapeles')
+    return await pedirALaApp(ventana, 'sg-portapapeles', 'safeguard://portapapeles', ESPERA_ENLACE_MS)
   } finally {
     pidiendo = false
     devolverPreferencia(ventana)
@@ -71,7 +72,7 @@ async function pedirEnlaceCopiado(ventana) {
 
 async function leer({ version, ventana, portapapeles }) {
   if (version >= VERSION_QUE_PEGA) {
-    const texto = await pedirALaApp(ventana, 'sg-pegado', 'safeguard://pegar')
+    const texto = await pedirALaApp(ventana, 'sg-pegado', 'safeguard://pegar', ESPERA_PEGADO_MS)
     if (texto !== null) return { texto, leido: true }
   }
   const directo = await leerDelNavegador(portapapeles)

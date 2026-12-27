@@ -1,24 +1,37 @@
 package com.safeguard.app;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
-import android.content.SharedPreferences;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
+import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Parcel;
+import android.os.SystemClock;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.textclassifier.TextClassifier;
 import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.SslErrorHandler;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -28,37 +41,67 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.lifecycle.Lifecycle;
 
 import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 
 public class MainActivity extends AppCompatActivity {
 
     private static final String SITIO = "https://safeguard-ar.vercel.app";
     private static final String SITIO_ANTERIOR = "safeguardd.vercel.app";
+    private static final String AGENTE = " SafeGuardApp/9";
     static final String PREFERENCIAS = "avisos";
+    private static final String TEMA = "tema";
+    private static final String CLARO = "claro";
     private static final String[] TEMAS = {"anuncios", "estafas"};
-    private static final int MAXIMO_COMPARTIDO = 4000;
+    private static final int MAXIMO_COMPARTIDO = 20000;
     private static final int MAXIMO_COPIADO = 2000;
+    private static final int MAXIMO_PEGADO = 200000;
+    private static final int MAXIMO_ESTADO = 200000;
+    private static final long ANDUVO_BIEN_MS = 30000;
+    private static final String ESTADO_SITIO = "sitio";
+    private static final String ESTADO_DIRECCION = "direccion";
+    private static final String POR_GUARDAR = "por-guardar";
+    private static final String PAGINA_DE_ERROR = "\"chrome-error:\"";
     private static final Pattern PARECE_ENLACE = Pattern.compile(
             "https?://|www\\.|[a-z0-9-]+\\.[a-z]{2,}", Pattern.CASE_INSENSITIVE);
 
     private WebView sitio;
+    private View aviso;
+    private View arranque;
+    private ProgressBar carga;
+    private LayerDrawable bordes;
+    private String ultimaDireccion = SITIO;
+    private String visitaAfuera;
+    private long ultimaCarga = -1;
+    private boolean yaSeCayo;
     private long ultimoCopiado = -1;
     private ValueCallback<Uri[]> archivoPendiente;
     private PermissionRequest permisoCamaraPendiente;
@@ -94,46 +137,185 @@ public class MainActivity extends AppCompatActivity {
                 responderAvisos();
             });
 
+    private final ActivityResultLauncher<Intent> elegirDondeGuardar = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            resultado -> {
+                Uri destino = resultado.getData() != null ? resultado.getData().getData() : null;
+                if (resultado.getResultCode() == RESULT_OK && destino != null) escribirEn(destino);
+                descartarPorGuardar();
+            });
+
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onCreate(Bundle guardado) {
+        super.onCreate(guardado);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
 
         sitio = findViewById(R.id.sitio);
-        View aviso = findViewById(R.id.aviso);
-        ProgressBar carga = findViewById(R.id.carga);
-        findViewById(R.id.reintentar).setOnClickListener(v -> sitio.reload());
+        aviso = findViewById(R.id.aviso);
+        arranque = findViewById(R.id.arranque);
+        carga = findViewById(R.id.carga);
+        findViewById(R.id.reintentar).setOnClickListener(v -> reintentar());
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.raiz), (vista, insets) -> {
+        View raiz = findViewById(R.id.raiz);
+        prepararBordes(raiz);
+        ViewCompat.setOnApplyWindowInsetsListener(raiz, (vista, insets) -> {
             Insets barras = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars()
                             | WindowInsetsCompat.Type.displayCutout()
                             | WindowInsetsCompat.Type.ime());
             vista.setPadding(barras.left, barras.top, barras.right, barras.bottom);
+            bordes.setLayerHeight(1, barras.bottom);
             return WindowInsetsCompat.CONSUMED;
         });
 
         Avisos.crearCanal(this);
-        prepararSitio(aviso, carga);
-        String compartido = direccionCompartida(getIntent());
-        String desdeAviso = direccionDeAviso(getIntent());
-        sitio.loadUrl(compartido != null ? compartido : desdeAviso != null ? desdeAviso : SITIO);
+        prepararSitio();
+        abrirDondeEstaba(guardado);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (sitio.canGoBack()) {
+                if (sitio != null && sitio.canGoBack()) {
                     sitio.goBack();
-                } else {
-                    setEnabled(false);
-                    getOnBackPressedDispatcher().onBackPressed();
+                    return;
                 }
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
             }
         });
     }
 
-    private void prepararSitio(View aviso, ProgressBar carga) {
+    private void abrirDondeEstaba(Bundle guardado) {
+        ultimaDireccion = direccionInicial(guardado);
+        Bundle estado = guardado != null ? guardado.getBundle(ESTADO_SITIO) : null;
+        if (estado != null) sitio.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
+        if (estado == null || sitio.restoreState(estado) == null) cargar(ultimaDireccion);
+    }
+
+    private void cargar(String direccion) {
+        ultimaDireccion = direccion;
+        sitio.loadUrl(direccion);
+    }
+
+    private String direccionInicial(Bundle guardado) {
+        if (guardado != null) return guardado.getString(ESTADO_DIRECCION, SITIO);
+        Intent intento = getIntent();
+        boolean yaSeUso = intento != null
+                && (intento.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        String pedida = yaSeUso ? null : direccionPedida(intento);
+        return pedida != null ? pedida : SITIO;
+    }
+
+    private String direccionPedida(Intent intento) {
+        String compartido = direccionCompartida(intento);
+        return compartido != null ? compartido : direccionDeAviso(intento);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle salida) {
+        super.onSaveInstanceState(salida);
+        salida.putString(ESTADO_DIRECCION, ultimaDireccion);
+        if (sitio == null) return;
+        Bundle estado = new Bundle();
+        if (sitio.saveState(estado) != null && cuantoOcupa(estado) <= MAXIMO_ESTADO) {
+            salida.putBundle(ESTADO_SITIO, estado);
+        }
+    }
+
+    private int cuantoOcupa(Bundle estado) {
+        Parcel paquete = Parcel.obtain();
+        try {
+            estado.writeToParcel(paquete, 0);
+            return paquete.dataSize();
+        } finally {
+            paquete.recycle();
+        }
+    }
+
+    private void prepararBordes(View raiz) {
+        bordes = new LayerDrawable(new Drawable[]{new ColorDrawable(), new ColorDrawable()});
+        bordes.setLayerGravity(1, Gravity.BOTTOM);
+        bordes.setLayerHeight(1, 0);
+        raiz.setBackground(bordes);
+        pintarBordes(R.color.arranque_arriba, R.color.arranque_abajo, true, false);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void pintarBordes(int arriba, int abajo, boolean oscurosArriba, boolean oscurosAbajo) {
+        boolean seVenLosDeAbajo = !oscurosAbajo || Build.VERSION.SDK_INT >= Build.VERSION_CODES.O;
+        int colorArriba = ContextCompat.getColor(this, arriba);
+        int colorAbajo = ContextCompat.getColor(this, seVenLosDeAbajo ? abajo : R.color.barra_oscura);
+        ((ColorDrawable) bordes.getDrawable(0)).setColor(colorArriba);
+        ((ColorDrawable) bordes.getDrawable(1)).setColor(colorAbajo);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            getWindow().setStatusBarColor(colorArriba);
+            getWindow().setNavigationBarColor(colorAbajo);
+        }
+        WindowInsetsControllerCompat barras = WindowCompat.getInsetsController(
+                getWindow(), getWindow().getDecorView());
+        barras.setAppearanceLightStatusBars(oscurosArriba);
+        barras.setAppearanceLightNavigationBars(oscurosAbajo);
+    }
+
+    private void pintarSegunTema(boolean claro) {
+        int fondo = claro ? R.color.fondo_claro : R.color.fondo_oscuro;
+        int letra = claro ? R.color.fondo_oscuro : R.color.fondo_claro;
+        pintarBordes(fondo, claro ? R.color.barra_clara : R.color.barra_oscura, claro, claro);
+        aviso.setBackgroundColor(ContextCompat.getColor(this, fondo));
+        ((TextView) findViewById(R.id.aviso_texto)).setTextColor(ContextCompat.getColor(this, letra));
+        if (sitio != null) sitio.setBackgroundColor(ContextCompat.getColor(this, fondo));
+    }
+
+    private void leerTema() {
+        if (!estaEnNuestroSitio()) return;
+        sitio.evaluateJavascript("document.documentElement.dataset.tema", valor -> {
+            if (valor == null || "null".equals(valor) || arranque.getVisibility() != View.GONE) return;
+            String tema = valor.replace("\"", "");
+            preferencias().edit().putString(TEMA, tema).apply();
+            pintarSegunTema(CLARO.equals(tema));
+        });
+    }
+
+    private void mostrarArranque() {
+        aviso.setVisibility(View.GONE);
+        arranque.setVisibility(View.VISIBLE);
+        pintarBordes(R.color.arranque_arriba, R.color.arranque_abajo, true, false);
+    }
+
+    private void terminarArranque() {
+        if (arranque.getVisibility() == View.GONE) return;
+        arranque.setVisibility(View.GONE);
+        pintarSegunTema(CLARO.equals(preferencias().getString(TEMA, null)));
+    }
+
+    private void mostrarAviso(int texto) {
+        terminarArranque();
+        ((TextView) findViewById(R.id.aviso_texto)).setText(texto);
+        aviso.setVisibility(View.VISIBLE);
+    }
+
+    private void avisarSiNoAbrio(WebView vista) {
+        vista.evaluateJavascript("location.protocol", valor -> {
+            if (PAGINA_DE_ERROR.equals(valor) && aviso.getVisibility() != View.VISIBLE) {
+                mostrarAviso(R.string.sin_conexion);
+            }
+        });
+    }
+
+    private void reintentar() {
+        if (sitio == null) {
+            reabrir(ultimaDireccion);
+        } else if (sitio.getUrl() == null) {
+            cargar(ultimaDireccion);
+        } else {
+            sitio.reload();
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private void prepararSitio() {
         WebSettings ajustes = sitio.getSettings();
         ajustes.setJavaScriptEnabled(true);
         ajustes.setDomStorageEnabled(true);
@@ -145,7 +327,7 @@ public class MainActivity extends AppCompatActivity {
         String agente = ajustes.getUserAgentString();
         if (agente != null) {
             agente = agente.replace("; wv", "");
-            if (!agente.contains("SafeGuardApp")) agente = agente + " SafeGuardApp/8";
+            if (!agente.contains("SafeGuardApp")) agente = agente + AGENTE;
             ajustes.setUserAgentString(agente);
         }
 
@@ -153,87 +335,197 @@ public class MainActivity extends AppCompatActivity {
         cookies.setAcceptCookie(true);
         cookies.setAcceptThirdPartyCookies(sitio, true);
 
-        sitio.setWebViewClient(new WebViewClient() {
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri destino = request.getUrl();
-                if (destino != null && "safeguard".equalsIgnoreCase(destino.getScheme())) {
-                    if ("portapapeles".equalsIgnoreCase(destino.getHost())) revisarPortapapeles();
-                    if ("notificaciones".equalsIgnoreCase(destino.getHost())) configurarAvisos(destino);
-                    return true;
-                }
-                return abrirAfuera(destino);
-            }
-
-            @Override
-            public void onPageStarted(WebView view, String url, Bitmap favicon) {
-                aviso.setVisibility(View.GONE);
-            }
-
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                findViewById(R.id.arranque).setVisibility(View.GONE);
-                if (hasWindowFocus()) revisarPortapapeles();
-                if (preferencias().getBoolean("decidido", false)) responderAvisos();
-            }
-
-            @Override
-            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame()) {
-                    findViewById(R.id.arranque).setVisibility(View.GONE);
-                    aviso.setVisibility(View.VISIBLE);
-                }
-            }
-        });
-
-        sitio.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public void onProgressChanged(WebView view, int nuevo) {
-                if (nuevo >= 100) {
-                    carga.setVisibility(View.GONE);
-                } else {
-                    carga.setVisibility(View.VISIBLE);
-                    carga.setProgress(nuevo);
-                }
-            }
-
-            @Override
-            public boolean onShowFileChooser(
-                    WebView view,
-                    ValueCallback<Uri[]> filePathCallback,
-                    FileChooserParams fileChooserParams) {
-                if (archivoPendiente != null) {
-                    archivoPendiente.onReceiveValue(null);
-                }
-                archivoPendiente = filePathCallback;
-                try {
-                    elegirArchivo.launch(fileChooserParams.createIntent());
-                    return true;
-                } catch (ActivityNotFoundException e) {
-                    archivoPendiente = null;
-                    return false;
-                }
-            }
-
-            @Override
-            public void onPermissionRequest(PermissionRequest request) {
-                if (!esNuestroSitio(request.getOrigin()) || !pideCamara(request)) {
-                    request.deny();
-                    return;
-                }
-
-                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
-                        == PackageManager.PERMISSION_GRANTED) {
-                    request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
-                } else {
-                    permisoCamaraPendiente = request;
-                    pedirPermisoCamara.launch(Manifest.permission.CAMERA);
-                }
-            }
-        });
-
+        sitio.setWebViewClient(new ClienteDelSitio());
+        sitio.setWebChromeClient(new VentanaDelSitio());
         sitio.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) ->
                 guardarDescarga(url, userAgent, contentDisposition, mimeType));
+    }
+
+    private final class ClienteDelSitio extends WebViewClient {
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            Uri destino = request.getUrl();
+            if (destino == null || destino.getScheme() == null) return true;
+            if ("about".equalsIgnoreCase(destino.getScheme())) return false;
+            boolean pideOtraApp = !Destinos.esWeb(destino.getScheme());
+            if (pideOtraApp && !request.isForMainFrame() && !request.hasGesture()) return true;
+            if ("safeguard".equalsIgnoreCase(destino.getScheme())) {
+                if (request.isForMainFrame() && estaEnNuestroSitio()) atender(destino);
+                return true;
+            }
+            boolean adentro = Destinos.seAbreAdentro(
+                    destino.getScheme(),
+                    destino.getHost(),
+                    esNuestroSitio(destino),
+                    estaEnNuestroSitio(),
+                    request.isRedirect() || !request.isForMainFrame());
+            if (!adentro && abrirAfuera(destino)) return true;
+            if (request.isForMainFrame()) visitaAfuera = esNuestroSitio(destino) ? null : destino.toString();
+            return false;
+        }
+
+        @Override
+        public void onPageStarted(WebView view, String url, Bitmap favicon) {
+            view.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+            aviso.setVisibility(View.GONE);
+        }
+
+        @Override
+        public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+            if (url != null && esNuestroSitio(Uri.parse(url))) ultimaDireccion = url;
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            ultimaCarga = SystemClock.elapsedRealtime();
+            terminarArranque();
+            leerTema();
+            if (hasWindowFocus()) revisarPortapapeles();
+            if (preferencias().getBoolean("decidido", false)) responderAvisos();
+        }
+
+        @Override
+        public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            if (request.isForMainFrame()) mostrarAviso(R.string.sin_conexion);
+        }
+
+        @Override
+        public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+            handler.cancel();
+            String direccion = error.getUrl();
+            if (direccion.equals(visitaAfuera) || esNuestroSitio(Uri.parse(direccion))) {
+                mostrarAviso(R.string.conexion_insegura);
+            }
+        }
+
+        @Override
+        @RequiresApi(Build.VERSION_CODES.O)
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            if (view == sitio) seCayoElSitio();
+            return true;
+        }
+    }
+
+    private final class VentanaDelSitio extends WebChromeClient {
+        @Override
+        public void onProgressChanged(WebView view, int nuevo) {
+            carga.setVisibility(nuevo >= 100 ? View.GONE : View.VISIBLE);
+            carga.setProgress(nuevo);
+            if (nuevo >= 100) avisarSiNoAbrio(view);
+        }
+
+        @Override
+        public boolean onShowFileChooser(
+                WebView view, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+            if (archivoPendiente != null) archivoPendiente.onReceiveValue(null);
+            archivoPendiente = filePathCallback;
+            Intent elegir = new Intent(Intent.ACTION_GET_CONTENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType(Archivo.tipoParaElegir(fileChooserParams.getAcceptTypes()));
+            try {
+                elegirArchivo.launch(elegir);
+                return true;
+            } catch (ActivityNotFoundException e) {
+                archivoPendiente = null;
+                avisar(R.string.sin_app_de_archivos);
+                return false;
+            }
+        }
+
+        @Override
+        public void onPermissionRequest(PermissionRequest request) {
+            if (!esNuestroSitio(request.getOrigin()) || !pideCamara(request)) {
+                request.deny();
+                return;
+            }
+            if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
+                    == PackageManager.PERMISSION_GRANTED) {
+                request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            } else {
+                if (permisoCamaraPendiente != null) permisoCamaraPendiente.deny();
+                permisoCamaraPendiente = request;
+                pedirPermisoCamara.launch(Manifest.permission.CAMERA);
+            }
+        }
+
+        @Override
+        public void onPermissionRequestCanceled(PermissionRequest request) {
+            if (request.equals(permisoCamaraPendiente)) permisoCamaraPendiente = null;
+        }
+    }
+
+    private void seCayoElSitio() {
+        boolean anduvoBien = ultimaCarga >= 0
+                && SystemClock.elapsedRealtime() - ultimaCarga >= ANDUVO_BIEN_MS;
+        boolean otraVez = yaSeCayo && !anduvoBien;
+        yaSeCayo = true;
+        ultimaCarga = -1;
+        archivoPendiente = null;
+        permisoCamaraPendiente = null;
+        carga.setVisibility(View.GONE);
+        soltarSitio();
+        if (otraVez) {
+            ultimaDireccion = SITIO;
+            mostrarAviso(R.string.se_cerro);
+        } else if (getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) {
+            reabrir(ultimaDireccion);
+        }
+    }
+
+    private void soltarSitio() {
+        if (sitio == null) return;
+        ViewGroup raiz = findViewById(R.id.raiz);
+        raiz.removeView(sitio);
+        sitio.destroy();
+        sitio = null;
+    }
+
+    private void reabrir(String direccion) {
+        mostrarArranque();
+        ViewGroup raiz = findViewById(R.id.raiz);
+        sitio = new WebView(this);
+        sitio.setId(R.id.sitio);
+        raiz.addView(sitio, 0, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        prepararSitio();
+        cargar(direccion);
+    }
+
+    private void atender(Uri pedido) {
+        String servidor = pedido.getHost();
+        if (servidor == null) return;
+        switch (servidor) {
+            case "portapapeles":
+                revisarPortapapeles();
+                break;
+            case "notificaciones":
+                configurarAvisos(pedido);
+                break;
+            case "pegar":
+                pegarLoCopiado();
+                break;
+            case "guardar":
+                guardar(pedido);
+                break;
+            case "imprimir":
+                imprimir();
+                break;
+            case "tema":
+                leerTema();
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void avisar(int texto) {
+        Toast.makeText(this, texto, Toast.LENGTH_LONG).show();
+    }
+
+    private void contarAlSitio(String evento, String detalle) {
+        if (sitio == null) return;
+        sitio.evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('" + evento + "',{detail:" + detalle + "}))", null);
     }
 
     private boolean esNuestroSitio(Uri origen) {
@@ -259,7 +551,7 @@ public class MainActivity extends AppCompatActivity {
         String limpio = texto.toString().trim();
         if (limpio.isEmpty()) return null;
         if (limpio.length() > MAXIMO_COMPARTIDO) limpio = limpio.substring(0, MAXIMO_COMPARTIDO);
-        return SITIO + "/?compartido=" + Uri.encode(limpio);
+        return SITIO + "/#compartido=" + Uri.encode(limpio);
     }
 
     private void revisarPortapapeles() {
@@ -269,16 +561,25 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private boolean traeTexto(ClipDescription descripcion) {
+        return descripcion != null
+                && (descripcion.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN)
+                || descripcion.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML));
+    }
+
+    private String textoCopiado(ClipboardManager portapapeles) {
+        ClipData copiado = portapapeles.getPrimaryClip();
+        if (copiado == null || copiado.getItemCount() == 0) return "";
+        CharSequence texto = copiado.getItemAt(0).coerceToText(this);
+        return texto == null ? "" : texto.toString().trim();
+    }
+
     private void leerPortapapeles() {
         if (!hasWindowFocus() || !estaEnNuestroSitio()) return;
         ClipboardManager portapapeles = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
         if (portapapeles == null || !portapapeles.hasPrimaryClip()) return;
         ClipDescription descripcion = portapapeles.getPrimaryClipDescription();
-        if (descripcion == null
-                || !(descripcion.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN)
-                || descripcion.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML))) {
-            return;
-        }
+        if (!traeTexto(descripcion)) return;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             long marca = descripcion.getTimestamp();
             if (marca == ultimoCopiado) return;
@@ -290,16 +591,75 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        ClipData copiado = portapapeles.getPrimaryClip();
-        if (copiado == null || copiado.getItemCount() == 0) return;
-        CharSequence texto = copiado.getItemAt(0).coerceToText(this);
-        if (texto == null) return;
-        String limpio = texto.toString().trim();
+        String limpio = textoCopiado(portapapeles);
         if (limpio.isEmpty() || limpio.length() > MAXIMO_COPIADO || !PARECE_ENLACE.matcher(limpio).find()) return;
+        contarAlSitio("sg-portapapeles", JSONObject.quote(limpio));
+    }
 
-        sitio.evaluateJavascript(
-                "window.dispatchEvent(new CustomEvent('sg-portapapeles',{detail:" + JSONObject.quote(limpio) + "}))",
-                null);
+    private void pegarLoCopiado() {
+        ClipboardManager portapapeles = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        String texto = portapapeles != null && traeTexto(portapapeles.getPrimaryClipDescription())
+                ? textoCopiado(portapapeles)
+                : "";
+        if (texto.length() > MAXIMO_PEGADO) texto = texto.substring(0, MAXIMO_PEGADO);
+        contarAlSitio("sg-pegado", JSONObject.quote(texto));
+    }
+
+    private void guardar(Uri pedido) {
+        String texto = pedido.getQueryParameter("texto");
+        if (texto == null) return;
+        try (OutputStream salida = new FileOutputStream(archivoPorGuardar())) {
+            salida.write(texto.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            avisar(R.string.no_se_pudo_guardar);
+            return;
+        }
+        Intent donde = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(Archivo.tipoSeguro(pedido.getQueryParameter("tipo")))
+                .putExtra(Intent.EXTRA_TITLE, Archivo.nombreSeguro(pedido.getQueryParameter("nombre")));
+        try {
+            elegirDondeGuardar.launch(donde);
+        } catch (ActivityNotFoundException e) {
+            descartarPorGuardar();
+            avisar(R.string.sin_app_de_archivos);
+        }
+    }
+
+    private File archivoPorGuardar() {
+        return new File(getCacheDir(), POR_GUARDAR);
+    }
+
+    @SuppressWarnings("ResultOfMethodCallIgnored")
+    private void descartarPorGuardar() {
+        archivoPorGuardar().delete();
+    }
+
+    private void escribirEn(Uri destino) {
+        try (InputStream entrada = new FileInputStream(archivoPorGuardar());
+             OutputStream salida = getContentResolver().openOutputStream(destino)) {
+            if (salida == null) throw new IOException();
+            byte[] tanda = new byte[8192];
+            int leidos;
+            while ((leidos = entrada.read(tanda)) != -1) salida.write(tanda, 0, leidos);
+            avisar(R.string.guardado);
+        } catch (IOException | SecurityException e) {
+            avisar(R.string.no_se_pudo_guardar);
+        }
+    }
+
+    private void imprimir() {
+        PrintManager impresion = (PrintManager) getSystemService(PRINT_SERVICE);
+        if (impresion == null) {
+            avisar(R.string.no_se_pudo_imprimir);
+            return;
+        }
+        String nombre = getString(R.string.nombre_impresion);
+        try {
+            impresion.print(nombre, sitio.createPrintDocumentAdapter(nombre), new PrintAttributes.Builder().build());
+        } catch (RuntimeException e) {
+            avisar(R.string.no_se_pudo_imprimir);
+        }
     }
 
     private SharedPreferences preferencias() {
@@ -356,10 +716,7 @@ public class MainActivity extends AppCompatActivity {
             } catch (JSONException error) {
                 return;
             }
-            if (sitio == null) return;
-            sitio.evaluateJavascript(
-                    "window.dispatchEvent(new CustomEvent('sg-push',{detail:" + detalle + "}))",
-                    null);
+            if (estaEnNuestroSitio()) contarAlSitio("sg-push", detalle.toString());
         });
     }
 
@@ -377,80 +734,68 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean abrirAfuera(Uri uri) {
-        if (uri == null) {
-            return true;
-        }
-        String esquema = uri.getScheme();
-        if (esquema == null) {
-            return true;
-        }
-        if ("http".equalsIgnoreCase(esquema) || "https".equalsIgnoreCase(esquema)) {
-            return false;
-        }
+        boolean esIntento = "intent".equalsIgnoreCase(uri.getScheme());
         try {
-            Intent intento = "intent".equalsIgnoreCase(esquema)
+            Intent intento = esIntento
                     ? Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME)
                     : new Intent(Intent.ACTION_VIEW, uri);
-            if ("intent".equalsIgnoreCase(esquema)) {
-                intento.addCategory(Intent.CATEGORY_BROWSABLE);
-                intento.setComponent(null);
-                intento.setSelector(null);
-            }
+            intento.addCategory(Intent.CATEGORY_BROWSABLE);
+            intento.setComponent(null);
+            intento.setSelector(null);
             startActivity(intento);
-        } catch (URISyntaxException | ActivityNotFoundException e) {
-            return true;
+        } catch (URISyntaxException | RuntimeException e) {
+            if (Destinos.esWeb(uri.getScheme())) return false;
+            avisar(R.string.sin_app_para_abrir);
         }
         return true;
     }
 
     private void guardarDescarga(String url, String userAgent, String contentDisposition, String mimeType) {
-        if (url == null || url.startsWith("blob:") || url.startsWith("data:")) {
-            return;
-        }
+        if (url == null || url.startsWith("blob:") || url.startsWith("data:")) return;
         DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
         if (manager == null) {
+            abrirAfuera(Uri.parse(url));
             return;
         }
         String nombre = URLUtil.guessFileName(url, contentDisposition, mimeType);
-        DownloadManager.Request pedido = new DownloadManager.Request(Uri.parse(url));
-        pedido.setMimeType(mimeType);
-        pedido.addRequestHeader("User-Agent", userAgent);
-        String cookie = CookieManager.getInstance().getCookie(url);
-        if (cookie != null) {
-            pedido.addRequestHeader("Cookie", cookie);
-        }
-        pedido.setTitle(nombre);
-        pedido.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            pedido.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, nombre);
-        } else {
-            pedido.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, nombre);
-        }
         try {
+            DownloadManager.Request pedido = new DownloadManager.Request(Uri.parse(url));
+            pedido.setMimeType(mimeType);
+            pedido.addRequestHeader("User-Agent", userAgent);
+            String cookie = CookieManager.getInstance().getCookie(url);
+            if (cookie != null) pedido.addRequestHeader("Cookie", cookie);
+            pedido.setTitle(nombre);
+            pedido.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                pedido.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, nombre);
+            } else {
+                pedido.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, nombre);
+            }
             manager.enqueue(pedido);
-        } catch (IllegalArgumentException | SecurityException ignored) {
+            avisar(R.string.bajando);
+        } catch (RuntimeException e) {
+            abrirAfuera(Uri.parse(url));
         }
     }
 
     @Override
     public void onConfigurationChanged(Configuration nueva) {
         super.onConfigurationChanged(nueva);
-        if (sitio != null) {
-            sitio.requestLayout();
-        }
+        if (sitio == null) return;
+        sitio.getSettings().setTextZoom(Math.round(nueva.fontScale * 100));
+        sitio.requestLayout();
     }
 
     @Override
     protected void onNewIntent(Intent intento) {
         super.onNewIntent(intento);
         setIntent(intento);
-        String compartido = direccionCompartida(intento);
-        String desdeAviso = direccionDeAviso(intento);
-        if (sitio == null) return;
-        if (compartido != null) {
-            sitio.loadUrl(compartido);
-        } else if (desdeAviso != null) {
-            sitio.loadUrl(desdeAviso);
+        String pedida = direccionPedida(intento);
+        if (pedida == null) return;
+        if (sitio == null) {
+            reabrir(pedida);
+        } else {
+            cargar(pedida);
         }
     }
 
@@ -461,22 +806,28 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        if (sitio == null && aviso.getVisibility() != View.VISIBLE) reabrir(ultimaDireccion);
+    }
+
+    @Override
     protected void onPause() {
-        sitio.onPause();
+        if (sitio != null) sitio.onPause();
         super.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        sitio.onResume();
+        if (sitio != null) sitio.onResume();
     }
 
     @Override
     protected void onDestroy() {
         if (sitio != null) {
             sitio.stopLoading();
-            sitio.destroy();
+            soltarSitio();
         }
         super.onDestroy();
     }

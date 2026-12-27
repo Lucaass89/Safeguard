@@ -1,17 +1,17 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.Safeguard" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/acento</item>
-        <item name="colorPrimaryVariant">@color/tinta</item>
+        <item name="colorPrimaryVariant">@color/fondo_oscuro</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorSecondary">@color/acento</item>
-        <item name="colorSecondaryVariant">@color/tinta</item>
+        <item name="colorSecondaryVariant">@color/fondo_oscuro</item>
         <item name="colorOnSecondary">@color/white</item>
-        <item name="android:statusBarColor">@color/papel</item>
-        <item name="android:navigationBarColor">@color/papel_abajo</item>
+        <item name="android:statusBarColor">@color/arranque_arriba</item>
+        <item name="android:navigationBarColor">@color/arranque_abajo</item>
         <item name="android:windowBackground">@drawable/arranque</item>
         <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/arranque</item>
         <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/logo_arranque</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
     </style>
 </resources>

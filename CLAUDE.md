@@ -130,6 +130,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `safelink_listas_clave` del Vault (migración `20261212120000_safelink_listas_externas.sql`); se publica con `verify_jwt` apagado.
   `plataformas.json` de la función es copia de `src/data/plataformas.json` (la prueba falla si difieren). Los dominios de listas
   externas no generan plantillas de PhishGuard. El motivo dice de qué lista sale y la búsqueda prueba con y sin `www.`.
+  Un dominio que está en `amenazas` solo porque lo reportó alguien (`origen` `reporte`) no pinta de rojo un sitio oficial ni una plataforma
+  entera, en la web y en la extensión (`amenazaCreible` en `analisis.js`).
 - **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`, prefijo `sgp-`): presenta a SafeGuard como marca madre y deja revisar algo ahí
   mismo. Menú: `components/Cabecera.jsx` (`Cabecera.css`, prefijo `cab-`), la misma que usa
   `Marco.jsx` en todas las demás páginas: Enfoque (`/#enfoque`), SafeLink, PhishGuard, Precios y Contacto al centro, el tema e
@@ -151,9 +153,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `--sg-mano` para las notas marcadas (desde el 17/12/2026 es Plus Jakarta Sans en 600, derecha; ya no se usa Caveat), JetBrains Mono para datos (`--sg-mono`, sin pilas de letra sueltas), cifras con `tabular-nums`), espaciado (`--sg-esp-*`, `--sg-seccion` de 64 a
   128 px), contenedor de 1200 px, radios (`--sg-radio-sm` 8, `md` 12, `lg` 16, `xl` 24) y la paleta de cada tema, que alimenta las
   variables viejas (`--sg-bg`, `--sg-surface`, `--pe-*`, `--em-*`, `--c-*`, `--ct-*`). Oscuro: fondo `#071120`, secciones `#0B192E`,
-  superficies `#10233F` (`#152D50` al pasar), divisores `rgb(56 189 248 / 12%)`, texto `#F1F5F9` y `#94A3B8`, primario `#2563EB`
+  superficies `#10233F` (`#152D50` al pasar), divisores `rgb(56 189 248 / 12%)`, texto `#F1F5F9` y `#94A3B8` (notas `--sg-tinta-3`: `#8495AD`), primario `#2563EB`
   (`#3B82F6` al pasar), PhishGuard cian `#06B6D4` con letra oscura. Claro: fondo `#F8FAFC`, secciones `#F1F5F9`, superficies blancas
-  con sombra suave y borde `#E2E8F0`, texto `#0F172A` y `#475569`, primario `#1D4ED8`, PhishGuard `#0E7490` (el `#0891B2` no llega
+  con sombra suave y borde `#E2E8F0`, texto `#0F172A` y `#475569` (notas `#5E6E85`), primario `#1D4ED8`, PhishGuard `#0E7490` (el `#0891B2` no llega
   a AA con letra blanca). Semáforo `#10B981`, `#F59E0B`, `#EF4444` para puntos y rellenos; en textos del claro, `#047857`, `#B45309`
   y `#B91C1C`. Botones: `.sg-boton` (sólido), `.sg-boton-sec` (fondo tintado, sin borde), `.sg-boton-pg` (PhishGuard),
   `.sg-boton-chico` (filas y listas) y `.sg-enlace`; en las páginas públicas (`.sgp`, `.sg-landing`) son píldoras y dentro del
@@ -284,7 +286,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     grande ("Buen día, [nombre]") sobre un cielo según la hora (`momentoDelDia` en `lib/saludo.js`: sol de 5 a 11, atardecer de 12 a 19 y
     noche con luna y estrellas) con el mar y Faro sobre una roca; a quien administra le muestra dos tarjetas, SafeLink y PhishGuard, con un
     dato real de cada una (`cifraSafeLink` y `cifraPhishGuard` en `lib/elegirApp.js`), y a los demás sus revisiones y "Continuar" (en la
-    app, siempre "Continuar").
+    app, siempre "Continuar", y sale solo si la abrís en el inicio: si compartiste algo, tocaste un aviso o volvés a donde estabas, no tapa lo que
+    ibas a ver, `lib/bienvenida.js`).
     `/panel` abre según el rol (`fasePanel` en `lib/inicioPanel.js`): quien administra entra directo a PhishGuard
     y quien no, directo a SafeLink a pantalla completa, con un enlace chico abajo a `/empresas` ("¿Sos de sistemas en tu
     empresa?"). Quien administra vuelve a la pantalla partida de `components/ElegirApp.jsx` con el botón "Panel" de arriba o "Inicio del panel"
@@ -297,7 +300,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     campaña, quienes cayeron y no terminaron la explicación, un mes sin simulaciones y los lugares del plan), los cuatro pasos del plan, la última campaña con
     el mismo embudo del tablero, las áreas para reforzar en colores de calor y los accesos (`lib/resumenPhishguard.js`, con los datos de `phishguard_tablero`). Tu empresa, Campañas, Tablero e Informe
     usan `components/CabeceraPhishGuard.jsx` (franja de PhishGuard con un degradado azul y cian con "← Volver a PhishGuard"; dentro de la app, la cabecera de siempre) y sus
-    estilos de tarjetas, tablas, campos y botones; al imprimir el informe se ve sobre blanco, sin la franja de color ni los botones.
+    estilos de tarjetas, tablas, campos y botones; al imprimir, el informe se ve sobre blanco, sin la franja de color ni los botones, y desde la app tampoco lleva sus barras.
     Tablero e Informe usan `components/AnalisisEquipo.jsx` y `lib/analisisEquipo.js`: la última campaña en grande (`Protagonista`: el %
     que cuenta hasta su valor con `components/CifraQueCuenta.jsx` y `lib/contar.js`, salvo con movimiento reducido, la tendencia, cuatro cifras
     chicas y el embudo de `embudoCampana`: lo recibieron, tocaron el enlace, cargaron datos y terminaron la explicación), "Qué hacer ahora" en
@@ -332,7 +335,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     a todo el ancho, un campo del color con el veredicto y qué hacer, y al lado la dirección con las partes sospechosas marcadas y
     numeradas (`pistasDominio.js`), los motivos con los mismos números y Faro una sola vez. El panel no tiene barra lateral: se navega con las tarjetas, los "Volver" de cada pantalla y el menú de la cuenta
     (Inicio del panel, Historial de SafeLink, Perfil). `/panel/historial` tiene la franja azul con contadores por color que filtran, búsqueda, lo
-    revisado agrupado por día como línea de tiempo (el ícono del tipo sobre una línea vertical, el motivo corto, revisar de nuevo y borrar) y tus reportes (`MisReportes`). La lógica de revisar es la misma que la app (`revisarSafeLink.js`, `revisados.js`). `/panel/enlaces`, `/whatsapp`, `/pdf` y `/correo` llevan a `/revisar` y conservan `?url=`
+    revisado agrupado por día como línea de tiempo (el ícono del tipo sobre una línea vertical, el motivo corto, revisar de nuevo y borrar), de a 200 con
+    "Ver más antiguas", y tus reportes (`MisReportes`, `lib/reportesPropios.js`: lo que mandaste con "Reportar", que está en `safelink_errores`, y lo que haya en `safelink_reportes`). La lógica de revisar es la misma que la app (`revisarSafeLink.js`, `revisados.js`). `/panel/enlaces`, `/whatsapp`, `/pdf` y `/correo` llevan a `/revisar` y conservan `?url=`
     (`destinoRevisar`), que solo completa la caja, y `/panel/qr` lleva a `/revisar/qr`; ninguna pide la cuenta.
   - `eval/` — set de URLs etiquetadas que mide el detector. El build falla si no pasa los umbrales (`eval/umbrales.json`).
     Aparte se mide una muestra fija de 1000 sitios de phishing real (`eval/datos/phishing-database-2026-11-29-1000.txt`,
@@ -353,8 +357,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   antes de importarlo, porque sin eso Chromium no encuentra sus librerías en Node 22 (`libnspr4.so`). Con `npm run dev` no
   existe: la vista previa muestra solo la ficha.
 - `supabase/` — `migrations/` (SQL) y `functions/` (edge functions en TypeScript/Deno).
-- Inicio de la app (`src/pages/Inicio.jsx`) no revisa nada: lo compartido desde WhatsApp (`/?compartido=…`) y el enlace
-  copiado se mandan a SafeLink. Arriba de todo, el saludo sobre el cielo de la hora con el mar y Faro (`components/Paisaje.jsx`) y el
+- Inicio de la app (`src/pages/Inicio.jsx`) no revisa nada: lo compartido desde WhatsApp y el enlace copiado se mandan a SafeLink. Lo
+  compartido llega en `/#compartido=…` desde la 1.9, así no viaja al servidor, y en `/?compartido=…` en las anteriores (`lib/compartido.js`); se deja
+  en memoria (`dejarParaRevisar`) y no queda en la dirección. Arriba de todo, el saludo sobre el cielo de la hora con el mar y Faro (`components/Paisaje.jsx`) y el
   globo "¿Te llegó algo raro?"; debajo, dos atajos grandes dibujados: "Revisar un mensaje o enlace" (`DibujoRevisar`) y "Leer un código QR"
   (`DibujoQr`). La barra de abajo dice Inicio, Revisar, Leer QR, Empresas (PhishGuard para quien administra) y Perfil
   (`destinosDe` en `AppShell.jsx`). Muestra solo lo de hoy: "Ojo hoy", la estafa del momento (`estafasSemana.js` o `consejoDelDia.js`)
@@ -385,7 +390,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `firmaDesde` en `version.json` (hoy 4) hace que solo a quien tiene una versión anterior a la firma propia se le pida
   desinstalar (`hayQueDesinstalar`). La última publicada es la 1.8 (`versionCode` 9, `SafeGuardApp/8`,
   `safeguard-1.8.apk`, desde el 15/12/2026), con la pantalla de arranque nueva; la 1.7 dejó la sesión y los datos fuera de la copia de
-  seguridad de Android. Al publicar una versión se cambian `version.json`, `APK_POR_DEFECTO` (`lib/apk.js`), la huella SHA-256 del APK en `src/data/apkPropios.json`, `NOMBRES` de
+  seguridad de Android. La 1.9 (`versionCode` 10, `SafeGuardApp/9`) ya está en `android/` pero falta publicarla: `version.json` sigue en la 1.8 hasta tener
+  el APK firmado. Al publicar una versión se cambian `version.json`, `APK_POR_DEFECTO` (`lib/apk.js`), la huella SHA-256 del APK en `src/data/apkPropios.json`, `NOMBRES` de
   `actualizarApp.js` y el `SafeGuardApp/N` de `scripts/recorrido/grabar.js`.
   Firma: desde la 1.4 todas las versiones se firman con la clave de publicación propia (alias `safeguard`, huella SHA-256
   `26:BE:D1:08:…:44:B0:63`). La clave no está en el repo: está en los secretos de GitHub `SG_FIRMA_BASE64` (el `.jks` en
@@ -407,6 +413,13 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   la función `familia-avisar` manda un aviso al celular de quien la cuida (como mucho uno cada 10 minutos). Migración
   `20261118120000_perfil_familia.sql`.
 - `android/` — contenedor WebView en Java (`com.safeguard.app`) que carga el sitio publicado; usa la cámara para QR.
+  Desde la 1.9 (`MainActivity`): adentro se abren solo el sitio, Supabase, el ingreso con Google y Mercado Pago (`Destinos.java`); lo demás va al navegador. Girar el
+  celular, agrandar la letra o cambiar el tema, el fondo de pantalla o el idioma no recarga la página, y si Android cierra la app de fondo vuelve a donde estaba, con el
+  sitio al día (`abrirDondeEstaba` lo vuelve a pedir, porque la página guardada puede ser de una versión vieja). Si se cae el proceso
+  de la página, se abre de nuevo sola; si se cae otra vez enseguida, sale un aviso con "Reintentar". La web le pide cosas con direcciones `safeguard://`, que
+  solo se atienden desde el sitio: `notificaciones`, `portapapeles`, `pegar` (contesta con el evento `sg-pegado`), `guardar` (elegís dónde queda el
+  archivo), `imprimir` y `tema` (pinta las barras del celular). Las versiones anteriores no las conocen: `comoGuardar`, `puedeImprimir` y `leerCopiado` miran
+  `versionApp()` y hacen otra cosa. `Archivo.java` limpia el nombre y el tipo de los archivos. Las pruebas están en `app/src/test` (`./gradlew testDebugUnitTest`).
   `/personas` muestra `public/capturas/recorrido-{claro,oscuro}.mp4`, una grabación real de la app con capítulos
   (textos en `src/lib/recorridoApp.js`, segundos de inicio en `src/data/recorridoApp.json`). Se graba con
   `npm run recorrido` (`scripts/recorrido/`, ver su README) con una cuenta y datos inventados ("Ana Prueba",
@@ -415,7 +428,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   de la app. Si cambian esas pantallas hay que volver a grabarla.
 - `extension/` — extensión de Chrome (MV3) "SafeLink": sin resultado el ícono es el logo de SafeGuard; con resultado, un escudo del color con su símbolo
   (dibujado en `background.js` con `iconoDe`, `trazosSimbolo` y `barrasLogo`). Avisa, no bloquea. La ventanita (`popup.html`, `popup.css`
-  y `popup.js`; versión 0.7.2 en `manifest.json`) se pinta arriba con el color del resultado: el símbolo, el sello y la frase grande de
+  y `popup.js`; versión 0.7.3 en `manifest.json`) se pinta arriba con el color del resultado: el símbolo, el sello y la frase grande de
   `VENTANA` y la dirección (`ventanaDe` en `src/lib/extension.js`); abajo van los motivos, qué hacer sin repetir la frase y "Ver el
   análisis completo". Sin resultado, el campo es azul (por defecto dice "SafeLink está mirando esta pestaña"). `npm run extension:zip` arma
   `public/safelink.zip`, que es lo que baja la portada.
@@ -423,7 +436,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   animación de los pasos para instalarla en el modo de desarrollador (textos en `src/lib/instalarExtension.js`). Se arma
   con `npm run video:extension` (`scripts/instalar-extension/`); si cambian los pasos hay que volver a armarla.
   `extension/detector.js` no se edita a mano: lo genera `npm run extension` desde `src/lib/extension.js` (mismo detector
-  que la web) y la CI falla si quedó atrasado. La lista de `amenazas` se baja cada 6 horas y se busca en la compu; solo
+  que la web) y la CI falla si quedó atrasado. La lista de `amenazas` se baja entera cada 6 horas, de a 1.000 filas (`leerTodo`), y se busca en la compu; solo
   las páginas que no dan verde se mandan a `safelink-enriquecer`, sin la parte después de `#`.
   Cuando da rojo avisa con una notificación (una vez por dominio, se puede apagar).
   En los resultados de Google (`.com` y `.com.ar`), Bing y DuckDuckGo, `busquedas.js` pone un círculo de color antes de cada título
@@ -435,6 +448,24 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `marcar` en `storage.sync`. Clic derecho en un enlace o un texto seleccionado → "Revisar con SafeLink" (`enlaceDeContexto`,
   `textoRevision`) avisa el color con una notificación. "Ver el análisis completo" abre
   `/panel/enlaces?url=…`, que lleva a `/revisar` y solo completa la caja, sin pedir la cuenta.
+- Piezas que usan todas las pantallas (desde el 26/12/2026):
+  - Si algo no se pudo leer, se dice y se puede probar de nuevo (`components/NoCargo.jsx`, con Faro sin luz). `useMembresia` devuelve `fallo` y `reintentar`:
+    que falle la lectura no es lo mismo que no administrar (`lib/membresia.js`). Tablero e Informe leen con `lib/useTablero.js`.
+  - Cerrar sesión es siempre `cerrarSesion` (`lib/cerrarSesion.js`): deja de mandar avisos a ese celular, olvida lo que se sabía de la cuenta y dice a qué
+    pantalla ir. «En todos los dispositivos» cierra primero los demás.
+  - Antes de borrar algo se pregunta con `components/Confirmar.jsx`.
+  - En la app, el botón Atrás del celular cierra primero lo que está abierto (`useAtras`, `lib/atras.js`): un resultado, una ventana, una lección.
+  - Al volver a una página se ve donde la dejaste (`lib/useLugar.js`, en `Marco` y `AppShell`); una página nueva empieza arriba o en su ancla.
+  - Pegar, guardar e imprimir pasan por `lib/leerCopiado.js`, `lib/guardarArchivo.js` y `lib/imprimir.js`, porque en la app no andan como en un navegador. Copiar es
+    `copiarTexto` (`lib/copiar.js`).
+  - Supabase devuelve como mucho 1.000 filas por pedido: lo que puede pasarse se lee con `leerTodo` (`lib/leerTodo.js`).
+  - Un navegador que no alcanza para el sitio (un iPhone con iOS anterior al 16.4) ve qué tiene que actualizar (`lib/navegadorViejo.js`, en `ErrorDeCarga`).
+  - Si los programas o los estilos no bajan antes de que el sitio arranque (se cortó la conexión, o la página guardada quedó vieja después de publicar), `index.html`
+    vuelve a pedir la página una vez y, si sigue igual, dice "No pudimos abrir SafeGuard" con "Probar de nuevo" (`#sg-si-no-abre`, `.sg-sin-abrir`). Va escrito ahí
+    mismo, en JavaScript viejo, para que ande también cuando nada más bajó. `main.jsx` prende `window.sgAbierta` y de ahí en más se encarga `ErrorDeCarga`.
+  - El service worker (`public/sw.js`, `lib/servicioWeb.js`) está solo para que el navegador ofrezca instalar el sitio y no contesta los pedidos: cuando los contestaba,
+    sin conexión Android no se enteraba de la falla y la app quedaba en la pantalla del logo. En la app no se registra y, si había quedado uno, lo saca.
+  - Los videos siguen en el que se ve al cambiar de tema (`lib/useVideoSegunTema.js`).
 - `backend/` — solo un `package.json` de Express, sin uso real.
 - `docs/` — documentos del TFC, que ya no se actualizan (propuesta, ERS, casos de prueba, benchmark, competencia, diagramas, evidencia), y
   tres notas con lo que falta: `Revision_legal_pendiente.md`, `Dominio_de_envio.md` y `Publicar_en_tiendas.md`.
@@ -464,8 +495,8 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
 - Límites: `limite_pasar(clave, máximo, segundos)` (tabla `limites_uso`, solo `service_role`) cuenta intentos por usuario
   o por IP. Lo usan `safelink-enriquecer` (120 cada 10 min por IP), `phishguard-mercadopago` (10 pagos nuevos y 120 consultas por hora), `phishguard-avisar-campana`
   (120 por hora por usuario, porque una campaña grande son varias llamadas), `phishguard-pedir-piloto` (5 por hora por IP y 40 por día en total),
-  `phishguard-avisar-caida`, `phishguard-avisar-ingreso` (20 por hora por usuario), `eliminar-cuenta`, `familia_aceptar` (10 códigos por hora), `safelink_reportar`,
-  `safelink_compartir` y `push_registrar`. Faro tiene su propio tope diario por usuario e IP.
+  `phishguard-avisar-caida`, `phishguard-avisar-ingreso` (20 por hora por usuario), `eliminar-cuenta`, `familia_aceptar` (10 códigos por hora)
+  y `push_registrar`. `safelink_reportar` y `safelink_compartir` no las usa ninguna pantalla: la migración `20261226120000` las cierra. Faro tiene su propio tope diario por usuario e IP.
 - Permisos: cada tabla tiene RLS y `anon`/`authenticated` solo tienen los permisos que alguna política usa
   (migración `20261127130000_seguridad_limites.sql`). Las funciones viejas (`provision_it_admin`, `get_sim_by_token`, etc.)
   no se pueden llamar desde la API.
@@ -525,9 +556,10 @@ publicada y este archivo. El tag `entrega-tfc` marca la entrega del 2/12/2026.
 
 ## Base publicada y pendientes
 
-Al 26/12/2026 la base publicada tiene todas las migraciones del repo, hasta
-`20261224120000_phishguard_plan_piloto_y_envios.sql`, y las funciones de PhishGuard que la usan están publicadas. Las migraciones nuevas se
-aplican a mano o con el MCP de Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo
+Al 27/12/2026 la base publicada tiene las migraciones del repo hasta
+`20261224120000_phishguard_plan_piloto_y_envios.sql`, y las funciones de PhishGuard que la usan están publicadas. Falta aplicar
+`20261226120000_reportes_propios_y_permisos.sql`: sin ella, "Tus reportes" muestra solo los de `safelink_reportes` (nadie puede leer los suyos en `safelink_errores`)
+y cualquier cuenta puede llamar a `safelink_reportar` y `safelink_compartir`. Las migraciones nuevas se aplican a mano o con el MCP de Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo
 porque los números de versión de las migraciones publicadas no son los de los archivos: no hay que borrar el historial, y
 conviene dejar apagado "Deploy to production".
 

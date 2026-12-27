@@ -2,8 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/raiz"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/papel">
+    android:layout_height="match_parent">
 
     <WebView
         android:id="@+id/sitio"
@@ -33,7 +32,7 @@
         android:id="@+id/aviso"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/papel"
+        android:background="@color/fondo_oscuro"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
@@ -42,11 +41,12 @@
         android:visibility="gone">
 
         <TextView
+            android:id="@+id/aviso_texto"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="@string/sin_conexion"
-            android:textColor="@color/tinta"
+            android:textColor="@color/fondo_claro"
             android:textSize="18sp" />
 
         <Button
@@ -54,6 +54,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/reintentar" />
+            android:letterSpacing="0"
+            android:text="@string/reintentar"
+            android:textAllCaps="false"
+            android:textSize="16sp" />
     </LinearLayout>
 </FrameLayout>

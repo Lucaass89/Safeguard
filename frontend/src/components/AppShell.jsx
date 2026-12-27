@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import Bienvenida from './Bienvenida.jsx'
 import Logo from './Logo.jsx'
+import { hayQueSaludar } from '../lib/bienvenida.js'
 import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
 import '../lib/portapapeles.js'
 import { useRegistrarAvisos } from '../lib/useAvisos.js'
@@ -156,7 +157,7 @@ function AppShell({ children }) {
       <main className="app-cuerpo">
         {children ?? <Outlet />}
       </main>
-      <Bienvenida />
+      {hayQueSaludar(window.location) ? <Bienvenida /> : null}
       <nav className="app-nav" aria-label="Secciones">
         {destinos.slice(0, 2).map((destino) => (
           <ItemNav key={destino.to} destino={destino} />
