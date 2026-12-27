@@ -6,15 +6,18 @@ import { IdentificationCard } from '@phosphor-icons/react/dist/csr/Identificatio
 import { Key } from '@phosphor-icons/react/dist/csr/Key'
 import { Password } from '@phosphor-icons/react/dist/csr/Password'
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { motivosLimpios } from '../lib/analisis.js'
 import { consejoDe } from '../lib/consejos.js'
 import { copiarTexto } from '../lib/copiar.js'
 import { pedidosDe } from '../lib/engano.js'
+import { sinMoverse } from '../lib/irAlLugar.js'
 import { numerosDe } from '../lib/marcasVista.js'
 import { pistasDominio } from '../lib/pistasDominio.js'
 import { claveReporte } from '../lib/reporteError.js'
 import { motivosCortos, notaSinContenido, porQueSinVerificar, textoAlerta, veredictoDe } from '../lib/veredicto.js'
 import { tipoDeVista } from '../lib/vistaPrevia.js'
+import AvisoALaVista from './AvisoALaVista.jsx'
 import CadenaEnlace from './CadenaEnlace.jsx'
 import DiferenciaDominio, { DominioMarcado } from './DiferenciaDominio.jsx'
 import Faro from './Faro.jsx'
@@ -201,7 +204,12 @@ function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbr
 
   const verMas =
     ocultos > 0 ? (
-      <button type="button" className={variante === 'web' ? 'vweb-ver' : 'veredicto-ver'} aria-expanded={verTodos} onClick={() => setVerTodos(!verTodos)}>
+      <button
+        type="button"
+        className={variante === 'web' ? 'vweb-ver' : 'veredicto-ver'}
+        aria-expanded={verTodos}
+        onClick={(evento) => (verTodos ? sinMoverse(evento.currentTarget, () => flushSync(() => setVerTodos(false)), window) : setVerTodos(true))}
+      >
         {verTodos ? 'Ver menos motivos' : `Ver ${ocultos === 1 ? 'otro motivo' : `${ocultos} motivos más`}`}
       </button>
     ) : null
@@ -255,11 +263,7 @@ function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbr
 
         <div className="vweb-detalle">
           {reporte}
-          {aviso ? (
-            <p className="vweb-aviso" role="status">
-              {aviso}
-            </p>
-          ) : null}
+          {aviso ? <AvisoALaVista className="vweb-aviso">{aviso}</AvisoALaVista> : null}
           {antes}
           {linea && !conDibujo && !(antes && subtitulo) ? (
             <div>
@@ -356,11 +360,7 @@ function Tarjeta({ resultado, canal, subtitulo, casoId, porQue, conFaro, onNoAbr
       </div>
 
       {reporte}
-      {aviso && (
-        <p className="veredicto-aviso" role="status">
-          {aviso}
-        </p>
-      )}
+      {aviso && <AvisoALaVista className="veredicto-aviso">{aviso}</AvisoALaVista>}
     </article>
   )
 }

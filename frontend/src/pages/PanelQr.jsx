@@ -6,6 +6,7 @@ import { Sticker } from '@phosphor-icons/react/dist/csr/Sticker'
 import { TrafficSignal } from '@phosphor-icons/react/dist/csr/TrafficSignal'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import AvisoALaVista from '../components/AvisoALaVista.jsx'
 import { CodigoLeido, CodigoWeb } from '../components/CodigoQr.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
 import VisorQr, { VisorQuieto } from '../components/VisorQr.jsx'
@@ -134,9 +135,9 @@ function PanelQr() {
       ) : null}
 
       {fallo ? (
-        <p className="qr-aviso" role="alert">
+        <AvisoALaVista className="qr-aviso" role="alert">
           {fallo}
-        </p>
+        </AvisoALaVista>
       ) : null}
 
       <input

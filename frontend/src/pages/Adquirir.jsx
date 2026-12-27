@@ -9,6 +9,7 @@ import { RocketLaunch } from '@phosphor-icons/react/dist/csr/RocketLaunch'
 import { SignIn } from '@phosphor-icons/react/dist/csr/SignIn'
 import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { WifiSlash } from '@phosphor-icons/react/dist/csr/WifiSlash'
+import AvisoALaVista from '../components/AvisoALaVista.jsx'
 import { ElegirCantidad } from '../components/CalculadoraPrecio.jsx'
 import FormEmpresa from '../components/FormEmpresa.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
@@ -103,7 +104,7 @@ function PagarUnMes({ usuarioId, plan, correo, pedidas }) {
   }, [elegidas])
 
   function llevarACantidad(mensaje) {
-    setError(mensaje)
+    flushSync(() => setError(mensaje))
     cantidad.current?.querySelector('input')?.focus()
   }
 
@@ -118,9 +119,11 @@ function PagarUnMes({ usuarioId, plan, correo, pedidas }) {
       return
     }
     const revision = validarEmpresa(empresa)
-    flushSync(() => setErroresEmpresa(revision.errores))
+    flushSync(() => {
+      setErroresEmpresa(revision.errores)
+      setError(revision.valido ? null : 'Revisá los datos de la empresa marcados en rojo.')
+    })
     if (!revision.valido) {
-      setError('Revisá los datos de la empresa marcados en rojo.')
       formulario.current?.querySelector('[aria-invalid="true"]')?.focus()
       return
     }
@@ -223,9 +226,9 @@ function PagarUnMes({ usuarioId, plan, correo, pedidas }) {
                     : 'Pagar con Mercado Pago'}
               </button>
               {error ? (
-                <p className="adq-error" role="alert">
+                <AvisoALaVista className="adq-error" role="alert">
                   {error}
-                </p>
+                </AvisoALaVista>
               ) : null}
               <p className="adq-nota">
                 Pagás en el sitio de Mercado Pago. Cuando el pago queda aprobado, el mes se suma a tu plan. Si no se

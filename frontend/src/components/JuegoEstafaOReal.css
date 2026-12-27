@@ -283,6 +283,7 @@ html[data-tema='claro'] .eor-canal {
 .eor-resultado {
   display: grid;
   gap: var(--sg-esp-3);
+  scroll-margin: 96px 0;
 }
 
 .eor-resultado-cabeza {

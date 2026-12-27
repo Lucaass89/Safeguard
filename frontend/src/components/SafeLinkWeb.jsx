@@ -4,6 +4,7 @@ import { ClockCounterClockwise } from '@phosphor-icons/react/dist/csr/ClockCount
 import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { Link, useNavigationType } from 'react-router'
+import AvisoALaVista from './AvisoALaVista.jsx'
 import CajaRevisar from './CajaRevisar.jsx'
 import ChipEstado from './ChipEstado.jsx'
 import FaroPersonaje from './FaroPersonaje.jsx'
@@ -495,9 +496,7 @@ export function HistorialWeb() {
           </div>
 
           {aviso || revision.aviso ? (
-            <p className="slw-aviso" role="status">
-              {aviso || revision.aviso}
-            </p>
+            <AvisoALaVista className="slw-aviso">{aviso || revision.aviso}</AvisoALaVista>
           ) : null}
 
           {revisados.cargando ? (

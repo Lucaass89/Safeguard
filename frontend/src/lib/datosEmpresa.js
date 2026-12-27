@@ -106,6 +106,10 @@ export function validarEmpresa(entrada) {
   return { datos, errores, valido: Object.keys(errores).length === 0 }
 }
 
+export function mismosDatos(uno, otro) {
+  return JSON.stringify(validarEmpresa(uno).datos) === JSON.stringify(validarEmpresa(otro).datos)
+}
+
 export const EMPRESA_VACIA = {
   nombre_empresa: '',
   tipo_organizacion: '',

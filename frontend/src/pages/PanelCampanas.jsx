@@ -27,7 +27,7 @@ import {
   textoSimulacion,
 } from '../lib/enviosCampana.js'
 import { etiquetaEstado } from '../lib/estados.js'
-import { verDesdeArriba } from '../lib/irAlLugar.js'
+import { sinMoverse, verDesdeArriba } from '../lib/irAlLugar.js'
 import { completarEventos, leerTodo } from '../lib/leerTodo.js'
 import { mensajeDeError, SIN_CONEXION } from '../lib/mensajeDeError.js'
 import { mandarHastaTerminar, progresoDelEnvio, textoDelEnvio, textoDelRefuerzo } from '../lib/mandarCampana.js'
@@ -479,6 +479,10 @@ function PanelCampanas() {
     })
   }
 
+  function abrirCampana(cabecera, id) {
+    sinMoverse(cabecera, () => flushSync(() => setAbierta(id)), window)
+  }
+
   async function copiarYMarcar(clave, texto) {
     const ok = await copiarTexto(texto)
     if (!ok) {
@@ -579,7 +583,7 @@ function PanelCampanas() {
         }
       />
 
-      {aviso && <p className="panel-aviso" role="status">{aviso}</p>}
+      {aviso && <AvisoALaVista className="panel-aviso">{aviso}</AvisoALaVista>}
       {enviada && !envioEnLaFila && <EstadoDelEnvio envio={envio} respuesta={respuesta} />}
 
       <div className="nc-vistas" role="tablist" aria-label="Campañas">
@@ -876,7 +880,7 @@ function PanelCampanas() {
                     </>
                   )}
 
-                  {error && <p className="panel-error" role="alert">{error}</p>}
+                  {error && <AvisoALaVista className="panel-error" role="alert">{error}</AvisoALaVista>}
 
                   <div className="nc-pie">
                     {paso > 0 ? (
@@ -942,7 +946,7 @@ function PanelCampanas() {
                         type="button"
                         className="campana-cabecera"
                         aria-expanded={abiertaEsta}
-                        onClick={() => setAbierta(abiertaEsta ? null : campana.id)}
+                        onClick={(evento) => abrirCampana(evento.currentTarget, abiertaEsta ? null : campana.id)}
                       >
                         <span className="campana-titulo">
                           <span className="campana-nombre">

@@ -1,18 +1,22 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { dispositivo } from '../lib/dispositivo.js'
+import { mostrarEntero } from '../lib/irAlLugar.js'
 import { armarReporteError, ESPERADOS, TOPE_COMENTARIO } from '../lib/reporteError.js'
 import { supabase } from '../lib/supabase.js'
+import AvisoALaVista from './AvisoALaVista.jsx'
 import './ReportarError.css'
 
 function ReportarError({ caso, onCancelar, onEnviado }) {
   const id = useId()
+  const formulario = useRef(null)
   const leyenda = useRef(null)
   const [esperado, setEsperado] = useState('')
   const [comentario, setComentario] = useState('')
   const [estado, setEstado] = useState('')
 
   useEffect(() => {
-    leyenda.current?.focus()
+    leyenda.current?.focus({ preventScroll: true })
+    mostrarEntero(formulario.current, window)
   }, [])
 
   async function enviar(evento) {
@@ -28,7 +32,7 @@ function ReportarError({ caso, onCancelar, onEnviado }) {
   }
 
   return (
-    <form className="reportar-error" onSubmit={enviar}>
+    <form ref={formulario} className="reportar-error" onSubmit={enviar}>
       <fieldset>
         <legend ref={leyenda} tabIndex={-1}>
           ¿Qué querés reportar?
@@ -62,9 +66,9 @@ function ReportarError({ caso, onCancelar, onEnviado }) {
         mano: el reporte no cambia el veredicto ni agrega el sitio a ninguna lista.
       </p>
       {estado === 'fallo' && (
-        <p className="reportar-error-fallo" role="alert">
+        <AvisoALaVista className="reportar-error-fallo" role="alert">
           No se pudo enviar. Probá de nuevo en un rato.
-        </p>
+        </AvisoALaVista>
       )}
       <div className="reportar-error-acciones">
         <button type="submit" className="reportar-error-enviar" disabled={!esperado || estado === 'enviando'}>

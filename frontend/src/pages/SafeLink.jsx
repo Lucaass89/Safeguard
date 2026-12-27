@@ -5,6 +5,7 @@ import { Flag } from '@phosphor-icons/react/dist/csr/Flag'
 import { LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigationType, useSearchParams } from 'react-router'
+import AvisoALaVista from '../components/AvisoALaVista.jsx'
 import FaroPersonaje from '../components/FaroPersonaje.jsx'
 import FilaActividad, { ListaActividad } from '../components/FilaActividad.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
@@ -247,8 +248,11 @@ export function PantallaResultado({ resultado, onCerrar, onAtras = onCerrar, alS
 
   function abrirFaro() {
     const raiz = contenedor.current
+    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     raiz?.querySelector('.faro-abrir')?.click()
-    window.requestAnimationFrame(() => raiz?.querySelector('.faro')?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
+    window.requestAnimationFrame(() =>
+      raiz?.querySelector('.faro')?.scrollIntoView({ block: 'start', behavior: quieto ? 'auto' : 'smooth' }),
+    )
   }
 
   return (
@@ -469,9 +473,7 @@ function SafeLink() {
       </div>
 
       {aviso ? (
-        <p className="slapp-aviso" role="status">
-          {aviso}
-        </p>
+        <AvisoALaVista className="slapp-aviso">{aviso}</AvisoALaVista>
       ) : null}
 
       {revisando ? (

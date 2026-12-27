@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-function AvisoALaVista({ className, role = 'status', children }) {
+function AvisoALaVista({ como: Etiqueta = 'p', className, role = 'status', children }) {
   const aviso = useRef(null)
 
   useEffect(() => {
@@ -8,9 +8,9 @@ function AvisoALaVista({ className, role = 'status', children }) {
   }, [children])
 
   return (
-    <p ref={aviso} className={`a-la-vista ${className}`} role={role}>
+    <Etiqueta ref={aviso} className={`a-la-vista ${className}`} role={role}>
       {children}
-    </p>
+    </Etiqueta>
   )
 }
 

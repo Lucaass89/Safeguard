@@ -22,6 +22,7 @@ import { versionApp } from '../lib/esAppNativa.js'
 import { dibujoDelMensaje, elegirMensaje, fraseDelResultado, marcarVisto, safelinkDelMensaje } from '../lib/estafaOReal.js'
 import { edicionVigente, fechaLegible } from '../lib/estafasSemana.js'
 import { guardarJson, leerJson } from '../lib/guardadoLocal.js'
+import { mostrarEntero } from '../lib/irAlLugar.js'
 import { leerVistas, marcarVista, ordenarLecciones } from '../lib/lecciones.js'
 import { SITUACIONES } from '../lib/mePaso.js'
 import { cerrarNovedad, leerCerradas, NOVEDADES, novedadesPendientes } from '../lib/novedades.js'
@@ -342,6 +343,7 @@ function EstafaOReal({ racha, onRacha }) {
   const [mensaje, setMensaje] = useState(() => elegirMensaje())
   const [acerto, setAcerto] = useState(null)
   const [foco, setFoco] = useState(null)
+  const respuesta = useRef(null)
   const explicacion = useRef(null)
   const primerBoton = useRef(null)
   const respondio = acerto !== null
@@ -350,9 +352,9 @@ function EstafaOReal({ racha, onRacha }) {
   const rachaTexto = textoRacha(racha)
 
   useEffect(() => {
-    if (foco === 'explicacion') {
+    if (foco === 'explicacion' && respuesta.current) {
       explicacion.current?.focus({ preventScroll: true })
-      explicacion.current?.closest('.inicio-juego-explicacion')?.scrollIntoView({ block: 'nearest' })
+      mostrarEntero(respuesta.current, window)
     }
     if (foco === 'pregunta') {
       primerBoton.current?.focus({ preventScroll: true })
@@ -398,31 +400,33 @@ function EstafaOReal({ racha, onRacha }) {
         {respondio ? <Notas notas={marcado.notas} /> : null}
       </div>
       {respondio ? (
-        <div
-          className={`inicio-juego-explicacion inicio-juego-${mensaje.estafa ? 'estafa' : 'real'} ${acerto ? 'inicio-juego-acerto' : 'inicio-juego-erro'}`}
-        >
-          <div className="inicio-juego-veredicto">
-            {mensaje.estafa ? (
-              <WarningOctagon weight="duotone" aria-hidden="true" />
-            ) : (
-              <ShieldCheck weight="duotone" aria-hidden="true" />
-            )}
-            <h3 ref={explicacion} tabIndex={-1}>
-              {resultado}
-            </h3>
+        <div ref={respuesta} className="inicio-juego-respuesta">
+          <div
+            className={`inicio-juego-explicacion inicio-juego-${mensaje.estafa ? 'estafa' : 'real'} ${acerto ? 'inicio-juego-acerto' : 'inicio-juego-erro'}`}
+          >
+            <div className="inicio-juego-veredicto">
+              {mensaje.estafa ? (
+                <WarningOctagon weight="duotone" aria-hidden="true" />
+              ) : (
+                <ShieldCheck weight="duotone" aria-hidden="true" />
+              )}
+              <h3 ref={explicacion} tabIndex={-1}>
+                {resultado}
+              </h3>
+            </div>
+            <p className="inicio-juego-leccion">{mensaje.leccion.titulo}</p>
+            <p>{mensaje.leccion.cuerpo}</p>
+            {safelink ? (
+              <p className="inicio-juego-safelink">
+                SafeLink marca <span className="inicio-juego-enlace">{mensaje.enlace}</span> como{' '}
+                <strong>{safelink.titulo}</strong>. {safelink.motivo}
+              </p>
+            ) : null}
+            <button type="button" className="inicio-juego-otro" onClick={otro}>
+              Otro mensaje
+              <ArrowRight weight="bold" aria-hidden="true" />
+            </button>
           </div>
-          <p className="inicio-juego-leccion">{mensaje.leccion.titulo}</p>
-          <p>{mensaje.leccion.cuerpo}</p>
-          {safelink ? (
-            <p className="inicio-juego-safelink">
-              SafeLink marca <span className="inicio-juego-enlace">{mensaje.enlace}</span> como{' '}
-              <strong>{safelink.titulo}</strong>. {safelink.motivo}
-            </p>
-          ) : null}
-          <button type="button" className="inicio-juego-otro" onClick={otro}>
-            Otro mensaje
-            <ArrowRight weight="bold" aria-hidden="true" />
-          </button>
         </div>
       ) : (
         <div className="inicio-juego-botones" role="group" aria-labelledby="inicio-juego-titulo">

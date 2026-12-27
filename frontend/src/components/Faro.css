@@ -90,6 +90,14 @@
   padding: 0;
 }
 
+.faro-mensajes > li {
+  scroll-margin: 96px 0;
+}
+
+.faro-dialogo > :not(.faro-mensajes) {
+  overflow-anchor: none;
+}
+
 .faro-mensajes p {
   margin: 2px 0 0;
   line-height: 1.45;

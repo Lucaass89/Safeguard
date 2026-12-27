@@ -15,6 +15,7 @@ import {
   safelinkDelMensaje,
 } from '../lib/estafaOReal.js'
 import { animoDeRespuesta } from '../lib/animoFaro.js'
+import { mostrarEntero } from '../lib/irAlLugar.js'
 import { guardarRacha, leerRacha, siguienteRacha, textoRacha } from '../lib/racha.js'
 import { Mensaje, Notas } from './CarruselEstafas.jsx'
 import ChipEstado, { Chip } from './ChipEstado.jsx'
@@ -63,7 +64,7 @@ function JuegoEstafaOReal() {
     const suave = quieto() ? 'auto' : 'smooth'
     if (foco === 'resultado' && resultado.current) {
       resultado.current.focus({ preventScroll: true })
-      resultado.current.parentElement.scrollIntoView({ block: 'nearest', behavior: suave })
+      mostrarEntero(resultado.current.parentElement, window, suave)
     }
     if (foco === 'pregunta' && primerBoton.current) {
       primerBoton.current.focus({ preventScroll: true })

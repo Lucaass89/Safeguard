@@ -212,6 +212,12 @@ export function topesDelModo(modo) {
   return { oraciones: 3, lineas: 3 }
 }
 
+export function ultimaPregunta(mensajes) {
+  const ultimo = mensajes.length - 1
+  if (ultimo < 1) return -1
+  return mensajes[ultimo].rol === 'faro' && mensajes[ultimo - 1].rol === 'vos' ? ultimo - 1 : ultimo
+}
+
 export function pideResumen(pregunta) {
   const p = plano(pregunta)
     .replace(/[¿?¡!.,:;]/g, ' ')

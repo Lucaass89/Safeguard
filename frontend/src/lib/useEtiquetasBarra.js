@@ -18,7 +18,8 @@ export function useEtiquetasBarra(nombres) {
         const caja = etiqueta.getBoundingClientRect()
         return { centro: caja.left + caja.width / 2 - marco.left, ancho: caja.width / actual }
       })
-      const nuevo = achicarEtiquetas(medidas, marco.width)
+      const letra = etiquetas.length ? parseFloat(getComputedStyle(etiquetas[0]).fontSize) / actual : 0
+      const nuevo = achicarEtiquetas(medidas, marco.width, letra)
       if (Math.abs(nuevo - actual) > 0.01) raiz.style.setProperty(VARIABLE, nuevo.toFixed(3))
     }
 

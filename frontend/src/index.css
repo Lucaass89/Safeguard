@@ -110,6 +110,7 @@ select:-webkit-autofill {
   transition: background-color 9999s ease-out;
 }
 
+:where(a, button, input, select, textarea, summary, video, iframe, [tabindex]),
 .a-la-vista {
   scroll-margin: 96px 0;
 }

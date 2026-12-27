@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { rutaEnApp } from '../lib/esAppNativa.js'
 import { imprimir } from '../lib/imprimir.js'
+import AvisoALaVista from '../components/AvisoALaVista.jsx'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
 import Logo from '../components/Logo.jsx'
 import NoCargo from '../components/NoCargo.jsx'
@@ -128,10 +129,10 @@ function PanelInforme() {
           </Link>
         </div>
         {sinImpresion ? (
-          <p className="panel-aviso pgc-nota" role="status">
+          <AvisoALaVista className="panel-aviso pgc-nota">
             Desde la app todavía no se puede imprimir. Entrá con tu cuenta a safeguard-ar.vercel.app en una compu y ahí lo
             guardás en PDF o lo imprimís.
-          </p>
+          </AvisoALaVista>
         ) : null}
       </CabeceraPhishGuard>
 

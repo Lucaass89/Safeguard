@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { LockSimple } from '@phosphor-icons/react/dist/csr/LockSimple'
+import AvisoALaVista from '../components/AvisoALaVista.jsx'
 import EscenaIngresar from '../components/EscenaIngresar.jsx'
 import Marco from '../components/Marco.jsx'
 import { errorDeVuelta, puedeReenviar, resultadoAlta, traducirError } from '../lib/altaCuenta.js'
@@ -43,15 +44,17 @@ function LogoGoogle() {
 function Ingresar() {
   const [correo, setCorreo] = useState('')
   const [clave, setClave] = useState('')
-  const [error, setError] = useState(() => errorDeVuelta(window.location.search, window.location.hash))
+  const [errorAlLlegar] = useState(() => errorDeVuelta(window.location.search, window.location.hash))
+  const [error, setError] = useState(errorAlLlegar)
   const [params] = useSearchParams()
   const [modo, setModo] = useState(() => (params.get('crear') === '1' ? 'crear' : 'entrar'))
   const avisoPedido = params.get('aviso')
+  const avisoAlLlegar = avisosConocidos[avisoPedido] ?? null
   const [avisoLeido, setAvisoLeido] = useState(avisoPedido)
-  const [aviso, setAviso] = useState(() => avisosConocidos[avisoPedido] ?? null)
+  const [aviso, setAviso] = useState(avisoAlLlegar)
   if (avisoLeido !== avisoPedido) {
     setAvisoLeido(avisoPedido)
-    setAviso(avisosConocidos[avisoPedido] ?? null)
+    setAviso(avisoAlLlegar)
   }
   const [acepta, setAcepta] = useState(false)
   const [enviando, setEnviando] = useState(false)
@@ -201,6 +204,17 @@ function Ingresar() {
             : 'Entrá con el correo con el que te registraste.'}
         </p>
 
+        {error && error === errorAlLlegar ? (
+          <p className="acceso-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        {aviso && aviso === avisoAlLlegar ? (
+          <p className="acceso-aviso" role="status">
+            {aviso}
+          </p>
+        ) : null}
+
         {crearCuenta && (
           <label className="acceso-acepto">
             <input
@@ -288,16 +302,12 @@ function Ingresar() {
             placeholder={crearCuenta ? `Al menos ${LARGO_MINIMO} caracteres` : 'Tu contraseña'}
           />
 
-          {error && (
-            <p className="acceso-error" role="alert">
+          {error && error !== errorAlLlegar && (
+            <AvisoALaVista className="acceso-error" role="alert">
               {error}
-            </p>
+            </AvisoALaVista>
           )}
-          {aviso && (
-            <p className="acceso-aviso" role="status">
-              {aviso}
-            </p>
-          )}
+          {aviso && aviso !== avisoAlLlegar && <AvisoALaVista className="acceso-aviso">{aviso}</AvisoALaVista>}
           {reenviar && (
             <button type="button" className="acceso-reenviar" onClick={reenviarCorreo} disabled={reenviando}>
               {reenviando ? 'Mandando…' : 'Mandarme el correo de nuevo'}

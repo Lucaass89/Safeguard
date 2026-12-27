@@ -13,6 +13,8 @@ import { Paperclip } from '@phosphor-icons/react/dist/csr/Paperclip'
 import { TerminalWindow } from '@phosphor-icons/react/dist/csr/TerminalWindow'
 import { Warning } from '@phosphor-icons/react/dist/csr/Warning'
 import { useCallback, useId, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { sinMoverse } from '../lib/irAlLugar.js'
 import { partirFinal } from '../lib/partirFinal.js'
 import { armarVistaCorreo, remitenteParaVer } from '../lib/vistaCorreo.js'
 import { pesoLegible, vistaDeArchivo } from '../lib/vistaArchivo.js'
@@ -75,7 +77,12 @@ function Mensaje({ resultado, numeros }) {
         </p>
       </div>
       {largo ? (
-        <button type="button" className="vpr-ver" aria-expanded={entero} onClick={() => setEntero(!entero)}>
+        <button
+          type="button"
+          className="vpr-ver"
+          aria-expanded={entero}
+          onClick={(evento) => (entero ? sinMoverse(evento.currentTarget, () => flushSync(() => setEntero(false)), window) : setEntero(true))}
+        >
           {entero ? 'Ver menos' : 'Ver el mensaje entero'}
         </button>
       ) : null}

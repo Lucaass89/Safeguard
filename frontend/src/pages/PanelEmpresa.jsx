@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link } from 'react-router'
 import AvisoALaVista from '../components/AvisoALaVista.jsx'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
@@ -9,10 +10,13 @@ import { analizarCsv, decodificarCsv, leerXlsx, LIMITE_BYTES, personaManual, rep
 import { estadosDe, etiquetaEstado } from '../lib/estados.js'
 import { nombreEmpresa } from '../lib/formato.js'
 import FormEmpresa from '../components/FormEmpresa.jsx'
-import { empresaDesdeOrganizacion, TIPOS_ORGANIZACION, validarEmpresa } from '../lib/datosEmpresa.js'
+import { empresaDesdeOrganizacion, mismosDatos, TIPOS_ORGANIZACION, validarEmpresa } from '../lib/datosEmpresa.js'
+import { botonDeLote, pendientesElegidas, textoSinPersonas } from '../lib/aprobarPersonas.js'
+import { alternarGrupo } from '../lib/armarCampana.js'
 import { cargarEmpresaGuardada } from '../lib/empresaGuardada.js'
 import { esAppNativa } from '../lib/esAppNativa.js'
 import { AVISO_AL_GUARDAR, guardarArchivo } from '../lib/guardarArchivo.js'
+import { asomar, mostrarEntero } from '../lib/irAlLugar.js'
 import { enPartes, leerTodo } from '../lib/leerTodo.js'
 import { mensajeDeError, SIN_CONEXION } from '../lib/mensajeDeError.js'
 import { accionDelPlan, estadoDelPlan, vigenciaDelPlan } from '../lib/planPhishguard.js'
@@ -25,6 +29,8 @@ import { lugaresDelPlan, titularDelPlan } from '../lib/lugaresPlan.js'
 import { areasOrdenadas, tonoDeArea } from '../lib/tonoArea.js'
 import './Panel.css'
 import './Empresa.css'
+
+const LUGAR_PARA_LA_LISTA = 160
 
 const PLANILLAS = '.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
@@ -118,6 +124,7 @@ function PlanContratado({ plan, vigencia }) {
 
 function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
   const [valor, setValor] = useState(null)
+  const [guardados, setGuardados] = useState(null)
   const [incompleta, setIncompleta] = useState(false)
   const [abierta, setAbierta] = useState(false)
   const [errores, setErrores] = useState({})
@@ -126,6 +133,7 @@ function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
   const [falla, setFalla] = useState(null)
   const [noCargo, setNoCargo] = useState(false)
   const [intento, setIntento] = useState(0)
+  const formulario = useRef(null)
 
   useEffect(() => {
     let activo = true
@@ -135,6 +143,7 @@ function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
       if (error) return
       const form = empresaDesdeOrganizacion(organizacion, areas, correo)
       setValor(form)
+      setGuardados(form)
       const falta = !organizacion?.tipo_organizacion || !form.nombre_empresa
       setIncompleta(falta)
       setAbierta(falta && puedeEditar)
@@ -150,9 +159,12 @@ function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
     setAviso(null)
     setFalla(null)
     const revision = validarEmpresa(valor)
-    setErrores(revision.errores)
+    flushSync(() => {
+      setErrores(revision.errores)
+      setFalla(revision.valido ? null : 'Revisá los datos marcados en rojo.')
+    })
     if (!revision.valido) {
-      setFalla('Revisá los datos marcados en rojo.')
+      formulario.current.querySelector('[aria-invalid="true"]')?.focus()
       return
     }
     setGuardando(true)
@@ -162,10 +174,16 @@ function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
       setFalla(mensajeDeError(error, `No se pudieron guardar los datos. ${SIN_CONEXION}`))
       return
     }
+    setGuardados(valor)
     setIncompleta(false)
     setAbierta(false)
     setAviso('Guardamos los datos de la empresa.')
     alGuardar(valor, true)
+  }
+
+  function editar() {
+    setAviso(null)
+    setAbierta(true)
   }
 
   if (!valor && noCargo) {
@@ -182,7 +200,7 @@ function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
 
   if (!valor) return null
 
-  const tipo = TIPOS_ORGANIZACION.find(([clave]) => clave === valor.tipo_organizacion)?.[1]
+  const tipo = TIPOS_ORGANIZACION.find(([clave]) => clave === guardados.tipo_organizacion)?.[1]
 
   return (
     <section className="panel-seccion panel-datos-empresa">
@@ -191,7 +209,7 @@ function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
           <div className="te-resumen-cabeza">
             <h2>Datos de la empresa</h2>
             {puedeEditar ? (
-              <button type="button" className="te-link" onClick={() => setAbierta(true)}>
+              <button type="button" className="te-link" onClick={editar}>
                 Editar
               </button>
             ) : null}
@@ -203,18 +221,22 @@ function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
             </div>
             <div>
               <dt>CUIT</dt>
-              <dd>{valor.cuit || '—'}</dd>
+              <dd>{guardados.cuit || '—'}</dd>
             </div>
             <div>
               <dt>Responsable</dt>
-              <dd>{[valor.contacto_nombre, valor.contacto_cargo].filter(Boolean).join(' · ') || '—'}</dd>
+              <dd>{[guardados.contacto_nombre, guardados.contacto_cargo].filter(Boolean).join(' · ') || '—'}</dd>
             </div>
             <div>
               <dt>Áreas</dt>
-              <dd>{valor.areas || '—'}</dd>
+              <dd>{guardados.areas || '—'}</dd>
             </div>
           </dl>
-          {aviso && <AvisoALaVista className="panel-ok">{aviso}</AvisoALaVista>}
+          {aviso ? (
+            <AvisoALaVista className="panel-ok">{aviso}</AvisoALaVista>
+          ) : !mismosDatos(valor, guardados) ? (
+            <AvisoALaVista className="panel-aviso">Lo que cambiaste no se guardó. Tocá «Editar» para seguir.</AvisoALaVista>
+          ) : null}
         </div>
       ) : null}
       <div hidden={!incompleta && !abierta}>
@@ -229,14 +251,13 @@ function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
           <h2>Datos de la empresa</h2>
         </summary>
         {puedeEditar ? (
-          <form onSubmit={guardar} noValidate>
+          <form ref={formulario} onSubmit={guardar} noValidate>
             <FormEmpresa valor={valor} onCambiar={setValor} errores={errores} titulo="Empresa y responsable" />
             <div className="panel-datos-acciones">
               <button type="submit" className="panel-boton" disabled={guardando}>
                 {guardando ? 'Guardando…' : 'Guardar los datos'}
               </button>
-              {aviso && <p className="panel-ok" role="status">{aviso}</p>}
-              {falla && <p className="panel-error" role="alert">{falla}</p>}
+              {falla && <AvisoALaVista className="panel-error" role="alert">{falla}</AvisoALaVista>}
             </div>
           </form>
         ) : (
@@ -321,6 +342,7 @@ function HojaDibujada() {
 
 function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
   const archivoRef = useRef(null)
+  const vistaRef = useRef(null)
   const [arrastrando, setArrastrando] = useState(false)
   const [leyendo, setLeyendo] = useState(false)
   const [importando, setImportando] = useState(false)
@@ -330,6 +352,10 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
   const [creaAreas, setCreaAreas] = useState(false)
   const [resultado, setResultado] = useState(null)
   const [reporte, setReporte] = useState(null)
+
+  useEffect(() => {
+    if (vista) mostrarEntero(vistaRef.current, window)
+  }, [vista])
 
   async function bajarReporte() {
     setReporte(
@@ -480,11 +506,11 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
         />
       </div>
 
-      {error && <p className="panel-error" role="alert">{error}</p>}
+      {error && <AvisoALaVista className="panel-error" role="alert">{error}</AvisoALaVista>}
       {leyendo && <p className="panel-estado" aria-live="polite">Leyendo el archivo…</p>}
 
       {vista && (
-        <div className="csv-vista" aria-live="polite">
+        <div ref={vistaRef} className="csv-vista a-la-vista" aria-live="polite">
           {vista.masHojas && (
             <p className="panel-aviso">Se leyó la hoja '{vista.hoja}'.</p>
           )}
@@ -538,7 +564,9 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
             </button>
           )}
           {AVISO_AL_GUARDAR[reporte] ? (
-            <p className={reporte === 'fallo' ? 'panel-error' : 'panel-aviso'}>{AVISO_AL_GUARDAR[reporte]}</p>
+            <AvisoALaVista className={reporte === 'fallo' ? 'panel-error' : 'panel-aviso'} role={null}>
+              {AVISO_AL_GUARDAR[reporte]}
+            </AvisoALaVista>
           ) : null}
           {vista.areasNuevas.length > 0 && (
             <label className="csv-check">
@@ -571,10 +599,14 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
 
       {importando && !vista && <p className="panel-estado" aria-live="polite">Cargando las personas…</p>}
       {resultado && (
-        <p className="panel-aviso" aria-live="polite">
-          Cargadas: {resultado.cargadas}. Omitidas por duplicado: {resultado.omitidas}. Con error: {resultado.errores}.
-          {resultado.sinLugar > 0 && ` Sin lugar en el plan: ${resultado.sinLugar}.`}
-        </p>
+        <AvisoALaVista className="panel-aviso">
+          {[
+            `Cargadas: ${resultado.cargadas}. Omitidas por duplicado: ${resultado.omitidas}. Con error: ${resultado.errores}.`,
+            resultado.sinLugar > 0 && `Sin lugar en el plan: ${resultado.sinLugar}.`,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        </AvisoALaVista>
       )}
     </div>
   )
@@ -612,6 +644,16 @@ function PanelEmpresa() {
   const [areasEmpresa, setAreasEmpresa] = useState([])
   const [modoAgregar, setModoAgregar] = useState('una')
   const [busqueda, setBusqueda] = useState('')
+  const sumar = useRef(null)
+  const lista = useRef(null)
+  const filtros = `${filtroEstado}·${filtroOrigen}·${filtroArea}`
+  const filtrosVistos = useRef(filtros)
+
+  useEffect(() => {
+    if (filtrosVistos.current === filtros) return
+    filtrosVistos.current = filtros
+    if (lista.current) asomar(lista.current, LUGAR_PARA_LA_LISTA, window)
+  }, [filtros])
 
   const alGuardarEmpresa = useCallback((form, guardado) => {
     setAreasEmpresa(form.areas.split(',').map((item) => item.trim()).filter(Boolean))
@@ -707,7 +749,13 @@ function PanelEmpresa() {
     return true
   })
   const pendientesVisibles = visibles.filter((persona) => persona.estado === 'pendiente_aprobacion')
-  const todasElegidas = pendientesVisibles.length > 0 && pendientesVisibles.every((persona) => elegidos.includes(persona.id))
+  const enElLote = pendientesElegidas(visibles, elegidos)
+  const todasElegidas = pendientesVisibles.length > 0 && enElLote.length === pendientesVisibles.length
+
+  function cambiarModo(modo) {
+    flushSync(() => setModoAgregar(modo))
+    mostrarEntero(sumar.current, window)
+  }
 
   function verPendientes() {
     setElegidos([])
@@ -725,7 +773,7 @@ function PanelEmpresa() {
   }
 
   function alternarTodas() {
-    setElegidos(todasElegidas ? [] : pendientesVisibles.map((persona) => persona.id))
+    setElegidos(alternarGrupo(pendientesVisibles.map((persona) => persona.id), elegidos))
   }
 
   async function cambiarEstado(ids, estado) {
@@ -813,14 +861,14 @@ function PanelEmpresa() {
         </p>
       ) : (
         <>
-          <section className="panel-seccion te-agregar">
+          <section ref={sumar} className="panel-seccion te-agregar a-la-vista">
             <h2>Sumar personas</h2>
             {esAdministrador(rol) && !cargandoMembresia ? (
               <div className="te-pestanas" role="tablist" aria-label="Cómo sumar personas">
-                <button type="button" role="tab" aria-selected={modoAgregar === 'una'} className={modoAgregar === 'una' ? 'te-pestana te-pestana-activa' : 'te-pestana'} onClick={() => setModoAgregar('una')}>
+                <button type="button" role="tab" aria-selected={modoAgregar === 'una'} className={modoAgregar === 'una' ? 'te-pestana te-pestana-activa' : 'te-pestana'} onClick={() => cambiarModo('una')}>
                   Una persona
                 </button>
-                <button type="button" role="tab" aria-selected={modoAgregar === 'planilla'} className={modoAgregar === 'planilla' ? 'te-pestana te-pestana-activa' : 'te-pestana'} onClick={() => setModoAgregar('planilla')}>
+                <button type="button" role="tab" aria-selected={modoAgregar === 'planilla'} className={modoAgregar === 'planilla' ? 'te-pestana te-pestana-activa' : 'te-pestana'} onClick={() => cambiarModo('planilla')}>
                   Desde una planilla de Excel
                 </button>
               </div>
@@ -885,8 +933,8 @@ function PanelEmpresa() {
                 {agregando ? 'Agregando…' : 'Agregar'}
               </button>
             </form>
-                {error && <p className="panel-error" role="alert">{error}</p>}
-                {sumada && <p className="panel-ok" role="status">Sumamos a {sumada}. Ya está en la lista.</p>}
+                {error && <AvisoALaVista className="panel-error" role="alert">{error}</AvisoALaVista>}
+                {sumada && <AvisoALaVista className="panel-ok">{`Sumamos a ${sumada}. Ya está en la lista.`}</AvisoALaVista>}
               </>
             )}
           </section>
@@ -959,35 +1007,33 @@ function PanelEmpresa() {
                     )
                   })}
                 </div>
-                {avisoLista && <p className="panel-aviso" aria-live="polite">{avisoLista}</p>}
+                {avisoLista && <AvisoALaVista className="panel-aviso">{avisoLista}</AvisoALaVista>}
                 {esAdministrador(rol) && !cargandoMembresia && vistaPendientes && pendientesVisibles.length > 0 && (
                   <div className="persona-lote">
                     <button
                       type="button"
                       className="panel-boton"
-                      disabled={elegidos.length === 0 || resolviendo.length > 0}
-                      onClick={() => cambiarEstado(elegidos, 'activo')}
+                      disabled={enElLote.length === 0 || resolviendo.length > 0}
+                      onClick={() => cambiarEstado(enElLote, 'activo')}
                     >
-                      Aprobar seleccionadas
+                      {botonDeLote('Aprobar seleccionadas', enElLote.length)}
                     </button>
                     <button
                       type="button"
                       className="panel-boton-borde"
-                      disabled={elegidos.length === 0 || resolviendo.length > 0}
-                      onClick={() => cambiarEstado(elegidos, 'rechazado')}
+                      disabled={enElLote.length === 0 || resolviendo.length > 0}
+                      onClick={() => cambiarEstado(enElLote, 'rechazado')}
                     >
-                      Rechazar seleccionadas
+                      {botonDeLote('Rechazar seleccionadas', enElLote.length)}
                     </button>
                   </div>
                 )}
                 {visibles.length === 0 ? (
-                  <p className="panel-vacio">
-                    {vistaPendientes
-                      ? 'No hay personas pendientes de aprobación.'
-                      : 'Ninguna persona coincide con esos filtros.'}
+                  <p ref={lista} className="panel-vacio a-la-vista">
+                    {textoSinPersonas({ pendientes: pendientes.length, vistaPendientes })}
                   </p>
                 ) : (
-                  <div className="csv-tabla-wrap">
+                  <div ref={lista} className="csv-tabla-wrap a-la-vista">
                     <table className="csv-tabla persona-tabla">
                       <caption>
                         {vistaPendientes ? 'Pendientes de aprobación' : `Personas filtradas: ${visibles.length}`}

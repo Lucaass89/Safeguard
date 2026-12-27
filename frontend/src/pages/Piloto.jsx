@@ -16,6 +16,7 @@ import { vigilarCaja } from '../lib/cajaALaVista.js'
 import { diasDelPiloto, HITOS_DEL_PILOTO } from '../lib/calendarioPiloto.js'
 import { enlaceCorreo, enlaceWhatsapp, hayWhatsapp } from '../lib/contacto.js'
 import { rutaEnApp } from '../lib/esAppNativa.js'
+import { mostrarEntero } from '../lib/irAlLugar.js'
 import { DIAS_DE_PILOTO, PEDIDO_VACIO, PERSONAS_DE_PILOTO, TIPOS_DE_PEDIDO } from '../lib/pedidoPiloto.js'
 import { pedidoPorMensaje, pedirPiloto } from '../lib/pedirPiloto.js'
 import { formatoUsd, leerPersonas, MINIMO_USD, precioPhishguard } from '../lib/precioPhishguard.js'
@@ -111,8 +112,14 @@ function YaTiene() {
 
 function NoSalio({ texto, datos }) {
   const mensaje = pedidoPorMensaje(datos)
+  const caja = useRef(null)
+
+  useEffect(() => {
+    mostrarEntero(caja.current, window)
+  }, [])
+
   return (
-    <div className="pil-fallo" role="alert">
+    <div ref={caja} className="pil-fallo a-la-vista" role="alert">
       <p>
         <strong>{texto}</strong> Mandanos lo mismo por otro lado: ya está escrito.
       </p>

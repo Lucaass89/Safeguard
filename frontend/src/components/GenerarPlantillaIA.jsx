@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { supabase } from '../lib/supabase.js'
 import {
   DIFICULTADES_GENERADOR,
@@ -11,7 +12,9 @@ import {
   revisarBorrador,
 } from '../lib/generarPlantilla.js'
 import { etiquetaDificultad, vistaPrevia } from '../lib/armarCampana.js'
+import { mostrarEntero } from '../lib/irAlLugar.js'
 import { mensajeDeError, mensajeDeFuncion, SIN_CONEXION } from '../lib/mensajeDeError.js'
+import AvisoALaVista from './AvisoALaVista.jsx'
 
 function GenerarPlantillaIA({ canal, organizacionId, onCreada }) {
   const [abierto, setAbierto] = useState(false)
@@ -22,6 +25,12 @@ function GenerarPlantillaIA({ canal, organizacionId, onCreada }) {
   const [guardando, setGuardando] = useState(false)
   const [borrador, setBorrador] = useState(null)
   const [error, setError] = useState(null)
+  const caja = useRef(null)
+  const armada = useRef(null)
+
+  useEffect(() => {
+    if (abierto) mostrarEntero(caja.current, window)
+  }, [abierto])
 
   function cambiar(campo, valor) {
     setBorrador((previo) => (previo ? { ...previo, [campo]: valor } : previo))
@@ -50,7 +59,8 @@ function GenerarPlantillaIA({ canal, organizacionId, onCreada }) {
       setError('El modelo no devolvió una plantilla usable. Probá de nuevo.')
       return
     }
-    setBorrador(limpio)
+    flushSync(() => setBorrador(limpio))
+    if (armada.current) mostrarEntero(armada.current, window)
   }
 
   async function usar() {
@@ -85,7 +95,7 @@ function GenerarPlantillaIA({ canal, organizacionId, onCreada }) {
   }
 
   return (
-    <div className="nc-ia">
+    <div ref={caja} className="nc-ia a-la-vista">
       <div className="nc-ia-cabecera">
         <strong>Cebo · asistente de IA</strong>
         <button type="button" className="nc-ia-cerrar" onClick={cerrar} aria-label="Cerrar">
@@ -129,13 +139,13 @@ function GenerarPlantillaIA({ canal, organizacionId, onCreada }) {
       </button>
 
       {error && !borrador && (
-        <p className="nc-ia-error" role="alert">
+        <AvisoALaVista className="nc-ia-error" role="alert">
           {error}
-        </p>
+        </AvisoALaVista>
       )}
 
       {borrador && (
-        <div className="nc-ia-borrador">
+        <div ref={armada} className="nc-ia-borrador a-la-vista">
           <label>
             Título
             <input value={borrador.titulo} onChange={(e) => cambiar('titulo', e.target.value)} maxLength={80} />
@@ -174,9 +184,9 @@ function GenerarPlantillaIA({ canal, organizacionId, onCreada }) {
             {vistaPrevia(borrador)}
           </div>
           {error && (
-            <p className="nc-ia-error" role="alert">
+            <AvisoALaVista className="nc-ia-error" role="alert">
               {error}
-            </p>
+            </AvisoALaVista>
           )}
           <button type="button" className="nc-ia-usar" onClick={usar} disabled={guardando}>
             {guardando ? 'Guardando…' : 'Usar esta plantilla'}

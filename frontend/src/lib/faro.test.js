@@ -18,6 +18,7 @@ import {
   respuestaContradice,
   respuestaLocal,
   textoTokens,
+  ultimaPregunta,
 } from './faro.js'
 import { veredictoDe } from './veredicto.js'
 import { combinarConVirusTotal } from './virustotal.js'
@@ -396,4 +397,15 @@ test('el ejemplo habla de lo que se revisó y no de una dirección que no hay', 
     assert.doesNotMatch(texto, /esta dirección/)
   }
   assert.match(respuestaLocal('rojo', [], 'Dame un ejemplo', 'simple', { canal: 'enlace', url: 'https://ejemplo.com' }), /esta dirección/)
+})
+
+test('al responder se mira desde la última pregunta, y la respuesta no cambia el lugar', () => {
+  const faro = { rol: 'faro', texto: 'Hola' }
+  const vos = { rol: 'vos', texto: '¿Qué es?' }
+  assert.equal(ultimaPregunta([]), -1)
+  assert.equal(ultimaPregunta([faro]), -1)
+  assert.equal(ultimaPregunta([faro, vos]), 1)
+  assert.equal(ultimaPregunta([faro, vos, faro]), 1)
+  assert.equal(ultimaPregunta([faro, vos, faro, vos]), 3)
+  assert.equal(ultimaPregunta([faro, vos, faro, faro]), 3)
 })

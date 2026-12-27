@@ -2,12 +2,15 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { animoDeNivel } from '../lib/animoFaro.js'
 import { consultarFaro } from '../lib/consultarFaro.js'
-import { MODOS, PREGUNTAS_LISTAS, SALUDO, SALUDO_SIN_CUENTA, bloquesRespuesta, modoValido, partesTexto, plano, recortarTexto, textoTokens } from '../lib/faro.js'
+import { MODOS, PREGUNTAS_LISTAS, SALUDO, SALUDO_SIN_CUENTA, bloquesRespuesta, modoValido, partesTexto, plano, recortarTexto, textoTokens, ultimaPregunta } from '../lib/faro.js'
+import { dejarLugarAbajo } from '../lib/irAlLugar.js'
 import { esTactil } from '../lib/leerCopiado.js'
 import { ingresoDesde } from '../lib/revisionPendiente.js'
 import { useSesion } from '../lib/useSesion.js'
 import FaroPersonaje from './FaroPersonaje.jsx'
 import './Faro.css'
+
+const LUGAR_PARA_LA_RESPUESTA = 240
 
 function Texto({ texto }) {
   return partesTexto(texto).map((parte, indice) =>
@@ -58,6 +61,12 @@ function Faro({ casoId, nivel, motivos, caso }) {
     if (esTactil()) charla.current?.focus({ preventScroll: true })
     else (entrada.current ?? charla.current)?.focus()
   }, [abierto])
+
+  const ultima = ultimaPregunta(mensajes)
+  useEffect(() => {
+    const fila = ultima > 0 ? charla.current?.querySelectorAll('.faro-mensajes > li')[ultima] : null
+    if (fila) dejarLugarAbajo(fila, LUGAR_PARA_LA_RESPUESTA, window)
+  }, [ultima])
 
   function abrir() {
     setAbierto(true)

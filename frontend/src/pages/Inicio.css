@@ -745,6 +745,10 @@ html[data-tema='oscuro'] .inicio {
   outline-offset: 2px;
 }
 
+.inicio-juego-respuesta {
+  scroll-margin: 72px 0 96px;
+}
+
 .inicio-juego-explicacion {
   --juego-fondo: #fdeceb;
   --juego-borde: #efb8b2;
@@ -756,7 +760,6 @@ html[data-tema='oscuro'] .inicio {
   border-radius: 18px;
   background: var(--juego-fondo);
   color: var(--juego-tinta);
-  scroll-margin: 72px 0 96px;
 }
 
 .inicio-juego-real {

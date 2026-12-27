@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import AvisoALaVista from '../components/AvisoALaVista.jsx'
 import FilaAjuste from '../components/FilaAjuste.jsx'
 import TarjetaMetrica, { ListaMetricas } from '../components/TarjetaMetrica.jsx'
 import { rutaEnApp } from '../lib/esAppNativa.js'
@@ -332,8 +333,8 @@ function PerfilSeguridad({ usuario }) {
               />
             </label>
             <div aria-live="polite">
-              {error && <p className="panel-error">{error}</p>}
-              {aviso && <p className="panel-aviso">{aviso}</p>}
+              {error && <AvisoALaVista className="panel-error" role={null}>{error}</AvisoALaVista>}
+              {aviso && <AvisoALaVista className="panel-aviso" role={null}>{aviso}</AvisoALaVista>}
             </div>
             <button type="submit" className="panel-boton" disabled={guardando} aria-busy={guardando}>
               {guardando ? 'Guardando…' : 'Cambiar contraseña'}
@@ -916,8 +917,8 @@ function PanelPerfil({ variante, seccion = null }) {
                   </span>
                 </label>
                 <div aria-live="polite">
-                  {error && <p className="panel-error">{error}</p>}
-                  {aviso && <p className="panel-aviso">{aviso}</p>}
+                  {error && <AvisoALaVista className="panel-error" role={null}>{error}</AvisoALaVista>}
+                  {aviso && <AvisoALaVista className="panel-aviso" role={null}>{aviso}</AvisoALaVista>}
                 </div>
                 <button type="submit" className="panel-boton" disabled={!cambio || guardando} aria-busy={guardando}>
                   {guardando ? 'Guardando…' : 'Guardar'}
@@ -944,8 +945,8 @@ function PanelPerfil({ variante, seccion = null }) {
                   {exportando ? 'Exportando…' : 'Exportar mis datos'}
                 </button>
                 <div aria-live="polite">
-                  {errorExportar && <p className="panel-error">{errorExportar}</p>}
-                  {avisoExportar && <p className="panel-aviso">{avisoExportar}</p>}
+                  {errorExportar && <AvisoALaVista className="panel-error" role={null}>{errorExportar}</AvisoALaVista>}
+                  {avisoExportar && <AvisoALaVista className="panel-aviso" role={null}>{avisoExportar}</AvisoALaVista>}
                 </div>
               </div>
             </section>
@@ -1073,8 +1074,8 @@ function PanelPerfil({ variante, seccion = null }) {
 
       {enApp && mostrar('cuenta') && (
         <div className="perfil-cuenta-estado" aria-live="polite">
-          {error && <p className="panel-error">{error}</p>}
-          {aviso && <p className="panel-aviso">{aviso}</p>}
+          {error && <AvisoALaVista className="panel-error" role={null}>{error}</AvisoALaVista>}
+          {aviso && <AvisoALaVista className="panel-aviso" role={null}>{aviso}</AvisoALaVista>}
         </div>
       )}
 
@@ -1105,8 +1106,8 @@ function PanelPerfil({ variante, seccion = null }) {
               </span>
             </label>
             <div aria-live="polite">
-              {error && <p className="panel-error">{error}</p>}
-              {aviso && <p className="panel-aviso">{aviso}</p>}
+              {error && <AvisoALaVista className="panel-error" role={null}>{error}</AvisoALaVista>}
+              {aviso && <AvisoALaVista className="panel-aviso" role={null}>{aviso}</AvisoALaVista>}
             </div>
             <button type="submit" className="panel-boton" disabled={!cambio || guardando} aria-busy={guardando}>
               {guardando ? 'Guardando…' : 'Guardar'}
@@ -1130,8 +1131,8 @@ function PanelPerfil({ variante, seccion = null }) {
             {exportando ? 'Exportando…' : 'Exportar mis datos'}
           </button>
           <div aria-live="polite">
-            {errorExportar && <p className="panel-error">{errorExportar}</p>}
-            {avisoExportar && <p className="panel-aviso">{avisoExportar}</p>}
+            {errorExportar && <AvisoALaVista className="panel-error" role={null}>{errorExportar}</AvisoALaVista>}
+            {avisoExportar && <AvisoALaVista className="panel-aviso" role={null}>{avisoExportar}</AvisoALaVista>}
           </div>
           {enApp && seccion === 'datos' && (
             <p className="perfil-legales">

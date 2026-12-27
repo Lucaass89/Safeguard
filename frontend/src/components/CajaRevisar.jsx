@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { vigilarCaja } from '../lib/cajaALaVista.js'
 import { ejemploEnMomento } from '../lib/ejemplosEscritos.js'
 import { avisoDeCopiado, esTactil, leerCopiado } from '../lib/leerCopiado.js'
+import AvisoALaVista from './AvisoALaVista.jsx'
 import './CajaRevisar.css'
 
 const TRAZOS = {
@@ -181,9 +182,7 @@ function CajaRevisar({ texto, onTexto, onRevisar, ocupada = false, aviso = '', o
       />
       {children}
       {aviso ? (
-        <p className="slw-aviso" role="status">
-          {aviso}
-        </p>
+        <AvisoALaVista className="slw-aviso">{aviso}</AvisoALaVista>
       ) : null}
     </form>
   )

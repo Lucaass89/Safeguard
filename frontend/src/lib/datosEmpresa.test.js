@@ -7,6 +7,7 @@ import {
   guardarBorrador,
   leerAreas,
   leerBorrador,
+  mismosDatos,
   validarEmpresa,
 } from './datosEmpresa.js'
 
@@ -88,6 +89,18 @@ test('arma el formulario desde la organización guardada', () => {
   assert.equal(form.cuit, '30-71234567-1')
   assert.equal(form.contacto_email, 'juan@acme.com')
   assert.equal(form.areas, 'Ventas, Sistemas')
+})
+
+test('sabe si quedaron cambios sin guardar, sin contar espacios ni cómo se escribió el CUIT', () => {
+  const guardados = empresaDesdeOrganizacion(
+    { nombre_empresa: 'Acme SRL', tipo_organizacion: 'pyme', cuit: '30712345671', contacto_nombre: 'Juan' },
+    [{ nombre: 'Ventas' }, { nombre: 'Sistemas' }],
+    'juan@acme.com',
+  )
+  assert.equal(mismosDatos(guardados, guardados), true)
+  assert.equal(mismosDatos({ ...guardados, nombre_empresa: ' Acme  SRL ', cuit: '30712345671', areas: 'Ventas,Sistemas,' }, guardados), true)
+  assert.equal(mismosDatos({ ...guardados, contacto_nombre: 'Ana' }, guardados), false)
+  assert.equal(mismosDatos({ ...guardados, areas: 'Ventas' }, guardados), false)
 })
 
 test('no muestra el nombre provisorio de las organizaciones creadas sin datos', () => {

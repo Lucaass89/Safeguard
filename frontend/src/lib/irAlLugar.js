@@ -25,9 +25,43 @@ export function irAlLugar(ventana, destino) {
   return parar
 }
 
+function margenesDe(elemento, ventana) {
+  const estilo = ventana.getComputedStyle(elemento)
+  return {
+    arriba: Number.parseFloat(estilo.scrollMarginTop) || 0,
+    abajo: Number.parseFloat(estilo.scrollMarginBottom) || 0,
+  }
+}
+
 export function verDesdeArriba(elemento, ventana) {
-  const margen = Number.parseFloat(ventana.getComputedStyle(elemento).scrollMarginTop) || 0
-  if (elemento.getBoundingClientRect().top < margen) elemento.scrollIntoView({ block: 'start' })
+  if (elemento.getBoundingClientRect().top < margenesDe(elemento, ventana).arriba) elemento.scrollIntoView({ block: 'start' })
+}
+
+export function mostrarEntero(elemento, ventana, behavior = 'auto') {
+  const { arriba, abajo } = margenesDe(elemento, ventana)
+  const entra = elemento.offsetHeight + arriba + abajo <= ventana.innerHeight
+  elemento.scrollIntoView({ block: entra ? 'nearest' : 'start', behavior })
+}
+
+export function asomar(elemento, lugar, ventana) {
+  const { abajo } = margenesDe(elemento, ventana)
+  const { top, height } = elemento.getBoundingClientRect()
+  const falta = top + Math.min(height, lugar) - (ventana.innerHeight - abajo)
+  if (falta > 0) ventana.scrollBy({ top: falta })
+}
+
+export function sinMoverse(elemento, cambiar, ventana) {
+  const antes = elemento.getBoundingClientRect().top
+  cambiar()
+  const corrido = elemento.getBoundingClientRect().top - antes
+  if (corrido) ventana.scrollBy({ top: corrido })
+}
+
+export function dejarLugarAbajo(elemento, lugar, ventana) {
+  const { arriba, abajo } = margenesDe(elemento, ventana)
+  const { top, bottom } = elemento.getBoundingClientRect()
+  if (top >= arriba && bottom + lugar <= ventana.innerHeight - abajo) return
+  elemento.scrollIntoView({ block: 'start' })
 }
 
 export function crearLugar(ventana) {

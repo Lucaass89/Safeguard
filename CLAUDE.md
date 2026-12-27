@@ -323,8 +323,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     va, y cambia mientras elegís; si se llega con `state.area` (el refuerzo del tablero o del inicio), esa área ya viene elegida. Arriba, la guía de pasos (círculos numerados unidos por una línea) solo deja saltar hasta el
     primero que falta (`puedeIrAlPaso`). Las plantillas que guarda Cebo llevan `organizacion_id`: solo las ve y las usa esa organización y solo las guarda quien administra; las comunes y las de dominios reportados quedan con `null` (migración `20261214120000_plantillas_de_la_organizacion.sql`, que también hace que el refuerzo no tome plantillas ajenas). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Con el plan terminado, "Nueva campaña" muestra la pausa y el botón para pagar (`pausaDelPlan`). Tu empresa (`pages/Empresa.css`) muestra hasta cuándo dura el plan (`estadoDelPlan` y `accionDelPlan`) y el plan como
     lugares (`lib/lugaresPlan.js`: un punto por persona, o por grupo si el límite del plan pasa de 120, lleno si está ocupado y el margen del 10 % punteado), los
-    datos de la empresa como resumen con "Editar", "Sumar personas" con pestañas (la planilla de Excel o CSV se suelta en una zona grande) y la lista con
-    búsqueda, avatares y el tono de cada área. SafeLink abre
+    datos de la empresa como resumen con "Editar" (muestra solo lo guardado y avisa si quedó algo sin guardar), "Sumar personas" con pestañas (la planilla de Excel o CSV se
+    suelta en una zona grande) y la lista con búsqueda, avatares y el tono de cada área; aprobar o rechazar varias juntas toca solo a las que se ven
+    (`lib/aprobarPersonas.js`). SafeLink abre
     directo el diseño propio de compu (`components/SafeLinkWeb.jsx`, también con `?app=safelink` o `?url=`), que es el mismo de `/revisar` (`pages/Revisar.jsx`): una franja a todo
     el ancho con brillo azul, "¿Qué te llegó?" y una barra tipo buscador (Enter revisa, Shift+Enter agrega una línea, se puede
     soltar cualquier archivo; vacía y sin foco escribe sola ejemplos de lo que te puede llegar, `lib/ejemplosEscritos.js`, salvo con movimiento
@@ -466,15 +467,19 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   - El service worker (`public/sw.js`, `lib/servicioWeb.js`) está solo para que el navegador ofrezca instalar el sitio y no contesta los pedidos: cuando los contestaba,
     sin conexión Android no se enteraba de la falla y la app quedaba en la pantalla del logo. En la app no se registra y, si había quedado uno, lo saca.
   - Los videos siguen en el que se ve al cambiar de tema (`lib/useVideoSegunTema.js`).
-  - La respuesta a cada botón tiene que quedar a la vista en un celular: un aviso que puede caer lejos va con `components/AvisoALaVista.jsx`, que mueve la página
-    solo si no se ve, y al pasar de paso en Campañas o cerrar un resultado se vuelve al comienzo o a la fila de antes (`verDesdeArriba` y `crearLugar` en `lib/irAlLugar.js`).
+  - La respuesta a cada botón tiene que quedar a la vista en un celular, sin que la tapen el encabezado ni la barra de abajo. Todo aviso que sale al tocar algo va con
+    `components/AvisoALaVista.jsx`, que mueve la página solo si no se ve entero; lleva un solo texto adentro (`{'…'}` armado antes), porque con varios pedazos la movería en cada
+    dibujo. Lo demás está en `lib/irAlLugar.js`: `mostrarEntero` (una caja que se abre), `asomar` (una lista que cambia al filtrar), `sinMoverse` (lo que se abre o se cierra más arriba
+    no corre lo que tocaste), `dejarLugarAbajo` (la pregunta a Faro sube para que se lea la respuesta) y `verDesdeArriba` y `crearLugar` (al pasar de paso en Campañas o cerrar un
+    resultado se vuelve al comienzo o a la fila de antes). Una caja que se muestra así lleva la clase `a-la-vista`, que con los botones y los campos deja 96 px libres arriba y abajo
+    (`scroll-margin` en `index.css`). Si a un formulario le faltan datos, el foco va al primer campo en rojo.
   - iPhone y Safari: en pantallas táctiles los campos van a 16 px (`Marca.css`), porque con menos el iPhone agranda la página al tocarlos; un `dialog` va con `flex` y no con
     `grid`, porque Safari estira el `grid` a todo el alto; y la app de Android se ofrece solo en Android (`esAndroid` en `lib/apk.js`, `puedeBajarla` en `useActualizacion`).
   - Letra del celular agrandada: la app de Android agranda toda la letra según el celular (hasta el doble) pero no los anchos. Lo que no entra se acomoda con `flex-wrap` o con
     `@container` medido en `ch`, y los nombres de la barra de abajo se achican solos para no pisarse (`lib/etiquetasBarra.js`, `useEtiquetasBarra`). `container-type` no va en algo que
     tenga adentro un `position: fixed`.
-  - Celular acostado (menos de 480 px de alto): el resultado de la app pone el símbolo al costado, para que la frase se vea sin deslizar (`SafeLink.css`), y el cuadro del lector de
-    QR se achica según el alto que tiene (`--vqr-alto`), así no pisa el texto ni los botones.
+  - Celular acostado (menos de 480 px de alto): el resultado de la app pone el símbolo al costado, para que la frase se vea sin deslizar, y los botones de abajo al final, sin quedar
+    fijos (`SafeLink.css`); el cuadro del lector de QR se achica según el alto que tiene (`--vqr-alto`), así no pisa el texto ni los botones.
   - Direcciones largas: el texto se corta en cualquier parte antes de ensanchar la página. En los dibujos con marcas numeradas, el número va pegado solo a las últimas letras
     (`lib/partirFinal.js`).
   - Lo que se toca: en pantallas táctiles, los botones y enlaces chicos miden 44 px de alto o tienen esa zona alrededor (`pointer: coarse` en `Marca.css`); en la compu quedan igual.
