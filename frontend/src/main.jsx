@@ -7,6 +7,7 @@ import SesionProvider from './components/SesionProvider.jsx'
 import './index.css'
 import './estilos.js'
 import App from './App.jsx'
+import { prepararServicioWeb } from './lib/servicioWeb.js'
 import { seguirSistema } from './lib/tema.js'
 import './TemaOscuro.css'
 import './pages/Noche.css'
@@ -17,10 +18,8 @@ import './Movimiento.css'
 window.sgAbierta = true
 seguirSistema()
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {})
-  })
+if (import.meta.env.PROD) {
+  window.addEventListener('load', () => prepararServicioWeb())
 }
 
 createRoot(document.getElementById('root')).render(
