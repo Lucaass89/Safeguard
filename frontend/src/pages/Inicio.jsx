@@ -523,23 +523,23 @@ function Novedades() {
 }
 
 function OfertaActualizar() {
-  const { ultima, hayNueva, esWeb } = useActualizacion()
+  const { ultima, hayNueva, puedeBajarla } = useActualizacion()
   const [cerrada, setCerrada] = useState(() => leerJson('sg-actualizacion-cerrada', null))
-  if (!ultima || (!hayNueva && !esWeb) || cerrada === ultima.nombre) return null
+  if (!ultima || (!hayNueva && !puedeBajarla) || cerrada === ultima.nombre) return null
 
   return (
     <section className="inicio-oferta inicio-actualizar" aria-labelledby="inicio-actualizar-titulo">
       <IconoDuo icono={DownloadSimple} className="inicio-oferta-icono" />
       <div className="inicio-oferta-texto">
         <h2 id="inicio-actualizar-titulo">
-          {esWeb ? 'Bajá la app de Android' : `Hay una versión nueva de la app (${ultima.nombre})`}
+          {puedeBajarla ? 'Bajá la app de Android' : `Hay una versión nueva de la app (${ultima.nombre})`}
         </h2>
         <p>
-          {esWeb
+          {puedeBajarla
             ? 'Estás usando la app web. La de Android suma los avisos al celular.'
             : ultima.novedades || 'Trae mejoras y arreglos.'}
         </p>
-        <BotonActualizar ultima={ultima} nueva={esWeb} className="inicio-actualizar-boton" />
+        <BotonActualizar ultima={ultima} nueva={puedeBajarla} className="inicio-actualizar-boton" />
       </div>
       <button
         type="button"

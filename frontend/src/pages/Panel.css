@@ -1385,7 +1385,8 @@ table.persona-tabla td:first-child,
 }
 
 .perfil-dialogo {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 14px;
 }
 
@@ -1531,8 +1532,19 @@ table.persona-tabla td:first-child,
 
 .perfil-modal-acciones {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.perfil-modal-acciones button {
+  overflow-wrap: normal;
+}
+
+@media (max-width: 420px) {
+  .perfil-modal-acciones button {
+    flex: 1 1 auto;
+  }
 }
 
 .sg-landing .panel-lienzo .mesa-hoja h2 {

@@ -109,3 +109,7 @@ select:-webkit-autofill {
   box-shadow: 0 0 0 1000px var(--sg-surface) inset;
   transition: background-color 9999s ease-out;
 }
+
+.a-la-vista {
+  scroll-margin: 96px 0;
+}

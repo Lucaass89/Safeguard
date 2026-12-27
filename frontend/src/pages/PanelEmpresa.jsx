@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import AvisoALaVista from '../components/AvisoALaVista.jsx'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
 import { Chip } from '../components/ChipEstado.jsx'
 import Confirmar from '../components/Confirmar.jsx'
@@ -213,7 +214,7 @@ function DatosEmpresa({ correo, puedeEditar, alGuardar }) {
               <dd>{valor.areas || '—'}</dd>
             </div>
           </dl>
-          {aviso && <p className="panel-ok" role="status">{aviso}</p>}
+          {aviso && <AvisoALaVista className="panel-ok">{aviso}</AvisoALaVista>}
         </div>
       ) : null}
       <div hidden={!incompleta && !abierta}>
@@ -586,6 +587,7 @@ function PanelEmpresa() {
   const [noCargo, setNoCargo] = useState(false)
   const [intento, setIntento] = useState(0)
   const [error, setError] = useState(null)
+  const [sumada, setSumada] = useState('')
   const [errorLista, setErrorLista] = useState(null)
   const [agregando, setAgregando] = useState(false)
   const [porQuitar, setPorQuitar] = useState(null)
@@ -636,6 +638,7 @@ function PanelEmpresa() {
     evento.preventDefault()
     if (agregando) return
     setError(null)
+    setSumada('')
     if (plan?.lleno) {
       setError(mensajeLleno(plan))
       return
@@ -664,6 +667,7 @@ function PanelEmpresa() {
     }
 
     setEmpleados((previo) => [data, ...previo])
+    setSumada(revision.persona.nombre)
     setNombre('')
     setCorreo('')
     setArea('')
@@ -880,6 +884,7 @@ function PanelEmpresa() {
               </button>
             </form>
                 {error && <p className="panel-error" role="alert">{error}</p>}
+                {sumada && <p className="panel-ok" role="status">Sumamos a {sumada}. Ya está en la lista.</p>}
               </>
             )}
           </section>
@@ -894,7 +899,7 @@ function PanelEmpresa() {
                 </label>
               ) : null}
             </div>
-            {errorLista && <p className="panel-error" role="alert">{errorLista}</p>}
+            {errorLista && <AvisoALaVista className="panel-error" role="alert">{errorLista}</AvisoALaVista>}
             {empleados.length === 0 ? (
               <p className="panel-vacio">
                 Todavía no cargaste a nadie. Sin personas no hay campaña.

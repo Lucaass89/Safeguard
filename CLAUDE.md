@@ -466,6 +466,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   - El service worker (`public/sw.js`, `lib/servicioWeb.js`) está solo para que el navegador ofrezca instalar el sitio y no contesta los pedidos: cuando los contestaba,
     sin conexión Android no se enteraba de la falla y la app quedaba en la pantalla del logo. En la app no se registra y, si había quedado uno, lo saca.
   - Los videos siguen en el que se ve al cambiar de tema (`lib/useVideoSegunTema.js`).
+  - La respuesta a cada botón tiene que quedar a la vista en un celular: un aviso que puede caer lejos va con `components/AvisoALaVista.jsx`, que mueve la página
+    solo si no se ve, y al pasar de paso en Campañas o cerrar un resultado se vuelve al comienzo o a la fila de antes (`verDesdeArriba` y `crearLugar` en `lib/irAlLugar.js`).
+  - iPhone y Safari: en pantallas táctiles los campos van a 16 px (`Marca.css`), porque con menos el iPhone agranda la página al tocarlos; un `dialog` va con `flex` y no con
+    `grid`, porque Safari estira el `grid` a todo el alto; y la app de Android se ofrece solo en Android (`esAndroid` en `lib/apk.js`, `puedeBajarla` en `useActualizacion`).
 - `backend/` — solo un `package.json` de Express, sin uso real.
 - `docs/` — documentos del TFC, que ya no se actualizan (propuesta, ERS, casos de prueba, benchmark, competencia, diagramas, evidencia), y
   tres notas con lo que falta: `Revision_legal_pendiente.md`, `Dominio_de_envio.md` y `Publicar_en_tiendas.md`.

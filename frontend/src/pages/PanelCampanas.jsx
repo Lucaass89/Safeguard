@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useLocation } from 'react-router'
 import { ChatText } from '@phosphor-icons/react/dist/csr/ChatText'
@@ -7,6 +7,7 @@ import { PauseCircle } from '@phosphor-icons/react/dist/csr/PauseCircle'
 import { WhatsappLogo } from '@phosphor-icons/react/dist/csr/WhatsappLogo'
 import { rutaEnApp } from '../lib/esAppNativa.js'
 import AsiLeLlega from '../components/AsiLeLlega.jsx'
+import AvisoALaVista from '../components/AvisoALaVista.jsx'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
 import GenerarPlantillaIA from '../components/GenerarPlantillaIA.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
@@ -26,6 +27,7 @@ import {
   textoSimulacion,
 } from '../lib/enviosCampana.js'
 import { etiquetaEstado } from '../lib/estados.js'
+import { verDesdeArriba } from '../lib/irAlLugar.js'
 import { completarEventos, leerTodo } from '../lib/leerTodo.js'
 import { mensajeDeError, SIN_CONEXION } from '../lib/mensajeDeError.js'
 import { mandarHastaTerminar, progresoDelEnvio, textoDelEnvio, textoDelRefuerzo } from '../lib/mandarCampana.js'
@@ -158,9 +160,13 @@ function EstadoDelEnvio({ envio, respuesta }) {
   if (envio) return <Avance envio={envio} />
   return (
     <>
-      <p className={respuesta.tono === 'bien' ? 'panel-aviso' : 'panel-error'} role="status">
-        {respuesta.texto}
-      </p>
+      {respuesta.tono === 'bien' ? (
+        <p className="panel-aviso" role="status">
+          {respuesta.texto}
+        </p>
+      ) : (
+        <AvisoALaVista className="panel-error">{respuesta.texto}</AvisoALaVista>
+      )}
       {respuesta.mailto ? (
         <div className="panel-acciones">
           <a className="panel-boton" href={respuesta.mailto}>
@@ -236,6 +242,7 @@ function PanelCampanas() {
   const [intento, setIntento] = useState(0)
   const [error, setError] = useState(null)
   const [aviso, setAviso] = useState(null)
+  const [avisoPlantilla, setAvisoPlantilla] = useState('')
 
   const [canal, setCanal] = useState('whatsapp')
   const [plantillaId, setPlantillaId] = useState('')
@@ -248,10 +255,12 @@ function PanelCampanas() {
   const [respuesta, setRespuesta] = useState(null)
   const [confirmarBorrar, setConfirmarBorrar] = useState(null)
   const [borrando, setBorrando] = useState(null)
+  const [errorBorrar, setErrorBorrar] = useState(null)
   const [envio, setEnvio] = useState(null)
   const [lanzando, setLanzando] = useState(null)
   const [vista, setVista] = useState(() => (location.state?.abrir || location.state?.vista === 'lista' ? 'lista' : 'nueva'))
   const [paso, setPaso] = useState(0)
+  const armador = useRef(null)
   const [areaPedida] = useState(() => (location.state?.abrir ? '' : (location.state?.area ?? '')))
 
   const [categoria, setCategoria] = useState('')
@@ -293,8 +302,13 @@ function PanelCampanas() {
 
   function irAlPaso(indice) {
     if (!puedeIrAlPaso(indice, armado)) return
-    setPaso(indice)
-    setError(null)
+    flushSync(() => {
+      setPaso(indice)
+      setError(null)
+      setAvisoPlantilla('')
+    })
+    armador.current.querySelector('h2').focus({ preventScroll: true })
+    verDesdeArriba(armador.current, window)
   }
 
   useEffect(() => {
@@ -331,10 +345,13 @@ function PanelCampanas() {
   }
 
   function usarPlantillaGenerada(fila) {
-    setPlantillas((previo) => [fila, ...previo])
-    setCategoria('')
-    setPlantillaId(fila.id)
-    setAviso('Plantilla creada y elegida. Revisala o seguí con a quiénes.')
+    flushSync(() => {
+      setPlantillas((previo) => [fila, ...previo])
+      setCategoria('')
+      setPlantillaId(fila.id)
+      setAvisoPlantilla('Plantilla creada y elegida. Revisala o seguí con a quiénes.')
+    })
+    verDesdeArriba(armador.current, window)
   }
 
   function elegirAlAzar() {
@@ -478,11 +495,12 @@ function PanelCampanas() {
     setError(null)
     setAviso(null)
     setRespuesta(null)
+    setErrorBorrar(null)
     setBorrando(id)
     const { error: fallo } = await supabase.from('campanas').delete().eq('id', id)
     setBorrando(null)
     if (fallo) {
-      setRespuesta({ id, tono: 'mal', texto: mensajeDeError(fallo, `No se pudo borrar la campaña. ${SIN_CONEXION}`) })
+      setErrorBorrar(mensajeDeError(fallo, `No se pudo borrar la campaña. ${SIN_CONEXION}`))
       return
     }
     setConfirmarBorrar(null)
@@ -614,7 +632,7 @@ function PanelCampanas() {
             </p>
           ) : (
             <form className="nc" onSubmit={alEnviar}>
-              <div className="nc-izq">
+              <div className="nc-izq" ref={armador}>
                 <ol className="nc-guia" aria-label="Pasos">
                   {PASOS_CAMPANA.map((p, i) => {
                     const hecho = i < paso && !faltaEnPaso(p.id, armado)
@@ -644,7 +662,7 @@ function PanelCampanas() {
                 <section className="nc-tarjeta" aria-labelledby={`nc-${pasoActual.id}`}>
                   {pasoActual.id === 'canal' && (
                     <>
-                      <h2 id="nc-canal">¿Por dónde se lo mandás?</h2>
+                      <h2 id="nc-canal" tabIndex={-1}>¿Por dónde se lo mandás?</h2>
                       <p className="nc-ayuda">Elegí el canal en el que tu equipo suele recibir engaños.</p>
                       <div className="nc-opciones" role="radiogroup" aria-label="Canal">
                         {CANALES.map((c) => (
@@ -673,10 +691,11 @@ function PanelCampanas() {
 
                   {pasoActual.id === 'mensaje' && (
                     <>
-                      <h2 id="nc-mensaje">¿Qué mensaje le llega?</h2>
+                      <h2 id="nc-mensaje" tabIndex={-1}>¿Qué mensaje le llega?</h2>
                       <p className="nc-ayuda">
                         Son mensajes de prueba que imitan engaños reales por {canalElegido?.etiqueta}. Nadie pierde nada si cae.
                       </p>
+                      {avisoPlantilla ? <p className="panel-aviso" role="status">{avisoPlantilla}</p> : null}
                       {categorias.length > 1 && (
                         <div className="nc-categorias" role="group" aria-label="Filtrar por categoría">
                           <button
@@ -711,7 +730,10 @@ function PanelCampanas() {
                                 name="plantilla"
                                 value={p.id}
                                 checked={plantillaId === p.id}
-                                onChange={() => setPlantillaId(p.id)}
+                                onChange={() => {
+                                  setPlantillaId(p.id)
+                                  setAvisoPlantilla('')
+                                }}
                               />
                               <strong>{p.titulo}</strong>
                               <span className="nc-datos">
@@ -736,7 +758,7 @@ function PanelCampanas() {
 
                   {pasoActual.id === 'personas' && (
                     <>
-                      <h2 id="nc-personas">¿A quiénes se lo mandás?</h2>
+                      <h2 id="nc-personas" tabIndex={-1}>¿A quiénes se lo mandás?</h2>
                       <p className="nc-ayuda">Tocá un área para sumar o sacar a todas sus personas.</p>
                       <div className="nc-areas">
                         <button
@@ -804,7 +826,7 @@ function PanelCampanas() {
 
                   {pasoActual.id === 'revisar' && (
                     <>
-                      <h2 id="nc-revisar">Revisá y creá la campaña</h2>
+                      <h2 id="nc-revisar" tabIndex={-1}>Revisá y creá la campaña</h2>
                       <div className="nc-revision">
                         <dl className="nc-resumen">
                           <div>
@@ -1043,6 +1065,11 @@ function PanelCampanas() {
                                 Se borra «{campana.nombre_campana}» y los clics de esta ronda. El
                                 informe deja de contarlos. Esta acción no se deshace.
                               </p>
+                              {errorBorrar ? (
+                                <AvisoALaVista className="panel-error" role="alert">
+                                  {errorBorrar}
+                                </AvisoALaVista>
+                              ) : null}
                               <div className="panel-acciones">
                                 <button
                                   type="button"
@@ -1067,7 +1094,10 @@ function PanelCampanas() {
                               type="button"
                               className="panel-boton panel-boton-borde"
                               disabled={envio?.id === campana.id}
-                              onClick={() => setConfirmarBorrar(campana.id)}
+                              onClick={() => {
+                                setErrorBorrar(null)
+                                setConfirmarBorrar(campana.id)
+                              }}
                             >
                               Eliminar campaña
                             </button>

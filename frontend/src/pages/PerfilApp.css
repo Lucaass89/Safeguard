@@ -520,6 +520,11 @@ html[data-tema='oscuro'] .pa-reportes {
   margin-top: 0;
 }
 
+.pa-caja > .pa-aviso {
+  margin-top: 12px;
+  color: var(--sg-text);
+}
+
 .pa-aviso {
   margin: 0;
   padding: 12px 14px;

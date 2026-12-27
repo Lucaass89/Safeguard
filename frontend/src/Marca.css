@@ -742,6 +742,20 @@ html[data-tema] body .tema-icono svg {
   }
 }
 
+@media (pointer: coarse) {
+  html[data-tema] body
+    :is(.form-empresa-campo, .te-buscar, .ae-buscar, .nc-azar, .nc-nombre, .nc-ia-campos, .nc-ia-borrador, .persona-barra)
+    :is(input, select, textarea):not([type='checkbox']):not([type='radio']):not([type='file']) {
+    font-size: 16px;
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+}
+
 html[data-tema] body .portada {
   --h-fondo: var(--sg-elevado);
   --h-gris: var(--sg-canvas-2);

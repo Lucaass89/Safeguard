@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { leerUltimaVersion, necesitaActualizar } from './actualizarApp.js'
+import { esAndroid } from './apk.js'
 import { esAppNativa, versionApp } from './esAppNativa.js'
 
 export function useActualizacion() {
@@ -27,6 +28,6 @@ export function useActualizacion() {
   }, [enApp])
 
   const instalada = versionApp()
-  const esWeb = enApp && instalada < 1
-  return { ultima, estado, instalada, enApp, esWeb, hayNueva: enApp && necesitaActualizar(instalada, ultima) }
+  const puedeBajarla = enApp && instalada < 1 && esAndroid()
+  return { ultima, estado, instalada, enApp, puedeBajarla, hayNueva: enApp && necesitaActualizar(instalada, ultima) }
 }

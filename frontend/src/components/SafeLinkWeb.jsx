@@ -12,6 +12,7 @@ import MisReportes from './MisReportes.jsx'
 import { agruparActividad, detalleDe } from '../lib/agruparActividad.js'
 import { EJEMPLOS_PARA_PROBAR, textoDeEjemplo } from '../lib/carruselEstafas.js'
 import { buscarEnRevisados, conteoDeTotales, conteoPorNivel, FILTROS_HISTORIAL, horaDe, motivoCorto, partesDeTotales, tramosDelAnillo } from '../lib/revisados.js'
+import { crearLugar, irAlLugar } from '../lib/irAlLugar.js'
 import { casoDeRevisado } from '../lib/revisarSafeLink.js'
 import { ingresoDesde, RUTA_REVISAR, tomarParaRevisar } from '../lib/revisionPendiente.js'
 import { agruparPorDia, enlaceTraido, filtrarPorNivel, NOMBRE_TIPO, tipoDeEntrada, titularActividad } from '../lib/safelinkApp.js'
@@ -39,19 +40,24 @@ function Icono({ nombre }) {
 
 function irAlResultado() {
   const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  window.requestAnimationFrame(() => document.querySelector('.slw-resultado')?.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }))
+  document.querySelector('.slw-resultado')?.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' })
 }
 
 function useRevisionWeb(alGuardar) {
   const revision = useRevision({ alGuardar })
+  const [listos, setListos] = useState(0)
+
+  useEffect(() => {
+    if (listos > 0) irAlResultado()
+  }, [listos])
 
   async function ejecutar(...pedido) {
-    if (await revision.ejecutar(...pedido)) irAlResultado()
+    if (await revision.ejecutar(...pedido)) setListos((cuantos) => cuantos + 1)
   }
 
   function abrir(caso) {
     revision.mostrar(caso)
-    irAlResultado()
+    setListos((cuantos) => cuantos + 1)
   }
 
   function revisar({ texto, archivo }) {
@@ -387,6 +393,7 @@ export function HistorialWeb() {
   const [elegido, setFiltro] = useState('todos')
   const [busqueda, setBusqueda] = useState('')
   const [aviso, setAviso] = useState('')
+  const [lugar] = useState(() => crearLugar(window))
   const revision = useRevisionWeb(() => {
     revisados.recargar()
     totales.recargar()
@@ -407,6 +414,22 @@ export function HistorialWeb() {
     setAviso('')
     revisados.recargar()
     totales.recargar()
+  }
+
+  function abrir(item) {
+    lugar.guardar()
+    revision.abrir(casoDeRevisado(item))
+  }
+
+  function revisarDeNuevo(item) {
+    lugar.guardar()
+    revision.ejecutar('enlace', item.url)
+  }
+
+  function volverALaLista() {
+    const destino = lugar.tomar()
+    revision.mostrar(null)
+    window.requestAnimationFrame(() => irAlLugar(window, destino))
   }
 
   return (
@@ -446,7 +469,14 @@ export function HistorialWeb() {
           {revision.revisando ? (
             <Pasos tipo={revision.revisando} />
           ) : (
-            <PantallaResultado key={revision.resultado.id} web resultado={revision.resultado} alSubir={revision.alSubir} onCerrar={() => revision.mostrar(null)} />
+            <PantallaResultado
+              key={revision.resultado.id}
+              web
+              resultado={revision.resultado}
+              alSubir={revision.alSubir}
+              onCerrar={volverALaLista}
+              otra="Volver al historial"
+            />
           )}
         </div>
       ) : (
@@ -502,7 +532,7 @@ export function HistorialWeb() {
                     const motivo = motivoCorto(item)
                     return (
                       <li key={item.id} className={`slh-fila slh-fila-${item.nivelRiesgo ?? 'gris'}`}>
-                        <button type="button" className="slh-abrir" onClick={() => revision.abrir(casoDeRevisado(item))}>
+                        <button type="button" className="slh-abrir" onClick={() => abrir(item)}>
                           <span className="slh-icono">
                             <IconoEntrada entrada={item.entrada} />
                           </span>
@@ -522,7 +552,7 @@ export function HistorialWeb() {
                         </button>
                         <span className="slh-acciones">
                           {(item.entrada === 'web' || item.entrada === 'qr') && item.url ? (
-                            <button type="button" title="Revisar de nuevo" aria-label={`Revisar de nuevo ${item.titulo}`} onClick={() => revision.ejecutar('enlace', item.url)}>
+                            <button type="button" title="Revisar de nuevo" aria-label={`Revisar de nuevo ${item.titulo}`} onClick={() => revisarDeNuevo(item)}>
                               <Icono nombre="otra" />
                             </button>
                           ) : null}

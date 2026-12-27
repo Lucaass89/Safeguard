@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { APK_POR_DEFECTO, archivoApk, sistemaDelCelular } from './apk.js'
+import { APK_POR_DEFECTO, archivoApk, esAndroid, sistemaDelCelular } from './apk.js'
 
 describe('sistema del celular', () => {
   test('reconoce Android para ofrecer la app', () => {
@@ -15,6 +15,12 @@ describe('sistema del celular', () => {
   test('el resto no es un celular conocido', () => {
     assert.equal(sistemaDelCelular('Mozilla/5.0 (Windows NT 10.0)', 'Win32', 0), 'otro')
     assert.equal(sistemaDelCelular(), 'otro')
+  })
+
+  test('la app se ofrece solo donde se puede instalar', () => {
+    assert.equal(esAndroid({ userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-A146M) Chrome/131', platform: 'Linux armv81', maxTouchPoints: 5 }), true)
+    assert.equal(esAndroid({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)', platform: 'iPhone', maxTouchPoints: 5 }), false)
+    assert.equal(esAndroid({ userAgent: 'Mozilla/5.0 (Windows NT 10.0)', platform: 'Win32', maxTouchPoints: 0 }), false)
   })
 })
 

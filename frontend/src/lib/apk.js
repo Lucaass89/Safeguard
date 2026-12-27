@@ -12,3 +12,7 @@ export function sistemaDelCelular(agente = '', plataforma = '', toques = 0) {
   if (/iPad|iPhone|iPod/.test(agente) || (plataforma === 'MacIntel' && toques > 1)) return 'ios'
   return 'otro'
 }
+
+export function esAndroid({ userAgent, platform, maxTouchPoints } = window.navigator) {
+  return sistemaDelCelular(userAgent, platform, maxTouchPoints) === 'android'
+}

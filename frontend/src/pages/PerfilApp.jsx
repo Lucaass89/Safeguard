@@ -14,6 +14,7 @@ import { User } from '@phosphor-icons/react/dist/csr/User'
 import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
+import AvisoALaVista from '../components/AvisoALaVista.jsx'
 import Confirmar from '../components/Confirmar.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
 import { DibujoFamilia } from '../components/Ilustraciones.jsx'
@@ -275,7 +276,13 @@ function PerfilApp() {
                 to="/perfil/version"
                 icono={DeviceMobile}
                 titulo="Versión de la app"
-                nota={actualizacion.hayNueva ? `Hay una nueva: ${actualizacion.ultima.nombre}` : actualizacion.esWeb ? 'App web · Bajá la de Android' : 'Estás al día'}
+                nota={
+                  actualizacion.hayNueva
+                    ? `Hay una nueva: ${actualizacion.ultima.nombre}`
+                    : actualizacion.puedeBajarla
+                      ? 'App web · Bajá la de Android'
+                      : 'Estás al día'
+                }
                 alerta={actualizacion.hayNueva}
               />
             ) : null}
@@ -299,6 +306,11 @@ function PerfilApp() {
   )
 }
 
+function AvisoFamilia({ aviso, donde }) {
+  if (aviso?.donde !== donde) return null
+  return <AvisoALaVista className="pa-aviso">{aviso.texto}</AvisoALaVista>
+}
+
 function Familia() {
   const avisos = useAvisos()
   const app = appParaAvisos()
@@ -306,7 +318,7 @@ function Familia() {
   const [fallo, setFallo] = useState(false)
   const [codigo, setCodigo] = useState(null)
   const [escrito, setEscrito] = useState('')
-  const [aviso, setAviso] = useState('')
+  const [aviso, setAviso] = useState(null)
   const [ocupado, setOcupado] = useState('')
   const [aQuitar, setAQuitar] = useState(null)
   const [errorQuitar, setErrorQuitar] = useState('')
@@ -334,12 +346,12 @@ function Familia() {
 
   async function crearCodigo() {
     if (ocupado) return
-    setAviso('')
+    setAviso(null)
     setOcupado('crear')
     const { data, error } = await supabase.rpc('familia_crear_codigo')
     setOcupado('')
     if (error) {
-      setAviso(mensajeDeError(error, `No se pudo crear el código. ${SIN_CONEXION}`))
+      setAviso({ donde: 'crear', texto: mensajeDeError(error, `No se pudo crear el código. ${SIN_CONEXION}`) })
       return
     }
     const fila = Array.isArray(data) ? data[0] : data
@@ -351,19 +363,19 @@ function Familia() {
     evento.preventDefault()
     if (ocupado) return
     if (!codigoValido(escrito)) {
-      setAviso('El código tiene 6 letras y números, por ejemplo ABC-234.')
+      setAviso({ donde: 'usar', texto: 'El código tiene 6 letras y números, por ejemplo ABC-234.' })
       return
     }
-    setAviso('')
+    setAviso(null)
     setOcupado('usar')
     const { data, error } = await supabase.rpc('familia_aceptar', { p_codigo: normalizarCodigo(escrito) })
     setOcupado('')
     if (error) {
-      setAviso(mensajeDeError(error, `No se pudo usar el código. ${SIN_CONEXION}`))
+      setAviso({ donde: 'usar', texto: mensajeDeError(error, `No se pudo usar el código. ${SIN_CONEXION}`) })
       return
     }
     setEscrito('')
-    setAviso(`Listo: ahora cuidás a ${data}. Si revisa algo peligroso, te avisamos al celular.`)
+    setAviso({ donde: 'usar', texto: `Listo: ahora cuidás a ${data}. Si revisa algo peligroso, te avisamos al celular.` })
     setVersion((valor) => valor + 1)
   }
 
@@ -376,7 +388,7 @@ function Familia() {
       setErrorQuitar(mensajeDeError(error, `No se pudo quitar. ${SIN_CONEXION}`))
       return
     }
-    setAviso(`Quitaste a ${aQuitar.nombre}.`)
+    setAviso({ donde: 'quitar', texto: `Quitaste a ${aQuitar.nombre}.` })
     setAQuitar(null)
     setVersion((valor) => valor + 1)
   }
@@ -404,6 +416,7 @@ function Familia() {
             {ocupado === 'crear' ? 'Creando…' : 'Crear un código'}
           </button>
         )}
+        <AvisoFamilia aviso={aviso} donde="crear" />
       </section>
 
       <section className="pa-caja" aria-labelledby="pa-familia-cuido">
@@ -426,6 +439,7 @@ function Familia() {
             </button>
           </div>
         </form>
+        <AvisoFamilia aviso={aviso} donde="usar" />
         {app !== 'lista' ? (
           <p className="pa-nota">Los avisos llegan con la app de Android actualizada.</p>
         ) : recibeAvisos(avisos) ? (
@@ -436,12 +450,6 @@ function Familia() {
           </p>
         )}
       </section>
-
-      {aviso ? (
-        <p className="pa-aviso" role="status">
-          {aviso}
-        </p>
-      ) : null}
 
       {fallo ? (
         <section className="pa-caja" role="alert">
@@ -477,6 +485,8 @@ function Familia() {
           </ul>
         </section>
       ) : null}
+
+      <AvisoFamilia aviso={aviso} donde="quitar" />
 
       {aQuitar ? (
         <Confirmar

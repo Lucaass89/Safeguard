@@ -910,8 +910,8 @@ html[data-tema='claro'] .vpr-chat {
 }
 
 .vpr-visor[open] {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
   animation: vpr-sube 240ms var(--sg-curva);
 }
 

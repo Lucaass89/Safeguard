@@ -25,6 +25,11 @@ export function irAlLugar(ventana, destino) {
   return parar
 }
 
+export function verDesdeArriba(elemento, ventana) {
+  const margen = Number.parseFloat(ventana.getComputedStyle(elemento).scrollMarginTop) || 0
+  if (elemento.getBoundingClientRect().top < margen) elemento.scrollIntoView({ block: 'start' })
+}
+
 export function crearLugar(ventana) {
   let guardado = 0
   return {

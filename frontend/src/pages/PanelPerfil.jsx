@@ -8,7 +8,7 @@ import { elegirPortapapeles, usePortapapeles } from '../lib/portapapeles.js'
 import { otrosCelulares, recibeAvisos, TEMAS_AVISO, textoEstado } from '../lib/avisos.js'
 import { appParaAvisos, cambiarTema, tokenDeAvisos, useAvisos } from '../lib/useAvisos.js'
 import { useActualizacion } from '../lib/useActualizacion.js'
-import { sistemaDelCelular } from '../lib/apk.js'
+import { esAndroid } from '../lib/apk.js'
 import { useApk } from '../lib/useApk.js'
 import { useAtras } from '../lib/useAtras.js'
 import { BotonActualizar } from '../components/ActualizarApp.jsx'
@@ -406,8 +406,7 @@ function PreferenciaPortapapeles() {
 function AppParaAndroid() {
   const apk = useApk()
   const [bajando, setBajando] = useState(false)
-  const sistema = sistemaDelCelular(window.navigator.userAgent, window.navigator.platform, window.navigator.maxTouchPoints)
-  if (sistema !== 'android') return null
+  if (!esAndroid()) return null
 
   return (
     <section className="ajuste perfil-preferencias" aria-labelledby="perfil-app-titulo">
@@ -431,13 +430,13 @@ function AppParaAndroid() {
 }
 
 function VersionApp() {
-  const { ultima, hayNueva, estado, instalada, enApp, esWeb } = useActualizacion()
+  const { ultima, hayNueva, estado, instalada, enApp, puedeBajarla } = useActualizacion()
   if (!enApp) return null
 
   return (
-    <FilaAjuste titulo="Versión de la app" nota={textoVersion({ instalada, ultima, estado })} apilado={esWeb}>
+    <FilaAjuste titulo="Versión de la app" nota={textoVersion({ instalada, ultima, estado, puedeBajarla })} apilado={puedeBajarla}>
       {hayNueva ? <BotonActualizar ultima={ultima} /> : null}
-      {esWeb && ultima ? <BotonActualizar ultima={ultima} nueva /> : null}
+      {puedeBajarla && ultima ? <BotonActualizar ultima={ultima} nueva /> : null}
     </FilaAjuste>
   )
 }
@@ -497,7 +496,7 @@ function PreferenciaAvisos() {
   const app = appParaAvisos()
   if (app === 'web') return null
   if (app === 'pwa') {
-    return <FilaAjuste titulo="Avisos al celular" nota="Llegan con la app de Android. Bajala desde Versión de la app." />
+    return <FilaAjuste titulo="Avisos al celular" nota={`Llegan con la app de Android.${esAndroid() ? ' Bajala desde Versión de la app.' : ''}`} />
   }
   if (app === 'vieja') {
     return <FilaAjuste titulo="Avisos al celular" nota="Para recibir avisos, actualizá la app desde Versión de la app." />

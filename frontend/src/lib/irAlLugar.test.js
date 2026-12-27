@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { crearLugar, irAlLugar } from './irAlLugar.js'
+import { crearLugar, irAlLugar, verDesdeArriba } from './irAlLugar.js'
 
 function ventanaDePrueba({ alto }) {
   const ventana = new EventTarget()
@@ -74,5 +74,36 @@ describe('volver al lugar de la página', () => {
     ventana.scrollTo(0, 0)
     assert.equal(lugar.tomar(), 700)
     assert.equal(lugar.tomar(), 0)
+  })
+})
+
+describe('mostrar algo desde su comienzo', () => {
+  const ventana = { getComputedStyle: () => ({ scrollMarginTop: '96px' }) }
+
+  function pieza(top) {
+    const pedidos = []
+    return { pedidos, getBoundingClientRect: () => ({ top }), scrollIntoView: (opciones) => pedidos.push(opciones) }
+  }
+
+  test('sube si el comienzo quedó arriba o tapado por la cabecera', () => {
+    for (const top of [-800, 0, 40]) {
+      const elemento = pieza(top)
+      verDesdeArriba(elemento, ventana)
+      assert.deepEqual(elemento.pedidos, [{ block: 'start' }])
+    }
+  })
+
+  test('no mueve la página si el comienzo ya se ve', () => {
+    for (const top of [96, 300]) {
+      const elemento = pieza(top)
+      verDesdeArriba(elemento, ventana)
+      assert.deepEqual(elemento.pedidos, [])
+    }
+  })
+
+  test('sin margen toma el borde de la pantalla', () => {
+    const elemento = pieza(10)
+    verDesdeArriba(elemento, { getComputedStyle: () => ({ scrollMarginTop: '' }) })
+    assert.deepEqual(elemento.pedidos, [])
   })
 })

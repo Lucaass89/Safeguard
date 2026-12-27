@@ -35,9 +35,9 @@ export function nombreInstalada(numero) {
   return NOMBRES[numero] ?? `${numero}`
 }
 
-export function textoVersion({ instalada, ultima, estado }) {
+export function textoVersion({ instalada, ultima, estado, puedeBajarla = false }) {
   if (!Number.isInteger(instalada) || instalada < 1) {
-    return 'Estás usando SafeGuard como app web: se actualiza sola. Para recibir avisos al celular, bajá la app de Android.'
+    return `Estás usando SafeGuard como app web: se actualiza sola.${puedeBajarla ? ' Para recibir avisos al celular, bajá la app de Android.' : ''}`
   }
   const tuya = `Tenés la ${nombreInstalada(instalada)}.`
   if (estado === 'consultando') return `${tuya} Buscando si hay una nueva…`

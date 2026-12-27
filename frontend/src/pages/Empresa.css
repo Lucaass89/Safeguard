@@ -341,6 +341,10 @@ html[data-tema] body .panel-lienzo .csv-zona.te-soltar .te-soltar-plantillas {
   overflow-wrap: anywhere;
 }
 
+.te-agregar .panel-ok {
+  margin-top: 16px;
+}
+
 .te-pestanas {
   display: inline-flex;
   gap: var(--sg-esp-1);
@@ -352,6 +356,7 @@ html[data-tema] body .panel-lienzo .csv-zona.te-soltar .te-soltar-plantillas {
 }
 
 .te-pestana {
+  overflow-wrap: normal;
   padding: 8px 16px;
   border: 0;
   border-radius: var(--sg-radio-sm);

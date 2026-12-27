@@ -69,6 +69,11 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sg-esp-8);
   min-width: 0;
+  scroll-margin-top: 96px;
+}
+
+.nc-tarjeta h2:focus {
+  outline: none;
 }
 
 .nc-vivo {
@@ -323,6 +328,7 @@ html[data-tema] .nc .nc-elegido {
 }
 
 .nc-canal .nc-canal-nombre strong {
+  overflow-wrap: normal;
   font-size: var(--sg-texto-lg);
 }
 
@@ -863,7 +869,17 @@ html[data-tema] body .panel-lienzo .nc-nombre input:not([type='checkbox']):not([
   }
 }
 
+@media (max-width: 340px) {
+  html[data-tema] body .nc-canal-nombre .sg-icono-duo {
+    display: none;
+  }
+}
+
 @media (max-width: 380px) {
+  .nc-canal .nc-canal-nombre strong {
+    font-size: var(--sg-texto-base);
+  }
+
   .nc-guia,
   .nc-guia > li {
     gap: var(--sg-esp-1);
