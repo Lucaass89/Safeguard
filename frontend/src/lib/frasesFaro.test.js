@@ -30,7 +30,7 @@ test('también las de correos, PDF y archivos', () => {
   const deArchivo = idsCon('arc', ['./analisisArchivo.js', './inspeccionArchivo.js', './documentosOffice.js', './paginaAdjunta.js', './programas.js'])
   for (const id of idsDeLista('./manifiestoApk.js')) deArchivo.add(`arc_apk_${id}`)
   for (const id of idsDeLista('./ordenes.js')) deArchivo.add(`arc_orden_${id}`)
-  const sinPeso = new Set(['cor_sin_control', 'cor_sin_remitente', 'pdf_con_clave', 'pdf_ilegible', 'arc_captura', 'arc_grande', 'arc_desconocido', 'arc_cerrado'])
+  const sinPeso = new Set(['cor_sin_control', 'cor_sin_remitente', 'pdf_con_clave', 'pdf_ilegible', 'pdf_sin_lector', 'pdf_incompleto', 'arc_foto_cerrada', 'arc_captura', 'arc_grande', 'arc_desconocido', 'arc_cerrado', 'arc_ilegible', 'arc_vacio', 'cor_adjunto_cerrado'])
   for (const [ids, frases, minimo] of [
     [deCorreo, FRASES_DE_CORREO, 25],
     [dePdf, FRASES_DE_PDF, 20],

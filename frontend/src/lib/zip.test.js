@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { armarZip, unir } from '../../eval/armarArchivos.js'
-import { lector, leerZip, sacarDelZip } from './zip.js'
+import { abrirDelZip, lector, leerZip, sacarDelZip } from './zip.js'
 
 const comoTexto = (bytes) => new TextDecoder().decode(bytes)
 
@@ -43,6 +43,28 @@ describe('leerZip', () => {
   test('no pasa del límite al sacar un archivo', () => {
     const bytes = armarZip([{ nombre: 'grande.txt', datos: 'a'.repeat(100_000) }])
     assert.ok(sacarDelZip(bytes, leerZip(bytes).entradas[0], { limite: 500 }).length <= 500)
+  })
+})
+
+describe('abrirDelZip dice si llegó hasta el final', () => {
+  const uno = (entrada) => {
+    const bytes = armarZip([entrada])
+    return (limite) => abrirDelZip(bytes, leerZip(bytes).entradas[0], limite ? { limite } : undefined)
+  }
+
+  test('comprimido o no, entero está completo y cortado no', () => {
+    for (const comprimir of [true, false]) {
+      const abrir = uno({ nombre: 'a.txt', datos: 'hola '.repeat(2000), comprimir })
+      assert.deepEqual([abrir().datos.length, abrir().completo], [10_000, true])
+      const corto = abrir(300)
+      assert.ok(corto.datos.length <= 300)
+      assert.equal(corto.completo, false)
+    }
+  })
+
+  test('uno con contraseña o que no está no se abre', () => {
+    assert.equal(uno({ nombre: 'a.txt', datos: 'x'.repeat(40), cifrada: true, comprimir: false })(), null)
+    assert.equal(abrirDelZip(new Uint8Array(10), undefined), null)
   })
 })
 

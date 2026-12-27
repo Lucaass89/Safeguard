@@ -93,6 +93,34 @@ describe('consejos según lo que te piden', () => {
     assert.equal(fraseSegunPedido({ ...base, pide: ['plata'] }, 'peligroso'), 'No lo abras')
   })
 
+  test('si algo no se pudo mirar, dice qué hacer con eso', () => {
+    const gris = (contenido, id, extras = {}) => ({ contenido, nivel: 'gris', senales: [{ id, puntos: 0 }], enlaces: [], ...extras })
+    const casos = {
+      cor_adjunto_cerrado: ['correo', 'No abras el adjunto todavía', /^No abras el adjunto/],
+      arc_vacio: ['archivo', 'Bajalo de nuevo', /^Bajalo otra vez/],
+      arc_foto_cerrada: ['archivo', 'No escanees el código todavía', /código QR/],
+      pdf_sin_lector: ['pdf', 'Probá revisarlo de nuevo', /recargá la página/],
+    }
+    for (const [id, [contenido, frase, consejo]] of Object.entries(casos)) {
+      const caso = gris(contenido, id)
+      assert.equal(fraseSegunPedido(caso, 'sin_verificar'), frase, id)
+      assert.match(consejoDe(caso), consejo, id)
+      assert.equal(consejoDe({ ...caso, nivel: 'rojo' }), consejoDe({ contenido, nivel: 'rojo' }), id)
+      assert.equal(consejoDe({ ...caso, enlaces: [{ sinVerificar: true }] }), consejoDe({ contenido, nivel: 'gris' }), id)
+    }
+  })
+
+  test('de una imagen con un código raro dice que no lo escanees, no que la borres', () => {
+    const foto = (nivel, extras = {}) => ({ contenido: 'archivo', nivel, archivo: { clase: 'imagen' }, enlaces: [{ dominio: 'example.com' }], senales: [], ...extras })
+    for (const nivel of ['rojo', 'amarillo', 'gris']) {
+      assert.match(consejoDe(foto(nivel)), /escanees/, nivel)
+      assert.match(fraseSegunPedido(foto(nivel), 'peligroso'), /código/, nivel)
+    }
+    assert.match(consejoDe(foto('rojo', { enlaces: [], senales: [{ id: 'arc_qr_acceso' }] })), /^No escanees/)
+    assert.equal(consejoDe(foto('verde')), consejoDe({ contenido: 'archivo', nivel: 'verde' }))
+    assert.equal(consejoDe(foto('rojo', { archivo: { clase: 'programa' } })), consejoDe({ contenido: 'archivo', nivel: 'rojo' }))
+  })
+
   test('si el texto es muy corto pide el mensaje entero, también desde el historial', () => {
     const caso = analizarWhatsapp('noesunaurl')
     const guardado = casoGuardado({ entrada: 'whatsapp', url_analizada: caso.url, dominio: caso.dominio, nivel_riesgo: 'gris', explicacion: caso.motivos.join(' '), puntuacion_riesgo: 0 })

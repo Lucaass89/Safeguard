@@ -6,7 +6,7 @@ import { tipoReal } from './tipoArchivo.js'
 
 const ARMA_ARCHIVO = /(?:new\s+blob\s*\(|mssaveoropenblob|createobjecturl)/i
 const LO_BAJA = /\.download\s*=|setattribute\(\s*["']download["']|mssaveoropenblob|\.click\s*\(\s*\)|location(?:\.href)?\s*=\s*(?:window\.)?url/i
-const ENREDADO = /_0x[a-f0-9]{4,}[\s\S]{0,300}_0x[a-f0-9]{4,}|document\.write\s*\(\s*(?:unescape|atob|decodeuricomponent)\s*\(|eval\s*\(\s*(?:unescape|atob|decodeuricomponent|string\.fromcharcode|function\s*\(p,a,c,k)|(?:\\x[0-9a-f]{2}){40,}|(?:%[0-9a-f]{2}){120,}|string\.fromcharcode\s*\((?:\s*\d+\s*,){40,}/i
+const ENREDADO = /_0x[a-f0-9]{4}[\s\S]{0,320}_0x[a-f0-9]{4}|document\.write\s*\(\s*(?:unescape|atob|decodeuricomponent)\s*\(|eval\s*\(\s*(?:unescape|atob|decodeuricomponent|string\.fromcharcode|function\s*\(p,a,c,k)|(?:\\x[0-9a-f]{2}){40,}|(?:%[0-9a-f]{2}){120,}|string\.fromcharcode\s*\((?:\s*\d+\s*,){40,}/i
 const SALTA = /(?:window\.|document\.|top\.|self\.)?location(?:\.(?:href|replace|assign))?\s*(?:=|\()\s*["'`](https?:\/\/[^"'`\s]+)/i
 const COPIA_ORDEN = /clipboard\.writetext|execcommand\(\s*["']copy["']/i
 const PEGA_ORDEN = /powershell|mshta|cmd(?:\.exe)?\s*\/c|win(?:dows)?\s*\+\s*r|tecla windows|ctrl\s*\+\s*v[\s\S]{0,200}enter|curl\s+-/i
@@ -15,7 +15,7 @@ const DE_CLAVE = /pass|clave|contrase|pwd|pin(?![a-z])/i
 
 function trozosEnBase64(texto) {
   const hallados = []
-  for (const hallado of texto.matchAll(/[A-Za-z0-9+/]{400,}={0,2}/g)) {
+  for (const hallado of texto.matchAll(/(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{400,}={0,2}/g)) {
     hallados.push(hallado[0])
     if (hallados.length >= 12) break
   }
@@ -52,7 +52,7 @@ export function leerPagina(texto) {
   }
   if (clave) sumar('arc_pagina_clave', 'arc_pide', 50, 'fuerte', 'Es una página guardada que pide una clave. Las de verdad se abren desde su sitio, no desde un archivo.')
   if (tarjeta) sumar('arc_pagina_tarjeta', 'arc_pide_tarjeta', 50, 'fuerte', 'Es una página guardada que pide los datos de una tarjeta.')
-  const marca = clave || tarjeta ? marcaEnTexto(`${lectura.texto} ${internos.texto} ${texto.match(/<title[^>]*>([^<]*)/i)?.[1] ?? ''}`) : null
+  const marca = clave || tarjeta ? marcaEnTexto(`${lectura.texto} ${internos.texto} ${texto.match(/<title[^<>]*>([^<]*)/i)?.[1] ?? ''}`) : null
   if (marca) sumar('arc_pagina_marca', 'arc_marca', 30, 'fuerte', `Se hace pasar por ${marca.nombre}.`)
   if (COPIA_ORDEN.test(todo) && PEGA_ORDEN.test(`${todo}\n${lectura.texto}`)) {
     sumar('arc_pagina_pegar', 'arc_orden', 60, 'fuerte', 'Te hace pegar una orden en tu computadora para «arreglar» un problema. Esa orden instala un virus.')

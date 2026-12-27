@@ -210,8 +210,8 @@ function pareceCorreo(claro) {
 function tipoDelTexto(bytes, extension) {
   const inicio = bytes.subarray(0, 6000)
   const ancho = (bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff)
-  const ceros = inicio.filter((byte) => byte === 0).length
-  if (!ancho && ceros > inicio.length / 100) return null
+  const cuantos = (patron) => (ancho ? 0 : inicio.filter(patron).length)
+  if (cuantos((byte) => byte === 0) > inicio.length / 100) return null
   const texto = new TextDecoder(ancho ? (bytes[0] === 0xff ? 'utf-16le' : 'utf-16be') : 'utf-8').decode(inicio).replace(/^\ufeff/, '')
   const claro = texto.trimStart().toLowerCase()
   if (/^(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!doctype svg[^>]*>\s*)?<svg[\s>]/.test(claro)) return 'svg'
@@ -229,7 +229,7 @@ function tipoDelTexto(bytes, extension) {
   if (/<(?:!doctype html|html|head|body|script|iframe|form|meta|table|div|a )/.test(claro.slice(0, 3000))) return 'html'
   const porNombre = POR_EXTENSION.get(extension)
   if (porNombre && ['script', 'url', 'reg', 'rdp', 'consulta', 'html', 'svg', 'csv', 'mht', 'mobileconfig'].includes(porNombre)) return porNombre
-  return 'texto'
+  return cuantos((byte) => byte < 9 || (byte > 13 && byte < 32 && byte !== 27)) > inicio.length / 50 ? null : 'texto'
 }
 
 export function idTipoReal(bytes, nombre = '') {
@@ -299,7 +299,8 @@ const PARIENTES = [
   ['script', 'texto', 'html'],
   ['msi', 'ole'],
   ['ipa', 'zip'],
-  ['jar', 'zip', 'texto'],
+  ['jar', 'zip'],
+  ['jar', 'texto'],
   ['epub', 'zip'],
   ['url', 'texto'],
   ['reg', 'texto'],

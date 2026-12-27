@@ -4,7 +4,7 @@ import { leerCorreo } from './correoMime.js'
 import { leerMsg } from './correoOutlook.js'
 import { sacarEnvoltorio } from './envoltorios.js'
 import { leerHtml } from './htmlCorreo.js'
-import { inspeccionarArchivo } from './inspeccionArchivo.js'
+import { inspeccionarArchivo, nuevaCuenta } from './inspeccionArchivo.js'
 import { leerMensaje } from './lecturaMensaje.js'
 import { marcaOficialDe } from './marcas.js'
 import { nuevaSenal, PUNTAJE } from './puntaje.js'
@@ -124,25 +124,35 @@ function delCuerpo(lectura, correo, { oficial, verificado }) {
   return { senales, mentirosos }
 }
 
-export const ADJUNTOS_LEIDOS = 20
+export const ADJUNTOS_LEIDOS = 60
 
-function correoAdentro(parte, archivo, nivel) {
+function correoAdentro(parte, archivo, nivel, cuenta) {
   const correo = archivo.tipo.id === 'msg' ? leerMsg(parte.bytes) : leerCorreo(parte.bytes)
-  const leido = correo ? analizarCorreoLeido(correo, { nivel: nivel + 1 }) : null
-  if (!leido || leido.puntuacion < PUNTAJE.umbrales.precaucion) return archivo
+  const leido = correo ? analizarCorreoLeido(correo, { nivel: nivel + 1, cuenta }) : null
+  if (!leido) return archivo
+  if (leido.puntuacion < PUNTAJE.umbrales.precaucion) return { ...archivo, sinMirar: leido.nivel === 'gris', nivel: leido.nivel }
   const rojo = leido.nivel === 'rojo'
   const [motivo] = leido.motivos
   const senales = [nuevaSenal(senal('cor_adentro', 'archivo', rojo ? 60 : 28, rojo ? 'fuerte' : 'media', `Trae otro correo adentro que ${rojo ? 'parece un engaño' : 'tiene algo raro'}. ${motivo ?? ''}`.trim()))]
   return { ...archivo, senales, puntuacion: senales[0].puntos, nivel: leido.nivel }
 }
 
-function leerAdjunto(parte, nivel) {
-  const archivo = inspeccionarArchivo({ nombre: parte.nombre, bytes: parte.bytes }, { contexto: 'correo' })
-  return archivo.tipo.clase === 'correo' && parte.bytes?.length && nivel < 2 ? correoAdentro(parte, archivo, nivel) : archivo
+function leerAdjunto(parte, nivel, cuenta) {
+  const archivo = inspeccionarArchivo({ nombre: parte.nombre, bytes: parte.bytes }, { contexto: 'correo', cuenta })
+  return archivo.tipo.clase === 'correo' && parte.bytes?.length && nivel < 2 ? correoAdentro(parte, archivo, nivel, cuenta) : archivo
 }
 
-function deLosAdjuntos(correo, leidos, texto, nivel) {
-  const adjuntos = correo.adjuntos.slice(0, ADJUNTOS_LEIDOS).map((parte, indice) => leidos?.[indice] ?? leerAdjunto(parte, nivel))
+const PREGUNTA_ANTES = 'Si no lo esperabas, preguntale a quien te lo mandó por otro medio antes de abrirlo.'
+
+function notaDelAdjunto(adjuntos, cuantos) {
+  const cerrado = adjuntos.find((adjunto) => adjunto.sinMirar && adjunto.puntuacion < PUNTAJE.umbrales.precaucion)
+  if (cerrado?.tamano === null) return [{ id: 'cor_adjunto_cerrado', texto: `El adjunto «${cerrado.nombre}» no vino completo, así que no lo pudimos revisar. Si lo tenés, subilo aparte sin abrirlo.` }]
+  if (cerrado) return [{ id: 'cor_adjunto_cerrado', texto: `No pudimos mirar adentro del adjunto «${cerrado.nombre}». ${PREGUNTA_ANTES}` }]
+  return cuantos > adjuntos.length ? [{ id: 'cor_adjunto_cerrado', texto: 'Trae demasiados adjuntos para mirarlos todos. No abras los que no esperabas.' }] : []
+}
+
+function deLosAdjuntos(correo, leidos, texto, nivel, cuenta) {
+  const adjuntos = correo.adjuntos.slice(0, ADJUNTOS_LEIDOS).map((parte, indice) => leidos?.[indice] ?? leerAdjunto(parte, nivel, cuenta))
   const senales = []
   const enlaces = []
   const peores = [...adjuntos].sort((a, b) => b.puntuacion - a.puntuacion)
@@ -159,7 +169,8 @@ function deLosAdjuntos(correo, leidos, texto, nivel) {
     senales.push(senal('cor_clave_del_archivo', 'cor_cifrado', 40, 'fuerte', 'Manda un archivo cerrado y la contraseña en el mismo correo. Es el truco para que el antivirus no pueda mirarlo.'))
   }
   for (const adjunto of adjuntos) enlaces.push(...adjunto.enlaces.slice(0, 8))
-  return { adjuntos, senales, enlaces, sinMirar: adjuntos.some((adjunto) => adjunto.sinMirar) }
+  const notas = notaDelAdjunto(adjuntos, correo.adjuntos.length)
+  return { adjuntos, senales, enlaces, notas, sinMirar: notas.length > 0 || adjuntos.some((adjunto) => adjunto.sinMirar) }
 }
 
 function deLosCodigos(codigos, texto) {
@@ -193,7 +204,7 @@ function enOrdenDeAccion(enlaces, lectura) {
     .map(({ enlace }) => enlace)
 }
 
-export function analizarCorreoLeido(correo, { abierto = null, remitente = null, adjuntos: leidos = null, codigos = [], nivel = 0 } = {}) {
+export function analizarCorreoLeido(correo, { abierto = null, remitente = null, adjuntos: leidos = null, codigos = [], nivel = 0, cuenta = nuevaCuenta() } = {}) {
   const lectura = correo.html ? leerHtml(correo.html) : null
   const cuerpo = (lectura ? lectura.texto : correo.texto).trimEnd()
   if (!cuerpo.trim() && !correo.de.length && !correo.asunto && !correo.adjuntos.length) return null
@@ -201,7 +212,7 @@ export function analizarCorreoLeido(correo, { abierto = null, remitente = null, 
   const fuente = `${inicio}${cuerpo.slice(0, largoSinPie(cuerpo))}`
 
   const quien = leerRemitente(correo, remitente)
-  const adjuntos = deLosAdjuntos(correo, leidos, cuerpo, nivel)
+  const adjuntos = deLosAdjuntos(correo, leidos, cuerpo, nivel, cuenta)
   const deQr = deLosCodigos(codigos, cuerpo)
   const visibles = (lectura?.enlaces ?? []).filter((enlace) => !enlace.oculto && /^https?:\/\//i.test(enlace.href)).map((enlace) => enlace.href)
   const direcciones = sinRepetidos([
@@ -230,7 +241,7 @@ export function analizarCorreoLeido(correo, { abierto = null, remitente = null, 
     extras: leido.extras,
     enlaces,
     peor: leido.peor,
-    notas: quien.notas,
+    notas: [...quien.notas, ...adjuntos.notas],
     sinMirar: adjuntos.sinMirar,
     siNada: quien.verificado
       ? `El correo salió de verdad de ${de.dominio} y no encontramos un pedido de plata, de claves ni de datos.`

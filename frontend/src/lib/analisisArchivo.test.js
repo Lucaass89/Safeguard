@@ -80,6 +80,29 @@ describe('analizarArchivoLeido', () => {
     assert.match(mala.motivos.join(' '), /Telegram/)
   })
 
+  test('una foto que no se pudo abrir queda sin verificar y dice qué hacer', async () => {
+    const imagen = readFileSync(new URL('../../public/compartir.png', import.meta.url))
+    const cerrada = await revisar('foto.heic', imagen, { codigos: null })
+    assert.equal(cerrada.nivel, 'gris')
+    assert.ok(cerrada.senales.some((senal) => senal.id === 'arc_foto_cerrada'))
+    assert.match(cerrada.motivos.join(' '), /JPG o PNG/)
+    assert.equal((await revisar('foto.png', imagen, { codigos: [] })).nivel, 'verde')
+  })
+
+  test('un archivo vacío no da verde', async () => {
+    for (const nombre of ['resumen.pdf', 'foto.jpg', 'nota.txt', 'nada']) {
+      const resultado = await revisar(nombre, new Uint8Array())
+      assert.equal(resultado.nivel, 'gris', nombre)
+      assert.match(resultado.motivos[0], /llegó vacío/, nombre)
+    }
+  })
+
+  test('de un comprimido que trae algo que no se pudo abrir dice cuál es', async () => {
+    const resultado = await revisar('fotos.zip', armarZip([{ nombre: 'leeme.txt', datos: 'hola' }, { nombre: 'cosas.7z', datos: Uint8Array.of(0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c, 0, 4, 1, 2, 3) }]))
+    assert.equal(resultado.nivel, 'gris')
+    assert.match(resultado.motivos.join(' '), /cosas\.7z\) que no pudimos mirar/)
+  })
+
   test('lo que no reconocemos queda sin verificar', async () => {
     const resultado = await revisar('cosa.xyz', Uint8Array.from({ length: 900 }, (_, i) => (i * 7) % 5))
     assert.equal(resultado.nivel, 'gris')

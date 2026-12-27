@@ -1,9 +1,9 @@
 import { analizar, dominioEsMarca, esDominioOficial, marcaEnTexto } from './analisis.js'
 import { armarResultado } from './armarResultado.js'
 import { sacarEnvoltorio } from './envoltorios.js'
-import { inspeccionarArchivo } from './inspeccionArchivo.js'
+import { inspeccionarArchivo, notaDeLoQueFalto } from './inspeccionArchivo.js'
 import { leerTextoDeDocumento } from './lecturaDocumento.js'
-import { leerPaginas } from './paginasPdf.js'
+import { leerPaginas, relojVisible } from './paginasPdf.js'
 import { puntajeFinal } from './puntaje.js'
 import { codigoPeligroso } from './qrContenido.js'
 
@@ -58,11 +58,18 @@ const NOTAS = {
     texto: 'Está cerrado con una contraseña, así que no pudimos ver lo que dice. Los resúmenes del banco suelen venir así, con tu DNI como clave. Si no esperabas este archivo, no lo abras.',
   },
   ilegible: { id: 'pdf_ilegible', texto: 'No pudimos leer las hojas del PDF. Puede estar roto o armado para que no se pueda revisar.' },
+  sin_lector: { id: 'pdf_sin_lector', texto: 'No pudimos bajar el lector de PDF, así que no vimos lo que dice. Fijate si tenés conexión, recargá la página y probá de nuevo.' },
+  incompleto: { id: 'pdf_incompleto', texto: 'No pudimos leer todas las hojas del PDF, así que puede haber algo que no vimos. Si no lo esperabas, preguntale a quien te lo mandó por otro medio.' },
+}
+
+function loQueTraeAdentro({ adentro }, enlaces) {
+  if (adentro.length) return `Trae ${adentro.length === 1 ? 'otro archivo' : 'otros archivos'} adentro, pero no encontramos programas ni nada raro.`
+  return enlaces.length ? 'No trae código, archivos escondidos ni formularios, y sus enlaces no muestran señales de engaño.' : 'No trae enlaces, código, archivos escondidos ni formularios.'
 }
 
 export function analizarPdfLeido({ nombre, bytes, leido }, { abierto = null, contexto = 'suelto' } = {}) {
   const archivo = inspeccionarArchivo({ nombre, bytes }, { contexto })
-  const { paginas = [], total = 0, texto = '', fallo = 'ilegible' } = leido ?? {}
+  const { paginas = [], total = 0, texto = '', fallo = 'ilegible', incompleto = false } = leido ?? {}
   const direcciones = [
     ...new Set([
       ...paginas.flatMap((pagina) => [...pagina.enlaces.map((enlace) => enlace.url), ...pagina.codigos.map((codigo) => codigo.texto)]),
@@ -72,6 +79,9 @@ export function analizarPdfLeido({ nombre, bytes, leido }, { abierto = null, con
   const lectura = leerTextoDeDocumento(texto, { direcciones, abierto })
   const propias = [...archivo.senales, ...deLasPaginas(paginas, texto), ...deLaMarca(texto, lectura.enlaces, lectura.peor)]
   const enlaces = [...lectura.enlaces].sort((a, b) => b.puntuacion - a.puntuacion)
+  const deLasHojas = NOTAS[fallo ?? (incompleto ? 'incompleto' : '')] ?? null
+  const sinVer = notaDeLoQueFalto({ adentro: archivo.adentro, ilegible: !fallo && (archivo.ilegible || archivo.estructura?.cifrado) })
+  const sinMirar = Boolean(deLasHojas || sinVer)
 
   return armarResultado({
     propias,
@@ -79,17 +89,15 @@ export function analizarPdfLeido({ nombre, bytes, leido }, { abierto = null, con
     extras: lectura.extras,
     enlaces,
     peor: lectura.peor,
-    sinMirar: Boolean(fallo),
-    notas: fallo ? [NOTAS[fallo] ?? NOTAS.ilegible] : [],
-    siNada: enlaces.length
-      ? 'No trae código, archivos escondidos ni formularios, y sus enlaces no muestran señales de engaño.'
-      : 'No trae enlaces, código, archivos escondidos ni formularios.',
+    sinMirar,
+    notas: [deLasHojas, sinVer].filter(Boolean),
+    siNada: loQueTraeAdentro(archivo, enlaces),
     contenido: 'pdf',
     url: nombre,
     nombre,
     dominio: enlaces[0]?.dominio ?? 'archivo-sin-enlaces',
     texto,
-    archivo: { nombre: archivo.nombre, tamano: archivo.tamano, tipo: archivo.tipo.nombre, clase: archivo.tipo.clase, adentro: archivo.adentro },
+    archivo: { nombre: archivo.nombre, tamano: archivo.tamano, tipo: archivo.tipo.nombre, clase: archivo.tipo.clase, adentro: archivo.adentro, sinMirar },
     paginas: { lista: paginas, total, fallo },
   })
 }
@@ -104,7 +112,7 @@ export function pdfComoAdjunto(resultado) {
     tipo: { id: 'pdf', nombre: resultado.archivo.tipo, clase: resultado.archivo.clase },
     senales,
     puntuacion,
-    sinMirar: resultado.paginas.fallo === 'protegido',
+    sinMirar: resultado.archivo.sinMirar,
     nivel: resultado.nivel,
     enlaces: resultado.enlaces.map((enlace) => enlace.url),
     texto: resultado.texto,
@@ -117,10 +125,16 @@ async function herramientasDelNavegador() {
   return { pdfjs: await cargarPdfjs(), dibujar: dibujarPagina, leerQr: leerCodigosConLugar, opciones: OPCIONES_PDFJS }
 }
 
-export async function abrirPaginas(bytes, herramientas = null) {
+const sinHojas = (fallo) => ({ paginas: [], total: 0, texto: '', fallo, incompleto: false })
+
+export async function abrirPaginas(bytes, { reloj = null, buscarHerramientas = herramientasDelNavegador, ...dadas } = {}) {
+  const limite = reloj ?? relojVisible()
   try {
-    return await leerPaginas(bytes, herramientas ?? (await herramientasDelNavegador()))
+    const herramientas = dadas.pdfjs ? dadas : await Promise.race([buscarHerramientas().catch(() => null), limite.promesa])
+    return herramientas ? await leerPaginas(bytes, { ...herramientas, reloj: limite }) : sinHojas('sin_lector')
   } catch {
-    return { paginas: [], total: 0, texto: '', fallo: 'ilegible' }
+    return sinHojas('ilegible')
+  } finally {
+    if (!reloj) limite.soltar()
   }
 }

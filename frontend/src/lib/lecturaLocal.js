@@ -1,12 +1,16 @@
 import { analizar } from './analisis.js'
 import { analizarArchivoLeido, huellaDe, leerArchivo } from './analisisArchivo.js'
-import { ADJUNTOS_LEIDOS, analizarCorreoLeido, remitenteParaConsultar } from './analisisCorreo.js'
+import { analizarCorreoLeido, remitenteParaConsultar } from './analisisCorreo.js'
 import { abrirPaginas, analizarPdfLeido, pdfComoAdjunto } from './analisisPdf.js'
 import { analizarWhatsapp } from './analisisWhatsapp.js'
 import { leerCorreo } from './correoMime.js'
 import { leerMsg } from './correoOutlook.js'
-import { codigosDeImagenes } from './imagenesConQr.js'
+import { codigosDeFoto, codigosDeImagenes } from './imagenesConQr.js'
+import { relojVisible } from './paginasPdf.js'
 import { tipoReal } from './tipoArchivo.js'
+
+const PDF_ABIERTOS = 20
+const PDF_JUNTOS = 3
 
 export function enlaceParaAbrir(enlaces) {
   return enlaces?.find((enlace) => !enlace.sinSitio && !enlace.demasiadoLarga) ?? null
@@ -33,13 +37,23 @@ export function prepararMensaje(texto) {
 }
 
 async function adjuntosDeCorreo(correo, abrirPdf) {
-  return Promise.all(
-    correo.adjuntos.slice(0, ADJUNTOS_LEIDOS).map(async (parte) => {
-      const bytes = parte.bytes
-      if (!bytes?.length || tipoReal(bytes, parte.nombre).id !== 'pdf') return null
-      return pdfComoAdjunto(analizarPdfLeido({ nombre: parte.nombre, bytes, leido: await abrirPdf(bytes) }, { contexto: 'correo' }))
-    }),
-  )
+  const leidos = correo.adjuntos.slice(0, PDF_ABIERTOS).map(() => null)
+  const faltan = [...leidos.keys()].filter((indice) => {
+    const { bytes, nombre } = correo.adjuntos[indice]
+    return bytes?.length && tipoReal(bytes, nombre).id === 'pdf'
+  })
+  if (!faltan.length) return leidos
+  const reloj = relojVisible()
+  const deAUno = async () => {
+    while (faltan.length) {
+      const indice = faltan.shift()
+      const { bytes, nombre } = correo.adjuntos[indice]
+      leidos[indice] = pdfComoAdjunto(analizarPdfLeido({ nombre, bytes, leido: await abrirPdf(bytes, { reloj }) }, { contexto: 'correo' }))
+    }
+  }
+  await Promise.all(Array.from({ length: PDF_JUNTOS }, deAUno))
+  reloj.soltar()
+  return leidos
 }
 
 export async function prepararCorreo(entrada, { leerImagen = undefined, abrirPdf = abrirPaginas } = {}) {
@@ -66,7 +80,7 @@ export async function prepararArchivo(archivo, { leerImagen = undefined, abrirPd
   }
   const [huella, codigos] = await Promise.all([
     datos.entero ? huellaDe(datos.bytes) : null,
-    datos.tipo.clase === 'imagen' ? codigosDeImagenes([{ bytes: datos.bytes, tipo: archivo.type }], leerImagen) : [],
+    datos.tipo.clase === 'imagen' && datos.entero ? codigosDeFoto({ bytes: datos.bytes, tipo: archivo.type }, leerImagen) : [],
   ])
   return plan((abierto = null) => analizarArchivoLeido({ ...datos, huella, codigos }, { abierto }))
 }

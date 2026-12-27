@@ -105,10 +105,16 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   quién dice ser con el dominio, SPF, DKIM y DMARC, y los adjuntos pasan por el lector de archivos.
   Archivos: `tipoArchivo.js` reconoce el tipo real por los bytes, y `inspeccionArchivo.js` mira por dentro sin ejecutar ni subir nada: programas
   (`programas.js`), APK (`manifiestoApk.js`), Office con macros (`ole.js`, `documentosOffice.js`), comprimidos (`zip.js`,
-  `comprimidos.js`), accesos directos y scripts (`ordenes.js`), páginas HTML y SVG (`paginaAdjunta.js`) e imágenes con QR. PDF: `pdfCrudo.js` lee los
-  objetos aunque estén comprimidos y `pdfEstructura.js` busca JavaScript, acciones al abrir y adjuntos. No es un antivirus: marca
+  `comprimidos.js`), documentos de LibreOffice y libros electrónicos, accesos directos y scripts (`ordenes.js`), páginas HTML y SVG (`paginaAdjunta.js`) e
+  imágenes con QR (`codigosDeFoto`, pesen lo que pesen). PDF: `pdfCrudo.js` lee los objetos aunque estén comprimidos, `pdfCifrado.js` abre los cifrados que no
+  piden contraseña y `pdfEstructura.js` busca JavaScript, acciones al abrir y adjuntos. No es un antivirus: marca
   señales. El enlace a VirusTotal solo se abre si lo tocan, con la huella del archivo, y no cambia el color. Los APK propios
   se reconocen por su huella (`src/data/apkPropios.json`).
+  Lo que no se pudo mirar nunca da verde: da gris y dice qué fue (un 7-Zip, algo con contraseña, cortado, roto o vacío, una foto que el navegador no abre, un adjunto que no
+  llegó entero). Sale de `sinMirar` e `ilegible`, `notaDeLoQueFalto` arma el motivo y `consejos.js` (`segunLoQueFalto`), qué hacer. Lo que viene adentro
+  comparte una sola cuenta (`nuevaCuenta` en `inspeccionArchivo.js`: 60 MB abiertos, 2,5 segundos, 6 niveles y 3.000 archivos) y las hojas de un PDF tienen 30 segundos con la
+  página a la vista (`relojVisible` en `paginasPdf.js`). Un patrón que lee un archivo o un mensaje no puede tardar el cuadrado de lo que mide: `textosLargos.test.js` arma los que
+  lo trababan y falla si alguno vuelve a tardar.
   QR: `qrContenido.js` reconoce lo que trae (web, pago, Wi-Fi, contacto, SMS, mapa, evento…) y `codigosDeAcceso.js`, los que le abren tu
   cuenta o tu celular a otro (vincular WhatsApp, Telegram o Discord, llaves de acceso, `microsoft.com/devicelogin`): dan rojo o amarillo también
   como enlace. En el historial solo quedan los QR que llevan a una web.

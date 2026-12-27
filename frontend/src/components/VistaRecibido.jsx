@@ -212,9 +212,10 @@ const ICONO_DE_CLASE = {
   texto: FileText,
 }
 
-const PALABRA = { rojo: 'Peligroso', amarillo: 'Raro' }
+const PALABRA = { rojo: 'Peligroso', amarillo: 'Raro', gris: 'Sin revisar' }
 
 function FotoDelArchivo({ foto }) {
+  const [rota, setRota] = useState(false)
   const mostrar = useCallback(
     (nodo) => {
       if (!nodo) return undefined
@@ -224,7 +225,7 @@ function FotoDelArchivo({ foto }) {
     },
     [foto],
   )
-  return <img ref={mostrar} className="vpr-imagen" alt="La imagen que revisaste" />
+  return rota ? null : <img ref={mostrar} className="vpr-imagen" alt="La imagen que revisaste" onError={() => setRota(true)} />
 }
 
 function Archivo({ resultado }) {

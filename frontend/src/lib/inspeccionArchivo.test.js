@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { Buffer } from 'node:buffer'
 import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import { armarApk, armarDocx, armarExe, armarIso, armarPdf, armarRar, armarTar, armarXlsx, armarZip, unir } from '../../eval/armarArchivos.js'
-import { inspeccionarArchivo, MOTIVO_APK_ARCHIVO } from './inspeccionArchivo.js'
+import CIFRADOS from '../../eval/datos/pdf_cifrados.json' with { type: 'json' }
+import { inspeccionarArchivo, MOTIVO_APK_ARCHIVO, notaDeLoQueFalto } from './inspeccionArchivo.js'
 
 const enBytes = (texto) => new TextEncoder().encode(texto)
 const ver = (nombre, bytes, opciones) => inspeccionarArchivo({ nombre, bytes: typeof bytes === 'string' ? enBytes(bytes) : bytes }, opciones)
@@ -73,8 +75,65 @@ describe('lo que no se puede mirar no se da por bueno', () => {
     assert.equal(ver('factura.zip', armarZip([{ nombre: 'factura.exe', datos: 'xxxxxxxxxxxxxxxx', cifrada: true, comprimir: false }])).nivel, 'rojo')
   })
 
-  test('un comprimido de 7-Zip queda en gris', () => {
-    assert.equal(ver('cosas.7z', Uint8Array.of(0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c, 0, 4, 1, 2, 3)).nivel, 'gris')
+  const SIETE = Uint8Array.of(0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c, 0, 4, 1, 2, 3)
+  const envuelto = (nombre, datos, capas) => Array.from({ length: capas }).reduce((adentro, _, i) => armarZip([{ nombre: i ? `capa${i}.zip` : nombre, datos: adentro }]), datos)
+
+  test('un comprimido de 7-Zip queda en gris, suelto o adentro de un zip, y dice cuál es', () => {
+    assert.equal(ver('cosas.7z', SIETE).nivel, 'gris')
+    const leido = ver('fotos.zip', armarZip([{ nombre: 'leeme.txt', datos: 'hola' }, { nombre: 'cosas.7z', datos: SIETE }]))
+    assert.equal(leido.nivel, 'gris')
+    assert.match(notaDeLoQueFalto(leido).texto, /cosas\.7z/)
+  })
+
+  test('un programa se encuentra aunque venga envuelto varias veces', () => {
+    for (const capas of [1, 3, 5]) assert.equal(ver('fotos.zip', envuelto('foto.scr', armarExe(), capas)).nivel, 'rojo', `${capas}`)
+  })
+
+  test('con tantas capas que no llega al fondo, queda en gris y no en verde', () => {
+    const leido = ver('fotos.zip', envuelto('foto.scr', armarExe(), 12))
+    assert.equal(leido.nivel, 'gris')
+    assert.equal(leido.sinMirar, true)
+  })
+
+  test('un comprimido cortado o con una parte rota', () => {
+    const entero = armarZip([{ nombre: 'a.txt', datos: 'hola '.repeat(900) }, { nombre: 'b.txt', datos: 'chau '.repeat(900) }])
+    assert.equal(ver('cosas.zip', entero).nivel, 'verde')
+    assert.equal(ver('cosas.zip', entero.subarray(0, entero.length - 90)).nivel, 'gris')
+    const roto = Uint8Array.from(entero)
+    roto.fill(0xff, 36, 60)
+    assert.equal(ver('cosas.zip', roto).nivel, 'gris')
+  })
+
+  test('un correo adentro de un zip no se abre, y lo dice', () => {
+    const leido = ver('cosas.zip', armarZip([{ nombre: 'aviso.eml', datos: 'From: Ana <ana@example.com>\nTo: Beto <beto@example.com>\nSubject: hola\n\nchau' }]))
+    assert.equal(leido.nivel, 'gris')
+    assert.match(notaDeLoQueFalto(leido).texto, /aviso\.eml/)
+  })
+
+  test('un PDF que pide la contraseña, suelto o en un zip', () => {
+    const cerrados = Object.entries(CIFRADOS.archivos).filter(([nombre]) => nombre.endsWith('con contraseña'))
+    assert.ok(cerrados.length >= 2)
+    for (const [nombre, texto] of cerrados) {
+      const bytes = new Uint8Array(Buffer.from(texto, 'base64'))
+      assert.equal(ver('resumen.pdf', bytes).sinMirar, true, nombre)
+      assert.notEqual(ver('cosas.zip', armarZip([{ nombre: 'resumen.pdf', datos: bytes }])).nivel, 'verde', nombre)
+    }
+  })
+
+  test('los videos grandes de un zip no lo dejan en gris', () => {
+    const video = unir(new Uint8Array(4), 'ftypisom', new Uint8Array(24_000_000))
+    const partes = [1, 2, 3].map((numero) => ({ nombre: `video${numero}.mp4`, datos: video, comprimir: false }))
+    assert.equal(ver('videos.zip', armarZip(partes)).nivel, 'verde')
+  })
+
+  test('uno armado para trabar el equipo termina rápido', () => {
+    const cero = new Uint8Array(3_000_000)
+    const base = armarZip(Array.from({ length: 12 }, (_, i) => ({ nombre: `${i}.bin`, datos: cero })))
+    const anidado = [1, 2].reduce((adentro) => armarZip(Array.from({ length: 12 }, (_, i) => ({ nombre: `${i}.zip`, datos: adentro }))), base)
+    const inicio = performance.now()
+    const leido = ver('fotos.zip', anidado)
+    assert.ok(performance.now() - inicio < 6000, `${Math.round(performance.now() - inicio)} ms`)
+    assert.notEqual(leido.nivel, 'verde')
   })
 })
 

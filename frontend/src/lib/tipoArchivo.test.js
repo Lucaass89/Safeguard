@@ -63,6 +63,12 @@ describe('tipoReal mira los primeros bytes, no el nombre', () => {
     test(`${esperado} (${nombre || 'sin nombre'})`, () => assert.equal(idTipoReal(bytes, nombre), esperado))
   }
 
+  test('lo que trae signos de control no es un texto, aunque casi todo se lea', () => {
+    const conControl = unir('un texto que parece común '.repeat(30), Uint8Array.from({ length: 80 }, (_, i) => (i % 8) + 1))
+    assert.equal(idTipoReal(conControl, 'nota.txt'), 'otro')
+    assert.equal(idTipoReal(enBytes('renglón\tcon\ttabulaciones\r\ny otro renglón\f'), 'nota.txt'), 'texto')
+  })
+
   test('cada tipo tiene un nombre que se puede leer y una clase', () => {
     assert.deepEqual(tipoReal(armarExe()), { id: 'exe', nombre: 'un programa de Windows', clase: 'programa' })
     assert.equal(tipoPorId('no-existe').id, 'otro')
@@ -106,6 +112,8 @@ test('noCoincide marca un disfraz, pero no dos formas de lo mismo', () => {
   assert.equal(noCoincide(tipo('xls'), tipo('html')), false)
   assert.equal(noCoincide(tipo('jpg'), tipo('png')), false)
   assert.equal(noCoincide(tipo('zip'), tipo('apk')), false)
+  assert.equal(noCoincide(tipo('zip'), tipo('texto')), true)
+  assert.equal(noCoincide(tipo('jar'), tipo('texto')), false)
   assert.equal(noCoincide(null, tipo('exe')), false)
   assert.equal(noCoincide(tipo('pdf'), tipo('otro')), false)
 })

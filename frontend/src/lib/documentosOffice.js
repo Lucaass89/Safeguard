@@ -4,11 +4,12 @@ import { inflar } from './inflar.js'
 import { codigoDeMacros, leerOle, tieneMacros } from './ole.js'
 import { direccionesEn, leerOrdenes, textosDelBinario } from './ordenes.js'
 import { extensionDe, tipoPorExtension, tipoReal } from './tipoArchivo.js'
-import { sacarDelZip } from './zip.js'
+import { abrirDelZip } from './zip.js'
 
 const SE_ABRE_SOLO = /(?<![\w])(?:auto_?(?:open|exec|close|exit|new)|document_?(?:open|close|new|beforeclose|contentcontrolonenter)|workbook_?(?:open|activate|beforeclose|deactivate)|worksheet_?(?:activate|change|calculate|selectionchange)|\w+_(?:painted|painting|layout|gotfocus|mousemove|mousehover|beforenavigate2|navigatecomplete2|resize|onconnecting|inkpicture_\w+))(?![\w])/i
-const HABILITAR = /habilit\w* (?:el |la |las )?(?:contenido|edici[oó]n|macros)|(?:enable|activate) (?:the )?(?:content|editing|macros)|permitir (?:el )?contenido/i
+const HABILITAR = /habilit\w{0,12} (?:el |la |las )?(?:contenido|edici[oó]n|macros)|(?:enable|activate) (?:the )?(?:content|editing|macros)|permitir (?:el )?contenido/i
 const RIESGOSOS = new Set(['programa', 'orden', 'disco'])
+const PESO_DEL_DOCUMENTO = 48_000_000
 
 const MACROS = {
   malas: { id: 'arc_macros_malas', grupo: 'arc_macros', peso: 75, fuerza: 'fuerte', texto: 'Trae macros que se activan solas y ejecutan o bajan programas. Así entran muchos virus por correo.' },
@@ -21,12 +22,12 @@ const PLANTILLA = { id: 'arc_plantilla', grupo: 'arc_plantilla', peso: 50, fuerz
 const CON_CLAVE = { id: 'arc_doc_cifrado', grupo: 'arc_cifrado', peso: 20, fuerza: 'media', texto: 'Tiene contraseña para abrirse, así que no podemos mirar adentro. Los que mandan virus lo usan para que el antivirus no lo vea.' }
 const PIDE_HABILITAR = { id: 'arc_pide_habilitar', grupo: 'arc_lee', peso: 35, fuerza: 'media', texto: 'El documento te pide que habilites el contenido. Es la forma de activar un virus escondido.' }
 
-export function senalDeMacros(codigo, { viejas = false, externas = false } = {}) {
+export function senalDeMacros(codigo, { viejas = false, alAbrir = false } = {}) {
   const ordenes = leerOrdenes(codigo)
   const graves = ordenes.filter((orden) => ['ejecuta', 'descarga', 'defensas', 'roba', 'bot'].includes(orden.id))
-  const sola = SE_ABRE_SOLO.test(codigo)
+  const sola = alAbrir || SE_ABRE_SOLO.test(codigo)
   const senales = []
-  if ((sola && graves.length) || graves.length >= 2 || (sola && externas)) senales.push(MACROS.malas)
+  if ((sola && graves.length) || graves.length >= 2) senales.push(MACROS.malas)
   else if (viejas) senales.push(MACROS.viejas)
   else if (sola) senales.push(MACROS.solas)
   else senales.push(MACROS.comunes)
@@ -83,10 +84,13 @@ function objetosAdentro(ole) {
 
 function objetosDePresentacion(bytes) {
   const objetos = []
-  for (let i = bytes.indexOf(0x11); i !== -1 && objetos.length < 20; i = bytes.indexOf(0x11, i + 1)) {
+  let queda = PESO_DEL_DOCUMENTO
+  for (let i = bytes.indexOf(0x11); i !== -1 && objetos.length < 20 && queda > 0; i = bytes.indexOf(0x11, i + 1)) {
     if (bytes[i + 1] !== 0x10 || bytes[i + 10] !== 0x78) continue
     const largo = bytes[i + 2] | (bytes[i + 3] << 8) | (bytes[i + 4] << 16)
-    const ole = leerOle(inflar(bytes.subarray(i + 10, i + 6 + largo), { limite: 8_000_000, zlib: true }).datos)
+    const { datos } = inflar(bytes.subarray(i + 10, i + 6 + largo), { limite: 8_000_000, zlib: true })
+    queda -= datos.length + 250_000
+    const ole = leerOle(datos)
     if (ole) objetos.push(ole)
   }
   return objetos
@@ -127,7 +131,7 @@ export function leerDocumentoOle(bytes) {
   }
   const textos = [contenidoDoc, contenidoLibro].filter(Boolean).map((parte) => textosDelBinario(parte, { minimo: 5 })).join('\n')
   if (/(?:^|[\s\u0013])ddeauto?(?:\s|$)/i.test(textos) || (/(?:^|\n)cmd(?:\.exe)?$/im.test(textos) && /\/c /i.test(textos))) senales.push(DDE)
-  return { senales: sinRepetir(senales), texto: textos, enlaces: direccionesEn(textos) }
+  return { senales: sinRepetir(senales), texto: textos, enlaces: direccionesEn(textos), ilegible: ole.agotado }
 }
 
 function cifradoBiff(bytes) {
@@ -141,26 +145,63 @@ function cifradoBiff(bytes) {
 }
 
 const deUtf8 = (bytes) => (bytes ? new TextDecoder('utf-8').decode(bytes) : '')
-const sinEtiquetas = (xml) => decodificarEntidades(xml.replace(/<[^>]+>/g, ''))
+const sinEtiquetas = (xml) => decodificarEntidades(xml.replace(/<[^<>]+>/g, ''))
+
+function separar(xml, abre, cierra) {
+  const partes = xml.split(cierra)
+  const cola = partes.pop()
+  const adentro = []
+  const afuera = []
+  for (const parte of partes) {
+    const desde = parte.search(abre)
+    if (desde === -1) afuera.push(parte)
+    else {
+      afuera.push(parte.slice(0, desde))
+      adentro.push(parte.slice(desde))
+    }
+  }
+  return { adentro, afuera: [...afuera, cola].join('') }
+}
+
+const ordenesDeCampo = (xml) => separar(xml, /<w:instrText[ >]/, '</w:instrText>').adentro.map((orden) => decodificarEntidades(orden.slice(orden.indexOf('>') + 1))).join('')
+const enRenglones = (partes, separador = '\n\n') => partes.map(sinEtiquetas).filter((linea) => linea.trim()).join(separador)
 
 function textoDe(xml, id) {
-  if (id === 'docx') return [...xml.matchAll(/<w:p[ >][\s\S]*?<\/w:p>/g)].map((parrafo) => sinEtiquetas(parrafo[0].replace(/<w:instrText[\s\S]*?<\/w:instrText>/g, '').replace(/<w:(?:tab|br)[^>]*\/>/g, ' '))).filter((linea) => linea.trim()).join('\n\n')
-  if (id === 'pptx') return [...xml.matchAll(/<a:p>[\s\S]*?<\/a:p>/g)].map((parrafo) => sinEtiquetas(parrafo[0])).filter((linea) => linea.trim()).join('\n\n')
-  return [...xml.matchAll(/<si>[\s\S]*?<\/si>/g)].map((celda) => sinEtiquetas(celda[0])).filter((linea) => linea.trim()).join('\n')
+  if (id === 'pptx') return enRenglones(separar(xml, /<a:p>/, '</a:p>').adentro)
+  if (id === 'xlsx') return enRenglones(separar(xml, /<si>/, '</si>').adentro, '\n')
+  return enRenglones(separar(xml, /<w:p[ >]/, '</w:p>').adentro.map((parrafo) => separar(parrafo, /<w:instrText/, '</w:instrText>').afuera.replace(/<w:(?:tab|br)[^<>]*\/>/g, ' ')))
 }
 
 function relaciones(xml) {
-  return [...xml.matchAll(/<Relationship\b[^>]*>/gi)].map((hallado) => {
+  return [...xml.matchAll(/<Relationship\b[^<>]*>/gi)].map((hallado) => {
     const leer = (nombre) => decodificarEntidades(hallado[0].match(new RegExp(`\\b${nombre}\\s*=\\s*"([^"]*)"`, 'i'))?.[1] ?? '')
     return { tipo: leer('Type').split('/').pop().toLowerCase(), destino: leer('Target'), externa: /external/i.test(leer('TargetMode')) }
   })
 }
 
-export function leerDocumentoZip(bytes, { entradas }, id) {
+function partesDe(bytes, { entradas, incompleto }) {
+  let queda = PESO_DEL_DOCUMENTO
+  const partes = {
+    ilegible: incompleto,
+    buscar: (patron, cuantas = 80) => entradas.filter((entrada) => patron.test(entrada.nombre)).slice(0, cuantas),
+    sacar(entrada, limite = 24_000_000) {
+      const { datos = null, completo = false } = (queda > 0 && abrirDelZip(bytes, entrada, { limite: Math.min(limite, queda) })) || {}
+      if (!completo) partes.ilegible = true
+      queda -= datos?.length ?? 0
+      return datos
+    },
+  }
+  return partes
+}
+
+const PRINCIPAL = { docx: /^word\/document\d*\.xml$/i, xlsx: /^xl\/workbook\.(?:xml|bin)$/i, pptx: /^ppt\/presentation\.xml$/i }
+
+export function leerDocumentoZip(bytes, zip, id) {
   const senales = []
   const enlaces = new Set()
-  const sacar = (entrada, limite = 6_000_000) => sacarDelZip(bytes, entrada, { limite })
-  const buscar = (patron) => entradas.filter((entrada) => patron.test(entrada.nombre)).slice(0, 80)
+  const partes = partesDe(bytes, zip)
+  const { buscar, sacar } = partes
+  if (!abrirDelZip(bytes, buscar(PRINCIPAL[id])[0], { limite: 200 })?.datos.length) partes.ilegible = true
 
   const proyecto = buscar(/(?:^|\/)vbaProject\.bin$/i)[0]
   const hojas = buscar(/(?:^|\/)macrosheets\//i)
@@ -173,13 +214,12 @@ export function leerDocumentoZip(bytes, { entradas }, id) {
   for (const entrada of buscar(id === 'docx' ? /^word\/document\d*\.xml$/i : id === 'pptx' ? /^ppt\/slides\/slide\d+\.xml$/i : /^xl\/sharedStrings\.xml$/i)) {
     const xml = deUtf8(sacar(entrada))
     texto += `${texto ? '\n\n' : ''}${textoDe(xml, id)}`
-    const instrucciones = [...xml.matchAll(/<w:instrText[^>]*>([\s\S]*?)<\/w:instrText>/g)].map((hallado) => decodificarEntidades(hallado[1])).join('')
     const simples = [...xml.matchAll(/w:instr="([^"]*)"/g)].map((hallado) => decodificarEntidades(hallado[1])).join('\n')
-    if (/(?:^|\s)dde(?:auto)?\s/i.test(`${instrucciones}\n${simples}`)) senales.push(DDE)
+    if (/(?:^|\s)dde(?:auto)?\s/i.test(`${ordenesDeCampo(xml)}\n${simples}`)) senales.push(DDE)
   }
 
   for (const entrada of buscar(/_rels\/[^/]+\.rels$/i)) {
-    for (const relacion of relaciones(deUtf8(sacar(entrada, 1_000_000)))) {
+    for (const relacion of relaciones(deUtf8(sacar(entrada, 4_000_000)))) {
       if (!relacion.externa) continue
       if (/ms-msdt:|mhtml:|x-usc:|search-ms:/i.test(relacion.destino)) {
         senales.push({ ...PLANTILLA, id: 'arc_falla_office', peso: 70, texto: 'Usa una falla conocida de Office para ejecutar algo con solo abrirlo.' })
@@ -191,8 +231,7 @@ export function leerDocumentoZip(bytes, { entradas }, id) {
   }
 
   for (const entrada of buscar(/^xl\/externalLinks\/externalLink\d+\.(?:xml|bin)$/i)) {
-    const contenido = sacar(entrada, 1_000_000)
-    const xml = deUtf8(contenido)
+    const xml = deUtf8(sacar(entrada, 4_000_000))
     if (/ddeService\s*=\s*"[^"]*(?:cmd|powershell|mshta|msexcel|wscript)/i.test(xml) || /c\0m\0d/i.test(xml)) senales.push(DDE)
   }
 
@@ -210,7 +249,40 @@ export function leerDocumentoZip(bytes, { entradas }, id) {
 
   if (HABILITAR.test(texto.slice(0, 6000))) senales.push(PIDE_HABILITAR)
   for (const direccion of direccionesEn(texto, 15)) enlaces.add(direccion)
-  return { senales: sinRepetir(senales), texto, enlaces: [...enlaces].slice(0, 25) }
+  return { senales: sinRepetir(senales), texto, enlaces: [...enlaces].slice(0, 25), ilegible: partes.ilegible }
+}
+
+const MACRO_LIBRE = /^(?:Basic\/(?:.+\/)?(?!(?:script|dialog)-l[bc]\.)[^/]+\.(?:xml|xba)|Scripts\/.+\.(?:py|js|bsh|java|class|jar))$/i
+const AL_ABRIR_LIBRE = /<script:event-listener\b[^<>]*\bscript:event-name\s*=\s*"(?:dom:(?:load|focus(?:in)?)|office:(?:load-finished|new|start-app))"/i
+const DE_AFUERA_LIBRE = /<draw:(?:floating-frame|object(?:-ole)?|plugin|applet)\b[^<>]*\bxlink:href\s*=\s*"(?:(?:https?|file):)?(?:\/\/|\\\\)[^/"\\]/i
+
+export function leerDocumentoLibre(bytes, zip) {
+  const senales = []
+  const partes = partesDe(bytes, zip)
+  const { buscar, sacar } = partes
+  if (buscar(/^META-INF\/manifest\.xml$/i).some((entrada) => /<manifest:encryption-data\b/i.test(deUtf8(sacar(entrada))))) return { senales: [CON_CLAVE], texto: '', enlaces: [], cifrado: true }
+  const contenido = deUtf8(sacar(buscar(/^content\.xml$/i)[0]))
+  const macros = buscar(MACRO_LIBRE)
+  if (macros.length) senales.push(...senalDeMacros(macros.map((entrada) => sinEtiquetas(deUtf8(sacar(entrada)))).join('\n'), { alAbrir: AL_ABRIR_LIBRE.test(contenido) }))
+  if (DE_AFUERA_LIBRE.test(contenido)) senales.push(PLANTILLA)
+  for (const entrada of buscar(/^Object \d+$/i)) {
+    const ole = leerOle(sacar(entrada))
+    if (ole) senales.push(...objetosAdentro(ole))
+  }
+  const texto = enRenglones(separar(contenido, /<text:(?:p|h)[ >]/, /<\/text:(?:p|h)>/).adentro.map((parrafo) => parrafo.replace(/<text:(?:s|tab|line-break)\b[^<>]*\/>/g, ' ')))
+  if (HABILITAR.test(texto.slice(0, 6000))) senales.push(PIDE_HABILITAR)
+  return { senales: sinRepetir(senales), texto, enlaces: [...new Set([...enlacesDe(contenido, 'xlink:href'), ...direccionesEn(texto, 15)])].slice(0, 25), ilegible: partes.ilegible }
+}
+
+function enlacesDe(xml, atributo) {
+  return [...xml.matchAll(new RegExp(`\\b${atributo}\\s*=\\s*"(https?:[^"<>]+)"`, 'gi'))].map((hallado) => decodificarEntidades(hallado[1]))
+}
+
+export function leerLibro(bytes, zip) {
+  const partes = partesDe(bytes, zip)
+  const programa = zip.entradas.find((entrada) => !/\.js$/i.test(entrada.nombre) && RIESGOSOS.has(tipoPorExtension(entrada.nombre)?.clase))
+  const enlaces = partes.buscar(/\.x?html?$/i, 400).flatMap((entrada) => enlacesDe(deUtf8(partes.sacar(entrada)), 'href'))
+  return { senales: programa ? [senalDeIncrustado(programa.nombre, null)] : [], texto: '', enlaces: [...new Set(enlaces)].slice(0, 25), ilegible: partes.ilegible }
 }
 
 export function sinRepetir(senales) {
@@ -219,11 +291,21 @@ export function sinRepetir(senales) {
   return [...vistas.values()]
 }
 
+function objetosDelRtf(plano) {
+  let fin = 0
+  return [...plano.matchAll(/\\objdata\b/gi)].flatMap(({ index }) => {
+    if (index < fin) return []
+    const cierre = plano.indexOf('}', index)
+    fin = cierre === -1 ? plano.length : cierre
+    return [plano.slice(index + 8, fin).replace(/\\[a-z]+-?\d* ?|[{}\s]/gi, '')]
+  })
+}
+
 export function leerRtf(bytes) {
   const crudo = new TextDecoder('windows-1252').decode(bytes.subarray(0, 12_000_000))
   const senales = []
   const plano = crudo.replace(/\{\\\*?\\?(?:bin|\*)[^{}]{0,40}\}/g, '')
-  const datos = [...plano.matchAll(/\\objdata\b([\s\S]{0,6000000}?)\}/gi)].map((hallado) => hallado[1].replace(/\\[a-z]+-?\d* ?|[{}\s]/gi, ''))
+  const datos = objetosDelRtf(plano)
   for (const hexa of datos) {
     const limpio = hexa.replace(/[^0-9a-f]/gi, '').toLowerCase()
     if (/0002ce02|4571756174696f6e2e33/.test(limpio)) senales.push(ECUACION)
@@ -267,10 +349,14 @@ const EN_ONENOTE = [0xe7, 0x16, 0xe3, 0xbd, 0x65, 0x26, 0x11, 0x45, 0xa4, 0xc4, 
 
 export function leerOneNote(bytes) {
   const senales = []
-  for (let i = bytes.indexOf(EN_ONENOTE[0]); i !== -1; i = bytes.indexOf(EN_ONENOTE[0], i + 1)) {
+  let textos = 0
+  let vistos = 0
+  for (let i = bytes.indexOf(EN_ONENOTE[0]); i !== -1 && !senales.length && textos < 60 && vistos < 1000; i = bytes.indexOf(EN_ONENOTE[0], i + 1)) {
     if (!EN_ONENOTE.every((byte, indice) => bytes[i + indice] === byte)) continue
+    vistos += 1
     const contenido = bytes.subarray(i + 36, i + 36 + 400_000)
     const real = tipoReal(contenido)
+    if (['texto', 'pagina'].includes(real.clase)) textos += 1
     const ordenes = real.clase === 'texto' || real.clase === 'pagina' ? leerOrdenes(new TextDecoder('utf-8').decode(contenido.subarray(0, 60_000))) : []
     if (RIESGOSOS.has(real.clase) || real.id === 'html' || ordenes.length) {
       senales.push({ id: 'arc_incrustado', grupo: 'arc_adentro', peso: 65, fuerza: 'fuerte', texto: 'Adentro de la nota viene un programa u orden listo para abrirse con un clic.' })
@@ -280,13 +366,21 @@ export function leerOneNote(bytes) {
   return { senales: sinRepetir(senales), texto: '', enlaces: direccionesEn(textosDelBinario(bytes.subarray(0, 2_000_000)), 10) }
 }
 
+function entre(texto, abre, cierra, lugar) {
+  const inicio = texto.indexOf(abre, lugar)
+  const fin = texto.indexOf(cierra, inicio)
+  return inicio === -1 || fin === -1 ? '' : texto.slice(inicio + abre.length, fin)
+}
+
 export function leerXmlDeOffice(texto) {
   const senales = []
-  const incrustado = texto.match(/<w:binData[^>]*w:name="editdata\.mso"[^>]*>|<pkg:part[^>]*vbaProject\.bin/i)
-  const proyecto = texto.match(/vbaProject\.bin"[\s\S]{0,400}?<pkg:binaryData>([\s\S]*?)<\/pkg:binaryData>/i)?.[1]
+  const incrustado = /<w:binData[^<>]*w:name="editdata\.mso"|<pkg:part[^<>]*vbaProject\.bin/i.test(texto)
+  const desde = texto.search(/vbaProject\.bin"[\s\S]{0,400}?<pkg:binaryData>/i)
+  const proyecto = desde === -1 ? '' : entre(texto, '<pkg:binaryData>', '</pkg:binaryData>', desde)
   if (incrustado) senales.push(...senalDeMacros(proyecto ? codigoDeMacros(leerOle(deBase64(proyecto))) : ''))
-  const instrucciones = [...texto.matchAll(/<w:instrText[^>]*>([\s\S]*?)<\/w:instrText>/g)].map((hallado) => decodificarEntidades(hallado[1])).join('')
   const simples = [...texto.matchAll(/w:instr="([^"]*)"/g)].map((hallado) => decodificarEntidades(hallado[1])).join('\n')
-  if (/(?:^|\s)dde(?:auto)?\s/i.test(`${instrucciones}\n${simples}`) || /ss:formula="[^"]*(?:cmd|powershell|mshta)[^"]*\|/i.test(texto)) senales.push(DDE)
+  const formulas = [...texto.matchAll(/ss:formula="([^"]*)"/gi)].map((hallado) => hallado[1])
+  const ejecuta = (formula) => formula.slice(formula.search(/cmd|powershell|mshta|$/i)).includes('|')
+  if (/(?:^|\s)dde(?:auto)?\s/i.test(`${ordenesDeCampo(texto)}\n${simples}`) || formulas.some(ejecuta)) senales.push(DDE)
   return { senales: sinRepetir(senales), texto: '', enlaces: [] }
 }

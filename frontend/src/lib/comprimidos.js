@@ -2,6 +2,7 @@ import { inflar } from './inflar.js'
 import { lector } from './zip.js'
 
 const LIMITE = 3000
+const LIMITE_RENGLONES = 40_000
 
 function nombresRar4(bytes, leer) {
   const entradas = []
@@ -64,7 +65,7 @@ function nombresRar5(bytes) {
       entradas.push({ nombre: new TextDecoder('utf-8').decode(bytes.subarray(lugar, lugar + largoNombre)), tamano })
       if (extra) {
         const fin = comienzo + largo
-        lugar = fin - extra
+        lugar = Math.max(comienzo, fin - extra)
         while (lugar < fin) {
           const paso = numero()
           const siguiente = lugar + paso
@@ -93,14 +94,14 @@ export function leerTar(bytes) {
     if (['0', '', '7'].includes(texto(156, 1))) entradas.push({ nombre: `${texto(345, 155) ? `${texto(345, 155)}/` : ''}${texto(0, 100)}`, tamano, desde: lugar + 512 })
     lugar += 512 + Math.ceil(tamano / 512) * 512
   }
-  return { entradas }
+  return { entradas, incompleto: entradas.length >= LIMITE || lugar + 512 > bytes.length }
 }
 
 export function esTar(bytes) {
   return bytes.length > 262 && new TextDecoder('latin1').decode(bytes.subarray(257, 262)) === 'ustar'
 }
 
-export function leerGzip(bytes) {
+export function leerGzip(bytes, { limite = 24_000_000 } = {}) {
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return null
   const banderas = bytes[3]
   let lugar = 10
@@ -113,7 +114,8 @@ export function leerGzip(bytes) {
   }
   if (banderas & 16) lugar = bytes.indexOf(0, lugar) + 1
   if (banderas & 2) lugar += 2
-  return { nombre, datos: inflar(bytes.subarray(lugar), { zlib: false, limite: 24_000_000 }).datos }
+  const { datos, completo } = inflar(bytes.subarray(lugar), { zlib: false, limite })
+  return { nombre, datos, completo }
 }
 
 export function leerDisco(bytes) {
@@ -131,14 +133,16 @@ export function leerDisco(bytes) {
   const entradas = []
   const pendientes = [[leer.u32(elegido + 158), leer.u32(elegido + 166), '', 0]]
   const vistos = new Set()
-  while (pendientes.length && entradas.length < LIMITE) {
+  let renglones = 0
+  while (pendientes.length && entradas.length < LIMITE && renglones < LIMITE_RENGLONES) {
     const [bloque, tamano, camino, nivel] = pendientes.pop()
     if (vistos.has(bloque) || nivel > 5) continue
     vistos.add(bloque)
     let lugar = bloque * sector
     const fin = Math.min(bytes.length, lugar + Math.min(tamano, 400_000))
-    while (lugar < fin) {
+    while (lugar < fin && renglones < LIMITE_RENGLONES) {
       const largo = bytes[lugar]
+      renglones += 1
       if (!largo) {
         lugar = (Math.floor(lugar / sector) + 1) * sector
         continue
@@ -154,5 +158,5 @@ export function leerDisco(bytes) {
       lugar += largo
     }
   }
-  return { entradas }
+  return { entradas, incompleto: pendientes.length > 0 || renglones >= LIMITE_RENGLONES }
 }

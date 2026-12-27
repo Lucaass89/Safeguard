@@ -24,6 +24,17 @@ describe('leerManifiesto', () => {
     for (const grave of ['accesibilidad', 'sms', 'administrador', 'encima', 'notificaciones']) assert.ok(!poderes.includes(grave), grave)
   })
 
+  test('una tabla de textos repetida miles de veces no lo deja trabado', () => {
+    const en32 = (numero) => [numero & 255, (numero >>> 8) & 255, (numero >>> 16) & 255, (numero >>> 24) & 255]
+    const cuantas = 20_000
+    const bytes = new Uint8Array(8 + cuantas * 28 + 60_000)
+    bytes.set([3, 0, 8, 0])
+    for (let i = 0; i < cuantas; i += 1) bytes.set([1, 0, 28, 0, ...en32(28), ...en32(20_000), ...en32(0), ...en32(0x100), ...en32(28), ...en32(0)], 8 + i * 28)
+    const inicio = performance.now()
+    leerManifiesto(bytes)
+    assert.ok(performance.now() - inicio < 2000, `${Math.round(performance.now() - inicio)} ms`)
+  })
+
   test('con basura devuelve null', () => {
     assert.equal(leerManifiesto(new Uint8Array(40)), null)
     assert.equal(leerManifiesto(new Uint8Array()), null)

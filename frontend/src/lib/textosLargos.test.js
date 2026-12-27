@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
+import { armarExe, armarZip, unir } from '../../eval/armarArchivos.js'
 import { analizarCorreo } from './analisisCorreo.js'
 import { analizarWhatsapp } from './analisisWhatsapp.js'
+import { inspeccionarArchivo } from './inspeccionArchivo.js'
+import { leerOrdenes } from './ordenes.js'
+import { claseDeJs } from './pdfEstructura.js'
 import { extensionDe, trucosDelNombre } from './tipoArchivo.js'
 
 const LARGO = 100_000
@@ -44,6 +48,48 @@ describe('un texto larguísimo no cuelga la revisión', () => {
     assert.equal(trucosDelNombre(`factura.pdf${' '.repeat(60)}.exe`).espacios, true)
     assert.equal(extensionDe('factura.exe...'), 'exe')
   })
+})
+
+describe('un archivo armado para trabar la revisión no la traba', () => {
+  const enBytes = (texto) => new TextEncoder().encode(texto)
+  const LETRAS = 400_000
+  const tira = (pedazo) => pedazo.repeat(Math.ceil(LETRAS / pedazo.length))
+  const documento = (partes) => armarZip([{ nombre: '[Content_Types].xml', datos: '<Types/>' }, ...partes])
+  const word = (xml, otras = []) => documento([{ nombre: 'word/document.xml', datos: xml }, ...otras])
+  const libre = (xml, otras = []) => armarZip([{ nombre: 'mimetype', datos: 'application/vnd.oasis.opendocument.text', comprimir: false }, { nombre: 'content.xml', datos: xml }, ...otras])
+  const pdf = (cuerpo) => enBytes(`%PDF-1.4\n${cuerpo}\n%%EOF`)
+  const listas = (cuantas) => pdf(`1 0 obj<</Type/Catalog/Names<</JavaScript 2 0 R>>>>endobj\n2 0 obj<</Kids[${'2 0 R '.repeat(cuantas)}]>>endobj`)
+  const ARCHIVOS = {
+    'acceso.url': enBytes(`[InternetShortcut]${tira('\n')}`),
+    'pagina.html': enBytes(`<html><input type=password name=clave>${tira('<title ')}`),
+    'codigo.html': enBytes(`<html><script>clipboard.writetext;${tira('ctrl+v ')}</script>`),
+    'dibujo.svg': enBytes(`<svg>${tira('xlink:href="http:')}`),
+    'planilla.csv': enBytes(tira(',=cmd')),
+    'parrafos.docx': word(tira('<w:p>')),
+    'letras.docx': word(`<w:p>${tira('a')}</w:p>`),
+    'direcciones.docx': word(`<w:p>${tira('http://')}</w:p>`),
+    'relaciones.docx': word('<w:p>a</w:p>', [{ nombre: 'word/_rels/document.xml.rels', datos: tira('<Relationship ') }]),
+    'textos.xlsx': documento([{ nombre: 'xl/workbook.xml', datos: '<workbook/>' }, { nombre: 'xl/sharedStrings.xml', datos: tira('<si></si>') }]),
+    'parrafos.odt': libre(tira('<text:p>')),
+    'objetos.odt': libre(`<draw:object ${tira(' xlink:href="')}`),
+    'llaves.rtf': enBytes(`{\\rtf1${tira('{\\*')}`),
+    'objetos.rtf': enBytes(`{\\rtf1${tira('\\objdata ')}`),
+    'listas.pdf': listas(10),
+    'abierto.pdf': pdf(tira('1 0 obj<</A[')),
+    'flujos.pdf': pdf(tira('1 0 obj<</Type/ObjStm/N 1/First 4/Filter/FlateDecode>>stream\nxx\n')),
+    'finales.pdf': pdf(`/Encrypt ${tira('trailer<<')}`),
+    'codigo.pdf': pdf(`1 0 obj<</S/JavaScript/JS(${tira('/*')})>>endobj`),
+    'programa.exe': unir(armarExe(), tira('\\local state')),
+  }
+  for (const [nombre, bytes] of Object.entries(ARCHIVOS)) test(nombre, () => rapido(() => inspeccionarArchivo({ nombre, bytes }), ''))
+
+  const CODIGOS = {
+    'letras armadas con números': tira('chr(1'),
+    'espacios después de una orden': `-join${tira(' ')}`,
+    'nombres larguísimos': `_0x${tira('a')}`,
+  }
+  for (const [nombre, texto] of Object.entries(CODIGOS)) test(`código con ${nombre}`, () => rapido((entrada) => [leerOrdenes(entrada)], texto))
+  for (const texto of [tira('/*'), tira('AFNumber('), tira('%u0000x')]) test(`código de PDF: ${texto.slice(0, 8)}…`, () => rapido(claseDeJs, texto))
 })
 
 test('un correo pegado con HTML se sigue leyendo como HTML', () => {

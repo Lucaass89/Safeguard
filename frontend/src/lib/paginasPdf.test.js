@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { armarPdf } from '../../eval/armarArchivos.js'
-import { enlacesDeAnotaciones, leerPaginas, textoConLugares } from './paginasPdf.js'
+import { enlacesDeAnotaciones, leerPaginas, relojVisible, textoConLugares } from './paginasPdf.js'
 
 const conEnlace = armarPdf({
   texto: 'Factura pendiente\nVer documento',
@@ -39,12 +39,36 @@ describe('leerPaginas', () => {
   test('si no se puede dibujar, igual entrega el texto', async () => {
     const leido = await leerPaginas(conEnlace, { pdfjs, dibujar: async () => { throw new Error('sin lienzo') } })
     assert.match(leido.texto, /Factura pendiente/)
-    assert.equal(leido.paginas[0].fallo, true)
+    assert.deepEqual([leido.paginas[0].fallo, leido.paginas[0].imagen, leido.incompleto], [false, null, false])
+  })
+
+  test('una hoja sin texto que no se pudo dibujar cuenta como no leída', async () => {
+    const leido = await leerPaginas(armarPdf({ texto: '' }), { pdfjs, dibujar: async () => { throw new Error('sin lienzo') } })
+    assert.deepEqual([leido.fallo, leido.incompleto], ['ilegible', true])
+  })
+
+  test('dice si algunas hojas no se pudieron leer y si no se pudo leer ninguna', async () => {
+    const hoja = { getViewport: () => ({ width: 100, height: 100, scale: 1, transform: [1, 0, 0, 1, 0, 0] }), getAnnotations: async () => [], getTextContent: async () => ({ items: [{ str: 'Hola', transform: [10, 0, 0, 10, 0, 0] }] }) }
+    const falso = (andan) => ({ getDocument: () => ({ promise: Promise.resolve({ numPages: 3, getPage: async (numero) => { if (!andan.includes(numero)) throw new Error('rota'); return hoja } }) }) })
+    const algunas = await leerPaginas(new Uint8Array(3), { pdfjs: falso([1, 3]) })
+    assert.deepEqual([algunas.fallo, algunas.incompleto, algunas.total, algunas.paginas.map((pagina) => pagina.fallo)], [null, true, 3, [false, true, false]])
+    const ninguna = await leerPaginas(new Uint8Array(3), { pdfjs: falso([]) })
+    assert.equal(ninguna.fallo, 'ilegible')
+    const todas = await leerPaginas(new Uint8Array(3), { pdfjs: falso([1, 2, 3]) })
+    assert.deepEqual([todas.fallo, todas.incompleto], [null, false])
+  })
+
+  test('si el lector se cuelga entrega lo que alcanzó a leer', async () => {
+    const colgado = await leerPaginas(conEnlace, { pdfjs, reloj: relojVisible(60), dibujar: () => new Promise(() => {}) })
+    assert.match(colgado.texto, /Factura pendiente/)
+    assert.deepEqual([colgado.fallo, colgado.incompleto], [null, true])
+    const mudo = await leerPaginas(new Uint8Array(3), { pdfjs: { getDocument: () => ({ promise: new Promise(() => {}) }) }, reloj: relojVisible(20) })
+    assert.deepEqual([mudo.fallo, mudo.paginas], ['ilegible', []])
   })
 
   test('un archivo roto se anota como ilegible', async () => {
     const leido = await leerPaginas(new TextEncoder().encode('esto no es un PDF'), { pdfjs })
-    assert.deepEqual(leido, { paginas: [], total: 0, texto: '', fallo: 'ilegible' })
+    assert.deepEqual(leido, { paginas: [], total: 0, texto: '', fallo: 'ilegible', incompleto: false })
   })
 
   test('uno con contraseña se anota como protegido', async () => {
@@ -52,6 +76,24 @@ describe('leerPaginas', () => {
     const leido = await leerPaginas(new Uint8Array(3), { pdfjs: { getDocument: () => ({ promise: Promise.reject(error) }) } })
     assert.equal(leido.fallo, 'protegido')
   })
+})
+
+test('el reloj no corre mientras la pestaña no está a la vista', async () => {
+  const antes = Object.getOwnPropertyDescriptor(globalThis, 'document')
+  const pestana = { hidden: true }
+  Object.defineProperty(globalThis, 'document', { value: pestana, configurable: true })
+  try {
+    const reloj = relojVisible(20, 5)
+    let vencio = false
+    reloj.promesa.then(() => (vencio = true))
+    await new Promise((listo) => setTimeout(listo, 80))
+    assert.equal(vencio, false)
+    pestana.hidden = false
+    assert.equal(await reloj.promesa, false)
+  } finally {
+    if (antes) Object.defineProperty(globalThis, 'document', antes)
+    else delete globalThis.document
+  }
 })
 
 test('textoConLugares numera cada pieza desde donde empieza la hoja', () => {

@@ -16,6 +16,13 @@ describe('claseDeJs', () => {
     assert.equal(claseDeJs('this.exportDataObject({ cName: "a.exe", nLaunch: 2 })'), 'malo')
     assert.equal(claseDeJs('var x = unescape("%u9090%u9090")'), 'malo')
   })
+
+  test('un comentario no tapa lo que viene después', () => {
+    assert.equal(claseDeJs('/* AFNumber_Format(2) */ app.launchURL("https://example.com")'), 'sale')
+    assert.equal(claseDeJs('// app.launchURL("https://example.com")\nAFSimple_Calculate("SUM", ["a"]);'), 'calculo')
+    assert.equal(claseDeJs('AFNumber_Format(2, 0); app.alert("hola")'), 'comun')
+    assert.equal(claseDeJs('/* sin cerrar app.launchURL("https://example.com")'), 'sale')
+  })
 })
 
 describe('lo que un PDF puede esconder', () => {
@@ -52,6 +59,24 @@ describe('lo común no marca nada', () => {
     'un formulario con cuentas': { catalogo: '/AcroForm << /Fields [6 0 R] >>', objetos: ['<< /FT /Tx /T (total) /AA << /F << /S /JavaScript /JS (AFNumber_Format\\(2, 0, 0, 0, "$", true\\);) >> >> >>'] },
   }
   for (const [nombre, opciones] of Object.entries(casos)) test(nombre, () => assert.deepEqual(ids(opciones), []))
+})
+
+test('un PDF mal armado a propósito no hace fallar la lectura', () => {
+  const casos = [
+    { catalogo: '/Names << /JavaScript << /Names 5 >> /EmbeddedFiles << /Names (a) >> >>' },
+    { catalogo: '/Names << /JavaScript 6 0 R >>', objetos: ['<< /Kids true >>'] },
+    { catalogo: '/Names << /JavaScript 6 0 R >>', objetos: ['<< /Kids [6 0 R 6 0 R 6 0 R] >>'] },
+    { objetos: ['<< /Type /Filespec /F (a.exe) /EF /X >>'] },
+    { objetos: ['<< /Type /Filespec /F (a.exe) /EF << /F 5 >> >>'] },
+    { objetos: ['<< /S /JavaScript /JS [1 2] >>', '<< /S /Launch /Win 5 >>', '<< /S /URI /URI 7 >>'] },
+  ]
+  for (const caso of casos) assert.doesNotThrow(() => ids(caso), JSON.stringify(caso))
+})
+
+test('de un PDF cortado o vacío se sabe que no se leyó entero', () => {
+  const entero = armarPdf({ texto: 'Hola', comprimir: true })
+  assert.equal(leerEstructura(entero).incompleto, false)
+  assert.equal(leerEstructura(new TextEncoder().encode('%PDF-1.4\nnada')).objetos, 0)
 })
 
 test('leerEstructura separa los enlaces de lo que se abre solo', () => {

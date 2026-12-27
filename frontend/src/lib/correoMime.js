@@ -27,7 +27,7 @@ const sinTildes = (texto) => texto.normalize('NFD').replace(/\p{M}/gu, '')
 
 export function bytesALatin(bytes) {
   let salida = ''
-  for (let i = 0; i < bytes.length; i += 0x8000) salida += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  for (let i = 0; i < bytes.length; i += 0x8000) salida += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000))
   return salida
 }
 

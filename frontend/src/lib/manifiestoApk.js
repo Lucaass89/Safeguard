@@ -43,11 +43,15 @@ export function leerManifiesto(bytes) {
   let recursos = []
   const elementos = []
   let lugar = leer.u16(2)
+  let conTextos = false
   while (lugar + 8 <= bytes.length && elementos.length < 20_000) {
     const tipo = leer.u16(lugar)
     const largo = leer.u32(lugar + 4)
     if (largo < 8) break
-    if (tipo === 1) textos = textosDe(bytes, leer, lugar)
+    if (tipo === 1 && !conTextos) {
+      textos = textosDe(bytes, leer, lugar)
+      conTextos = true
+    }
     if (tipo === 0x0180) recursos = Array.from({ length: Math.min(5000, (largo - 8) / 4) }, (_, i) => leer.u32(lugar + 8 + i * 4))
     if (tipo === 0x0102) {
       const cuerpo = lugar + leer.u16(lugar + 2)

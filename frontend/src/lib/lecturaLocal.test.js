@@ -56,6 +56,25 @@ describe('prepararArchivo manda cada archivo a su lector', () => {
     assert.equal(plan.local.nivel, 'rojo')
   })
 
+  test('un .eml con varios PDF: se abren de a tres y cada uno queda en su lugar', async () => {
+    let abiertos = 0
+    let masJuntos = 0
+    const abrir = async (bytes, opciones) => {
+      abiertos += 1
+      masJuntos = Math.max(masJuntos, abiertos)
+      assert.ok(opciones.reloj.promesa)
+      await new Promise((listo) => setTimeout(listo, 5))
+      abiertos -= 1
+      return abrirPdf(bytes)
+    }
+    const comun = armarPdf({ texto: 'Factura' })
+    const adjuntos = Array.from({ length: 7 }, (_, i) => ({ nombre: `hoja${i}.pdf`, tipo: 'application/pdf', datos: i === 4 ? conEnlace : comun }))
+    const fuente = armarCorreo({ de: 'Ana <ana@example.com>', asunto: 'Hojas', html: '<p>Te paso las hojas</p>', adjuntos: [{ nombre: 'leeme.txt', tipo: 'text/plain', datos: 'hola' }, ...adjuntos] })
+    const { local } = await prepararArchivo(new File([fuente], 'correo.eml'), { abrirPdf: abrir, leerImagen })
+    assert.equal(masJuntos, 3)
+    assert.deepEqual(local.correo.adjuntos.map((adjunto) => adjunto.nivel), ['verde', 'verde', 'verde', 'verde', 'verde', 'rojo', 'verde', 'verde'])
+  })
+
   test('un .eml que empieza con los controles del servidor se lee como correo', async () => {
     const fuente = armarCorreo({
       de: '"Banco Galicia" <avisos@clientes-seguros.xyz>',
@@ -73,6 +92,13 @@ describe('prepararArchivo manda cada archivo a su lector', () => {
     const plan = await prepararArchivo(new File([armarExe()], 'factura.pdf'), herramientas)
     assert.equal(plan.local.contenido, 'archivo')
     assert.equal(plan.local.nivel, 'rojo')
+    assert.equal(plan.url, null)
+  })
+
+  test('una imagen que no se puede abrir', async () => {
+    const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, ...new Uint8Array(400)])
+    const plan = await prepararArchivo(new File([png], 'promo.png'), { abrirPdf, leerImagen: async () => Promise.reject(new Error('rota')) })
+    assert.equal(plan.local.nivel, 'gris')
     assert.equal(plan.url, null)
   })
 

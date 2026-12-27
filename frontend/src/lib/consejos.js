@@ -69,6 +69,31 @@ export function pedidoPrincipal(resultado) {
   return ORDEN_PEDIDOS.find((id) => pide.has(id)) ?? null
 }
 
+const SEGUN_LO_QUE_FALTO = {
+  cor_adjunto_cerrado: { frase: 'No abras el adjunto todavía', consejo: 'No abras el adjunto hasta confirmar por otro lado que te lo mandó quien dice.' },
+  arc_vacio: { frase: 'Bajalo de nuevo', consejo: 'Bajalo otra vez y volvé a subirlo: así lo podemos revisar.' },
+  arc_foto_cerrada: { frase: 'No escanees el código todavía', consejo: 'Si la imagen trae un código QR, no lo escanees hasta revisarlo.' },
+  pdf_sin_lector: { frase: 'Probá revisarlo de nuevo', consejo: 'No lo abras todavía: recargá la página y volvé a revisarlo.' },
+}
+
+function segunLoQueFalto(resultado) {
+  if (resultado?.nivel !== 'gris' || (resultado.enlaces ?? []).some((enlace) => enlace.sinVerificar)) return null
+  const nota = (resultado.senales ?? []).find((senal) => Object.hasOwn(SEGUN_LO_QUE_FALTO, senal.id))
+  return nota ? SEGUN_LO_QUE_FALTO[nota.id] : null
+}
+
+const DE_UN_CODIGO = {
+  rojo: { frase: 'No escanees el código', consejo: 'No escanees el código ni entres a donde lleva. Si ya pusiste una clave o los datos de una tarjeta, cambiala y avisá a tu banco.' },
+  amarillo: { frase: 'Fijate de quién es el código', consejo: 'No escanees el código si no sabés quién lo puso. Si es de una empresa que conocés, entrá vos a su sitio de siempre.' },
+  gris: { frase: 'No escanees el código todavía', consejo: 'No pudimos ver a dónde lleva el código. No lo escanees hasta confirmar quién lo puso.' },
+}
+
+function segunElCodigo(resultado) {
+  if (resultado?.contenido !== 'archivo' || resultado.archivo?.clase !== 'imagen') return null
+  const conCodigo = resultado.enlaces?.length || resultado.senales?.some((senal) => senal.id === 'arc_qr_acceso')
+  return conCodigo ? (DE_UN_CODIGO[resultado.nivel] ?? null) : null
+}
+
 const PLATA_PARA_ALGUIEN = new Set(REGLAS.filter((regla) => regla.pide === 'plata' && regla.id !== 'msj_pagar').map((regla) => regla.id))
 const POR_ADELANTADO = new Set(['msj_sena', 'msj_paga_antes'])
 
@@ -88,6 +113,8 @@ export function consejoDe(resultado) {
   if (!generales) return nivel === 'rojo' && (resultado.senales ?? []).some((senal) => senal.id === 'pega_una_orden') ? NO_PEGUES : queHacer(nivel)
   if (resultado.consejo) return resultado.consejo
   if (faltaTexto(resultado)) return 'Pegá el mensaje entero, tal como te llegó, o el enlace completo. Con eso lo revisamos de nuevo.'
+  const especial = segunElCodigo(resultado) ?? segunLoQueFalto(resultado)
+  if (especial) return especial.consejo
   const pedido = queConsejo(resultado)
   if (nivel === 'rojo') return (pedido && resultado.contenido !== 'archivo' && HACER_ROJO[pedido]) || generales.rojo
   if (nivel === 'amarillo') return (pedido && resultado.contenido !== 'archivo' && HACER_AMARILLO[pedido]) || generales.amarillo
@@ -127,6 +154,8 @@ const FRASES_GENERALES = {
 export function fraseSegunPedido(resultado, clave) {
   const generales = FRASES_GENERALES[resultado?.contenido]
   if (!generales) return null
+  const especial = segunElCodigo(resultado) ?? segunLoQueFalto(resultado)
+  if (especial) return especial.frase
   const pedido = resultado.contenido === 'archivo' ? null : queConsejo(resultado)
   if (clave === 'peligroso') return FRASES_ROJO[pedido] ?? generales.peligroso
   if (clave === 'sospechoso') return FRASES_AMARILLO[pedido] ?? generales.sospechoso ?? null

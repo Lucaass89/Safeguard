@@ -1,3 +1,12 @@
+export function siguenCerca(texto, patron, cuanto) {
+  let visto = -Infinity
+  for (const { index, 1: primero } of texto.matchAll(patron)) {
+    if (primero !== undefined) visto = index
+    else if (index - visto <= cuanto) return true
+  }
+  return false
+}
+
 const HALLAZGOS = [
   {
     id: 'defensas',
@@ -11,7 +20,8 @@ const HALLAZGOS = [
     peso: 55,
     fuerza: 'fuerte',
     texto: 'Busca las contraseñas y las sesiones guardadas en tu navegador.',
-    patron: /\\login data|user data\\+[\w ]+\\+(?:network\\+)?cookies|logins\.json|key4\.db|cookies\.sqlite|telegram desktop\\+tdata|\\local state[\s\S]{0,4000}(?:encrypted_key|cryptunprotectdata)|wallet\.dat/i,
+    patron: /\\login data|user data\\+[\w ]+\\+(?:network\\+)?cookies|logins\.json|key4\.db|cookies\.sqlite|telegram desktop\\+tdata|wallet\.dat/i,
+    ademas: (texto) => siguenCerca(texto, /(\\local state)|encrypted_key|cryptunprotectdata/gi, 4000),
   },
   {
     id: 'bot',
@@ -25,7 +35,7 @@ const HALLAZGOS = [
     peso: 30,
     fuerza: 'media',
     texto: 'Baja algo de internet sin preguntarte.',
-    patron: /invoke-webrequest|(?<![\w-])iwr(?![\w-])|downloadstring|downloadfile|downloaddata|urldownloadtofile|start-bitstransfer|net\.webclient|msxml2\.(?:server)?xmlhttp|microsoft\.xmlhttp|winhttprequest|bitsadmin|certutil[^\n]{0,60}-urlcache|(?<![\w-])curl(?:\.exe)?\s+[^\n]{0,80}https?:|mshta(?:\.exe)?["'\s]+https?:|adodb\.stream/i,
+    patron: /invoke-webrequest|(?<![\w-])iwr(?![\w-])|downloadstring|downloadfile|downloaddata|urldownloadtofile|start-bitstransfer|net\.webclient|msxml2\.(?:server)?xmlhttp|microsoft\.xmlhttp|winhttprequest|bitsadmin|certutil[^\n]{0,60}-urlcache|(?<![\w-])curl(?:\.exe)?\s+(?=\S)[^\n]{0,80}https?:|mshta(?:\.exe)?["'\s]+https?:|adodb\.stream/i,
   },
   {
     id: 'ejecuta',
@@ -39,7 +49,7 @@ const HALLAZGOS = [
     peso: 25,
     fuerza: 'media',
     texto: 'Está escrito para esconder lo que hace.',
-    patron: /-e(?:nc|ncodedcommand|c)?\s+[a-z0-9+/=]{40,}|frombase64string|-w(?:indowstyle)?\s+h(?:idden)?(?![a-z])|-e(?:p|xecutionpolicy)\s+bypass|strreverse|(?:chrw?\$?\(\s*\d+[^)]*\)\s*[&+]\s*){4,}|(?:string\.fromcharcode\([^)]{80,})|unescape\(\s*["']%u?[0-9a-f]{2}|_0x[a-f0-9]{4,}[\s\S]{0,400}_0x[a-f0-9]{4,}|-join\s*\(?\s*\(?\s*\[char/i,
+    patron: /-e(?:nc|ncodedcommand|c)?\s+[a-z0-9+/=]{40,}|frombase64string|-w(?:indowstyle)?\s+h(?:idden)?(?![a-z])|-e(?:p|xecutionpolicy)\s+bypass|strreverse|(?:chrw?\$?\(\s*\d[^()]*\)\s*[&+]\s*){4,}|(?:string\.fromcharcode\([^)]{80,})|unescape\(\s*["']%u?[0-9a-f]{2}|_0x[a-f0-9]{4}[\s\S]{0,420}_0x[a-f0-9]{4}|-join[\s(]*\[char/i,
   },
   {
     id: 'queda',
@@ -55,7 +65,8 @@ const LARGO = 3_000_000
 export function leerOrdenes(texto) {
   const fuente = String(texto ?? '').slice(0, LARGO)
   const junto = fuente.replace(/["']\s*[&+]\s*["']/g, '').replace(/\^(?=\w)/g, '').replace(/`(?=\w)/g, '')
-  return HALLAZGOS.filter(({ patron }) => patron.test(fuente) || patron.test(junto)).map(({ id, peso, fuerza, texto: motivo }) => ({ id, peso, fuerza, texto: motivo }))
+  const trae = ({ patron, ademas }) => [fuente, junto].some((parte) => patron.test(parte) || ademas?.(parte))
+  return HALLAZGOS.filter(trae).map(({ id, peso, fuerza, texto: motivo }) => ({ id, peso, fuerza, texto: motivo }))
 }
 
 const SIN_RUIDO = /(?:schemas\.(?:microsoft|openxmlformats|xmlsoap)|www\.w3\.org|purl\.org|ns\.adobe\.com|iptc\.org|schemas\.android\.com|java\.sun\.com|apache\.org\/licenses)/i

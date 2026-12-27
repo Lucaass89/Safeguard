@@ -1,6 +1,6 @@
 import { inflar } from './inflar.js'
 
-const LIMITE_ENTRADAS = 5000
+const LIMITE_ENTRADAS = 20_000
 
 export function lector(bytes) {
   const vista = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
@@ -43,7 +43,7 @@ function delDirectorio(bytes, leer) {
   if (leer.u32(lugar) !== 0x02014b50) {
     lugar = fin - tamano
     corrimiento = lugar - anotado
-    if (leer.u32(lugar) !== 0x02014b50) return tamano === 0 ? [] : null
+    if (leer.u32(lugar) !== 0x02014b50) return tamano === 0 ? { entradas: [], completo: true } : null
   }
   const entradas = []
   while (leer.u32(lugar) === 0x02014b50 && entradas.length < LIMITE_ENTRADAS) {
@@ -60,7 +60,7 @@ function delDirectorio(bytes, leer) {
     })
     lugar = inicioNombre + largoNombre + leer.u16(lugar + 30) + leer.u16(lugar + 32)
   }
-  return entradas
+  return { entradas, completo: entradas.length >= leer.u16(fin + 10) && leer.u32(lugar) !== 0x02014b50 }
 }
 
 function delCuerpo(bytes, leer) {
@@ -91,18 +91,22 @@ function delCuerpo(bytes, leer) {
 
 export function leerZip(bytes) {
   const leer = lector(bytes)
-  const entradas = delDirectorio(bytes, leer) ?? delCuerpo(bytes, leer)
+  const { entradas, completo } = delDirectorio(bytes, leer) ?? { entradas: delCuerpo(bytes, leer), completo: false }
   const total = entradas.reduce((suma, entrada) => suma + entrada.tamano, 0)
-  return { entradas, total, cifrado: entradas.some((entrada) => entrada.cifrada), incompleto: finDelDirectorio(bytes, leer) === -1 }
+  return { entradas, total, cifrado: entradas.some((entrada) => entrada.cifrada), incompleto: !completo }
 }
 
-export function sacarDelZip(bytes, entrada, { limite = 16_000_000 } = {}) {
+export function abrirDelZip(bytes, entrada, { limite = 16_000_000 } = {}) {
   if (!entrada || entrada.cifrada) return null
   const leer = lector(bytes)
   if (leer.u32(entrada.lugar) !== 0x04034b50) return null
   const inicio = entrada.lugar + 30 + leer.u16(entrada.lugar + 26) + leer.u16(entrada.lugar + 28)
   const crudo = bytes.subarray(inicio, entrada.comprimido ? inicio + entrada.comprimido : bytes.length)
-  if (entrada.metodo === 0) return crudo.subarray(0, limite)
-  if (entrada.metodo !== 8) return null
-  return inflar(crudo, { limite, zlib: false }).datos
+  const { comprimido, metodo } = entrada
+  if (metodo === 0) return { datos: crudo.subarray(0, limite), completo: crudo.length <= limite && crudo.length >= comprimido }
+  return metodo === 8 ? inflar(crudo, { limite, zlib: false }) : null
+}
+
+export function sacarDelZip(bytes, entrada, opciones) {
+  return abrirDelZip(bytes, entrada, opciones)?.datos ?? null
 }

@@ -39,14 +39,24 @@ test('leerTar lista los archivos y dice dónde empieza cada uno', () => {
   assert.equal(comoTexto(bytes.subarray(entradas[0].desde, entradas[0].desde + entradas[0].tamano)), 'hola')
 })
 
-test('leerGzip abre el contenido', () => {
-  assert.equal(comoTexto(leerGzip(new Uint8Array(gzipSync('hola'))).datos), 'hola')
+test('leerTar avisa si le falta el final', () => {
+  const entero = armarTar([{ nombre: 'a.txt', datos: 'x'.repeat(3000) }, { nombre: 'b.txt', datos: 'y'.repeat(3000) }])
+  assert.equal(leerTar(entero).incompleto, false)
+  assert.equal(leerTar(entero.subarray(0, 4000)).incompleto, true)
+})
+
+test('leerGzip abre el contenido y dice si llegó hasta el final', () => {
+  const entero = new Uint8Array(gzipSync('hola'))
+  assert.equal(comoTexto(leerGzip(entero).datos), 'hola')
+  assert.equal(leerGzip(entero).completo, true)
+  assert.equal(leerGzip(new Uint8Array(gzipSync('hola '.repeat(5000))), { limite: 900 }).completo, false)
   assert.equal(leerGzip(Uint8Array.of(1, 2, 3)), null)
 })
 
 test('leerDisco lista lo que trae la imagen de disco', () => {
   const bytes = armarIso([{ nombre: 'FACTURA.EXE', datos: 'MZ' }, { nombre: 'LEEME.TXT', datos: 'hola' }])
-  const { entradas } = leerDisco(bytes)
+  const { entradas, incompleto } = leerDisco(bytes)
+  assert.equal(incompleto, false)
   assert.deepEqual(entradas.map((entrada) => entrada.nombre).sort(), ['FACTURA.EXE', 'LEEME.TXT'])
   const leeme = entradas.find((entrada) => entrada.nombre === 'LEEME.TXT')
   assert.equal(comoTexto(bytes.subarray(leeme.desde, leeme.desde + leeme.tamano)), 'hola')

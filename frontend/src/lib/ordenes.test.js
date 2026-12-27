@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { unir } from '../../eval/armarArchivos.js'
-import { direccionesEn, leerOrdenes, textosDelBinario } from './ordenes.js'
+import { direccionesEn, leerOrdenes, siguenCerca, textosDelBinario } from './ordenes.js'
 
 const ids = (texto) => leerOrdenes(texto).map((orden) => orden.id)
 
@@ -21,10 +21,31 @@ describe('leerOrdenes', () => {
     assert.ok(ids('I`nvoke-W`ebRequest').includes('descarga'))
   })
 
+  test('letras armadas con números', () => {
+    assert.ok(ids('Chr(112) & Chr(111) & Chr(119) & Chr(101) & Chr(114)').includes('esconde'))
+    assert.ok(ids('$a = -join ([char]112, [char]111)').includes('esconde'))
+  })
+
+  test('la clave de Chrome cuenta solo si está cerca de donde se guarda', () => {
+    const archivo = 'open("C:\\Users\\Ana\\Local State")'
+    assert.ok(ids(`${archivo}; leer("encrypted_key")`).includes('roba'))
+    assert.ok(!ids(`${archivo}${' '.repeat(5000)}leer("encrypted_key")`).includes('roba'))
+    assert.ok(!ids(`leer("encrypted_key"); ${archivo}`).includes('roba'))
+  })
+
   test('un texto común no tiene órdenes', () => {
     assert.deepEqual(ids('Hola Ana, te paso el resumen de la reunión. La shell de la torta va al horno.'), [])
     assert.deepEqual(ids('const total = precios.reduce((a, b) => a + b, 0)'), [])
   })
+})
+
+test('siguenCerca mira la distancia desde el último comienzo', () => {
+  const patron = () => /(a)|b/g
+  assert.equal(siguenCerca('a..b', patron(), 5), true)
+  assert.equal(siguenCerca('a......b', patron(), 5), false)
+  assert.equal(siguenCerca('a......a.b', patron(), 5), true)
+  assert.equal(siguenCerca('b..a', patron(), 5), false)
+  assert.equal(siguenCerca('', patron(), 5), false)
 })
 
 test('direccionesEn junta las direcciones y saltea las de los formatos', () => {

@@ -4,6 +4,9 @@ const LIBRE = 0xffffffff
 const FIN = 0xfffffffe
 const LIMITE_SECTORES = 200_000
 const LIMITE_ENTRADAS = 4000
+const MARGEN = 4_000_000
+const LIMITE_CODIGO = 8_000_000
+const TROZO_VBA = 4096
 
 export function esOle(bytes) {
   return bytes?.length > 512 && bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0
@@ -85,6 +88,8 @@ export function leerOle(bytes) {
   const chicosEnElArchivo = Math.ceil(chica.length / tamanoChico)
   const enFatChica = (sector) => (sector * 4 + 4 <= fatChica.largo ? fatChica.u32(sector * 4) : LIBRE)
 
+  const ole = { entradas: [], agotado: false }
+  let queda = leer.largo * 4 + MARGEN
   const contenido = (entrada) => {
     if (entrada.tamano >= corte) return juntar(cadena(entrada.primero), entrada.tamano, lugarDe, tamano)
     const sectores = cadena(entrada.primero, enFatChica, chicosEnElArchivo)
@@ -98,10 +103,19 @@ export function leerOle(bytes) {
     return salida
   }
 
-  const entradas = []
+  const conTope = (entrada) => {
+    if (queda <= 0) {
+      ole.agotado = true
+      return new Uint8Array()
+    }
+    const datos = contenido(entrada)
+    queda -= datos.length
+    return datos
+  }
+
   const vistas = new Set([0])
   const pendientes = [[raiz.hijo, '']]
-  while (pendientes.length && entradas.length < LIMITE_ENTRADAS) {
+  while (pendientes.length && ole.entradas.length < LIMITE_ENTRADAS) {
     const [indice, camino] = pendientes.pop()
     const entrada = crudas[indice]
     if (!entrada || vistas.has(indice)) continue
@@ -109,9 +123,9 @@ export function leerOle(bytes) {
     pendientes.push([entrada.izquierda, camino], [entrada.derecha, camino])
     const ruta = `${camino}${entrada.nombre}`
     if (entrada.tipo === 1) pendientes.push([entrada.hijo, `${ruta}/`])
-    if (entrada.tipo === 2) entradas.push({ nombre: entrada.nombre, ruta, tamano: entrada.tamano, leer: () => contenido(entrada) })
+    if (entrada.tipo === 2) ole.entradas.push({ nombre: entrada.nombre, ruta, tamano: entrada.tamano, leer: () => conTope(entrada) })
   }
-  return { entradas }
+  return ole
 }
 
 export function descomprimirVba(bytes, inicio = 0) {
@@ -128,7 +142,7 @@ export function descomprimirVba(bytes, inicio = 0) {
       while (lugar < fin) salida.push(bytes[lugar++])
       continue
     }
-    while (lugar < fin) {
+    while (lugar < fin && salida.length - comienzo < TROZO_VBA) {
       const banderas = bytes[lugar++]
       for (let i = 0; i < 8 && lugar < fin; i += 1) {
         if (!((banderas >> i) & 1)) {
@@ -142,9 +156,10 @@ export function descomprimirVba(bytes, inicio = 0) {
         const largo = (ficha & (0xffff >> bits)) + 3
         const salto = (ficha >> (16 - bits)) + 1
         if (salto > salida.length) return new TextDecoder('windows-1252').decode(Uint8Array.from(salida))
-        for (let k = 0; k < largo; k += 1) salida.push(salida[salida.length - salto])
+        for (let k = 0; k < largo && salida.length - comienzo < TROZO_VBA; k += 1) salida.push(salida[salida.length - salto])
       }
     }
+    lugar = fin
   }
   return new TextDecoder('windows-1252').decode(Uint8Array.from(salida))
 }
@@ -153,13 +168,16 @@ const ATRIBUTO = [0x00, 0x41, 0x74, 0x74, 0x72, 0x69, 0x62, 0x75, 0x74]
 
 export function codigoDeMacros(ole) {
   const codigo = []
+  let queda = LIMITE_CODIGO
   for (const entrada of ole?.entradas ?? []) {
+    if (queda <= 0) break
     if (entrada.tamano > 5_000_000 || !/(?:^|\/)VBA\//i.test(entrada.ruta) || /^(?:dir|_VBA_PROJECT|__SRP_\d+)$/i.test(entrada.nombre)) continue
     const bytes = entrada.leer()
     for (let i = bytes.indexOf(0x41); i > 2; i = bytes.indexOf(0x41, i + 1)) {
       if (!ATRIBUTO.every((byte, indice) => bytes[i - 1 + indice] === byte)) continue
       const texto = descomprimirVba(bytes, i - 4)
       if (texto) codigo.push(texto)
+      queda -= texto.length
       break
     }
   }

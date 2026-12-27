@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { armarCorreo, armarExe, armarZip } from '../../eval/armarArchivos.js'
-import { analizarCorreo, enlacesQueMienten, remitenteParaConsultar } from './analisisCorreo.js'
+import { ADJUNTOS_LEIDOS, analizarCorreo, enlacesQueMienten, remitenteParaConsultar } from './analisisCorreo.js'
 import { leerCorreo } from './correoMime.js'
 import { leerHtml } from './htmlCorreo.js'
 
@@ -66,6 +66,35 @@ describe('analizarCorreo', () => {
     const resultado = analizarCorreo(correo({ html: '<p>Mirá lo que me llegó</p>', adjuntos: [{ nombre: 'aviso.eml', tipo: 'message/octet-stream', datos: interno }] }))
     assert.ok(ids(resultado).includes('cor_adentro'))
     assert.equal(resultado.nivel, 'rojo')
+  })
+
+  test('un correo común adentro de otro no asusta', () => {
+    const interno = correo({ asunto: 'Reunión', html: '<p>Hola, ¿te sirve el jueves a las 10?</p>' })
+    const resultado = analizarCorreo(correo({ html: '<p>Te reenvío lo de la reunión</p>', adjuntos: [{ nombre: 'reunion.eml', tipo: 'message/octet-stream', datos: interno }] }))
+    assert.equal(resultado.nivel, 'verde')
+  })
+
+  test('un adjunto que no se pudo mirar no deja el correo en verde, y dice cuál es', () => {
+    const SIETE = Uint8Array.of(0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c, 0, 4, 1, 2, 3)
+    const cerrados = {
+      'fotos.7z': SIETE,
+      'fotos.zip': armarZip([{ nombre: 'cosas.7z', datos: SIETE }]),
+      'resumen.pdf': new TextEncoder().encode('%PDF-1.4\nnada que se pueda leer'),
+    }
+    for (const [nombre, datos] of Object.entries(cerrados)) {
+      const resultado = analizarCorreo(correo({ html: '<p>Te paso las fotos del cumple</p>', adjuntos: [{ nombre, datos }] }))
+      assert.equal(resultado.nivel, 'gris', nombre)
+      assert.ok(resultado.senales.some((senal) => senal.id === 'cor_adjunto_cerrado'), nombre)
+      assert.ok(resultado.motivos.join(' ').includes(`«${nombre}»`), nombre)
+    }
+  })
+
+  test('si trae más adjuntos de los que se miran, lo avisa', () => {
+    const adjuntos = Array.from({ length: ADJUNTOS_LEIDOS + 1 }, (_, i) => ({ nombre: `nota${i}.txt`, tipo: 'text/plain', datos: 'hola' }))
+    const resultado = analizarCorreo(correo({ html: '<p>Te paso las notas</p>', adjuntos }))
+    assert.equal(resultado.nivel, 'gris')
+    assert.match(resultado.motivos.join(' '), /demasiados adjuntos/)
+    assert.equal(analizarCorreo(correo({ html: '<p>Te paso las notas</p>', adjuntos: adjuntos.slice(1) })).nivel, 'verde')
   })
 
   test('un cobro que hace llamar a un teléfono', () => {

@@ -1,6 +1,7 @@
 const PAGINAS_LEIDAS = 40
 const PAGINAS_CON_TEXTO = 12
 const PAGINAS_DIBUJADAS = 3
+const TIEMPO = 30_000
 
 const entre = (valor) => Math.min(1, Math.max(0, valor))
 
@@ -54,46 +55,69 @@ function porQueFallo(error) {
   return 'ilegible'
 }
 
-export async function leerPaginas(bytes, { pdfjs, dibujar = null, leerQr = null, paginas: hasta = PAGINAS_LEIDAS, dibujadas = PAGINAS_DIBUJADAS, opciones = {} }) {
-  const tarea = pdfjs.getDocument({ data: bytes.slice(), verbosity: 0, stopAtErrors: false, ...opciones })
-  let documento
+export function relojVisible(tiempo = TIEMPO, paso = Math.min(500, tiempo)) {
+  let queda = tiempo
+  let reloj = null
+  const promesa = new Promise((listo) => {
+    reloj = setInterval(() => {
+      if (!globalThis.document?.hidden) queda -= paso
+      if (queda > 0) return
+      clearInterval(reloj)
+      listo(false)
+    }, paso)
+  })
+  return { promesa, soltar: () => clearInterval(reloj) }
+}
+
+async function leerHoja(documento, leida, leido, { dibujar, leerQr, dibujadas }) {
+  const pagina = await documento.getPage(leida.numero)
+  const vista = pagina.getViewport({ scale: 1 })
+  leida.ancho = vista.width
+  leida.alto = vista.height
+  leida.enlaces = enlacesDeAnotaciones(await pagina.getAnnotations(), vista)
+  if (leida.numero <= PAGINAS_CON_TEXTO) {
+    if (leido.texto) leido.texto += '\n\n'
+    const deTexto = textoConLugares(await pagina.getTextContent(), vista, leido.texto.length)
+    leido.texto += deTexto.texto
+    leida.letras = deTexto.texto.replace(/[^\p{L}]/gu, '').length
+    if (leida.numero <= dibujadas) leida.piezas = deTexto.piezas
+  }
+  leida.fallo = false
+  if (dibujar && leida.numero <= dibujadas) {
+    leida.fallo = !leida.letras
+    const dibujo = await dibujar(pagina)
+    leida.imagen = dibujo?.imagen ?? null
+    if (leerQr && dibujo?.pixeles) leida.codigos = await leerQr(dibujo.pixeles).catch(() => [])
+    leida.fallo = false
+  }
+  pagina.cleanup?.()
+}
+
+async function leerDocumento(tarea, leido, hasta, como) {
+  const documento = await tarea.promise
+  leido.total = documento.numPages
+  for (let numero = 1; numero <= Math.min(documento.numPages, hasta); numero += 1) {
+    const leida = { numero, ancho: 0, alto: 0, piezas: [], enlaces: [], codigos: [], imagen: null, letras: 0, fallo: true }
+    leido.paginas.push(leida)
+    await leerHoja(documento, leida, leido, como).catch(() => {})
+  }
+  return true
+}
+
+export async function leerPaginas(bytes, { pdfjs, dibujar = null, leerQr = null, paginas: hasta = PAGINAS_LEIDAS, dibujadas = PAGINAS_DIBUJADAS, reloj = null, opciones = {} }) {
+  const trabajador = pdfjs.PDFWorker ? new pdfjs.PDFWorker() : null
+  const tarea = pdfjs.getDocument({ data: bytes.slice(), verbosity: 0, stopAtErrors: false, ...(trabajador && { worker: trabajador }), ...opciones })
+  const leido = { paginas: [], total: 0, texto: '', fallo: null }
+  const lectura = leerDocumento(tarea, leido, hasta, { dibujar, leerQr, dibujadas })
+  let entero = false
   try {
-    documento = await tarea.promise
+    entero = await (reloj ? Promise.race([lectura, reloj.promesa]) : lectura)
   } catch (error) {
-    await Promise.resolve(tarea.destroy?.()).catch(() => {})
-    return { paginas: [], total: 0, texto: '', fallo: porQueFallo(error) }
+    leido.fallo = porQueFallo(error)
   }
-  const paginas = []
-  let texto = ''
-  try {
-    for (let numero = 1; numero <= Math.min(documento.numPages, hasta); numero += 1) {
-      const leida = { numero, ancho: 0, alto: 0, piezas: [], enlaces: [], codigos: [], imagen: null, letras: 0 }
-      paginas.push(leida)
-      try {
-        const pagina = await documento.getPage(numero)
-        const vista = pagina.getViewport({ scale: 1 })
-        leida.ancho = vista.width
-        leida.alto = vista.height
-        leida.enlaces = enlacesDeAnotaciones(await pagina.getAnnotations(), vista)
-        if (numero <= PAGINAS_CON_TEXTO) {
-          if (texto) texto += '\n\n'
-          const deTexto = textoConLugares(await pagina.getTextContent(), vista, texto.length)
-          texto += deTexto.texto
-          leida.letras = deTexto.texto.replace(/[^\p{L}]/gu, '').length
-          if (numero <= dibujadas) leida.piezas = deTexto.piezas
-        }
-        if (dibujar && numero <= dibujadas) {
-          const dibujo = await dibujar(pagina)
-          leida.imagen = dibujo?.imagen ?? null
-          if (leerQr && dibujo?.pixeles) leida.codigos = await leerQr(dibujo.pixeles).catch(() => [])
-        }
-        pagina.cleanup?.()
-      } catch {
-        leida.fallo = true
-      }
-    }
-    return { paginas, total: documento.numPages, texto, fallo: null }
-  } finally {
-    await Promise.resolve(tarea.destroy?.()).catch(() => {})
-  }
+  if (entero) await Promise.resolve(tarea.destroy?.()).catch(() => {})
+  trabajador?.destroy()
+  if (leido.fallo) return { paginas: [], total: 0, texto: '', fallo: leido.fallo, incompleto: false }
+  const leidas = leido.paginas.filter((pagina) => !pagina.fallo).length
+  return { ...leido, paginas: [...leido.paginas], fallo: leidas ? null : 'ilegible', incompleto: !entero || leidas < leido.paginas.length }
 }

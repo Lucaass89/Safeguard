@@ -1,6 +1,6 @@
 import APK_PROPIOS from '../data/apkPropios.json' with { type: 'json' }
 import { armarResultado } from './armarResultado.js'
-import { inspeccionarArchivo } from './inspeccionArchivo.js'
+import { inspeccionarArchivo, notaDeLoQueFalto } from './inspeccionArchivo.js'
 import { leerTextoDeDocumento } from './lecturaDocumento.js'
 import { leerMensaje } from './lecturaMensaje.js'
 import { codigoPeligroso } from './qrContenido.js'
@@ -37,18 +37,21 @@ const SIN_NADA = {
 }
 
 const NOTAS = {
+  sinAbrir: { id: 'arc_foto_cerrada', texto: 'No pudimos abrir la imagen para ver si trae un código QR. Si tenés una captura o la misma foto en JPG o PNG, probá con esa.' },
   captura: { id: 'arc_captura', texto: 'Si es la captura de un chat o de un correo, copiá el mensaje y pegalo: así podemos leer lo que dice.' },
   grande: { id: 'arc_grande', texto: 'Es muy grande para revisarlo entero en tu equipo: miramos solo el principio.' },
   desconocido: { id: 'arc_desconocido', texto: 'No reconocemos qué tipo de archivo es, así que no podemos decirte si es seguro abrirlo.' },
-  cerrado: { id: 'arc_cerrado', texto: 'No se puede mirar adentro sin abrirlo. Si no lo esperabas, preguntale a quien te lo mandó por otro medio antes de abrirlo.' },
+  vacio: { id: 'arc_vacio', texto: 'El archivo llegó vacío, así que no hay nada para revisar. Puede que no se haya terminado de bajar: probá bajarlo de nuevo.' },
 }
 
-function notasDe({ inspeccion, entero, codigos }) {
-  const { tipo, sinMirar } = inspeccion
+function notasDe({ inspeccion, entero, codigos, sinAbrir }) {
+  const { tipo, nivel } = inspeccion
   const notas = []
   if (!entero) notas.push(NOTAS.grande)
-  if (tipo.id === 'otro') notas.push(NOTAS.desconocido)
-  else if (sinMirar && !inspeccion.senales.length) notas.push(NOTAS.cerrado)
+  if (tipo.id === 'vacio') notas.push(NOTAS.vacio)
+  else if (tipo.id === 'otro') notas.push(NOTAS.desconocido)
+  else if (entero && nivel === 'gris') notas.push(notaDeLoQueFalto(inspeccion))
+  if (sinAbrir) notas.push(NOTAS.sinAbrir)
   if (tipo.clase === 'imagen' && !codigos.length) notas.push(NOTAS.captura)
   return notas
 }
@@ -66,10 +69,12 @@ function propio(datos, version) {
 }
 
 export function analizarArchivoLeido(datos, { abierto = null } = {}) {
-  const { nombre, tamano, bytes, huella = null, codigos = [], entero = true } = datos
+  const { nombre, tamano, bytes, huella = null, entero = true } = datos
   if (huella && APK_PROPIOS[huella]) return propio(datos, APK_PROPIOS[huella])
   const inspeccion = inspeccionarArchivo({ nombre, bytes })
   const { tipo } = inspeccion
+  const sinAbrir = tipo.clase === 'imagen' && datos.codigos === null
+  const codigos = datos.codigos ?? []
   const peligroso = codigoPeligroso(codigos)
   const deCodigos = codigos.map((codigo) => codigo.texto).filter((texto) => /^https?:\/\//i.test(texto))
   const direcciones = [...new Set([...deCodigos, ...inspeccion.enlaces])].filter((direccion) => /^https?:\/\//i.test(direccion)).slice(0, 60)
@@ -84,9 +89,9 @@ export function analizarArchivoLeido(datos, { abierto = null } = {}) {
     extras: lectura.extras,
     enlaces,
     peor: lectura.peor,
-    sinMirar: inspeccion.sinMirar || !entero || tipo.id === 'otro',
-    notas: notasDe({ inspeccion, entero, codigos }),
-    siNada: tipo.id === 'otro' ? null : (SIN_NADA[tipo.clase] ?? 'No encontramos señales de riesgo.'),
+    sinMirar: inspeccion.sinMirar || !entero || sinAbrir || tipo.clase === 'otro',
+    notas: notasDe({ inspeccion, entero, codigos, sinAbrir }),
+    siNada: tipo.clase === 'otro' ? null : (SIN_NADA[tipo.clase] ?? 'No encontramos señales de riesgo.'),
     contenido: 'archivo',
     url: inspeccion.nombre || 'archivo',
     nombre: inspeccion.nombre,

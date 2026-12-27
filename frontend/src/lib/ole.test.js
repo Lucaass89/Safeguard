@@ -35,6 +35,24 @@ describe('leerOle', () => {
     assert.ok(performance.now() - inicio < 400)
   })
 
+  test('si muchas partes dicen ser la misma, deja de leer y lo avisa', () => {
+    const partes = Array.from({ length: 300 }, (_, i) => ({ ruta: `parte${i}`, datos: 'x' }))
+    const bytes = Uint8Array.from(armarOle([{ ruta: 'grande', datos: 'y'.repeat(300_000) }, ...partes]))
+    const vista = new DataView(bytes.buffer)
+    const inicio = (vista.getUint32(48, true) + 1) * 512
+    const fichas = Array.from({ length: 302 }, (_, i) => inicio + i * 128)
+    const letra = (ficha) => bytes[ficha]
+    const grande = fichas.find((ficha) => letra(ficha) === 'g'.charCodeAt(0))
+    for (const ficha of fichas.filter((una) => letra(una) === 'p'.charCodeAt(0))) {
+      vista.setUint32(ficha + 116, vista.getUint32(grande + 116, true), true)
+      vista.setUint32(ficha + 120, vista.getUint32(grande + 120, true), true)
+    }
+    const ole = leerOle(bytes)
+    const leido = ole.entradas.reduce((total, entrada) => total + entrada.leer().length, 0)
+    assert.equal(ole.agotado, true)
+    assert.ok(leido < bytes.length * 4 + 4_400_000, `${leido}`)
+  })
+
   test('un archivo cortado no hace fallar la lectura', () => {
     const entero = armarOle([{ ruta: 'WordDocument', datos: 'x'.repeat(5000) }])
     assert.doesNotThrow(() => leerOle(entero.subarray(0, 900))?.entradas.forEach((entrada) => entrada.leer()))

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { Buffer } from 'node:buffer'
 import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { armarExe, armarPdf } from '../../eval/armarArchivos.js'
+import CIFRADOS from '../../eval/datos/pdf_cifrados.json' with { type: 'json' }
 import { abrirPaginas, analizarPdfLeido, copiaParaPdfjs, pdfComoAdjunto } from './analisisPdf.js'
 
 const ids = (resultado) => resultado.senales.filter((senal) => senal.puntos > 0).map((senal) => senal.id)
@@ -91,6 +93,29 @@ test('lo que no se puede abrir queda en gris y dice por qué', () => {
   assert.match(cerrado.motivos[0], /contraseña/)
   const roto = analizarPdfLeido({ nombre: 'resumen.pdf', bytes: armarPdf(), leido: null })
   assert.equal(roto.nivel, 'gris')
+})
+
+test('si las páginas no se pudieron leer, o no todas, no da verde y lo dice', () => {
+  const sinLector = analizarPdfLeido({ nombre: 'resumen.pdf', bytes: armarPdf(), leido: { paginas: [], total: 0, texto: '', fallo: 'sin_lector' } })
+  assert.equal(sinLector.nivel, 'gris')
+  assert.ok(sinLector.senales.some((senal) => senal.id === 'pdf_sin_lector'))
+  const aMedias = analizarPdfLeido({ nombre: 'resumen.pdf', bytes: armarPdf(), leido: { paginas: [], total: 90, texto: 'Hola', fallo: null, incompleto: true } })
+  assert.equal(aMedias.nivel, 'gris')
+  assert.ok(aMedias.senales.some((senal) => senal.id === 'pdf_incompleto'))
+})
+
+test('uno cifrado que abre sin contraseña muestra igual el programa que esconde', () => {
+  const cifrado = new Uint8Array(Buffer.from(CIFRADOS.archivos['R4 con AES'], 'base64'))
+  const resultado = analizarPdfLeido({ nombre: 'factura.pdf', bytes: cifrado, leido: null })
+  assert.equal(resultado.nivel, 'rojo')
+  assert.ok(ids(resultado).includes('pdf_adjunto_malo'))
+  assert.ok(!resultado.senales.some((senal) => senal.id === 'pdf_con_clave'))
+})
+
+test('un PDF cortado que llega en un correo no da el visto bueno', () => {
+  const entero = armarPdf({ texto: 'Factura', comprimir: true })
+  const adjunto = pdfComoAdjunto(analizarPdfLeido({ nombre: 'factura.pdf', bytes: entero.subarray(0, 60), leido: null }, { contexto: 'correo' }))
+  assert.equal(adjunto.sinMirar, true)
 })
 
 test('un programa que se llama .pdf sale en rojo aunque no se pueda abrir', async () => {

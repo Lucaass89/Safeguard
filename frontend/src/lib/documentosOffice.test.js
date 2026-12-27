@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { armarDocx, armarMacros, armarOle, armarXlsx, armarZip } from '../../eval/armarArchivos.js'
-import { leerDocumentoOle, leerDocumentoZip, leerOneNote, leerRtf, leerXmlDeOffice, senalDeMacros, sinRepetir } from './documentosOffice.js'
+import { armarDocx, armarExe, armarMacros, armarOle, armarXlsx, armarZip, unir } from '../../eval/armarArchivos.js'
+import { leerDocumentoLibre, leerDocumentoOle, leerDocumentoZip, leerLibro, leerOneNote, leerRtf, leerXmlDeOffice, senalDeMacros, sinRepetir } from './documentosOffice.js'
 import { leerZip } from './zip.js'
 
 const ids = (leido) => (Array.isArray(leido) ? leido : leido.senales).map((senal) => senal.id)
@@ -57,6 +57,60 @@ describe('Word, Excel y PowerPoint', () => {
   })
 })
 
+test('un documento al que le falta lo principal o vino cortado no se da por leído', () => {
+  const sinLibro = armarZip([{ nombre: '[Content_Types].xml', datos: '<Types/>' }, { nombre: 'xl/sharedStrings.xml', datos: '<sst/>' }])
+  assert.equal(leerDocumentoZip(sinLibro, leerZip(sinLibro), 'xlsx').ilegible, true)
+  const entero = armarDocx('Contrato')
+  assert.equal(word(entero).ilegible, false)
+  const cortado = entero.subarray(0, entero.length - 80)
+  assert.equal(leerDocumentoZip(cortado, leerZip(cortado), 'docx').ilegible, true)
+})
+
+describe('LibreOffice y libros electrónicos', () => {
+  const contenido = (adentro) => `<office:document-content>${adentro}</office:document-content>`
+  const libre = (partes) => {
+    const bytes = armarZip([{ nombre: 'mimetype', datos: 'application/vnd.oasis.opendocument.text', comprimir: false }, ...partes])
+    return leerDocumentoLibre(bytes, leerZip(bytes))
+  }
+
+  test('un documento común se lee con sus enlaces', () => {
+    const leido = libre([{ nombre: 'content.xml', datos: contenido('<text:p>Hola <text:a xlink:href="https://example.com/a?b=1&amp;c=2">acá</text:a></text:p><text:h>Chau</text:h>') }])
+    assert.deepEqual(ids(leido), [])
+    assert.equal(leido.texto, 'Hola acá\n\nChau')
+    assert.deepEqual(leido.enlaces, ['https://example.com/a?b=1&c=2'])
+    assert.equal(leido.ilegible, false)
+  })
+
+  test('macros que se activan al abrirlo', () => {
+    const macro = { nombre: 'Basic/Standard/Module1.xml', datos: '<script:module>Sub Main\nShell(&quot;cmd /c calc&quot;)\nEnd Sub</script:module>' }
+    const alAbrir = contenido('<script:event-listener script:language="ooo:script" script:event-name="dom:load" xlink:href="vnd.sun.star.script:Standard.Module1.Main"/>')
+    assert.deepEqual(ids(libre([{ nombre: 'content.xml', datos: alAbrir }, macro])), ['arc_macros_malas'])
+    assert.deepEqual(ids(libre([{ nombre: 'content.xml', datos: contenido('') }, { ...macro, datos: '<script:module>Sub Sumar\nEnd Sub</script:module>' }])), ['arc_macros'])
+    assert.deepEqual(ids(libre([{ nombre: 'content.xml', datos: contenido('') }, { nombre: 'Basic/Standard/script-lb.xml', datos: '<x/>' }])), [])
+  })
+
+  test('algo que trae solo de otra computadora', () => {
+    assert.deepEqual(ids(libre([{ nombre: 'content.xml', datos: contenido('<draw:floating-frame xlink:href="https://example.com/a.html"/>') }])), ['arc_plantilla'])
+    assert.deepEqual(ids(libre([{ nombre: 'content.xml', datos: contenido('<draw:object xlink:href="./Object 1"/>') }])), [])
+  })
+
+  test('con contraseña no se puede mirar', () => {
+    const leido = libre([{ nombre: 'META-INF/manifest.xml', datos: '<manifest:file-entry><manifest:encryption-data/></manifest:file-entry>' }, { nombre: 'content.xml', datos: 'xxxx' }])
+    assert.deepEqual(ids(leido), ['arc_doc_cifrado'])
+    assert.equal(leido.cifrado, true)
+  })
+
+  test('un libro electrónico', () => {
+    const libro = (partes) => {
+      const bytes = armarZip([{ nombre: 'mimetype', datos: 'application/epub+zip', comprimir: false }, ...partes])
+      return leerLibro(bytes, leerZip(bytes))
+    }
+    const comun = libro([{ nombre: 'texto/uno.xhtml', datos: '<a href="https://example.com/nota">nota</a>' }, { nombre: 'guion.js', datos: 'x' }])
+    assert.deepEqual([ids(comun), comun.enlaces, comun.ilegible], [[], ['https://example.com/nota'], false])
+    assert.deepEqual(ids(libro([{ nombre: 'texto/abrir.exe', datos: 'MZ' }])), ['arc_incrustado'])
+  })
+})
+
 describe('los formatos viejos', () => {
   test('un .doc con macros y uno con contraseña', () => {
     assert.deepEqual(ids(leerDocumentoOle(armarMacros('Sub AutoOpen()\r\nShell "cmd /c calc"\r\nEnd Sub'))), ['arc_macros_malas'])
@@ -73,13 +127,26 @@ describe('los formatos viejos', () => {
     assert.equal(comun.texto, 'Hola, me llamo Begoña.\nChau')
   })
 
+  test('un RTF con un programa adentro', () => {
+    const paquete = [...'\0\0\0\u0002\0factura.exe\0C:\\factura.exe\0'].map((letra) => letra.charCodeAt(0).toString(16).padStart(2, '0')).join('')
+    const malo = `{\\rtf1{\\object\\objemb{\\*\\objdata 01050000020000000800000 05061636b61676500${paquete}}}}`
+    assert.deepEqual(ids(leerRtf(new TextEncoder().encode(malo))), ['arc_incrustado'])
+  })
+
   test('una nota de OneNote', () => {
     assert.deepEqual(ids(leerOneNote(new Uint8Array(200))), ['arc_onenote'])
+    const sello = Uint8Array.from([0xe7, 0x16, 0xe3, 0xbd, 0x65, 0x26, 0x11, 0x45, 0xa4, 0xc4, 0x8d, 0x4d, 0x0b, 0x7a, 0x9e, 0xac])
+    const conAlgo = (adentro) => unir(new Uint8Array(100), sello, new Uint8Array(20), adentro)
+    assert.deepEqual(ids(leerOneNote(conAlgo(armarExe()))), ['arc_incrustado'])
+    assert.deepEqual(ids(leerOneNote(conAlgo('Set x = CreateObject("WScript.Shell")\r\nx.Run "cmd /c calc"'))), ['arc_incrustado'])
+    assert.deepEqual(ids(leerOneNote(conAlgo('una nota común de la reunión'))), ['arc_onenote'])
   })
 
   test('un documento guardado como XML que ejecuta una orden', () => {
     assert.deepEqual(ids(leerXmlDeOffice('<w:instrText> DDEAUTO c:\\windows\\system32\\cmd.exe "/k calc" </w:instrText>')), ['arc_dde'])
     assert.deepEqual(ids(leerXmlDeOffice('<w:t>Hola</w:t>')), [])
+    assert.deepEqual(ids(leerXmlDeOffice('<Cell ss:Formula="=cmd|\' /c calc\'!A1"/>')), ['arc_dde'])
+    assert.deepEqual(ids(leerXmlDeOffice('<Cell ss:Formula="=SUM(A1:A3)"/>')), [])
   })
 })
 

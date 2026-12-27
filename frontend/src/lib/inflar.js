@@ -33,7 +33,7 @@ export function tieneCabeceraZlib(bytes) {
 }
 
 export function inflar(bytes, { limite = 16_000_000, zlib = tieneCabeceraZlib(bytes) } = {}) {
-  let salida = new Uint8Array(Math.min(limite, Math.max(1024, bytes.length * 4)))
+  let salida = new Uint8Array(Math.min(limite, 65_536, Math.max(1024, bytes.length * 4)))
   let largo = 0
   let lugar = zlib ? 2 : 0
   let reserva = 0

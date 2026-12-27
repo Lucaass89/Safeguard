@@ -1,7 +1,9 @@
+import { bytesALatin } from './correoMime.js'
+import { siguenCerca } from './ordenes.js'
 import { tipoPorExtension } from './tipoArchivo.js'
-import { abrirPdf, esDiccionario, esTexto, textoDePdf } from './pdfCrudo.js'
+import { abrirPdf, esDiccionario, esReferencia, esTexto, textoDePdf } from './pdfCrudo.js'
 
-const DE_CALCULO = /AF(?:Number|Date|Time|Percent|Special|Simple|Range|Merge|Exact|Extract|Make|Parse|Build)\w*\s*\([^;{}]*\)/g
+const DE_CALCULO = /(?<!\w)AF(?:Number|Date|Time|Percent|Special|Simple|Range|Merge|Exact|Extract|Make|Parse|Build)\w*\s*\(/
 const JS_MALO = /exportdataobject\s*\([\s\S]{0,200}nlaunch|collab\.(?:collectemailinfo|geticon)|media\.newplayer|util\.printf\s*\(\s*["']%\d{4,}|unescape\s*\(\s*["']%u|(?:%u[0-9a-f]{4}){6,}|spell\.customdictionaryopen|app\.openintocalendar|syncannotscan|eval\s*\(\s*(?:unescape|string\.fromcharcode|atob|this\.|event\.)/i
 const JS_QUE_SALE = /app\.launchurl|this\.(?:submitform|geturl)|(?<!\w)geturl\s*\(|xfa\.host\.gotourl|app\.mailmsg|net\.http/i
 const PIDE_CLAVE = /pass|clave|contrase|token|(?<![a-z])pin(?![a-z])/i
@@ -9,13 +11,30 @@ const PIDE_TARJETA = /cvv|cvc|tarjeta|card.?number|vencimiento de la tarjeta/i
 
 const AL_ABRIR_DOCUMENTO = new Set(['O', 'WC', 'WS', 'DS', 'WP', 'DP', 'PO', 'PV'])
 
+function sinComentarios(codigo) {
+  let salida = ''
+  let desde = 0
+  for (const { index, 0: abre } of codigo.matchAll(/\/\*|\/\//g)) {
+    if (index < desde) continue
+    const cierre = codigo.indexOf(abre === '//' ? '\n' : '*/', index + 2)
+    if (cierre === -1 && abre === '/*') break
+    salida += codigo.slice(desde, index)
+    desde = cierre === -1 ? codigo.length : cierre + (abre === '//' ? 0 : 2)
+  }
+  return salida + codigo.slice(desde)
+}
+
+function sinCalculos(orden) {
+  const inicio = orden.search(DE_CALCULO)
+  const fin = orden.lastIndexOf(')')
+  return inicio === -1 || fin < inicio ? orden : orden.slice(0, inicio) + orden.slice(fin + 1)
+}
+
 export function claseDeJs(codigo) {
-  const limpio = String(codigo ?? '').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')
+  const limpio = sinComentarios(String(codigo ?? ''))
   if (JS_MALO.test(limpio)) return 'malo'
   if (JS_QUE_SALE.test(limpio)) return 'sale'
-  const resto = limpio.replace(DE_CALCULO, '').replace(/[\s;{}]+/g, '')
-  if (!resto) return 'calculo'
-  return 'comun'
+  return limpio.split(/[;{}]/).some((orden) => sinCalculos(orden).trim()) ? 'comun' : 'calculo'
 }
 
 function nombreDeArchivo(pdf, ficha) {
@@ -33,13 +52,23 @@ function destinoDe(pdf, valor) {
   return nombreDeArchivo(pdf, resuelto)
 }
 
-function codigoDe(pdf, valor) {
-  const resuelto = pdf.resolver(valor)
-  if (esTexto(resuelto)) return textoDePdf(resuelto)
-  const objeto = [...pdf.objetos.values()].find((uno) => uno.valor === resuelto)
-  const datos = objeto ? pdf.datosDe(objeto, { limite: 2_000_000 }) : null
-  return datos ? textoDePdf(String.fromCharCode(...datos.subarray(0, 60_000))) : ''
+function lectorDeCodigo(pdf) {
+  const porValor = new Map([...pdf.objetos.values()].map((objeto) => [objeto.valor, objeto]))
+  const leidos = new Map()
+  return (valor) => {
+    const resuelto = pdf.resolver(valor)
+    if (esTexto(resuelto)) return textoDePdf(resuelto)
+    const objeto = esDiccionario(resuelto) ? porValor.get(resuelto) : null
+    if (!objeto) return ''
+    if (!leidos.has(objeto)) {
+      const datos = pdf.datosDe(objeto, { limite: 2_000_000 })
+      leidos.set(objeto, datos ? textoDePdf(bytesALatin(datos)) : '')
+    }
+    return leidos.get(objeto)
+  }
 }
+
+const enLista = (valor) => (Array.isArray(valor) ? valor : [])
 
 function recorrer(valor, visitar, nivel = 0) {
   if (nivel > 30) return
@@ -59,19 +88,21 @@ export function leerEstructura(entrada) {
     if (!esDiccionario(resuelta) || automaticas.has(resuelta) || nivel > 10) return
     automaticas.add(resuelta)
     const siguiente = campo(resuelta, 'Next')
-    for (const una of Array.isArray(siguiente) ? siguiente : [siguiente]) marcar(una, nivel + 1)
+    for (const una of [siguiente].flat()) marcar(una, nivel + 1)
   }
   marcar(campo(pdf.catalogo, 'OpenAction'))
   const nombrados = campo(campo(pdf.catalogo, 'Names'), 'JavaScript')
   const guiones = new Set()
+  const ramas = new Set()
   const deNombres = (nodo, nivel = 0) => {
     const resuelto = resolver(nodo)
-    if (!esDiccionario(resuelto) || nivel > 12) return
-    for (const valor of campo(resuelto, 'Names') ?? []) {
+    if (!esDiccionario(resuelto) || ramas.has(resuelto) || nivel > 12) return
+    ramas.add(resuelto)
+    for (const valor of enLista(campo(resuelto, 'Names'))) {
       const accion = resolver(valor)
       if (esDiccionario(accion)) marcar(accion)
     }
-    for (const hijo of campo(resuelto, 'Kids') ?? []) deNombres(hijo, nivel + 1)
+    for (const hijo of enLista(campo(resuelto, 'Kids'))) deNombres(hijo, nivel + 1)
   }
   deNombres(nombrados)
 
@@ -82,7 +113,7 @@ export function leerEstructura(entrada) {
     vistos.add(mapa)
     const gatillos = campo(mapa, 'AA')
     if (esDiccionario(gatillos)) for (const [cuando, accion] of gatillos) if (AL_ABRIR_DOCUMENTO.has(cuando)) marcar(accion)
-    if (campo(mapa, 'EF')) salida.adjuntos.push({ nombre: nombreDeArchivo(pdf, mapa), ficha: campo(mapa, 'EF') })
+    if (esDiccionario(campo(mapa, 'EF'))) salida.adjuntos.push({ nombre: nombreDeArchivo(pdf, mapa), ficha: campo(mapa, 'EF') })
     if (campo(mapa, 'Subtype') === '/RichMedia' || campo(mapa, 'Subtype') === '/3D' || campo(mapa, 'Subtype') === '/Screen') salida.multimedia = true
     if (mapa.has('XFA')) salida.xfa = true
     if (campo(mapa, 'FT') === '/Tx') {
@@ -91,6 +122,7 @@ export function leerEstructura(entrada) {
   }
   for (const objeto of pdf.todos) recorrer(objeto.valor, visitar)
 
+  const codigoDe = lectorDeCodigo(pdf)
   for (const mapa of vistos) {
     const tipo = campo(mapa, 'S')
     const solo = automaticas.has(mapa)
@@ -105,7 +137,7 @@ export function leerEstructura(entrada) {
     else if (tipo === '/ImportData') salida.importa = true
     else if (tipo === '/GoToR' || tipo === '/GoToE') salida.otros.push({ destino: destinoDe(pdf, mapa.get('F')), solo })
     else if ((tipo === '/JavaScript' || (mapa.has('JS') && !tipo)) && mapa.has('JS')) {
-      const codigo = codigoDe(pdf, mapa.get('JS'))
+      const codigo = codigoDe(mapa.get('JS'))
       if (!guiones.has(codigo)) {
         guiones.add(codigo)
         salida.javascript.push({ codigo, solo, clase: claseDeJs(codigo) })
@@ -113,8 +145,8 @@ export function leerEstructura(entrada) {
     }
   }
   for (const adjunto of salida.adjuntos) {
-    const referencia = [...adjunto.ficha.values()].find(Boolean)
-    const objeto = referencia && 'numero' in referencia ? pdf.objetos.get(referencia.numero) : null
+    const referencia = [...adjunto.ficha.values()].find(esReferencia)
+    const objeto = referencia ? pdf.objetos.get(referencia.numero) : null
     adjunto.bytes = objeto && !pdf.cifrado ? pdf.datosDe(objeto, { limite: 12_000_000 }) : null
     delete adjunto.ficha
   }
@@ -126,10 +158,11 @@ export function leerEstructura(entrada) {
     ...salida,
     disfrazados: [...pdf.disfrazados].filter((nombre) => /^(?:JavaScript|JS|OpenAction|AA|Launch|EmbeddedFile|URI|SubmitForm|RichMedia|ObjStm|FlateDecode)$/.test(nombre)),
     cifrado: pdf.cifrado,
+    incompleto: pdf.estaCortado(),
     objetos: pdf.todos.length,
     paginas: [...vistos].filter((mapa) => mapa.get('Type') === '/Page').length,
     antes: comienzo > 0 && /MZ|<html|<script|PK\u0003\u0004|<hta/i.test(pdf.fuente.slice(0, comienzo)),
-    despues: /PK\u0003\u0004[\s\S]{26}[\s\S]{0,120}\.(?:exe|js|vbs|lnk|hta|bat|class|apk)|<script|<hta:|MZ[\s\S]{58,62}[\s\S]{0,400}PE\0\0/i.test(cola),
+    despues: /PK\u0003\u0004[\s\S]{26}[\s\S]{0,120}\.(?:exe|js|vbs|lnk|hta|bat|class|apk)|<script|<hta:/i.test(cola) || siguenCerca(cola, /(MZ)|PE\0\0/g, 470),
   }
 }
 
@@ -171,7 +204,7 @@ export function senalesDeEstructura(datos, verAdjunto = null) {
   for (const adjunto of datos.adjuntos) {
     const leido = verAdjunto?.(adjunto) ?? null
     const tipo = tipoPorExtension(adjunto.nombre)
-    const peligro = leido ? leido.nivel : ['programa', 'orden', 'disco'].includes(tipo?.clase) ? 'rojo' : 'verde'
+    const peligro = leido ? leido.nivel : ['programa', 'orden', 'disco'].includes(tipo?.clase) ? 'rojo' : 'gris'
     lista.push({ nombre: adjunto.nombre, nivel: peligro, tipo: leido?.tipo ?? tipo })
   }
   const peor = lista.find((uno) => uno.nivel === 'rojo') ?? lista.find((uno) => uno.nivel === 'amarillo')
