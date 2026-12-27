@@ -15,7 +15,7 @@ import {
   ultimaPosicion,
   veredictoEjemplo,
 } from '../lib/carruselEstafas.js'
-import { partirUltimaPalabra } from '../lib/estafaPorDentro.js'
+import { partirFinal } from '../lib/partirFinal.js'
 import './CarruselEstafas.css'
 
 const NIVELES = {
@@ -32,12 +32,12 @@ function quieto() {
 export function Marcado({ partes }) {
   return partes.map((parte, indice) => {
     if (!parte.numero) return <Fragment key={indice}>{parte.texto}</Fragment>
-    const [inicio, ultima] = partirUltimaPalabra(parte.texto)
+    const [inicio, final] = partirFinal(parte.texto)
     return (
       <span key={indice} className={`carrusel-marca carrusel-marca-${parte.tono}`}>
         {inicio}
         <span className="carrusel-junto">
-          {ultima}
+          {final}
           <span className="carrusel-numero" aria-hidden="true">
             {parte.numero}
           </span>
@@ -382,14 +382,15 @@ function CarruselEstafas() {
               aria-label={`Ir a la posición ${indice + 1} de ${posiciones}`}
               aria-current={indice === actual ? 'true' : undefined}
             >
-              {indice === actual && (
-                <span
-                  key={`${actual}-${andando}`}
-                  className={andando ? 'carrusel-progreso carrusel-progreso-andando' : 'carrusel-progreso'}
-                  style={{ animationDuration: `${INTERVALO_MS}ms` }}
-                  aria-hidden="true"
-                />
-              )}
+              <span className="carrusel-punto-dibujo" aria-hidden="true">
+                {indice === actual && (
+                  <span
+                    key={`${actual}-${andando}`}
+                    className={andando ? 'carrusel-progreso carrusel-progreso-andando' : 'carrusel-progreso'}
+                    style={{ animationDuration: `${INTERVALO_MS}ms` }}
+                  />
+                )}
+              </span>
             </button>
           ))}
         </div>

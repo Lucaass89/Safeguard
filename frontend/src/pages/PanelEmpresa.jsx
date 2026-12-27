@@ -473,6 +473,8 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
           ref={archivoRef}
           className="csv-input"
           type="file"
+          tabIndex={-1}
+          aria-hidden="true"
           accept={esAppNativa() ? undefined : PLANILLAS}
           onChange={(evento) => leerArchivo(evento.target.files?.[0])}
         />
@@ -501,7 +503,7 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
           {vista.filas.length === 0 ? (
             <p className="panel-vacio">El archivo no tiene personas.</p>
           ) : (
-            <div className="csv-tabla-wrap">
+            <div className="csv-tabla-wrap" role="region" aria-label="Primeras filas del archivo" tabIndex={0}>
               <table className="csv-tabla">
                 <caption>Primeras filas del archivo</caption>
                 <thead>

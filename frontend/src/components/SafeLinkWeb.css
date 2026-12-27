@@ -50,6 +50,7 @@ html[data-tema='claro'] .slw-hero::before {
 
 .slw-volver {
   display: inline-flex;
+  align-items: center;
   margin-bottom: var(--sg-esp-8);
   padding: 6px 12px;
   border: 0;

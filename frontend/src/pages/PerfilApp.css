@@ -227,6 +227,25 @@ html[data-tema] body .pa-cuenta h1 {
   font-weight: 650;
 }
 
+.pa-actividad {
+  container-type: inline-size;
+}
+
+@container (max-width: 24ch) {
+  .pa-semaforo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px 20px;
+  }
+
+  .pa-foco {
+    grid-template-columns: 60px minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    gap: 16px;
+  }
+}
+
 .pa-foco-apagado strong {
   background: color-mix(in srgb, var(--luz) 22%, #0b1220);
   box-shadow: none;

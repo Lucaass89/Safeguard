@@ -178,7 +178,7 @@ function Marco({ children, interior = false }) {
         cuenta={conSesion ? <MenuCuenta sesion={sesion} /> : null}
       />
 
-      {interior ? <div className="pagina-interior">{children}</div> : children}
+      {interior ? <main className="pagina-interior">{children}</main> : children}
 
       <footer className="pie">
         <p className="pie-aviso">

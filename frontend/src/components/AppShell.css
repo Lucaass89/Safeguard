@@ -62,19 +62,14 @@ html[data-tema='claro'] .app-shell {
   z-index: 20;
   top: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
   min-height: calc(64px + env(safe-area-inset-top, 0px));
   padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
   border-bottom: 1px solid var(--sg-line);
   background: var(--sg-bg);
-}
-
-.app-top-acciones {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .app-top-equipo {
@@ -147,7 +142,7 @@ html[data-tema='claro'] .app-shell .panel-boton:hover:not(:disabled) {
   gap: 2px;
   min-height: 48px;
   color: var(--sg-muted);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--app-nav-letra, 1));
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
@@ -159,6 +154,10 @@ html[data-tema='claro'] .app-shell .panel-boton:hover:not(:disabled) {
   width: 56px;
   height: 32px;
   border-radius: 16px;
+}
+
+.app-nav-etiqueta {
+  white-space: nowrap;
 }
 
 .app-nav-activa {
@@ -525,7 +524,7 @@ html[data-tema='oscuro'] .app-shell .perfil-app .perfil-borrar {
   gap: 2px;
   min-height: 48px;
   color: var(--sg-text);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--app-nav-letra, 1));
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
@@ -572,13 +571,6 @@ html[data-tema='oscuro'] .app-shell .perfil-app .perfil-borrar {
 @media (prefers-reduced-motion: reduce) {
   .app-nav-qr-boton {
     transition: none;
-  }
-}
-
-@media (max-width: 350px) {
-  .app-nav-item,
-  .app-nav-qr {
-    font-size: 12px;
   }
 }
 

@@ -633,23 +633,36 @@ html[data-tema='oscuro'] .carrusel-notif {
 
 .carrusel-puntos {
   display: flex;
-  gap: 8px;
 }
 
 .carrusel-punto {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+  transition: width 220ms ease;
+}
+
+.carrusel-punto-dibujo {
   position: relative;
   width: 10px;
   height: 10px;
-  padding: 0;
   overflow: hidden;
-  border: 0;
   border-radius: 999px;
   background: var(--c-linea);
-  cursor: pointer;
   transition: width 220ms ease, background-color 220ms ease;
 }
 
 .carrusel-punto-activo {
+  width: 54px;
+}
+
+.carrusel-punto-activo .carrusel-punto-dibujo {
   width: 40px;
   background: color-mix(in srgb, var(--c-acento) 30%, var(--c-linea));
 }
@@ -716,16 +729,16 @@ html[data-tema='oscuro'] .carrusel-notif {
   }
 }
 
-@container (max-width: 340px) {
-  .carrusel-junto {
-    overflow-wrap: anywhere;
-    white-space: normal;
+@container (max-width: 360px) {
+  .carrusel-ventana {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .carrusel-control,
-  .carrusel-punto {
+  .carrusel-punto,
+  .carrusel-punto-dibujo {
     transition: none;
   }
 

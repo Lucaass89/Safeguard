@@ -66,10 +66,3 @@ export function pistasNumeradas(estafa = ESTAFA_POR_DENTRO) {
 export function textoDelMensaje(estafa = ESTAFA_POR_DENTRO) {
   return estafa.partes.map((parte) => parte.texto).join('')
 }
-
-export function partirUltimaPalabra(texto) {
-  const limpio = String(texto ?? '')
-  const corte = limpio.trimEnd().lastIndexOf(' ')
-  if (corte < 0) return ['', limpio]
-  return [limpio.slice(0, corte + 1), limpio.slice(corte + 1)]
-}

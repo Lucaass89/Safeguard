@@ -538,7 +538,7 @@ export function PerfilSeccionApp() {
         <CaretLeft weight="bold" aria-hidden="true" />
         Perfil
       </Link>
-      {propia ? <h1 className="pa-sub-titulo">{SECCIONES[seccion]}</h1> : null}
+      <h1 className={propia ? 'pa-sub-titulo' : 'visualmente-oculto'}>{SECCIONES[seccion]}</h1>
       {propia ?? <PanelPerfil variante="app" seccion={seccion} />}
     </div>
   )

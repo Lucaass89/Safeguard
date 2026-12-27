@@ -56,7 +56,7 @@ export function FormularioTrampa({ pagina, onEscribir, onEnviar, onCancelar }) {
           </button>
         </form>
       </main>
-      <p className="trampa-pie">© {pagina.marca}</p>
+      <footer className="trampa-pie">© {pagina.marca}</footer>
     </div>
   )
 }

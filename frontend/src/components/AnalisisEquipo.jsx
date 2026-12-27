@@ -209,7 +209,7 @@ export function MapaCalor({ mapa }) {
               ? '% que tocó el enlace, campaña a campaña. La última columna junta el último resultado de cada persona.'
               : '% que tocó el enlace.'}
           </p>
-          <div className="ae-calor-wrap">
+          <div className="ae-calor-wrap" role="region" aria-label="Mapa por área" tabIndex={0}>
             <table className="ae-calor-tabla">
               <thead>
                 <tr>

@@ -13,6 +13,7 @@ import { Paperclip } from '@phosphor-icons/react/dist/csr/Paperclip'
 import { TerminalWindow } from '@phosphor-icons/react/dist/csr/TerminalWindow'
 import { Warning } from '@phosphor-icons/react/dist/csr/Warning'
 import { useCallback, useId, useState } from 'react'
+import { partirFinal } from '../lib/partirFinal.js'
 import { armarVistaCorreo, remitenteParaVer } from '../lib/vistaCorreo.js'
 import { pesoLegible, vistaDeArchivo } from '../lib/vistaArchivo.js'
 import { tramosConPistas } from '../lib/vistaEnlaces.js'
@@ -22,16 +23,15 @@ import VisorGrande from './VisorGrande.jsx'
 import Zonas from './Zonas.jsx'
 
 const LARGO_CORTO = 420
-const ULTIMA_PALABRA = /\S{1,24}$/
 const ALTO_CORREO = 460
 
 function ConNumero({ texto, numero }) {
-  const ultima = texto.match(ULTIMA_PALABRA)?.[0] ?? ''
+  const [inicio, final] = partirFinal(texto)
   return (
     <>
-      {texto.slice(0, texto.length - ultima.length)}
+      {inicio}
       <span className="vpr-pegado">
-        {ultima}
+        {final}
         <span className="vpr-numero">{numero}</span>
       </span>
     </>

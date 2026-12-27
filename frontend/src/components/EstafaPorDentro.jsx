@@ -1,12 +1,13 @@
 import { ChatText } from '@phosphor-icons/react/dist/csr/ChatText'
 import { useId, useState } from 'react'
-import { ESTAFA_POR_DENTRO, partirUltimaPalabra, pistasNumeradas } from '../lib/estafaPorDentro.js'
+import { ESTAFA_POR_DENTRO, pistasNumeradas } from '../lib/estafaPorDentro.js'
+import { partirFinal } from '../lib/partirFinal.js'
 import './EstafaPorDentro.css'
 
 const DATOS = pistasNumeradas(ESTAFA_POR_DENTRO)
 
 function Marca({ parte, activa, alElegir, idDe }) {
-  const [inicio, ultima] = partirUltimaPalabra(parte.texto)
+  const [inicio, final] = partirFinal(parte.texto)
   return (
     <span
       role="button"
@@ -26,7 +27,7 @@ function Marca({ parte, activa, alElegir, idDe }) {
     >
       {inicio}
       <span className="epd-junto">
-        {ultima}
+        {final}
         {parte.numero ? (
           <span className="epd-numero" aria-hidden="true">
             {parte.numero}

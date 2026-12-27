@@ -250,6 +250,7 @@ html[data-tema='claro'] .pe-probar {
   --pe-panel-tinta: #ffffff;
   position: relative;
   isolation: isolate;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-height: 300px;
@@ -299,7 +300,7 @@ html[data-tema='claro'] .pe-probar {
   margin: auto 0 var(--sg-esp-2);
   padding-top: var(--sg-esp-10);
   color: inherit;
-  font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+  font-size: min(clamp(1.75rem, 1.4rem + 1vw, 2.25rem), 18cqi);
   font-weight: 800;
   letter-spacing: -0.03em;
 }

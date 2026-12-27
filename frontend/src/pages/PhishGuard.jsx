@@ -128,13 +128,15 @@ function Reforzar({ personas, areas }) {
               >
                 {iniciales(persona.nombre)}
               </span>
-              <span className="phish-item-texto">
-                <strong>{persona.nombre}</strong>
-                <span>{persona.area}</span>
+              <span className="phish-item-cuerpo">
+                <span className="phish-item-texto">
+                  <strong>{persona.nombre}</strong>
+                  <span>{persona.area}</span>
+                </span>
+                <Chip tono={RESULTADO[persona.resultado].tono} icono={RESULTADO[persona.resultado].icono}>
+                  {RESULTADO[persona.resultado].texto}
+                </Chip>
               </span>
-              <Chip tono={RESULTADO[persona.resultado].tono} icono={RESULTADO[persona.resultado].icono}>
-                {RESULTADO[persona.resultado].texto}
-              </Chip>
             </li>
           ))}
         </ul>
@@ -177,6 +179,7 @@ function PhishGuard() {
   if (!admin) {
     return (
       <div className="phish">
+        <h1 className="visualmente-oculto">PhishGuard</h1>
         <PhishGuardPago />
       </div>
     )
@@ -196,6 +199,7 @@ function PhishGuard() {
 
   return (
     <div className={hayCampanas && !enPausa ? 'phish phish-con-fab' : 'phish'}>
+      <h1 className="visualmente-oculto">PhishGuard</h1>
       <PlanDeLaApp vigencia={vigencia} />
       {enviada ? (
         <CampanaActiva campana={ultima} previa={previa} />

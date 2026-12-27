@@ -1,5 +1,6 @@
 .all {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--sg-esp-4);
   width: 100%;
@@ -458,8 +459,9 @@ html[data-tema='claro'] .all-correo {
 
 .all-para {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   width: min(100%, 380px);
   padding: 10px 14px;
   border-radius: var(--sg-radio-md);
@@ -501,6 +503,7 @@ html[data-tema='claro'] .all-correo {
 }
 
 .all-para-texto {
+  flex: 1 1 7ch;
   min-width: 0;
   color: var(--sg-tinta);
   font-weight: 600;

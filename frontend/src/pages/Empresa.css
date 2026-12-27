@@ -251,7 +251,7 @@ html[data-tema] body .panel-lienzo .csv-zona.te-soltar.csv-zona-activa {
 }
 
 .te-hoja-cabeza i {
-  background: color-mix(in srgb, var(--sg-phishguard) 16%, transparent);
+  background: color-mix(in srgb, var(--sg-phishguard) 10%, transparent);
   color: var(--sg-phishguard-texto);
   font-family: var(--sg-mono, ui-monospace, monospace);
   font-size: 10.5px;

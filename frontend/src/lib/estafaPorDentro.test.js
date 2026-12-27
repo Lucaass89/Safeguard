@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ESTAFA_POR_DENTRO, partirUltimaPalabra, pistasNumeradas, textoDelMensaje } from './estafaPorDentro.js'
+import { ESTAFA_POR_DENTRO, pistasNumeradas, textoDelMensaje } from './estafaPorDentro.js'
 
 test('numera las pistas en el orden en que se leen, empezando por quién lo manda', () => {
   const { remitente, partes, pistas } = pistasNumeradas()
@@ -61,11 +61,4 @@ test('el mensaje completo se lee de corrido', () => {
     textoDelMensaje(),
     'Correo: tu paquete está retenido por falta de franqueo. Abonalo hoy antes de las 20 h o vuelve al remitente. Pagá $1.890 acá: correo-envios-ar.top/pago',
   )
-})
-
-test('separa la última palabra para que el número no quede solo en otra línea', () => {
-  assert.deepEqual(partirUltimaPalabra('tu paquete está retenido'), ['tu paquete está ', 'retenido'])
-  assert.deepEqual(partirUltimaPalabra('$1.890'), ['', '$1.890'])
-  assert.deepEqual(partirUltimaPalabra('vuelve al remitente.'), ['vuelve al ', 'remitente.'])
-  assert.deepEqual(partirUltimaPalabra(''), ['', ''])
 })

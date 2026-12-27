@@ -161,7 +161,7 @@ html[data-tema='oscuro'] .sg-invertida .de {
 .de-reforzar {
   padding: 1px 7px;
   border-radius: var(--sg-radio-pill);
-  background: color-mix(in srgb, var(--sg-precaucion) 16%, transparent);
+  background: color-mix(in srgb, var(--sg-precaucion) 11%, transparent);
   color: var(--sg-precaucion-texto);
   font-size: 10.5px;
   font-weight: 700;
@@ -1047,7 +1047,7 @@ html[data-tema='oscuro'] .sg-invertida .de {
   padding: 2px 8px;
   border-radius: var(--sg-radio-pill);
   background: var(--sg-phishguard-tinte);
-  color: var(--sg-phishguard-texto);
+  color: color-mix(in srgb, var(--sg-phishguard-texto) 88%, var(--sg-titulo));
   font-size: 11px;
   font-weight: 650;
 }
@@ -1299,7 +1299,6 @@ html[data-tema='claro'] .de-escuela-wa-barra {
 
 .de-escuela-wa-barra small {
   font-size: 11px;
-  opacity: 0.8;
 }
 
 .de-avatar-wa {

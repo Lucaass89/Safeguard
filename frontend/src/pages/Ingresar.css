@@ -371,3 +371,9 @@ html[data-tema] body .sg-landing .acceso-sin-cuenta {
     padding: var(--sg-esp-6);
   }
 }
+
+@media (pointer: coarse) {
+  html[data-tema] body .sg-landing .acceso-pestanas button {
+    min-height: 44px;
+  }
+}

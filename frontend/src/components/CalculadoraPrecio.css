@@ -387,3 +387,10 @@ html[data-tema] .calc.calc-suelto {
 .calc-suelto .calc-elegir {
   padding: 0;
 }
+
+@media (pointer: coarse) {
+  .calc-deslizador {
+    height: 44px;
+    margin-block: calc(var(--sg-esp-3) - 6px) -6px;
+  }
+}

@@ -24,8 +24,9 @@ function useCaja() {
 
 function Esquinas({ lugar, imagen, medida, ajuste, fijo, buscando = false }) {
   const estilo = lugar && medida ? marcoAlrededor(lugarEnPantalla(lugar, imagen, medida, ajuste)) : undefined
+  const alto = medida ? { '--vqr-alto': `${medida.alto}px` } : undefined
   return (
-    <span className={`vqr-marco${estilo ? ' vqr-marco-fijo' : ''}${fijo ? ' vqr-marco-listo' : ''}`} style={estilo} aria-hidden="true">
+    <span className={`vqr-marco${estilo ? ' vqr-marco-fijo' : ''}${fijo ? ' vqr-marco-listo' : ''}`} style={estilo ?? alto} aria-hidden="true">
       <i />
       <i />
       <i />

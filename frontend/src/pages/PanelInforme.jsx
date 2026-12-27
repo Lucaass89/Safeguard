@@ -178,7 +178,7 @@ function PanelInforme() {
                 Fecha, persona y campaña de cada vez que alguien tocó el enlace o cargó datos.
                 De lo más reciente a lo más viejo.
               </p>
-              <div className="tabla-wrap">
+              <div className="tabla-wrap" role="region" aria-label="Cada vez que alguien cayó" tabIndex={0}>
                 <table className="tabla-equipo tabla-personas">
                   <thead>
                     <tr>

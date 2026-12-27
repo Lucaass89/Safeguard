@@ -201,6 +201,7 @@ html[data-tema='claro'] .veredicto-peligroso {
   font-size: 16px;
   line-height: 1.45;
   counter-increment: motivo;
+  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 

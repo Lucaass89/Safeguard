@@ -253,6 +253,7 @@ export function PantallaResultado({ resultado, onCerrar, onAtras = onCerrar, alS
 
   return (
     <div ref={contenedor} className={`slapp slapp-resultado slapp-resultado-${aviso.clave}${conVista ? ' slapp-resultado-con-vista' : ''}`}>
+      <h1 className="visualmente-oculto">Resultado de SafeLink</h1>
       <div className="slapp-resultado-hero" aria-hidden="true">
         <span className="slapp-resultado-simbolo">
           <SimboloNivel clave={aviso.clave} />
@@ -429,6 +430,7 @@ function SafeLink() {
 
   return (
     <form className="slapp" onSubmit={revisar}>
+      <h1 className="visualmente-oculto">Revisar con SafeLink</h1>
       <button type="button" className="slapp-pegar-grande" onClick={pegarYRevisar} disabled={Boolean(revisando)}>
         <span className="slapp-pegar-texto">
           <span className="slapp-pegar-icono">

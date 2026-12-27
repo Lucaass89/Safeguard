@@ -129,7 +129,7 @@ function Personas() {
           </div>
         </section>
 
-        <section className="pe-seccion pe-seccion-alterna" aria-label="Estafas que circulan hoy">
+        <section className="pe-seccion pe-seccion-alterna">
           <div className="pe-ancho portada">
             <CarruselEstafas />
           </div>

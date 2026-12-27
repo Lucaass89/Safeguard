@@ -6,6 +6,7 @@ import { esAdministrador, useMembresia } from '../lib/useMembresia.js'
 import '../lib/portapapeles.js'
 import { useRegistrarAvisos } from '../lib/useAvisos.js'
 import { useAvisoIngreso } from '../lib/useAvisoIngreso.js'
+import { useEtiquetasBarra } from '../lib/useEtiquetasBarra.js'
 import { useLugar } from '../lib/useLugar.js'
 import { useSesion } from '../lib/useSesion.js'
 import './AppShell.css'
@@ -115,7 +116,7 @@ function ItemNav({ destino }) {
           <span className="app-nav-icono">
             <Icono nombre={destino.icono} relleno={isActive && !fuera && RELLENABLES.has(destino.icono)} />
           </span>
-          <span>{destino.etiqueta}</span>
+          <span className="app-nav-etiqueta">{destino.etiqueta}</span>
         </>
       )}
     </NavLink>
@@ -128,6 +129,7 @@ function AppShell({ children }) {
   const membresia = useMembresia()
   const admin = Boolean(sesion) && !cargando && !membresia.cargando && esAdministrador(membresia.rol)
   const destinos = destinosDe(admin)
+  const barra = useEtiquetasBarra(admin)
   useLugar()
   useRegistrarAvisos(sesion)
   useAvisoIngreso(sesion, membresia.rol)
@@ -145,32 +147,29 @@ function AppShell({ children }) {
         ) : (
           <p className="app-top-titulo">{tituloDe(pathname)}</p>
         )}
-        <div className="app-top-acciones">
-          {pathname === '/phishguard' && admin && (
-            <Link className="app-top-equipo" to="/phishguard/empresa">
-              <Icono nombre="empresa" />
-              <span>Tu empresa</span>
-            </Link>
-          )}
-        </div>
+        {pathname === '/phishguard' && admin ? (
+          <Link className="app-top-equipo" to="/phishguard/empresa">
+            <Icono nombre="empresa" />
+            <span>Tu empresa</span>
+          </Link>
+        ) : null}
       </header>
       <main className="app-cuerpo">
         {children ?? <Outlet />}
       </main>
       {hayQueSaludar(window.location) ? <Bienvenida /> : null}
-      <nav className="app-nav" aria-label="Secciones">
+      <nav ref={barra} className="app-nav" aria-label="Secciones">
         {destinos.slice(0, 2).map((destino) => (
           <ItemNav key={destino.to} destino={destino} />
         ))}
         <NavLink
           to="/safelink/qr"
           className={({ isActive }) => (isActive ? 'app-nav-qr app-nav-qr-activo' : 'app-nav-qr')}
-          aria-label="Escanear un QR"
         >
           <span className="app-nav-qr-boton">
             <Icono nombre="qr" />
           </span>
-          <span>Leer QR</span>
+          <span className="app-nav-etiqueta">Leer QR</span>
         </NavLink>
         {destinos.slice(2).map((destino) => (
           <ItemNav key={destino.to} destino={destino} />

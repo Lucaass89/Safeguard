@@ -182,6 +182,7 @@ html[data-tema] body {
   color: var(--sg-cuerpo);
   font-family: var(--sg-sans);
   font-feature-settings: 'cv11', 'ss01';
+  overflow-wrap: break-word;
 }
 
 html[data-tema] body :is(h1, h2, h3, h4) {
@@ -473,6 +474,7 @@ html[data-tema] body .sg-cifra-grande {
 
 html[data-tema] body .sg-chip {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
   gap: 8px;
   padding: 6px 14px 6px 10px;
@@ -747,6 +749,58 @@ html[data-tema] body .tema-icono svg {
     :is(.form-empresa-campo, .te-buscar, .ae-buscar, .nc-azar, .nc-nombre, .nc-ia-campos, .nc-ia-borrador, .persona-barra)
     :is(input, select, textarea):not([type='checkbox']):not([type='radio']):not([type='file']) {
     font-size: 16px;
+  }
+
+  html[data-tema] body
+    :is(
+      .cab-panel,
+      .pie-enlaces a,
+      .sgp-pie nav a,
+      .nav-menu :is(a, button),
+      .recorrido-boton,
+      .slw-volver,
+      .panel-volver,
+      .nc-guia-paso,
+      .nc-categoria,
+      .nc-area,
+      .nc-ia-abrir,
+      .te-area,
+      .te-pestana,
+      .persona-filtro,
+      .persona-barra select,
+      .ae-filtro,
+      .ae-reco-boton
+    ) {
+    min-height: 44px;
+  }
+
+  html[data-tema] body :is(.pie-enlaces, .sgp-pie nav) a {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  html[data-tema] body :is(.pie-enlaces, .sgp-pie nav) {
+    row-gap: 0;
+  }
+
+  html[data-tema] body :is(.nc-una, .ae-como) summary {
+    padding-block: 11px;
+  }
+
+  html[data-tema] body
+    :is(.cab-marca, .sg-enlace, .vweb-ver, .pgc-volver, .nc-link, .empleado-quitar, .slh-acciones button) {
+    position: relative;
+  }
+
+  html[data-tema] body
+    :is(.cab-marca, .sg-enlace, .vweb-ver, .pgc-volver, .nc-link, .empleado-quitar, .slh-acciones button)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -4px;
+    left: -4px;
+    height: 44px;
+    translate: 0 -50%;
   }
 }
 

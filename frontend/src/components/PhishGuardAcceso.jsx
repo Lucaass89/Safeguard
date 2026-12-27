@@ -88,6 +88,7 @@ function PhishGuardAcceso() {
 
   return (
     <div className="phish">
+      <h1 className="visualmente-oculto">PhishGuard</h1>
       <PhishGuardPago />
     </div>
   )

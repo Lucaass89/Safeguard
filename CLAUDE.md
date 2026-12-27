@@ -470,6 +470,16 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     solo si no se ve, y al pasar de paso en Campañas o cerrar un resultado se vuelve al comienzo o a la fila de antes (`verDesdeArriba` y `crearLugar` en `lib/irAlLugar.js`).
   - iPhone y Safari: en pantallas táctiles los campos van a 16 px (`Marca.css`), porque con menos el iPhone agranda la página al tocarlos; un `dialog` va con `flex` y no con
     `grid`, porque Safari estira el `grid` a todo el alto; y la app de Android se ofrece solo en Android (`esAndroid` en `lib/apk.js`, `puedeBajarla` en `useActualizacion`).
+  - Letra del celular agrandada: la app de Android agranda toda la letra según el celular (hasta el doble) pero no los anchos. Lo que no entra se acomoda con `flex-wrap` o con
+    `@container` medido en `ch`, y los nombres de la barra de abajo se achican solos para no pisarse (`lib/etiquetasBarra.js`, `useEtiquetasBarra`). `container-type` no va en algo que
+    tenga adentro un `position: fixed`.
+  - Celular acostado (menos de 480 px de alto): el resultado de la app pone el símbolo al costado, para que la frase se vea sin deslizar (`SafeLink.css`), y el cuadro del lector de
+    QR se achica según el alto que tiene (`--vqr-alto`), así no pisa el texto ni los botones.
+  - Direcciones largas: el texto se corta en cualquier parte antes de ensanchar la página. En los dibujos con marcas numeradas, el número va pegado solo a las últimas letras
+    (`lib/partirFinal.js`).
+  - Lo que se toca: en pantallas táctiles, los botones y enlaces chicos miden 44 px de alto o tienen esa zona alrededor (`pointer: coarse` en `Marca.css`); en la compu quedan igual.
+  - Lectores de pantalla: cada pantalla va dentro de un `main` y tiene un `h1` (con `.visualmente-oculto` si no se ve); lo que se esconde en el celular pero hace falta oír usa esa
+    misma forma y no `display: none`; una tabla que se desliza lleva `role="region"`, nombre, `tabIndex={0}` y `position: relative`.
 - `backend/` — solo un `package.json` de Express, sin uso real.
 - `docs/` — documentos del TFC, que ya no se actualizan (propuesta, ERS, casos de prueba, benchmark, competencia, diagramas, evidencia), y
   tres notas con lo que falta: `Revision_legal_pendiente.md`, `Dominio_de_envio.md` y `Publicar_en_tiendas.md`.

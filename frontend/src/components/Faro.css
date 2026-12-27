@@ -155,8 +155,8 @@
 }
 
 .faro-modos button[aria-pressed='true'] {
-  border-color: #0891b2;
-  background: #0891b2;
+  border-color: #0e7490;
+  background: #0e7490;
   color: #fff;
 }
 
@@ -247,7 +247,7 @@
 .faro-enviar {
   padding: 0 16px;
   border: 0;
-  background: #0891b2;
+  background: #0e7490;
   color: #fff;
 }
 
