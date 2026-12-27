@@ -14,6 +14,7 @@ import './Diseno.css'
 import './Marca.css'
 import './Movimiento.css'
 
+window.sgAbierta = true
 seguirSistema()
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

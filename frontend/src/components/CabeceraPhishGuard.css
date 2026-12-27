@@ -371,36 +371,36 @@ html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) 
     color: #3d5270 !important;
   }
 
-  html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) :is(.panel-seccion, .metricas-franja > *) {
+  html[data-tema] body :is(.sg-landing .panel-lienzo, .app-shell) .panel-empresas:has(> :is(.pgc-hero, .panel-header)) :is(.panel-seccion, .metricas-franja > *) {
     border: 1px solid #d4dbe6 !important;
   }
 
-  html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) :is(.panel-seccion, .metricas-franja > *, .tabla-wrap) {
+  html[data-tema] body :is(.sg-landing .panel-lienzo, .app-shell) .panel-empresas:has(> :is(.pgc-hero, .panel-header)) :is(.panel-seccion, .metricas-franja > *, .tabla-wrap) {
     border-color: #d4dbe6 !important;
     background: #fff !important;
     box-shadow: none !important;
     break-inside: avoid;
   }
 
-  html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) :is(.tabla-equipo, .csv-tabla) :is(th, td) {
+  html[data-tema] body :is(.sg-landing .panel-lienzo, .app-shell) .panel-empresas:has(> :is(.pgc-hero, .panel-header)) :is(.tabla-equipo, .csv-tabla) :is(th, td) {
     color: #102a43 !important;
     border-color: #d4dbe6 !important;
   }
 
-  html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) :is(h2, h3, p, li, strong, span) {
+  html[data-tema] body :is(.sg-landing .panel-lienzo, .app-shell) .panel-empresas:has(> :is(.pgc-hero, .panel-header)) :is(h2, h3, p, li, strong, span) {
     color: #102a43 !important;
   }
 
-  html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) .metricas-franja strong {
+  html[data-tema] body :is(.sg-landing .panel-lienzo, .app-shell) .panel-empresas:has(> :is(.pgc-hero, .panel-header)) .metricas-franja strong {
     color: #1e40af !important;
   }
 
-  html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) .metricas-franja span,
-  html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) .pgc-lead {
+  html[data-tema] body :is(.sg-landing .panel-lienzo, .app-shell) .panel-empresas:has(> :is(.pgc-hero, .panel-header)) .metricas-franja span,
+  html[data-tema] body :is(.sg-landing .panel-lienzo, .app-shell) .panel-empresas:has(> :is(.pgc-hero, .panel-header)) .pgc-lead {
     color: #3d5270 !important;
   }
 
-  html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) .pgc-eti {
+  html[data-tema] body :is(.sg-landing .panel-lienzo, .app-shell) .panel-empresas:has(> :is(.pgc-hero, .panel-header)) .pgc-eti {
     color: #1e40af !important;
   }
 
@@ -408,20 +408,20 @@ html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) 
     display: none !important;
   }
 
-  html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) :is(table, thead, tbody, tr, th, td, td *) {
+  html[data-tema] body :is(.sg-landing .panel-lienzo, .app-shell) .panel-empresas:has(> :is(.pgc-hero, .panel-header)) :is(table, thead, tbody, tr, th, td, td *) {
     background: #fff !important;
     color: #102a43 !important;
   }
 
-  html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) th {
+  html[data-tema] body :is(.sg-landing .panel-lienzo, .app-shell) .panel-empresas:has(> :is(.pgc-hero, .panel-header)) th {
     color: #3d5270 !important;
   }
 
-  html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) tr {
+  html[data-tema] body :is(.sg-landing .panel-lienzo, .app-shell) .panel-empresas:has(> :is(.pgc-hero, .panel-header)) tr {
     break-inside: avoid;
   }
 
-  html[data-tema] body .sg-landing .panel-lienzo .panel-empresas:has(> .pgc-hero) .panel-seccion {
+  html[data-tema] body :is(.sg-landing .panel-lienzo, .app-shell) .panel-empresas:has(> :is(.pgc-hero, .panel-header)) .panel-seccion {
     break-inside: auto;
   }
 }

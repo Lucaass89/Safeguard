@@ -574,3 +574,25 @@ html[data-tema='oscuro'] .app-shell .perfil-app .perfil-borrar {
     transition: none;
   }
 }
+
+@media (max-width: 350px) {
+  .app-nav-item,
+  .app-nav-qr {
+    font-size: 12px;
+  }
+}
+
+@media print {
+  .app-top,
+  .app-nav {
+    display: none !important;
+  }
+
+  .app-shell,
+  .app-cuerpo {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    background: #fff !important;
+  }
+}

@@ -186,6 +186,25 @@ html[data-tema] body .cab .cab-nav .cab-nav-ingresar.sg-boton {
   }
 }
 
+@media (max-width: 380px) {
+  .cab-fila {
+    gap: var(--sg-esp-3);
+  }
+
+  .cab-marca {
+    gap: 8px;
+    font-size: 1.0625rem;
+  }
+
+  .cab-acciones {
+    gap: 6px;
+  }
+
+  .cab-panel {
+    padding-inline: 4px;
+  }
+}
+
 @media print {
   .cab {
     display: none !important;

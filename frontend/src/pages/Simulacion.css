@@ -117,6 +117,7 @@ html[data-tema] body :is(.trampa, .tienda, .pago) h1 {
 
 .trampa-cuerpo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   align-content: start;
   justify-items: center;
@@ -125,6 +126,7 @@ html[data-tema] body :is(.trampa, .tienda, .pago) h1 {
 
 .trampa-caja {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   width: min(420px, 100%);
   padding: clamp(24px, 5vw, 36px);
@@ -148,6 +150,7 @@ html[data-tema] body :is(.trampa, .tienda, .pago) h1 {
 
 .trampa-caja label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   font-size: 15px;
   font-weight: 600;
@@ -314,7 +317,7 @@ html[data-tema] body :is(.trampa, .tienda, .pago) h1 {
 
 @media (max-width: 700px) {
   .tienda-producto {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -346,6 +349,7 @@ html[data-tema] body :is(.trampa, .tienda, .pago) h1 {
 
 .pago-caja {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
   border-radius: 6px;
@@ -365,6 +369,7 @@ html[data-tema] body :is(.trampa, .tienda, .pago) h1 {
 
 .pago-caja label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   font-size: 14px;
   font-weight: 600;

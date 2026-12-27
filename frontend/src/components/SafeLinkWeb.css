@@ -860,11 +860,11 @@ html[data-tema] body .sg-landing .slh .slh-boton:hover {
   }
 
   .slh-meta {
+    display: flex;
+    flex-wrap: wrap;
     grid-column: 2;
-    grid-auto-flow: column;
-    justify-items: start;
-    justify-content: start;
-    gap: var(--sg-esp-2);
+    align-items: center;
+    gap: var(--sg-esp-1) var(--sg-esp-2);
   }
 
   .slh-que,

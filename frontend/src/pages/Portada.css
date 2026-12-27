@@ -1566,7 +1566,7 @@ html[data-tema='claro'] .sgp-pie-final {
 
   .sgp-publicos,
   .sgp-producto {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sgp-por-dentro-accion {

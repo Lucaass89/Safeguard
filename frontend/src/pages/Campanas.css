@@ -66,6 +66,7 @@
 
 .nc-izq {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sg-esp-8);
   min-width: 0;
 }
@@ -98,14 +99,14 @@
 
 .nc-guia > li {
   display: flex;
-  flex: 1 1 0;
+  flex: 1 1 auto;
   align-items: center;
   gap: var(--sg-esp-3);
   min-width: 0;
 }
 
 .nc-guia > li:last-child {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
 }
 
 .nc-guia > li:not(:last-child)::after {
@@ -127,8 +128,9 @@ html[data-tema] .nc-guia > li:has(.nc-guia-hecho)::after {
 
 .nc-guia-paso {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
   align-items: center;
+  min-width: 0;
   gap: var(--sg-esp-3);
   padding: var(--sg-esp-1) var(--sg-esp-2) var(--sg-esp-1) var(--sg-esp-1);
   border: 0;
@@ -195,6 +197,8 @@ html[data-tema='claro'] .nc-numero {
 }
 
 .nc-guia-texto strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: var(--sg-texto-sm);
   font-weight: 600;
   white-space: nowrap;
@@ -830,10 +834,6 @@ html[data-tema] body .panel-lienzo .nc-nombre input:not([type='checkbox']):not([
     min-width: 8px;
   }
 
-  .nc-guia > li:has(.nc-guia-actual) {
-    flex: 1 0 auto;
-  }
-
   .nc-guia-paso {
     gap: var(--sg-esp-2);
     padding-right: var(--sg-esp-1);
@@ -860,6 +860,17 @@ html[data-tema] body .panel-lienzo .nc-nombre input:not([type='checkbox']):not([
   .nc-atras,
   .nc-crear {
     transition: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .nc-guia,
+  .nc-guia > li {
+    gap: var(--sg-esp-1);
+  }
+
+  .nc-guia > li:not(:last-child)::after {
+    display: none;
   }
 }
 

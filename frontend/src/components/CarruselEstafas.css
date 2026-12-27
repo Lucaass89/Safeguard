@@ -716,6 +716,13 @@ html[data-tema='oscuro'] .carrusel-notif {
   }
 }
 
+@container (max-width: 340px) {
+  .carrusel-junto {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .carrusel-control,
   .carrusel-punto {

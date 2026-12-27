@@ -27,7 +27,94 @@
         if (meta) meta.setAttribute('content', tema === 'oscuro' ? '#071120' : '#f8fafc')
       })()
     </script>
+    <script id="sg-si-no-abre">
+      (function () {
+        function avisar() {
+          if (document.querySelector('.sg-sin-abrir')) return
+          var enApp = document.documentElement.className.indexOf('sg-app') !== -1
+          var caja = document.createElement('div')
+          caja.className = 'sg-sin-abrir'
+          caja.setAttribute('role', 'alert')
+          caja.innerHTML =
+            '<h1>No pudimos abrir SafeGuard</h1>' +
+            '<p>Fijate si tenés conexión y probá de nuevo. Si sigue igual, actualizá ' +
+            (enApp ? 'las apps del celular desde Play Store' : 'el navegador') + '.</p>' +
+            '<button type="button">Probar de nuevo</button>'
+          caja.querySelector('button').onclick = function () { location.reload() }
+          document.body.appendChild(caja)
+        }
+        function cuandoSePueda() {
+          if (document.body) avisar()
+          else document.addEventListener('DOMContentLoaded', avisar)
+        }
+        var recargando = false
+        function recargarUnaVez() {
+          try {
+            var ahora = new Date().getTime()
+            var anterior = Number(sessionStorage.getItem('sg-reapertura')) || 0
+            if (navigator.onLine === false || ahora - anterior < 60000) return false
+            sessionStorage.setItem('sg-reapertura', String(ahora))
+          } catch (falla) {
+            return false
+          }
+          recargando = true
+          location.reload()
+          return true
+        }
+        window.addEventListener('error', function (evento) {
+          if (window.sgAbierta || recargando) return
+          var nodo = evento.target
+          var esPagina = nodo === window
+          if (!esPagina && nodo.tagName !== 'SCRIPT' && nodo.rel !== 'stylesheet') return
+          var archivo = String((esPagina ? evento.filename : nodo.src || nodo.href) || '')
+          if (archivo.indexOf(location.origin + '/') !== 0) return
+          if (!recargarUnaVez()) cuandoSePueda()
+        }, true)
+        if (!('noModule' in document.createElement('script'))) cuandoSePueda()
+      })()
+    </script>
     <style>
+      .sg-sin-abrir {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 2147483001;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: #071120;
+        color: #f1f5f9;
+        font: 400 17px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        text-align: center;
+      }
+      [data-tema='claro'] .sg-sin-abrir {
+        background: #f8fafc;
+        color: #0f172a;
+      }
+      .sg-sin-abrir h1 {
+        margin: 0;
+        font-size: 24px;
+        line-height: 1.25;
+      }
+      .sg-sin-abrir p {
+        max-width: 34ch;
+        margin: 12px 0 24px;
+      }
+      .sg-sin-abrir button {
+        min-height: 48px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 12px;
+        background: #2563eb;
+        color: #ffffff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
       .sg-arranque {
         display: none;
       }
