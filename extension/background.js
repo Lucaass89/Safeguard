@@ -239,7 +239,7 @@ async function revisar(tabId, url) {
     return
   }
 
-  const local = analizar(url)
+  const local = analizar(url, { abierta: true })
   if (!local) {
     await pintar(tabId, estadoNeutro('No se pudo leer esa dirección.'))
     return

@@ -41,7 +41,7 @@ export function enlaceConfiable(enlace, abierto = null) {
   return Boolean(suyo && puestoValido(suyo.puesto_popular) && enlace.dominio === final.dominio)
 }
 
-const deUnaRedPropia = (enlace) => Boolean(enlace.sinSitio && !enlace.puntuacion && SIN_PUNTO.test(enlace.url))
+const deUnaRedPropia = (enlace) => Boolean(enlace.deTuRed || (enlace.sinSitio && !enlace.puntuacion && SIN_PUNTO.test(enlace.url)))
 
 export function sinReprocharHttp(enlace) {
   const cuentan = enlace.senales.filter((senal) => senal.puntos > 0)
@@ -80,7 +80,7 @@ export function leerMensaje(texto, { abierto = null, direcciones: sueltas = [], 
   const direcciones = halladas.slice(0, ENLACES_MAXIMOS)
   const aperturaDe = (enlace) => (enlace.url === abierto?.de ? abierto : (abierto?.otros?.get(enlace.url) ?? null))
   const enlaces = enlacesLeidos(direcciones, { completos, conHttp, abierto, aperturaDe })
-  const sitios = enlaces.filter((enlace) => !enlaceDeContacto(enlace))
+  const sitios = enlaces.filter((enlace) => !enlaceDeContacto(enlace) && !enlace.deTuRed)
   const confiable = (enlace) => enlaceConfiable(enlace, aperturaDe(enlace)) || (oficial && enlace.puntuacion < PUNTAJE.umbrales.precaucion)
   const tipo = tipoDeEnlaces(sitios, confiable)
   const dominios = new Set(

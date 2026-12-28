@@ -22636,7 +22636,7 @@ var ESQUEMAS_PELIGROSOS = /* @__PURE__ */ new Set([
 ]);
 var INVISIBLES = /[\u00ad\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/;
 var ESPACIOS = /[\s\u0000-\u001f\u007f]/;
-var IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
+var IPV4$1 = /^\d{1,3}(\.\d{1,3}){3}$/;
 var PSL = { allowPrivateDomains: true };
 var MAL_ARMADO = "El nombre del sitio está mal armado, con guiones o puntos de más.";
 var HOMO = {
@@ -22726,7 +22726,7 @@ function dominioRegistrable(host) {
 }
 function partesDominio(host) {
 	const limpio = (host ?? "").toLowerCase().replace(/\.$/, "");
-	if (IPV4.test(limpio) || limpio.startsWith("[")) return {
+	if (IPV4$1.test(limpio) || limpio.startsWith("[")) return {
 		dominio: limpio,
 		etiqueta: "",
 		subdominio: ""
@@ -22878,7 +22878,7 @@ function leerEnlace(entrada) {
 	let subdominio = "";
 	let alojamiento = false;
 	if (host.startsWith("[")) tipoHost = "ipv6";
-	else if (IPV4.test(host)) tipoHost = "ipv4";
+	else if (IPV4$1.test(host)) tipoHost = "ipv4";
 	else {
 		const problema = problemaDeHost(host);
 		if (problema) return invalido(texto, problema, escrito);
@@ -23995,6 +23995,36 @@ function pesoConTope(peso, grupo, senales, topes = PUNTAJE.topes) {
 	return Math.max(0, Math.min(peso, topes[grupo] - usadoEnGrupo(senales, grupo)));
 }
 //#endregion
+//#region src/lib/redPropia.js
+var NUMERO = "\\.\\d{1,3}";
+var IPV4 = new RegExp(`^(?:0\\.0\\.0\\.0|(?:10|127)(?:${NUMERO}){3}|(?:169\\.254|192\\.168|172\\.(?:1[6-9]|2\\d|3[01]))(?:${NUMERO}){2})$`);
+var IPV6 = /^\[(?:::1?|(?:f[cd][0-9a-f]{2}|fe[89ab][0-9a-f]):[0-9a-f:]*)\]$/i;
+var NOMBRE = /^(?:localhost|(?:[a-z0-9_-]+\.)+(?:localhost|local|lan|internal|intranet|home\.arpa))$/i;
+var CONSEJO_EN_TU_RED = "El enlace va a algo de tu casa o de tu trabajo, como el router, así que no lo podemos ver desde acá. Entrá solo si lo buscabas vos o si te lo pasó alguien que conocés.";
+function esDeTuRed(host) {
+	const nombre = String(host ?? "");
+	return IPV4.test(nombre) || IPV6.test(nombre) || NOMBRE.test(nombre);
+}
+function direccionDe(lectura) {
+	if (lectura.url) return lectura.url;
+	try {
+		return new URL(lectura.entrada);
+	} catch {
+		return null;
+	}
+}
+var UN_SOLO_NOMBRE = /^[a-z0-9_-]+$/i;
+function vaATuRed(lectura, { abierta = false } = {}) {
+	if (!lectura?.host || lectura.formaIp || lectura.entrada.includes("\\")) return false;
+	if (!esDeTuRed(lectura.host) && !(abierta && UN_SOLO_NOMBRE.test(lectura.host))) return false;
+	const url = direccionDe(lectura);
+	if (url?.protocol !== "http:" && url?.protocol !== "https:") return false;
+	return !url.search && !url.username && !url.password;
+}
+function motivoDeTuRed(host) {
+	return `Lleva a ${host}, ${IPV4.test(host) || IPV6.test(host) ? "una dirección IP de tu propia red (como la del router o la de una impresora)" : "un nombre de tu propia red (como el del router o el de una impresora)"}, no a un sitio de internet.`;
+}
+//#endregion
 //#region src/lib/senalesPagina.js
 var DIAS_DE_NUEVO = 120;
 var MARCAS_DE_PASO = /* @__PURE__ */ new Set([
@@ -24519,9 +24549,39 @@ function esNotaConTitulo(camino) {
 	const nombre = archivoDe(camino).replace(/\.(html?|svg)$/i, "");
 	return nombre.split(/[-_]+/).filter((parte) => /^[a-záéíóúñü]{2,}$/i.test(parte)).length >= 5 && nombre.length >= 30 && /\d/.test(nombre);
 }
-function analizar(entrada) {
+function enTuRed(lectura) {
+	const motivo = motivoDeTuRed(lectura.host);
+	return {
+		url: lectura.href ?? lectura.entrada,
+		host: lectura.host,
+		dominio: lectura.host,
+		sinSitio: true,
+		deTuRed: true,
+		diferencia: null,
+		puntuacion: 0,
+		nivel: "gris",
+		sinVerificar: true,
+		falloAlSeguir: "bloqueado",
+		senales: [nuevaSenal({
+			id: "red_propia",
+			grupo: "aviso",
+			peso: 0,
+			texto: motivo,
+			fuerza: null
+		})],
+		motivos: [motivo]
+	};
+}
+function analizar(entrada, { abierta = false } = {}) {
 	const lectura = leerEnlace(entrada);
 	if (!lectura) return null;
+	return vaATuRed(lectura, { abierta }) && !EXT_PELIGROSA.test(lectura.entrada) ? enTuRed(lectura) : analizarLectura(lectura);
+}
+function analizarDestino(direccion) {
+	const lectura = leerEnlace(direccion);
+	return lectura ? analizarLectura(lectura) : null;
+}
+function analizarLectura(lectura) {
 	if (lectura.estado !== "web") return sinSitio(lectura);
 	const { url, host, dominio: base } = lectura;
 	const tld = host.split(".").pop();
@@ -24692,7 +24752,8 @@ function motivosLimpios(lista) {
 	}
 	return frases;
 }
-function queHacer(nivel) {
+function queHacer(nivel, { deTuRed = false } = {}) {
+	if (deTuRed && nivel === "gris") return CONSEJO_EN_TU_RED;
 	if (nivel === "rojo") return "No lo abras. No escribas claves, códigos, un CBU ni datos de una tarjeta. Si ya entraste, cerrá la página y no completes nada.";
 	if (nivel === "amarillo") return "Encontramos algo raro en este enlace, aunque no alcanza para decir que es una estafa: abajo te contamos qué. Antes de seguir, chequeá que la dirección sea exactamente la del sitio oficial y desconfiá si te apuran o te piden claves, códigos o datos de una tarjeta.";
 	if (nivel === "gris") return "No lo abras hasta confirmarlo. Si dice ser un banco, un organismo o una tienda, entrá escribiendo vos la dirección oficial.";
@@ -24700,7 +24761,7 @@ function queHacer(nivel) {
 }
 var LISTAS_EXTERNAS = { openphish: "OpenPhish" };
 function amenazaCreible(amenaza, dominio) {
-	if (!amenaza) return null;
+	if (!amenaza || esDeTuRed(dominio)) return null;
 	if (amenaza.origen !== "reporte") return amenaza;
 	const host = String(dominio ?? "").toLowerCase().replace(/^www\./, "");
 	return esDominioOficial(host) || plataformaDe(host)?.plataforma === host ? null : amenaza;
@@ -24835,7 +24896,7 @@ function combinarConEnriquecimiento(local, extra, { de = null } = {}) {
 		}));
 	};
 	const desdeAcortador = suyo.plataforma?.tipo === "acortador";
-	const destino = extra.destino ? analizar(extra.destino) : null;
+	const destino = extra.destino ? analizarDestino(extra.destino) : null;
 	const conCandado = destino && destino.dominio === suyo.dominio && hostDe(extra.destino) && /^https:/i.test(extra.destino);
 	const sinCandado = actual.senales.find((senal) => senal.id === "sin_https" && senal.puntos > 0);
 	if (conCandado && sinCandado) {
@@ -24871,7 +24932,7 @@ function combinarConEnriquecimiento(local, extra, { de = null } = {}) {
 	} else if (!destino && desdeAcortador && extra.destino) actual.motivos.push(`El acortador termina en ${extra.destino}.`);
 	const vistos = /* @__PURE__ */ new Set([suyo.dominio, destino?.dominio]);
 	for (const paso of cadena.slice(1, -1)) {
-		const intermedio = analizar(paso);
+		const intermedio = analizarDestino(paso);
 		if (!intermedio || vistos.has(intermedio.dominio)) continue;
 		vistos.add(intermedio.dominio);
 		if (intermedio.nivel !== "amarillo" && intermedio.nivel !== "rojo") continue;
@@ -24902,7 +24963,7 @@ function combinarConEnriquecimiento(local, extra, { de = null } = {}) {
 		if (!(actual.senales ?? []).some((senal) => senal.id === "apk_sitio_oficial")) sumar("apk_sitio_oficial", 25, `Descarga una app para instalar (.apk) desde ${dominioBase(hostFinal)}, que parece su sitio oficial. Igual, si está en el Play Store, instalala desde ahí.`, "media", "archivo");
 	} else if (extra.archivo_peligroso) sumar("destino_descarga", 55, "El destino es una descarga de programa o de aplicación.", "fuerte", "archivo");
 	if (extra.meta_destino) {
-		const meta = analizar(extra.meta_destino);
+		const meta = analizarDestino(extra.meta_destino);
 		actual.motivos.push("La página se redirige sola hacia otro sitio.");
 		if (meta) {
 			actual.motivos.push(...meta.motivos.filter((m) => !sinSenales(m)));
@@ -24914,7 +24975,7 @@ function combinarConEnriquecimiento(local, extra, { de = null } = {}) {
 	if (!oficial && extra.formulario_otro) sumar("formulario_a_otro_sitio", 40, `El formulario envía lo que escribís a ${extra.formulario_otro}.`, "fuerte", "pagina");
 	if (!oficial && extra.script_otro) sumar("script_abre_otro_sitio", 32, `Un script de la página abre ${extra.script_otro}.`, "media", "pagina_script");
 	if (!oficial && iframeAjeno(extra.iframe_otro, dominioFinal)) {
-		const entero = extra.iframe_entero ? analizar(`https://${extra.iframe_otro}/`) : null;
+		const entero = extra.iframe_entero ? analizarDestino(`https://${extra.iframe_otro}/`) : null;
 		sumar("incrusta_otro_sitio", 18, entero ? `Toda la página es otro sitio metido adentro (${extra.iframe_otro}).` : `La página incrusta otro sitio (${extra.iframe_otro}).`, "debil", "debiles");
 		if (entero && entero.puntuacion > 0) {
 			puntos = Math.max(puntos, entero.puntuacion);
@@ -25186,7 +25247,8 @@ function estadoDe(local, { indice = null, extra = null, intentoAbrir = false, av
 		dominio: final.dominioDestino ?? final.dominio,
 		url: final.url,
 		motivos: motivosLimpios(final.motivos).slice(0, 4),
-		hacer: queHacer(final.nivel),
+		hacer: queHacer(final.nivel, final),
+		deTuRed: Boolean(final.deTuRed),
 		aviso
 	};
 }
@@ -25326,9 +25388,11 @@ function ventanaDe(estado) {
 		frase: estado?.hacer || "SafeLink está mirando esta pestaña.",
 		hacer: ""
 	};
+	const frase = estado.deTuRed && estado.nivel === "gris" ? "Es una dirección de tu propia red" : datos.frase;
 	return {
 		nivel: estado.nivel,
 		...datos,
+		frase,
 		hacer: sinLaPrimeraFrase(estado.hacer ?? "")
 	};
 }

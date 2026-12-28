@@ -4,6 +4,8 @@ import { POCO_TEXTO, queHacer } from './analisis.js'
 import { analizarWhatsapp } from './analisisWhatsapp.js'
 import { consejoDe, fraseSegunPedido, ORDEN_PEDIDOS, pedidoPrincipal } from './consejos.js'
 import { NOMBRE_PEDIDO } from './engano.js'
+import { prepararArchivo } from './lecturaLocal.js'
+import { cerrarPlan } from './variosEnlaces.js'
 import { casoGuardado, motivosCortos, porQueSinVerificar } from './veredicto.js'
 
 const NIVELES = ['rojo', 'amarillo', 'gris', 'verde']
@@ -110,6 +112,19 @@ describe('consejos según lo que te piden', () => {
       assert.equal(consejoDe({ ...caso, nivel: 'rojo' }), consejoDe({ contenido, nivel: 'rojo' }), id)
       assert.equal(consejoDe({ ...caso, enlaces: [{ sinVerificar: true }] }), consejoDe({ contenido, nivel: 'gris' }), id)
     }
+  })
+
+  test('si el archivo se miró entero y lo que falta es un enlace, el consejo habla del enlace y no del archivo', async () => {
+    const contacto = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:Marta Pérez', 'URL:https://www.martaperez.es', 'END:VCARD'].join('\r\n')
+    const plan = await prepararArchivo(new File([contacto], 'marta.vcf'), { leerImagen: async () => [] })
+    const caso = await cerrarPlan(plan, { abrir: async () => null, consultar: async () => ({ amenazas: new Map(), fallo: null }) })
+    assert.equal(caso.nivel, 'gris')
+    assert.equal(caso.faltaMirar, false)
+    assert.match(consejoDe(caso), /^Miramos el archivo, pero no pudimos verificar un enlace/)
+    assert.equal(fraseSegunPedido(caso, 'sin_verificar'), 'No toques el enlace todavía')
+    assert.equal(consejoDe({ ...caso, faltaMirar: true }), consejoDe({ contenido: 'archivo', nivel: 'gris' }))
+    assert.match(consejoDe({ contenido: 'pdf', nivel: 'gris', faltaMirar: false, enlaces: [{ sinVerificar: true }] }), /verificar un enlace/)
+    for (const contenido of ['mensaje', 'correo']) assert.equal(consejoDe({ contenido, nivel: 'gris', faltaMirar: false, enlaces: [{ sinVerificar: true }] }), consejoDe({ contenido, nivel: 'gris' }))
   })
 
   test('de una imagen con un código raro dice que no lo escanees, no que la borres', () => {

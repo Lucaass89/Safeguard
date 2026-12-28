@@ -97,7 +97,8 @@ export function estadoDe(local, { indice = null, extra = null, intentoAbrir = fa
     dominio: final.dominioDestino ?? final.dominio,
     url: final.url,
     motivos: motivosLimpios(final.motivos).slice(0, MAX_MOTIVOS),
-    hacer: queHacer(final.nivel),
+    hacer: queHacer(final.nivel, final),
+    deTuRed: Boolean(final.deTuRed),
     aviso,
   }
 }
@@ -242,7 +243,8 @@ function sinLaPrimeraFrase(texto) {
 export function ventanaDe(estado) {
   const datos = VENTANA[estado?.nivel]
   if (!datos) return { nivel: 'neutro', sello: '', frase: estado?.hacer || MIRANDO, hacer: '' }
-  return { nivel: estado.nivel, ...datos, hacer: sinLaPrimeraFrase(estado.hacer ?? '') }
+  const frase = estado.deTuRed && estado.nivel === 'gris' ? 'Es una dirección de tu propia red' : datos.frase
+  return { nivel: estado.nivel, ...datos, frase, hacer: sinLaPrimeraFrase(estado.hacer ?? '') }
 }
 
 export function enlaceDeContexto({ linkUrl = '', selectionText = '' } = {}) {

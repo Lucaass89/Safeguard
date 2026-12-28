@@ -148,6 +148,10 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   externas no generan plantillas de PhishGuard. El motivo dice de qué lista sale.
   La lista guarda el sitio entero (`ingreso.trucho.com`), así que siempre se busca con `nombresParaBuscar` (`enlace.js`): el dominio y cada subdominio, sin el
   `www.`. Buscar solo el dominio dejaba afuera a casi uno de cada cuatro; `listasExternas.test.js` falla si algo que carga la lista no se encuentra.
+  Tu propia red (`redPropia.js`): una dirección como `http://192.168.0.1`, `http://localhost:3000` o `http://router.local` da gris y dice que es algo de tu casa o de
+  tu trabajo (`deTuRed`); en un documento no cuenta y nadie la puede denunciar para los demás. Si trae algo después de un `?`, un usuario, un programa o el número
+  escrito disfrazado sigue en rojo, y también si un sitio te manda ahí (`analizarDestino`). En la extensión alcanza con un nombre solo (`http://intranet/`), porque la
+  página ya está abierta (`analizar(url, { abierta: true })`).
   Un dominio que está en `amenazas` solo porque lo reportó alguien (`origen` `reporte`) no pinta de rojo un sitio oficial ni una plataforma
   entera, en la web y en la extensión (`amenazaCreible` en `analisis.js`).
 - **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`, prefijo `sgp-`): presenta a SafeGuard como marca madre y deja revisar algo ahí

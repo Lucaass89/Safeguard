@@ -11,6 +11,7 @@ import {
 import { comoAbrio } from './paginaTapada.js'
 import { esElSitioMismo, frasePopular, puestoValido } from './populares.js'
 import { nivelPorPuntaje, nuevaSenal, pesoConTope, PUNTAJE, puntajeFinal } from './puntaje.js'
+import { CONSEJO_EN_TU_RED, esDeTuRed, motivoDeTuRed, vaATuRed } from './redPropia.js'
 import { senalesDeLaPagina } from './senalesPagina.js'
 
 export { marcaEnTexto }
@@ -436,9 +437,36 @@ export function esNotaConTitulo(camino) {
   return palabras.length >= 5 && nombre.length >= 30 && /\d/.test(nombre)
 }
 
-export function analizar(entrada) {
+function enTuRed(lectura) {
+  const motivo = motivoDeTuRed(lectura.host)
+  return {
+    url: lectura.href ?? lectura.entrada,
+    host: lectura.host,
+    dominio: lectura.host,
+    sinSitio: true,
+    deTuRed: true,
+    diferencia: null,
+    puntuacion: 0,
+    nivel: 'gris',
+    sinVerificar: true,
+    falloAlSeguir: 'bloqueado',
+    senales: [nuevaSenal({ id: 'red_propia', grupo: 'aviso', peso: 0, texto: motivo, fuerza: null })],
+    motivos: [motivo],
+  }
+}
+
+export function analizar(entrada, { abierta = false } = {}) {
   const lectura = leerEnlace(entrada)
   if (!lectura) return null
+  return vaATuRed(lectura, { abierta }) && !EXT_PELIGROSA.test(lectura.entrada) ? enTuRed(lectura) : analizarLectura(lectura)
+}
+
+function analizarDestino(direccion) {
+  const lectura = leerEnlace(direccion)
+  return lectura ? analizarLectura(lectura) : null
+}
+
+function analizarLectura(lectura) {
   if (lectura.estado !== 'web') return sinSitio(lectura)
 
   const { url, host, dominio: base } = lectura
@@ -854,7 +882,8 @@ export function faltaTexto(resultado) {
   return motivosLimpios(resultado?.motivos).includes(POCO_TEXTO)
 }
 
-export function queHacer(nivel) {
+export function queHacer(nivel, { deTuRed = false } = {}) {
+  if (deTuRed && nivel === 'gris') return CONSEJO_EN_TU_RED
   if (nivel === 'rojo') {
     return 'No lo abras. No escribas claves, códigos, un CBU ni datos de una tarjeta. Si ya entraste, cerrá la página y no completes nada.'
   }
@@ -870,7 +899,7 @@ export function queHacer(nivel) {
 export const LISTAS_EXTERNAS = { openphish: 'OpenPhish' }
 
 export function amenazaCreible(amenaza, dominio) {
-  if (!amenaza) return null
+  if (!amenaza || esDeTuRed(dominio)) return null
   if (amenaza.origen !== 'reporte') return amenaza
   const host = String(dominio ?? '').toLowerCase().replace(/^www\./, '')
   const esDeTodos = esDominioOficial(host) || plataformaDe(host)?.plataforma === host
@@ -1009,7 +1038,7 @@ export function combinarConEnriquecimiento(local, extra, { de = null } = {}) {
   }
 
   const desdeAcortador = suyo.plataforma?.tipo === 'acortador'
-  const destino = extra.destino ? analizar(extra.destino) : null
+  const destino = extra.destino ? analizarDestino(extra.destino) : null
 
   const conCandado = destino && destino.dominio === suyo.dominio && hostDe(extra.destino) && /^https:/i.test(extra.destino)
   const sinCandado = actual.senales.find((senal) => senal.id === 'sin_https' && senal.puntos > 0)
@@ -1055,7 +1084,7 @@ export function combinarConEnriquecimiento(local, extra, { de = null } = {}) {
 
   const vistos = new Set([suyo.dominio, destino?.dominio])
   for (const paso of cadena.slice(1, -1)) {
-    const intermedio = analizar(paso)
+    const intermedio = analizarDestino(paso)
     if (!intermedio || vistos.has(intermedio.dominio)) continue
     vistos.add(intermedio.dominio)
     if (intermedio.nivel !== 'amarillo' && intermedio.nivel !== 'rojo') continue
@@ -1115,7 +1144,7 @@ export function combinarConEnriquecimiento(local, extra, { de = null } = {}) {
   }
 
   if (extra.meta_destino) {
-    const meta = analizar(extra.meta_destino)
+    const meta = analizarDestino(extra.meta_destino)
     actual.motivos.push('La página se redirige sola hacia otro sitio.')
     if (meta) {
       actual.motivos.push(...meta.motivos.filter((m) => !sinSenales(m)))
@@ -1134,7 +1163,7 @@ export function combinarConEnriquecimiento(local, extra, { de = null } = {}) {
   }
 
   if (!oficial && iframeAjeno(extra.iframe_otro, dominioFinal)) {
-    const entero = extra.iframe_entero ? analizar(`https://${extra.iframe_otro}/`) : null
+    const entero = extra.iframe_entero ? analizarDestino(`https://${extra.iframe_otro}/`) : null
     sumar(
       'incrusta_otro_sitio',
       18,

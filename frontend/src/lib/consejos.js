@@ -1,4 +1,5 @@
 import { faltaTexto, queHacer } from './analisis.js'
+import { CONSEJO_EN_TU_RED } from './redPropia.js'
 import { REGLAS } from './reglasEngano.js'
 
 const HACER_ROJO = {
@@ -51,7 +52,7 @@ const GENERALES = {
   archivo: {
     rojo: 'No lo abras ni lo instales: borralo. Si ya lo abriste, cortá internet, no entres a tu banco desde ese aparato y pasale un antivirus.',
     amarillo: 'Abrilo solo si lo estabas esperando y sabés quién lo mandó. Si te pide habilitar contenido, macros o permisos, decí que no.',
-    gris: 'No pudimos mirar adentro del archivo. No lo abras hasta confirmar con quien te lo mandó.',
+    gris: 'No pudimos revisarlo entero. No lo abras hasta confirmar con quien te lo mandó.',
     verde: 'No encontramos nada que se ejecute solo. Esto no reemplaza a un antivirus: si no lo esperabas, no lo abras.',
   },
   qr: {
@@ -78,8 +79,19 @@ const SEGUN_LO_QUE_FALTO = {
   pdf_sin_lector: { frase: 'Probá revisarlo de nuevo', consejo: 'No lo abras todavía: recargá la página y volvé a revisarlo.' },
 }
 
+const EL_ENLACE_DE_ADENTRO = {
+  frase: 'No toques el enlace todavía',
+  consejo: 'Miramos el archivo, pero no pudimos verificar un enlace que trae. No lo toques hasta confirmarlo con quien te lo mandó.',
+}
+
+const EN_TU_RED = { frase: 'Es una dirección de tu propia red', consejo: CONSEJO_EN_TU_RED }
+
 function segunLoQueFalto(resultado) {
-  if (resultado?.nivel !== 'gris' || (resultado.enlaces ?? []).some((enlace) => enlace.sinVerificar)) return null
+  if (resultado?.nivel !== 'gris') return null
+  const enlaces = resultado.enlaces ?? []
+  if (enlaces.length && enlaces.every((enlace) => enlace.deTuRed) && !resultado.faltaMirar) return EN_TU_RED
+  if (enlaces.length && resultado.faltaMirar === false) return ['archivo', 'pdf'].includes(resultado.contenido) ? EL_ENLACE_DE_ADENTRO : null
+  if (enlaces.some((enlace) => enlace.sinVerificar)) return null
   const nota = (resultado.senales ?? []).find((senal) => Object.hasOwn(SEGUN_LO_QUE_FALTO, senal.id))
   return nota ? SEGUN_LO_QUE_FALTO[nota.id] : null
 }
@@ -112,7 +124,7 @@ function queConsejo(resultado) {
 export function consejoDe(resultado) {
   const generales = GENERALES[resultado?.contenido]
   const nivel = resultado?.nivel
-  if (!generales) return nivel === 'rojo' && (resultado.senales ?? []).some((senal) => senal.id === 'pega_una_orden') ? NO_PEGUES : queHacer(nivel)
+  if (!generales) return nivel === 'rojo' && (resultado.senales ?? []).some((senal) => senal.id === 'pega_una_orden') ? NO_PEGUES : queHacer(nivel, resultado ?? undefined)
   if (resultado.consejo) return resultado.consejo
   if (faltaTexto(resultado)) return 'Pegá el mensaje entero, tal como te llegó, o el enlace completo. Con eso lo revisamos de nuevo.'
   const especial = segunElCodigo(resultado) ?? segunLoQueFalto(resultado)
@@ -155,7 +167,7 @@ const FRASES_GENERALES = {
 
 export function fraseSegunPedido(resultado, clave) {
   const generales = FRASES_GENERALES[resultado?.contenido]
-  if (!generales) return null
+  if (!generales) return resultado?.deTuRed && clave === 'sin_verificar' ? EN_TU_RED.frase : null
   const especial = segunElCodigo(resultado) ?? segunLoQueFalto(resultado)
   if (especial) return especial.frase
   const pedido = resultado.contenido === 'archivo' ? null : queConsejo(resultado)
