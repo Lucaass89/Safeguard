@@ -295,6 +295,15 @@ test('un dominio de una lista pública de phishing sale rojo con o sin www', () 
   assert.equal(peorAmenaza(indice, ['banco-clave.example']).origen, 'openphish')
 })
 
+test('un sitio de la lista se reconoce por su subdominio y no arrastra al resto del dominio', () => {
+  const indice = indiceDeAmenazas([{ dominio: 'ingreso.sitio-comun.com', nivel: 'rojo', veces_reportado: 1, origen: 'openphish' }])
+  assert.equal(estadoDe(analizar('https://ingreso.sitio-comun.com/clave'), { indice }).nivel, 'rojo')
+  assert.equal(marcaDeEnlace('https://www.ingreso.sitio-comun.com/', indice).nivel, 'rojo')
+  assert.equal(marcaDeEnlace('https://sitio-comun.com/', indice), null)
+  const desdeOtro = estadoDe(analizar('https://tienda-linda.com/'), { indice, extra: { cadena: ['https://tienda-linda.com/', 'https://ingreso.sitio-comun.com/'], destino: 'https://ingreso.sitio-comun.com/', dominio: 'sitio-comun.com' } })
+  assert.equal(desdeOtro.nivel, 'rojo')
+})
+
 test('la ventanita pinta el color con una frase grande y deja el qué hacer abajo', () => {
   const rojo = ventanaDe(estadoDe(analizar('https://mercadolibre-pagos-verificar.com/login'), { indice: indiceDeAmenazas([]) }))
   assert.equal(rojo.nivel, 'rojo')

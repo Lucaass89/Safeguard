@@ -100,6 +100,8 @@ describe('consejos según lo que te piden', () => {
       arc_vacio: ['archivo', 'Bajalo de nuevo', /^Bajalo otra vez/],
       arc_foto_cerrada: ['archivo', 'No escanees el código todavía', /código QR/],
       pdf_sin_lector: ['pdf', 'Probá revisarlo de nuevo', /recargá la página/],
+      cor_muy_largo: ['correo', 'No toques los enlaces todavía', /^Copiá solo el enlace/],
+      demasiados_enlaces: ['mensaje', 'No toques los enlaces todavía', /^Copiá solo el enlace/],
     }
     for (const [id, [contenido, frase, consejo]] of Object.entries(casos)) {
       const caso = gris(contenido, id)

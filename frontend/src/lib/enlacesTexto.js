@@ -50,7 +50,9 @@ function esAlias(texto, antes) {
 
 function sirve(texto, conEsquema, antes) {
   if (conEsquema) return true
-  return leerEnlace(texto)?.estado === 'web' && !esPalabraPegada(texto) && !esAlias(texto, antes)
+  const leido = leerEnlace(texto)
+  if (leido?.estado !== 'web' || (leido.alojamiento && !/[/?#]/.test(texto))) return false
+  return !esPalabraPegada(texto) && !esAlias(texto, antes)
 }
 
 export function tramosDeCorreo(texto) {
@@ -60,18 +62,25 @@ export function tramosDeCorreo(texto) {
   })
 }
 
+function pisaAlguno(tramos) {
+  let i = 0
+  return (desde, hasta) => {
+    while (i < tramos.length && tramos[i].hasta <= desde) i += 1
+    return i < tramos.length && tramos[i].desde < hasta
+  }
+}
+
 export function tramosDeEnlace(texto, { completos = false } = {}) {
   const fuente = String(texto ?? '')
   const correos = tramosDeCorreo(fuente)
   const tramos = []
-  const libre = (desde, hasta) =>
-    ![...tramos, ...correos].some((tramo) => desde < tramo.hasta && hasta > tramo.desde)
   const patrones = completos ? [[CON_ESQUEMA, true]] : [[CON_ESQUEMA, true], [SIN_ESQUEMA, false]]
   for (const [patron, conEsquema] of patrones) {
+    const ocupados = [correos, [...tramos]].map(pisaAlguno)
     for (const hallado of fuente.matchAll(patron)) {
       const limpio = recortar(hallado[0])
       const desde = hallado.index
-      if (!limpio || !libre(desde, desde + limpio.length) || !sirve(limpio, conEsquema, fuente.slice(Math.max(0, desde - 24), desde))) continue
+      if (!limpio || ocupados.some((pisa) => pisa(desde, desde + limpio.length)) || !sirve(limpio, conEsquema, fuente.slice(Math.max(0, desde - 24), desde))) continue
       tramos.push({ desde, hasta: desde + limpio.length, texto: limpio })
     }
   }

@@ -10,7 +10,7 @@ import {
   sinWww,
 } from '../../../supabase/functions/safelink-listas/listas.js'
 import { amenazaCreible, analizar, combinarConAmenaza } from './analisis.js'
-import { dominioRegistrable } from './enlace.js'
+import { dominioRegistrable, nombresParaBuscar } from './enlace.js'
 
 const leer = (ruta) => readFileSync(new URL(ruta, import.meta.url), 'utf8')
 
@@ -80,6 +80,28 @@ test('hostsDeLista junta los hosts sin repetir, cuenta los descartados y respeta
   assert.deepEqual(hosts, ['banco-clave.example', 'face-book-1.blogspot.com', 'otro-trucho.example'])
   assert.deepEqual(descartados, { popular: 1, acortador: 1 })
   assert.deepEqual(hostsDeLista(texto, contexto, 2).hosts, ['banco-clave.example', 'face-book-1.blogspot.com'])
+})
+
+test('todo lo que carga la lista se encuentra al revisar esa misma dirección', () => {
+  const direcciones = [
+    'https://trucho-pagos.com/a',
+    'https://www.trucho-pagos2.com.ar/a',
+    'https://ingreso.trucho-pagos3.com/clave',
+    'http://WWW.Uno.Dos.Tres.trucho-pagos4.com.ar:8080/clave?x=1',
+    'https://face-book-1.blogspot.com/',
+    'https://pagos.cuenta-3.workers.dev/',
+    'https://una.dos.tres.cuatro.cinco.seis.siete.trucho-pagos5.net/x',
+    'https://www.www.trucho-pagos6.com/',
+    'https://ñandú-pagos.com.ar/',
+    'http://45.10.20.30/login',
+    'http://0x2d.0x0a.0x14.0x1f/login',
+  ]
+  const { hosts } = hostsDeLista(direcciones.join('\n'), contexto)
+  assert.equal(hosts.length, direcciones.length)
+  direcciones.forEach((direccion, indice) => {
+    const nombres = nombresParaBuscar([analizar(direccion).host])
+    assert.ok(nombres.includes(hosts[indice]), `${direccion}: la lista guarda ${hosts[indice]} y se busca ${nombres.join(', ')}`)
+  })
 })
 
 test('sinWww saca solo el www del principio', () => {

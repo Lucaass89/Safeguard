@@ -3,7 +3,7 @@ import { describe, test } from 'node:test'
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { armarCorreo, armarExe, armarPdf } from '../../eval/armarArchivos.js'
 import { abrirPaginas } from './analisisPdf.js'
-import { enlaceParaAbrir, prepararArchivo, prepararCorreo, prepararEnlace, prepararMensaje } from './lecturaLocal.js'
+import { prepararArchivo, prepararCorreo, prepararEnlace, prepararMensaje } from './lecturaLocal.js'
 
 const abrirPdf = (bytes) => abrirPaginas(bytes, { pdfjs })
 const leerImagen = async () => []
@@ -15,7 +15,7 @@ describe('qué se revisa y qué se le pregunta al servidor', () => {
   test('un enlace', () => {
     const plan = prepararEnlace('https://sitio-raro.example.net/a')
     assert.equal(plan.url, 'https://sitio-raro.example.net/a')
-    assert.deepEqual(plan.dominios, ['example.net'])
+    assert.deepEqual(plan.nombres, ['example.net', 'sitio-raro.example.net'])
     assert.equal(prepararEnlace(''), null)
   })
 
@@ -23,14 +23,15 @@ describe('qué se revisa y qué se le pregunta al servidor', () => {
     const plan = prepararMensaje('Mirá https://www.argentina.gob.ar y http://galicia-validar.xyz/login')
     assert.equal(plan.url, 'http://galicia-validar.xyz/login')
     assert.equal(prepararMensaje('Hola, ¿cómo estás?').url, null)
-    assert.deepEqual(prepararMensaje('Hola, ¿cómo estás?').dominios, [])
+    assert.deepEqual(prepararMensaje('Hola, ¿cómo estás?').nombres, [])
     assert.equal(prepararMensaje('  '), null)
   })
 
   test('un correo pregunta también por el dominio de quien escribe', async () => {
-    const plan = await prepararCorreo('De: Avisos <avisos@sitio-raro.com>\nAsunto: Hola\n\nMirá https://otro-sitio.com/a', herramientas)
+    const plan = await prepararCorreo('De: Avisos <avisos@envios.sitio-raro.com>\nAsunto: Hola\n\nMirá https://www.otro-sitio.com/a', herramientas)
     assert.equal(plan.remitente, 'sitio-raro.com')
-    assert.equal(plan.url, 'https://otro-sitio.com/a')
+    assert.equal(plan.url, 'https://www.otro-sitio.com/a')
+    assert.deepEqual(plan.nombres, ['sitio-raro.com', 'envios.sitio-raro.com', 'otro-sitio.com'])
     assert.equal(await prepararCorreo(' ', herramientas), null)
   })
 
@@ -107,10 +108,4 @@ describe('prepararArchivo manda cada archivo a su lector', () => {
     const plan = await prepararArchivo(new File([png], 'promo.png'), { abrirPdf, leerImagen: async () => [{ texto: 'http://galicia-validar.xyz/login' }] })
     assert.equal(plan.url, 'http://galicia-validar.xyz/login')
   })
-})
-
-test('enlaceParaAbrir saltea lo que no se puede abrir', () => {
-  assert.equal(enlaceParaAbrir([{ sinSitio: true }, { demasiadoLarga: true }, { url: 'x' }]).url, 'x')
-  assert.equal(enlaceParaAbrir([]), null)
-  assert.equal(enlaceParaAbrir(undefined), null)
 })

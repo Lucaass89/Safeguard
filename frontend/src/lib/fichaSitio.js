@@ -1,5 +1,5 @@
 import { combinarConAmenaza, combinarConEnriquecimiento, dominioBase, esDominioOficial, marcarSinVerificar } from './analisis.js'
-import { sinFragmento } from './enlace.js'
+import { hostsDelRecorrido, nombresParaBuscar, sinFragmento } from './enlace.js'
 import { numeroDe } from './marcasVista.js'
 import { comoAbrio, hayControl } from './paginaTapada.js'
 import { esElSitioMismo, puestoValido } from './populares.js'
@@ -27,9 +27,15 @@ export function direccionParaFoto(resultado) {
   return sinFragmento(direccion)
 }
 
-export function dominioDeLaFoto(foto) {
+function dominioDeLaFoto(foto) {
   const host = hostDe(foto?.url)
   return host ? dominioBase(host) : null
+}
+
+export function nombresNuevosDeLaFoto(foto, revision) {
+  if (!revision) return []
+  const buscados = new Set(nombresParaBuscar([hostDe(revision.url), ...hostsDelRecorrido(revision.extra)]))
+  return nombresParaBuscar([hostDe(foto?.url)]).filter((nombre) => !buscados.has(nombre))
 }
 
 const faltanDatos = (extra) => !extra || Boolean(extra.fallo)
@@ -87,7 +93,7 @@ export function resultadoConFoto(resultado, foto, amenaza = null) {
   const sinDatos = faltanDatos(revision.extra)
   const abrio = comoAbrio(extra)
   const seAbrioAhora = sinDatos || (!abrio && comoAbrio(revision.extra) !== null)
-  let nuevo = combinarConEnriquecimiento(combinarConAmenaza(revision.base, amenaza), extra)
+  let nuevo = combinarConEnriquecimiento(combinarConAmenaza(revision.base, amenaza), extra, { de: revision.url })
   if (abrio === 'frenada' && (sinDatos || !esConocido(nuevo, extra))) nuevo = marcarSinVerificar(nuevo, SIN_DEJAR_VER)
   else if (sinDatos) nuevo = marcarSinVerificar(nuevo, abrio ? CON_ERROR : VISTO_A_MEDIAS)
   if (revision.fallo && !amenaza) nuevo = marcarSinVerificar(nuevo, SIN_BASE)

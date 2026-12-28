@@ -1,11 +1,11 @@
-import { analizar, dominioBase, dominioEsMarca, esDominioOficial } from './analisis.js'
+import { dominioBase, dominioEsMarca, esDominioOficial } from './analisis.js'
 import { armarResultado } from './armarResultado.js'
 import { leerCorreo } from './correoMime.js'
 import { leerMsg } from './correoOutlook.js'
 import { sacarEnvoltorio } from './envoltorios.js'
 import { leerHtml } from './htmlCorreo.js'
 import { inspeccionarArchivo, nuevaCuenta } from './inspeccionArchivo.js'
-import { leerMensaje } from './lecturaMensaje.js'
+import { analizarDireccion, leerMensaje, NOTA_DEMASIADOS } from './lecturaMensaje.js'
 import { marcaOficialDe } from './marcas.js'
 import { nuevaSenal, PUNTAJE } from './puntaje.js'
 import { codigoPeligroso } from './qrContenido.js'
@@ -28,6 +28,9 @@ const CLAVE_DEL_ARCHIVO = /(?:contrase[nñ]a|clave|password|pass|pin)(?: (?:del|
 
 const HACE_ESCANEAR = /(?:escane|scan)[\s\S]{0,60}(?:qr|c[oó]digo|code)|(?:qr|c[oó]digo|code)[\s\S]{0,60}(?:c[aá]mara|celular|tel[eé]fono|phone|camera)/i
 
+const SIN_ACCION = /baja|unsubscribe|preferenc|privacidad|t[eé]rminos/i
+const DE_BAJA = /\bde baja\b|un-?subscri|desuscri|opt-?out|cancelar (?:la |mi |tu |su )?suscripci|dejar de recibir|no (?:quiero|deseo) recibir/i
+const BAJA_EN_LA_DIRECCION = /un-?subscri|desuscri|opt-?out|(?:dar|darse|dame|solicitar)-?(?:de-?)?baja/i
 const PASOS_DE_ACCION = /ingres|entr[aá]|acced|verific|confirm|actualiz|pag|descarg|ver |abr|revis|valid|log ?in|sign ?in|verify|update|download|view|open|click|continu|activ|reclam|cobr|segu/i
 
 const senal = (id, grupo, peso, fuerza, texto) => ({ id, grupo, peso, fuerza, texto })
@@ -142,6 +145,7 @@ function leerAdjunto(parte, nivel, cuenta) {
   return archivo.tipo.clase === 'correo' && parte.bytes?.length && nivel < 2 ? correoAdentro(parte, archivo, nivel, cuenta) : archivo
 }
 
+const MUY_LARGO = { id: 'cor_muy_largo', texto: 'Es tan largo que no lo pudimos leer entero.' }
 const PREGUNTA_ANTES = 'Si no lo esperabas, preguntale a quien te lo mandó por otro medio antes de abrirlo.'
 
 function notaDelAdjunto(adjuntos, cuantos) {
@@ -151,8 +155,16 @@ function notaDelAdjunto(adjuntos, cuantos) {
   return cuantos > adjuntos.length ? [{ id: 'cor_adjunto_cerrado', texto: 'Trae demasiados adjuntos para mirarlos todos. No abras los que no esperabas.' }] : []
 }
 
+function adjuntosLeidos(correo, leidos, nivel, cuenta) {
+  return correo.adjuntos.slice(0, ADJUNTOS_LEIDOS).map((parte, indice) => {
+    const leido = leidos?.[indice] ?? leerAdjunto(parte, nivel, cuenta)
+    if (leidos) leidos[indice] = leido
+    return leido
+  })
+}
+
 function deLosAdjuntos(correo, leidos, texto, nivel, cuenta) {
-  const adjuntos = correo.adjuntos.slice(0, ADJUNTOS_LEIDOS).map((parte, indice) => leidos?.[indice] ?? leerAdjunto(parte, nivel, cuenta))
+  const adjuntos = adjuntosLeidos(correo, leidos, nivel, cuenta)
   const senales = []
   const enlaces = []
   const peores = [...adjuntos].sort((a, b) => b.puntuacion - a.puntuacion)
@@ -168,7 +180,7 @@ function deLosAdjuntos(correo, leidos, texto, nivel, cuenta) {
   if (cerrado && CLAVE_DEL_ARCHIVO.test(texto)) {
     senales.push(senal('cor_clave_del_archivo', 'cor_cifrado', 40, 'fuerte', 'Manda un archivo cerrado y la contraseña en el mismo correo. Es el truco para que el antivirus no pueda mirarlo.'))
   }
-  for (const adjunto of adjuntos) enlaces.push(...adjunto.enlaces.slice(0, 8))
+  for (const adjunto of adjuntos) for (const enlace of adjunto.enlaces) enlaces.push(enlace)
   const notas = notaDelAdjunto(adjuntos, correo.adjuntos.length)
   return { adjuntos, senales, enlaces, notas, sinMirar: notas.length > 0 || adjuntos.some((adjunto) => adjunto.sinMirar) }
 }
@@ -176,7 +188,7 @@ function deLosAdjuntos(correo, leidos, texto, nivel, cuenta) {
 function deLosCodigos(codigos, texto) {
   const direcciones = codigos.map((codigo) => codigo.texto).filter((contenido) => /^https?:\/\//i.test(contenido))
   const ajenas = direcciones.filter((direccion) => {
-    const leida = analizar(sacarEnvoltorio(direccion))
+    const leida = analizarDireccion(sacarEnvoltorio(direccion))
     return leida && !esDominioOficial(leida.dominio)
   })
   const peligroso = codigoPeligroso(codigos)
@@ -196,12 +208,22 @@ function sinRepetidos(lista) {
   return [...new Set(lista.filter(Boolean))]
 }
 
-function enOrdenDeAccion(enlaces, lectura) {
-  const conAccion = new Set((lectura?.enlaces ?? []).filter((enlace) => PASOS_DE_ACCION.test(enlace.texto) && !/baja|unsubscribe|preferenc|privacidad|t[eé]rminos/i.test(enlace.texto)).map((enlace) => analizar(sacarEnvoltorio(enlace.href))?.url))
-  return enlaces
-    .map((enlace, indice) => ({ enlace, indice, accion: conAccion.has(enlace.url) ? 0 : 1 }))
-    .sort((a, b) => b.enlace.puntuacion - a.enlace.puntuacion || a.accion - b.accion || a.indice - b.indice)
-    .map(({ enlace }) => enlace)
+function enOrdenDeAccion({ enlaces, peor }, lectura, principal) {
+  const conAccion = new Set()
+  const comunes = new Set()
+  const deBaja = new Set()
+  for (const { href, texto } of lectura?.enlaces ?? []) {
+    const url = analizarDireccion(sacarEnvoltorio(href))?.url
+    if (DE_BAJA.test(texto) || BAJA_EN_LA_DIRECCION.test(href)) deBaja.add(url)
+    else if (texto) comunes.add(url)
+    if (PASOS_DE_ACCION.test(texto) && !SIN_ACCION.test(texto)) conAccion.add(url)
+  }
+  const primero = ({ url }) => (url === principal ? 0 : 1)
+  const accion = ({ url, deBaja: ultimo }) => (ultimo ? 2 : conAccion.has(url) ? 0 : 1)
+  const ordenados = enlaces
+    .map((enlace) => (deBaja.has(enlace.url) && !comunes.has(enlace.url) ? { ...enlace, deBaja: true } : enlace))
+    .sort((a, b) => primero(a) - primero(b) || b.puntuacion - a.puntuacion || accion(a) - accion(b))
+  return { enlaces: ordenados, peor: ordenados.find((enlace) => enlace.url === peor?.url) ?? null }
 }
 
 export function analizarCorreoLeido(correo, { abierto = null, remitente = null, adjuntos: leidos = null, codigos = [], nivel = 0, cuenta = nuevaCuenta() } = {}) {
@@ -221,7 +243,7 @@ export function analizarCorreoLeido(correo, { abierto = null, remitente = null, 
     ...(lectura?.refresco ? [lectura.refresco] : []),
     ...deQr.direcciones,
     ...adjuntos.enlaces,
-  ]).slice(0, 60)
+  ])
   const oficial = quien.oficial && quien.verificado
   const leido = leerMensaje(fuente, { abierto, direcciones, oficial, conHttp: false })
   const { senales: delHtml, mentirosos } = lectura ? delCuerpo(lectura, correo, { oficial, verificado: quien.verificado }) : { senales: [], mentirosos: [] }
@@ -233,16 +255,17 @@ export function analizarCorreoLeido(correo, { abierto = null, remitente = null, 
   }
   if (leido.traeApk && !propias.some((una) => una.id === 'cor_apk')) propias.push(senal('cor_apk', 'archivo', 60, 'fuerte', MOTIVO_APK_CORREO))
 
-  const enlaces = enOrdenDeAccion(leido.enlaces, lectura)
+  const { enlaces, peor } = enOrdenDeAccion(leido, lectura, abierto?.de)
+  const muyLargo = Boolean(correo.incompleto || lectura?.cortado)
   const de = correo.de[0] ?? null
   return armarResultado({
     propias,
     engano: leido.engano,
     extras: leido.extras,
     enlaces,
-    peor: leido.peor,
-    notas: [...quien.notas, ...adjuntos.notas],
-    sinMirar: adjuntos.sinMirar,
+    peor,
+    notas: [...quien.notas, ...adjuntos.notas, ...(leido.sobran ? [NOTA_DEMASIADOS] : []), ...(muyLargo ? [MUY_LARGO] : [])],
+    sinMirar: adjuntos.sinMirar || leido.sobran || muyLargo,
     siNada: quien.verificado
       ? `El correo salió de verdad de ${de.dominio} y no encontramos un pedido de plata, de claves ni de datos.`
       : 'No encontramos un pedido de plata, de claves ni de datos, ni enlaces raros.',
@@ -277,9 +300,9 @@ export function analizarCorreo(entrada, opciones = {}) {
   return analizarCorreoLeido(leerCorreo(typeof entrada === 'string' ? entrada.trim() : entrada), opciones)
 }
 
-export function remitenteParaConsultar(correo, peor = null) {
+export function remitenteParaConsultar(correo, abiertos = []) {
   const dominio = (correo.reenviado?.de?.dominio ? correo.reenviado.de : correo.de[0])?.dominio
   if (!dominio || !dominio.includes('.') || esCuentaPersonal(dominio) || esRemitenteOficial(dominio)) return null
-  if (peor && dominioBase(peor.host ?? '') === dominioBase(dominio)) return null
+  if (abiertos.some((enlace) => dominioBase(enlace.host ?? '') === dominioBase(dominio))) return null
   return dominioBase(dominio)
 }

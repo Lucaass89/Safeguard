@@ -11,13 +11,15 @@ const COMUNES = new Set([
   'msj_conocido_pide_plata', 'msj_plata_por_emergencia', 'msj_trabajo_que_cobra', 'msj_comprador_pide_datos', 'msj_paga_antes',
 ])
 
+const DE_QUIEN_ESCRIBE = new Set(['msj_numero_de_afuera'])
+
 export function leerTextoDeDocumento(texto, { direcciones = [], abierto = null } = {}) {
   const fuente = String(texto ?? '').slice(0, LARGO_LEIDO)
   const leido = leerMensaje(fuente, { direcciones, abierto, completos: true, conHttp: false })
   const corto = fuente.trim().length <= LARGO_CORTO
   const conGancho = corto && leido.tipo === 'ajeno'
   const sirve = (id) => !COMUNES.has(id) || conGancho
-  const cuenta = (senal) => sirve(senal.id) && (corto || senal.fuerza === 'fuerte')
+  const cuenta = (senal) => !DE_QUIEN_ESCRIBE.has(senal.id) && sirve(senal.id) && (corto || senal.fuerza === 'fuerte')
   const senales = leido.engano.senales.filter(cuenta)
   const quedan = new Set(senales.map((senal) => senal.texto))
   return {

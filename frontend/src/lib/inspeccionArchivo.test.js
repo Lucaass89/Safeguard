@@ -2,13 +2,15 @@ import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
 import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
-import { armarApk, armarDocx, armarExe, armarIso, armarPdf, armarRar, armarTar, armarXlsx, armarZip, unir } from '../../eval/armarArchivos.js'
+import { deflateSync } from 'node:zlib'
+import { armarApk, armarDocx, armarExe, armarIso, armarMacros, armarOle, armarPdf, armarRar, armarTar, armarXlsx, armarZip, unir } from '../../eval/armarArchivos.js'
 import CIFRADOS from '../../eval/datos/pdf_cifrados.json' with { type: 'json' }
 import { inspeccionarArchivo, MOTIVO_APK_ARCHIVO, notaDeLoQueFalto } from './inspeccionArchivo.js'
 
 const enBytes = (texto) => new TextEncoder().encode(texto)
 const ver = (nombre, bytes, opciones) => inspeccionarArchivo({ nombre, bytes: typeof bytes === 'string' ? enBytes(bytes) : bytes }, opciones)
 const ids = (leido) => leido.senales.map((senal) => senal.id)
+const notaDe = (leido) => leido.senales.map((senal) => senal.texto).join(' ')
 
 describe('lo que hace daño sale en rojo', () => {
   const casos = {
@@ -37,6 +39,83 @@ describe('lo que hace daño sale en rojo', () => {
       assert.equal(leido.nivel, 'rojo', `${archivo}: ${leido.puntuacion}`)
     })
   }
+})
+
+describe('lo que viene metido adentro de un documento', () => {
+  const MACRO = 'Sub AutoOpen()\r\nShell "cmd /c calc"\r\nEnd Sub'
+  const conAdentro = (nombre, datos) => armarZip([
+    { nombre: '[Content_Types].xml', datos: '<Types/>' },
+    { nombre: 'word/document.xml', datos: '<w:document><w:p><w:r><w:t>Hola</w:t></w:r></w:p></w:document>' },
+    { nombre, datos },
+  ])
+  const paquete = (nombre, datos) => {
+    const cabecera = unir(Uint8Array.of(2, 0), nombre, '\0', `C:\\${nombre}\0`, Uint8Array.of(0, 0, 3, 0, 4, 0, 0, 0), 'abc\0')
+    const largo = new Uint8Array(4)
+    new DataView(largo.buffer).setUint32(0, datos.length, true)
+    return armarOle([{ ruta: '\u0001Ole10Native', datos: unir(new Uint8Array(4), cabecera, largo, datos) }])
+  }
+
+  test('una planilla con macros adentro de un Word', () => {
+    const leido = ver('informe.docx', conAdentro('word/embeddings/Hoja.docm', armarDocx('Hola', { macros: MACRO })))
+    assert.equal(leido.nivel, 'rojo')
+    assert.ok(ids(leido).includes('arc_adentro_malo'))
+    assert.deepEqual(leido.adentro.map((uno) => [uno.nombre, uno.nivel]), [['Hoja.docm', 'rojo']])
+  })
+
+  test('un PDF o un documento común adentro de un Word no asusta', () => {
+    assert.equal(ver('informe.docx', conAdentro('word/embeddings/Hoja.xlsx', armarXlsx())).nivel, 'verde')
+    assert.equal(ver('informe.docx', conAdentro('word/embeddings/oleObject1.bin', paquete('resumen.pdf', armarPdf()))).nivel, 'verde')
+  })
+
+  test('un archivo metido como objeto se abre y se mira', () => {
+    const leido = ver('informe.docx', conAdentro('word/embeddings/oleObject1.bin', paquete('resumen.pdf', armarPdf({ catalogo: '/OpenAction << /S /Launch /Win << /F (cmd.exe) >> >>' }))))
+    assert.equal(leido.nivel, 'rojo')
+    assert.match(notaDe(leido), /resumen\.pdf/)
+  })
+
+  test('uno que no se puede abrir deja el documento en gris y dice cuál es', () => {
+    const leido = ver('informe.docx', conAdentro('word/embeddings/oleObject1.bin', paquete('cosas.7z', Uint8Array.of(0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c, 0, 4, 1, 2, 3))))
+    assert.equal(leido.nivel, 'gris')
+    assert.match(notaDeLoQueFalto(leido).texto, /cosas\.7z/)
+  })
+
+  test('un programa escondido en un documento, con cualquier nombre', () => {
+    assert.equal(ver('informe.docx', conAdentro('word/media/foto.scr', armarExe())).nivel, 'rojo')
+    assert.equal(ver('informe.docx', conAdentro('word/embeddings/hoja.bin', armarExe())).nivel, 'rojo')
+  })
+
+  test('las macros de un Word guardado como página web', () => {
+    const activo = Buffer.from(unir('ActiveMime', new Uint8Array(40), new Uint8Array(deflateSync(armarMacros(MACRO))))).toString('base64')
+    const guardado = `MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="x"\r\n\r\n--x\r\nContent-Type: text/html\r\n\r\n<html><body>Factura</body></html>\r\n--x\r\nContent-Type: application/x-mso\r\nContent-Transfer-Encoding: base64\r\n\r\n${activo}\r\n--x--\r\n`
+    assert.ok(ids(ver('factura.doc', guardado)).includes('arc_macros_malas'))
+    assert.equal(ver('factura.doc', guardado).nivel, 'rojo')
+  })
+
+  test('las macros de un documento de LibreOffice en un solo archivo', () => {
+    const plano = '<?xml version="1.0"?><office:document xmlns:office="urn:x"><script:event-listener script:event-name="dom:load" xlink:href="vnd.sun.star.script:a"/><script:source-code>Sub Main\nShell("cmd /c calc")\nEnd Sub</script:source-code></office:document>'
+    assert.equal(ver('factura.fodt', plano).nivel, 'rojo')
+  })
+})
+
+describe('accesos directos y órdenes', () => {
+  const FOTO = '[InternetShortcut]\r\nURL=https://www.argentina.gob.ar/\r\n'
+
+  test('un acceso directo a un sitio dice cuál es, en Windows y en Mac', () => {
+    assert.deepEqual(ver('a.url', FOTO).enlaces, ['https://www.argentina.gob.ar/'])
+    assert.deepEqual(ver('a.webloc', '<?xml version="1.0"?><plist><dict><key>URL</key><string>https://www.argentina.gob.ar/</string></dict></plist>').enlaces, ['https://www.argentina.gob.ar/'])
+    assert.deepEqual(ver('a.webloc', unir('bplist00', Uint8Array.of(0xd1, 1, 2, 0x53), 'URL', Uint8Array.of(0x5f, 0x10, 0x1d), 'https://www.argentina.gob.ar/', Uint8Array.of(8, 11, 15))).enlaces, ['https://www.argentina.gob.ar/'])
+  })
+
+  test('uno que se conecta a otra computadora con solo mostrar el ícono', () => {
+    assert.ok(ids(ver('a.url', `${FOTO}IconFile=\\\\servidor.example.com\\a.ico\r\n`)).includes('arc_acceso_red'))
+    assert.ok(!ids(ver('a.url', `${FOTO}IconFile=C:\\Windows\\a.ico\r\n`)).includes('arc_acceso_red'))
+  })
+
+  test('una lista de órdenes que no se llega a leer entera lo dice', () => {
+    const orden = 'CreateObject("WScript.Shell").Run "powershell -w hidden"'
+    assert.ok(ids(ver('a.vbs', `${"' relleno\r\n".repeat(200_000)}${orden}`)).includes('arc_orden_ejecuta'))
+    assert.equal(ver('a.vbs', "' relleno\r\n".repeat(400_000)).ilegible, true)
+  })
 })
 
 describe('lo común no asusta a nadie', () => {

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { combinarConEnriquecimiento } from '../src/lib/analisis.js'
-import { analizarWhatsapp } from '../src/lib/analisisWhatsapp.js'
+import { prepararMensaje } from '../src/lib/lecturaLocal.js'
+import { cerrarConRespuestas, enlacesParaAbrir } from '../src/lib/variosEnlaces.js'
 
 export const ESPERADOS = ['estafa', 'legitimo', 'dudoso']
 const NIVELES = ['verde', 'gris', 'amarillo', 'rojo']
@@ -13,19 +13,15 @@ export function leerMensajes() {
   return [...ajuste.map((caso) => ({ ...caso, grupo: 'ajuste' })), ...comprobacion.map((caso) => ({ ...caso, grupo: 'comprobacion' }))]
 }
 
-function abrirSiEsPopular(enlaces, populares) {
-  const enlace = enlaces.find((uno) => !uno.sinSitio && !uno.demasiadoLarga)
-  if (!enlace || enlace.plataforma || !populares.has(enlace.dominio)) return null
-  return { url: enlace.url, destino: enlace.url, cadena: [enlace.url], dominio: enlace.dominio, puesto_popular: populares.get(enlace.dominio) }
+export function cerrarComoElServidor(plan, populares) {
+  const eleccion = enlacesParaAbrir(plan.local.enlaces)
+  const contesta = ({ url, dominio, plataforma }) => ({ destino: url, cadena: [url], dominio, estado: 200, puesto_popular: plataforma ? null : (populares.get(dominio) ?? null) })
+  return cerrarConRespuestas(plan, { ...eleccion, respuestas: new Map(eleccion.abren.map((enlace) => [enlace.url, contesta(enlace)])) })
 }
 
 export function revisarMensaje(texto, populares = new Map()) {
-  const local = analizarWhatsapp(texto)
-  if (!local) return null
-  const respuesta = abrirSiEsPopular(local.enlaces, populares)
-  if (!respuesta) return local
-  const abierto = { de: respuesta.url, destino: respuesta.destino, puesto_popular: respuesta.puesto_popular, fallo: null }
-  return combinarConEnriquecimiento(analizarWhatsapp(texto, { abierto }), respuesta)
+  const plan = prepararMensaje(texto)
+  return plan ? cerrarComoElServidor(plan, populares) : null
 }
 
 export function evaluarMensajes(casos = leerMensajes(), populares = new Map()) {

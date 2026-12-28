@@ -877,7 +877,13 @@ export function amenazaCreible(amenaza, dominio) {
   return esDeTodos ? null : amenaza
 }
 
-export function combinarConAmenaza(local, amenaza) {
+function sinLoTranquilo(resultado) {
+  if (!resultado.siNada || !['amarillo', 'rojo'].includes(resultado.nivel)) return resultado
+  const sobran = new Set(motivosLimpios([resultado.siNada]))
+  return { ...resultado, motivos: resultado.motivos.filter((motivo) => !sobran.has(motivo)) }
+}
+
+export function combinarConAmenaza(local, amenaza, { conNombre = Boolean(local.enlaces?.length) } = {}) {
   if (!amenaza) return { ...local, motivos: motivosLimpios(local.motivos) }
 
   const piso = amenaza.nivel === 'rojo' ? 90 : amenaza.nivel === 'amarillo' ? 45 : 0
@@ -889,29 +895,28 @@ export function combinarConAmenaza(local, amenaza) {
     senales.push(nuevaSenal({ id, grupo: 'base_safelink', peso: puntuacion - local.puntuacion, texto, fuerza }))
   }
 
+  const cual = conNombre && amenaza.dominio ? `El dominio ${amenaza.dominio}` : 'Este dominio'
   const lista = LISTAS_EXTERNAS[amenaza.origen]
   if (amenaza.nivel === 'rojo' && lista) {
-    anotar('en_lista_externa', `Este dominio aparece en la lista pública de phishing de ${lista}, que se actualiza todos los días.`, 'fuerte')
+    anotar('en_lista_externa', `${cual} aparece en la lista pública de phishing de ${lista}, que se actualiza todos los días.`, 'fuerte')
   } else if (amenaza.nivel === 'rojo') {
     const veces = amenaza.veces_reportado
     anotar(
       'denunciado_en_safelink',
-      veces > 1
-        ? `Este dominio ya fue denunciado en la base de SafeLink (${veces} veces).`
-        : 'Este dominio ya fue denunciado en la base de SafeLink.',
+      veces > 1 ? `${cual} ya fue denunciado en la base de SafeLink (${veces} veces).` : `${cual} ya fue denunciado en la base de SafeLink.`,
       'fuerte',
     )
   } else if (amenaza.nivel === 'amarillo') {
-    anotar('senalado_en_safelink', 'Este dominio ya fue señalado en la base de SafeLink. Conviene mirarlo otra vez.', 'media')
+    anotar('senalado_en_safelink', `${cual} ya fue señalado en la base de SafeLink. Conviene mirarlo otra vez.`, 'media')
   }
 
-  return {
+  return sinLoTranquilo({
     ...local,
     senales,
     puntuacion,
     nivel: nivelDesde(puntuacion, local.sinVerificar),
     motivos: motivosLimpios(motivos),
-  }
+  })
 }
 
 export const FALLO_AL_SEGUIR = {
@@ -984,9 +989,10 @@ export function iframeAjeno(host, dominio) {
   return Boolean(base) && base !== dominio && !IFRAMES_COMUNES.has(base)
 }
 
-export function combinarConEnriquecimiento(local, extra) {
+export function combinarConEnriquecimiento(local, extra, { de = null } = {}) {
   if (!extra) return local
 
+  const suyo = (de && local.enlaces?.find((enlace) => enlace.url === de)) || local
   const actual = { ...local, motivos: [...local.motivos], senales: [...(local.senales ?? [])] }
   actual.registradoEn = fechaRegistro(extra.registrado_en)
   actual.edadDias =
@@ -1002,10 +1008,10 @@ export function combinarConEnriquecimiento(local, extra) {
     actual.senales.push(nuevaSenal({ id, grupo, peso: aplicado, texto, fuerza }))
   }
 
-  const desdeAcortador = local.plataforma?.tipo === 'acortador'
+  const desdeAcortador = suyo.plataforma?.tipo === 'acortador'
   const destino = extra.destino ? analizar(extra.destino) : null
 
-  const conCandado = destino && destino.dominio === local.dominio && hostDe(extra.destino) && /^https:/i.test(extra.destino)
+  const conCandado = destino && destino.dominio === suyo.dominio && hostDe(extra.destino) && /^https:/i.test(extra.destino)
   const sinCandado = actual.senales.find((senal) => senal.id === 'sin_https' && senal.puntos > 0)
   if (conCandado && sinCandado) {
     puntos = Math.max(0, puntos - sinCandado.puntos)
@@ -1017,16 +1023,17 @@ export function combinarConEnriquecimiento(local, extra) {
   if (cadena.length > 1) actual.cadena = cadena
   if (extra.fallo) actual.falloAlSeguir = extra.fallo
 
-  if (destino && destino.dominio !== local.dominio) {
+  if (destino && destino.dominio !== local.dominio) actual.dominioDestino = destino.dominio
+  if (destino && destino.dominio !== suyo.dominio) {
     puntos = Math.max(puntos, destino.puntuacion)
     actual.senales.push(...deOtroLado(destino.senales, 'destino'))
     actual.destino = destino.url
-    actual.dominioDestino = destino.dominio
     actual.diferencia = destino.diferencia ?? actual.diferencia
     actual.parecido = destino.parecido ?? actual.parecido
     if (desdeAcortador) {
       actual.plataforma = destino.plataforma
-      actual.sinVerificar = Boolean(local.demasiadoLarga || destino.sinVerificar)
+      const quedanOtros = suyo !== local && (local.faltaMirar || local.enlaces.some((enlace) => enlace !== suyo && enlace.sinVerificar))
+      actual.sinVerificar = Boolean(suyo.demasiadoLarga || destino.sinVerificar || quedanOtros)
     } else {
       actual.sinVerificar = Boolean(actual.sinVerificar || destino.sinVerificar)
     }
@@ -1046,7 +1053,7 @@ export function combinarConEnriquecimiento(local, extra) {
     actual.motivos.push(`El acortador termina en ${extra.destino}.`)
   }
 
-  const vistos = new Set([local.dominio, destino?.dominio])
+  const vistos = new Set([suyo.dominio, destino?.dominio])
   for (const paso of cadena.slice(1, -1)) {
     const intermedio = analizar(paso)
     if (!intermedio || vistos.has(intermedio.dominio)) continue
@@ -1061,7 +1068,7 @@ export function combinarConEnriquecimiento(local, extra) {
     )
   }
 
-  if (local.parecido && destino && !destino.sinSitio && destino.dominio !== local.dominio && esDominioOficial(destino.dominio)) {
+  if (suyo.parecido && destino && !destino.sinSitio && destino.dominio !== suyo.dominio && esDominioOficial(destino.dominio)) {
     const otraSenal = (local.senales ?? []).some(
       (senal) => senal.puntos > 0 && senal.grupo !== 'marca' && senal.fuerza !== 'debil',
     )
@@ -1069,7 +1076,7 @@ export function combinarConEnriquecimiento(local, extra) {
       ? Math.max(puntos, PUNTOS_PARECIDO)
       : Math.min(Math.max(puntos, PUNTOS_PARECIDO), PUNTAJE.umbrales.peligroso - 1)
     actual.motivos.push(
-      `Termina en ${destino.dominio}, que es un sitio oficial, pero la dirección original imita a ${local.parecido.nombre}: que redirija a un sitio real no la vuelve confiable.`,
+      `Termina en ${destino.dominio}, que es un sitio oficial, pero la dirección original imita a ${suyo.parecido.nombre}: que redirija a un sitio real no la vuelve confiable.`,
     )
   }
 
@@ -1078,9 +1085,9 @@ export function combinarConEnriquecimiento(local, extra) {
     actual.motivos.push(FALLO_AL_SEGUIR[extra.fallo] ?? FALLO_AL_SEGUIR.conexion)
   }
 
-  const dominioFinal = extra.dominio || actual.dominioDestino || actual.dominio
-  const hostFinal = hostDe(extra.destino) || local.host
-  const paginaFinal = hostDe(extra.destino) ? extra.destino : local.url
+  const dominioFinal = extra.dominio || destino?.dominio || suyo.dominio
+  const hostFinal = hostDe(extra.destino) || suyo.host
+  const paginaFinal = hostDe(extra.destino) ? extra.destino : suyo.url
   const deTerceros = !esPaginaPropia(paginaFinal) && Boolean(plataformaDe(hostFinal))
   const oficial = esDominioOficial(dominioFinal) && !deTerceros
   const juzgaDominio = !oficial && !deTerceros
@@ -1092,7 +1099,7 @@ export function combinarConEnriquecimiento(local, extra) {
   if (certificado) sumar('certificado_reciente', certificado.puntos, certificado.frase, 'debil', 'debiles')
 
   const apkConfiable =
-    esApk(extra.destino || local.url) && (oficial || descargaConfiable(hostFinal))
+    esApk(extra.destino || suyo.url) && (oficial || descargaConfiable(hostFinal))
   if (extra.archivo_peligroso && apkConfiable) {
     if (!(actual.senales ?? []).some((senal) => senal.id === 'apk_sitio_oficial')) {
       sumar(
@@ -1159,7 +1166,7 @@ export function combinarConEnriquecimiento(local, extra) {
     !local.parecido &&
     !actual.parecido &&
     !extra.archivo_peligroso &&
-    !esApk(extra.destino || local.url) &&
+    !esApk(extra.destino || suyo.url) &&
     local.dominio === dominioFinal &&
     mismoSitioDePuntaAPunta &&
     esElSitioMismo(local.host, local.dominio) &&
@@ -1181,5 +1188,5 @@ export function combinarConEnriquecimiento(local, extra) {
   const motivos = motivosLimpios(actual.motivos)
   if (motivos.length === 0) motivos.push('No aparecen señales fuertes en la dirección.')
 
-  return { ...actual, motivos, puntuacion: puntos, nivel: nivelDesde(puntos, actual.sinVerificar) }
+  return sinLoTranquilo({ ...actual, motivos, puntuacion: puntos, nivel: nivelDesde(puntos, actual.sinVerificar) })
 }

@@ -71,6 +71,8 @@ export function pedidoPrincipal(resultado) {
 
 const SEGUN_LO_QUE_FALTO = {
   cor_adjunto_cerrado: { frase: 'No abras el adjunto todavía', consejo: 'No abras el adjunto hasta confirmar por otro lado que te lo mandó quien dice.' },
+  cor_muy_largo: { frase: 'No toques los enlaces todavía', consejo: 'Copiá solo el enlace que ibas a tocar y pegalo en SafeLink: así lo miramos entero.' },
+  demasiados_enlaces: { frase: 'No toques los enlaces todavía', consejo: 'Copiá solo el enlace que ibas a tocar y pegalo en SafeLink: así lo miramos entero.' },
   arc_vacio: { frase: 'Bajalo de nuevo', consejo: 'Bajalo otra vez y volvé a subirlo: así lo podemos revisar.' },
   arc_foto_cerrada: { frase: 'No escanees el código todavía', consejo: 'Si la imagen trae un código QR, no lo escanees hasta revisarlo.' },
   pdf_sin_lector: { frase: 'Probá revisarlo de nuevo', consejo: 'No lo abras todavía: recargá la página y volvé a revisarlo.' },

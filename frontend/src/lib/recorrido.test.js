@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { analizar, combinarConEnriquecimiento, FALLO_AL_SEGUIR } from './analisis.js'
-import { dominiosDelRecorrido, sinConsulta, sinFragmento } from './enlace.js'
+import { hostsDelRecorrido, sinConsulta, sinFragmento } from './enlace.js'
 import { armarConsulta } from './faro.js'
 
 describe('qué sale del sistema', () => {
@@ -26,14 +26,16 @@ describe('qué sale del sistema', () => {
   })
 })
 
-describe('dominios del recorrido', () => {
-  test('junta cada dominio de la cadena y de la redirección de la página, sin repetir', () => {
-    const dominios = dominiosDelRecorrido({
-      cadena: ['https://bit.ly/x', 'https://www.paypa1.com/a', 'https://paypa1.com/b', 'intent://scan/'],
+describe('sitios del recorrido', () => {
+  test('junta cada sitio de la cadena y de la redirección de la página, sin repetir', () => {
+    const sitios = hostsDelRecorrido({
+      cadena: ['https://bit.ly/x', 'https://bit.ly/y', 'https://www.paypa1.com/a', 'intent://scan/'],
       meta_destino: 'https://cobros.ejemplo.com.ar/',
+      dominio: 'paypa1.com',
     })
-    assert.deepEqual(dominios, ['bit.ly', 'paypa1.com', 'ejemplo.com.ar'])
-    assert.deepEqual(dominiosDelRecorrido(null), [])
+    assert.deepEqual(sitios, ['bit.ly', 'www.paypa1.com', 'cobros.ejemplo.com.ar', 'paypa1.com'])
+    assert.deepEqual(hostsDelRecorrido({ fallo: 'protocolo', cadena: null, dominio: null }), [])
+    assert.deepEqual(hostsDelRecorrido(null), [])
   })
 })
 

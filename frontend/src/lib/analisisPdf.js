@@ -1,8 +1,9 @@
-import { analizar, dominioEsMarca, esDominioOficial, marcaEnTexto } from './analisis.js'
+import { dominioEsMarca, esDominioOficial, marcaEnTexto } from './analisis.js'
 import { armarResultado } from './armarResultado.js'
 import { sacarEnvoltorio } from './envoltorios.js'
 import { inspeccionarArchivo, notaDeLoQueFalto } from './inspeccionArchivo.js'
 import { leerTextoDeDocumento } from './lecturaDocumento.js'
+import { analizarDireccion, NOTA_DEMASIADOS } from './lecturaMensaje.js'
 import { leerPaginas, relojVisible } from './paginasPdf.js'
 import { puntajeFinal } from './puntaje.js'
 import { codigoPeligroso } from './qrContenido.js'
@@ -21,7 +22,7 @@ export function copiaParaPdfjs(datos) {
 
 function sitioDe(direccion) {
   if (!/^https?:\/\//i.test(direccion ?? '')) return null
-  return analizar(sacarEnvoltorio(direccion))
+  return analizarDireccion(sacarEnvoltorio(direccion))
 }
 
 const esAjeno = (sitio) => Boolean(sitio) && !sitio.sinSitio && !esDominioOficial(sitio.dominio)
@@ -67,21 +68,21 @@ function loQueTraeAdentro({ adentro }, enlaces) {
   return enlaces.length ? 'No trae código, archivos escondidos ni formularios, y sus enlaces no muestran señales de engaño.' : 'No trae enlaces, código, archivos escondidos ni formularios.'
 }
 
-export function analizarPdfLeido({ nombre, bytes, leido }, { abierto = null, contexto = 'suelto' } = {}) {
-  const archivo = inspeccionarArchivo({ nombre, bytes }, { contexto })
+export function analizarPdfLeido({ nombre, bytes, leido, inspeccion = null }, { abierto = null, contexto = 'suelto' } = {}) {
+  const archivo = inspeccion ?? inspeccionarArchivo({ nombre, bytes }, { contexto })
   const { paginas = [], total = 0, texto = '', fallo = 'ilegible', incompleto = false } = leido ?? {}
   const direcciones = [
     ...new Set([
       ...paginas.flatMap((pagina) => [...pagina.enlaces.map((enlace) => enlace.url), ...pagina.codigos.map((codigo) => codigo.texto)]),
       ...archivo.enlaces,
     ]),
-  ].filter((direccion) => /^https?:\/\//i.test(direccion)).slice(0, 60)
+  ].filter((direccion) => /^https?:\/\//i.test(direccion))
   const lectura = leerTextoDeDocumento(texto, { direcciones, abierto })
   const propias = [...archivo.senales, ...deLasPaginas(paginas, texto), ...deLaMarca(texto, lectura.enlaces, lectura.peor)]
-  const enlaces = [...lectura.enlaces].sort((a, b) => b.puntuacion - a.puntuacion)
+  const { enlaces } = lectura
   const deLasHojas = NOTAS[fallo ?? (incompleto ? 'incompleto' : '')] ?? null
   const sinVer = notaDeLoQueFalto({ adentro: archivo.adentro, ilegible: !fallo && (archivo.ilegible || archivo.estructura?.cifrado) })
-  const sinMirar = Boolean(deLasHojas || sinVer)
+  const sinMirar = Boolean(deLasHojas || sinVer || lectura.sobran)
 
   return armarResultado({
     propias,
@@ -90,12 +91,12 @@ export function analizarPdfLeido({ nombre, bytes, leido }, { abierto = null, con
     enlaces,
     peor: lectura.peor,
     sinMirar,
-    notas: [deLasHojas, sinVer].filter(Boolean),
+    notas: [deLasHojas, sinVer, lectura.sobran && NOTA_DEMASIADOS].filter(Boolean),
     siNada: loQueTraeAdentro(archivo, enlaces),
     contenido: 'pdf',
     url: nombre,
     nombre,
-    dominio: enlaces[0]?.dominio ?? 'archivo-sin-enlaces',
+    dominio: lectura.peor?.dominio ?? 'archivo-sin-enlaces',
     texto,
     archivo: { nombre: archivo.nombre, tamano: archivo.tamano, tipo: archivo.tipo.nombre, clase: archivo.tipo.clase, adentro: archivo.adentro, sinMirar },
     paginas: { lista: paginas, total, fallo },

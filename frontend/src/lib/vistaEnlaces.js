@@ -1,20 +1,21 @@
-import { analizar, combinarConEnriquecimiento } from './analisis.js'
+import { combinarConEnriquecimiento } from './analisis.js'
 import { sacarEnvoltorio } from './envoltorios.js'
 import { tramosDeEnlace } from './enlacesTexto.js'
+import { analizarDireccion } from './lecturaMensaje.js'
 import { elegirMarcas, marcasDeEvidencias, numeroDe, partirConMarcas } from './marcasVista.js'
 import { PUNTAJE } from './puntaje.js'
 
 const sinWww = (host) => String(host ?? '').replace(/^www\./, '')
 
 export function sitioDeDireccion(direccion, enlaces = []) {
-  const leido = analizar(sacarEnvoltorio(direccion))
+  const leido = analizarDireccion(sacarEnvoltorio(direccion))
   if (!leido || leido.sinSitio) return null
   return enlaces.find((enlace) => enlace.url === leido.url) ?? leido
 }
 
 export function puntosAlAbrir(host, resultado) {
   const { url, extra } = resultado?.revision ?? {}
-  const leido = url && extra && !extra.fallo ? analizar(url) : null
+  const leido = url && extra && !extra.fallo ? analizarDireccion(url) : null
   return leido && sinWww(leido.host) === sinWww(host) ? combinarConEnriquecimiento(leido, extra).puntuacion : 0
 }
 

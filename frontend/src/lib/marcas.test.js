@@ -285,6 +285,9 @@ describe('contenido de terceros', () => {
   test('el nombre de la plataforma se respeta con el punto', () => {
     assert.equal(plataformaDe('falsogithub.io'), null)
     assert.equal(plataformaDe('alguien.github.io')?.tipo, 'contenido')
+    assert.deepEqual(plataformaDe('s3.us-west-2.amazonaws.com'), { tipo: 'contenido', plataforma: 's3.us-west-2.amazonaws.com' })
+    assert.equal(plataformaDe('example.com'), null)
+    assert.equal(plataformaDe('com.ar'), null)
   })
 
   test('una marca dentro de una plataforma de terceros es Peligroso', () => {

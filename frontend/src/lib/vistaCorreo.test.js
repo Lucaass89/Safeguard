@@ -58,6 +58,14 @@ describe('armarVistaCorreo', () => {
     assert.match(vista.documento, /<mark class="sgv-marca" data-numero="\d+">https:\/\/www\.galicia\.ar<\/mark>/)
   })
 
+  test('si un sitio aparece dos veces, lo marca con el peor de los dos', () => {
+    const { vista } = revisar({ html: '<p>Hola</p><a href="https://raro.xyz/login/verificar/cuenta?clave=1">Primero</a> <a href="https://www.raro.xyz/">Después</a>' })
+    const alReves = revisar({ html: '<p>Hola</p><a href="https://www.raro.xyz/">Primero</a> <a href="https://raro.xyz/login/verificar/cuenta?clave=1">Después</a>' }).vista
+    const colores = (una) => [...una.documento.matchAll(/sgv-destino sgv-(\w+)/g)].map(([, color]) => color)
+    assert.deepEqual(colores(vista), colores(alReves))
+    assert.ok(colores(vista).length)
+  })
+
   test('numera el pedido de la clave con el mismo número del motivo', () => {
     const { resultado, vista } = revisar({ html: '<p>Hola</p><p>Respondé este correo con tu clave de homebanking.</p>' })
     const motivo = resultado.evidencias.find((evidencia) => evidencia.id === 'msj_pide_clave').texto

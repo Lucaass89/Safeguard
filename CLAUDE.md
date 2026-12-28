@@ -101,6 +101,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   se juntan dos o más. Lo usan los mensajes, los correos, los PDF, los documentos y los QR con texto. Qué conviene hacer sale de
   `consejos.js`, según lo que piden. Un texto de menos de tres palabras y sin señales da gris y pide el mensaje entero (`POCO_TEXTO`). Los mensajes nunca se mandan a una IA. Una regla nueva va con su frase para Faro en `frasesFaro.js` (la
   prueba falla si falta).
+  Varios enlaces (`variosEnlaces.js`): de un mensaje, un correo o un documento se abren hasta cinco sitios (`ENLACES_QUE_SE_ABREN`): primero los
+  denunciados, después los acortadores y después el resto. Los dominios de todos se buscan en `amenazas` y el color lo decide el peor. El de darse de baja
+  de un correo no se abre si hay otro. Si trae más de los que se pueden mirar (`ENLACES_MAXIMOS` en `ordenes.js`, 3.000) da gris y lo dice.
   Correos: se pega el original o se sube el `.eml` o `.msg` (`correoMime.js`, `correoOutlook.js`, `htmlCorreo.js`); `remitente.js` compara
   quién dice ser con el dominio, SPF, DKIM y DMARC, y los adjuntos pasan por el lector de archivos.
   Archivos: `tipoArchivo.js` reconoce el tipo real por los bytes, y `inspeccionArchivo.js` mira por dentro sin ejecutar ni subir nada: programas
@@ -110,11 +113,17 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   piden contraseña y `pdfEstructura.js` busca JavaScript, acciones al abrir y adjuntos. No es un antivirus: marca
   señales. El enlace a VirusTotal solo se abre si lo tocan, con la huella del archivo, y no cambia el color. Los APK propios
   se reconocen por su huella (`src/data/apkPropios.json`).
+  Los enlaces de un documento salen también de los campos de Word, las fórmulas de Excel, las relaciones, los marcos y las direcciones incompletas de una página
+  (`enlacesOffice.js`, `direccionCompleta` en `htmlCorreo.js`), y lo que viene metido adentro (una planilla, un PDF, un programa) se abre y se mira igual
+  (`verDocumento` en `inspeccionArchivo.js`). `textoDeArchivo.js` saca lo que dice una agenda, un contacto, un CSV, un JSON o un XML sin tomar como enlaces los
+  nombres de adentro del formato, y `ecuaciones.js` separa una ecuación común de Word de la que usan los virus. El teléfono de otro país cuenta solo en un mensaje, no en
+  un documento.
   Lo que no se pudo mirar nunca da verde: da gris y dice qué fue (un 7-Zip, algo con contraseña, cortado, roto o vacío, una foto que el navegador no abre, un adjunto que no
   llegó entero). Sale de `sinMirar` e `ilegible`, `notaDeLoQueFalto` arma el motivo y `consejos.js` (`segunLoQueFalto`), qué hacer. Lo que viene adentro
   comparte una sola cuenta (`nuevaCuenta` en `inspeccionArchivo.js`: 60 MB abiertos, 2,5 segundos, 6 niveles y 3.000 archivos) y las hojas de un PDF tienen 30 segundos con la
   página a la vista (`relojVisible` en `paginasPdf.js`). Un patrón que lee un archivo o un mensaje no puede tardar el cuadrado de lo que mide: `textosLargos.test.js` arma los que
-  lo trababan y falla si alguno vuelve a tardar.
+  lo trababan y falla si alguno vuelve a tardar. Tampoco puede repetir una clase de letras sobre muchos megas, porque el navegador se queda sin lugar: para eso está
+  `corridas.js`, y si a un lector igual no le alcanza, `inspeccionarArchivo` da gris (`mirarCon`).
   QR: `qrContenido.js` reconoce lo que trae (web, pago, Wi-Fi, contacto, SMS, mapa, evento…) y `codigosDeAcceso.js`, los que le abren tu
   cuenta o tu celular a otro (vincular WhatsApp, Telegram o Discord, llaves de acceso, `microsoft.com/devicelogin`): dan rojo o amarillo también
   como enlace. En el historial solo quedan los QR que llevan a una web.
@@ -136,7 +145,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   Lo que deja de aparecer por 3 días se borra, salvo que alguien lo haya reportado. La llama `pg_cron` con la clave
   `safelink_listas_clave` del Vault (migración `20261212120000_safelink_listas_externas.sql`); se publica con `verify_jwt` apagado.
   `plataformas.json` de la función es copia de `src/data/plataformas.json` (la prueba falla si difieren). Los dominios de listas
-  externas no generan plantillas de PhishGuard. El motivo dice de qué lista sale y la búsqueda prueba con y sin `www.`.
+  externas no generan plantillas de PhishGuard. El motivo dice de qué lista sale.
+  La lista guarda el sitio entero (`ingreso.trucho.com`), así que siempre se busca con `nombresParaBuscar` (`enlace.js`): el dominio y cada subdominio, sin el
+  `www.`. Buscar solo el dominio dejaba afuera a casi uno de cada cuatro; `listasExternas.test.js` falla si algo que carga la lista no se encuentra.
   Un dominio que está en `amenazas` solo porque lo reportó alguien (`origen` `reporte`) no pinta de rojo un sitio oficial ni una plataforma
   entera, en la web y en la extensión (`amenazaCreible` en `analisis.js`).
 - **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`, prefijo `sgp-`): presenta a SafeGuard como marca madre y deja revisar algo ahí
@@ -348,7 +359,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     (`destinoRevisar`), que solo completa la caja, y `/panel/qr` lleva a `/revisar/qr`; ninguna pide la cuenta.
   - `eval/` — set de URLs etiquetadas que mide el detector. El build falla si no pasa los umbrales (`eval/umbrales.json`).
     Aparte se mide una muestra fija de 1000 sitios de phishing real (`eval/datos/phishing-database-2026-11-29-1000.txt`,
-    de Phishing.Database, uno por dominio) con su propio umbral `deteccionRealMin` (hoy 41,8 % en amarillo o rojo).
+    de Phishing.Database, uno por dominio) con su propio umbral `deteccionRealMin` (hoy 41,9 % en amarillo o rojo).
     Si se cambia la muestra, hay que actualizar `PHISHING_REAL` en `casos.js`.
     También mide 970 mensajes (`eval/datos/mensajes.json`; los de `fuente` `parecido` son mensajes comunes escritos para hacer fallar las reglas) y 64 correos completos (`eval/datos/correos.json`): cuántas estafas avisa,
     cuántos mensajes comunes marca por error y si dice bien qué te piden. Las reglas se ajustaron con esos textos, así que esas cifras sirven

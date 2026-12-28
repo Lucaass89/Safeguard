@@ -23,6 +23,17 @@ describe('enlaces en un texto', () => {
     assert.deepEqual(enlacesDelTexto('transferí a juan.perez.mp'), [])
   })
 
+  test('el nombre de un servicio de alojamiento, sin nada más, no es un enlace', () => {
+    assert.deepEqual(enlacesDelTexto('Lo publicamos en github.io y en netlify.app'), [])
+    assert.deepEqual(enlacesDelTexto('Está en s3.amazonaws.com/cosas/a.html'), ['s3.amazonaws.com/cosas/a.html'])
+    assert.deepEqual(enlacesDelTexto('Está en alguien.github.io'), ['alguien.github.io'])
+  })
+
+  test('con muchos enlaces y correos mezclados no se pisan', () => {
+    const texto = 'ana@banco.com.ar https://a.com/x b.com.ar/y beto@otro.com.ar c.com.ar/z'
+    assert.deepEqual(tramosDeEnlace(texto).map((tramo) => tramo.texto), ['https://a.com/x', 'b.com.ar/y', 'c.com.ar/z'])
+  })
+
   test('una dirección de correo no cuenta como enlace', () => {
     assert.deepEqual(enlacesDelTexto('escribime a ana@banco.com.ar'), [])
     assert.deepEqual(tramosDeCorreo('escribime a ana@banco.com.ar.').map((tramo) => tramo.texto), ['ana@banco.com.ar'])

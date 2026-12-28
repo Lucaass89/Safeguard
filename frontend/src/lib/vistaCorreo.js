@@ -188,8 +188,17 @@ export function documentoSeguro(cuerpo, nivel = 'rojo') {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLITICA}"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${ESTILO}</style></head><body class="sgv-${nivel}">${cuerpo}</body></html>`
 }
 
+function puntosPorSitio(enlaces) {
+  const puntajes = new Map()
+  for (const enlace of enlaces ?? []) {
+    const host = enlace.host?.replace(/^www\./, '')
+    puntajes.set(host, Math.max(enlace.puntuacion, puntajes.get(host) ?? 0))
+  }
+  return puntajes
+}
+
 function avisosDeEnlaces(correo, resultado) {
-  const puntajes = new Map((resultado.enlaces ?? []).map((enlace) => [enlace.host?.replace(/^www\./, ''), enlace.puntuacion]))
+  const puntajes = puntosPorSitio(resultado.enlaces)
   const seHacePasar = (resultado.senales ?? []).some((senal) => ['cor_marca_ajena', 'cor_marca_personal', 'msj_se_hace_pasar'].includes(senal.id))
   const vistos = new Set()
   return (correo.lectura?.enlaces ?? [])

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
+import { deflateSync } from 'node:zlib'
 import { armarDocx, armarExe, armarMacros, armarOle, armarXlsx, armarZip, unir } from '../../eval/armarArchivos.js'
-import { leerDocumentoLibre, leerDocumentoOle, leerDocumentoZip, leerLibro, leerOneNote, leerRtf, leerXmlDeOffice, senalDeMacros, sinRepetir } from './documentosOffice.js'
+import { leerDocumentoLibre, leerDocumentoOle, leerDocumentoZip, leerLibrePlano, leerLibro, leerOneNote, leerRtf, leerXmlDeOffice, senalDeMacros, senalesDeProyecto, sinRepetir } from './documentosOffice.js'
 import { leerZip } from './zip.js'
 
 const ids = (leido) => (Array.isArray(leido) ? leido : leido.senales).map((senal) => senal.id)
 const word = (bytes) => leerDocumentoZip(bytes, leerZip(bytes), 'docx')
+const conCuerpo = (cuerpo, otras = {}) => armarZip(Object.entries({ '[Content_Types].xml': '<Types/>', 'word/document.xml': `<w:document><w:body>${cuerpo}</w:body></w:document>`, ...otras }).map(([nombre, datos]) => ({ nombre, datos })))
 const enlazar = (tipo, destino) => `<Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${tipo}" Target="${destino}" TargetMode="External"/>`
 
 describe('senalDeMacros', () => {
@@ -47,6 +49,60 @@ describe('Word, Excel y PowerPoint', () => {
       { nombre: 'xl/embeddings/oleObject1.bin', datos: armarOle([{ ruta: '\u0001Ole10Native', datos: '\0\0\0\0\u0002\0factura.exe\0C:\\factura.exe\0' }]) },
     ])
     assert.deepEqual(ids(leerDocumentoZip(bytes, leerZip(bytes), 'xlsx')), ['arc_incrustado'])
+  })
+
+  test('un enlace que en vez de abrir un sitio ejecuta una orden', () => {
+    const leido = word(armarDocx('Ver más', { relaciones: enlazar('hyperlink', 'file:///C:\\Windows\\System32\\cmd.exe /c calc') }))
+    assert.deepEqual(ids(leido), ['arc_dde'])
+    assert.match(leido.senales[0].texto, /Uno de sus enlaces ejecuta una orden/)
+    assert.deepEqual(ids(word(armarDocx('Ver más', { relaciones: enlazar('hyperlink', 'file:///C:\\Users\\Ana\\cmdr.pdf') }))), [])
+  })
+
+  test('las órdenes de un campo no se leen como parte del texto', () => {
+    const partido = '<w:p><w:r><w:t>Total </w:t></w:r><w:r><w:instrText> HYPERLINK "https://exa</w:instrText></w:r><w:r><w:instrText>mple.com/a" </w:instrText></w:r><w:r><w:t>a pagar</w:t></w:r></w:p>'
+    const leido = word(conCuerpo(partido))
+    assert.equal(leido.texto, 'Total a pagar')
+    assert.deepEqual(leido.enlaces, ['https://example.com/a'])
+  })
+
+  test('un campo que ejecuta una orden, aunque esté en el pie o partido en pedazos', () => {
+    const orden = '<w:p><w:r><w:instrText>DDEA</w:instrText></w:r><w:r><w:instrText>UTO c:\\windows\\system32\\cmd.exe "/k calc"</w:instrText></w:r></w:p>'
+    assert.deepEqual(ids(word(conCuerpo(orden))), ['arc_dde'])
+    assert.deepEqual(ids(word(conCuerpo('', { 'word/footer1.xml': `<w:ftr>${orden}</w:ftr>` }))), ['arc_dde'])
+  })
+
+  test('el autor, los estilos y las fuentes no se leen como si fueran el documento', () => {
+    const leido = word(conCuerpo('<w:p><w:r><w:t>Hola</w:t></w:r></w:p>', { 'word/styles.xml': '<w:styles><w:p><w:t>estilo</w:t></w:p></w:styles>', 'word/fontTable.xml': '<w:fonts><w:p><w:t>letra</w:t></w:p></w:fonts>' }))
+    assert.equal(leido.texto, 'Hola')
+  })
+
+  test('un documento metido adentro de otro queda para abrirlo aparte', () => {
+    const leido = word(conCuerpo('', { 'word/embeddings/Hoja.xlsx': armarXlsx(['Total']) }))
+    assert.deepEqual(ids(leido), [])
+    assert.deepEqual(leido.adentro.map((uno) => uno.nombre), ['Hoja.xlsx'])
+  })
+
+  test('un programa suelto entre las partes de un documento', () => {
+    assert.deepEqual(ids(word(conCuerpo('<w:p><w:r><w:t>Hola</w:t></w:r></w:p>', { 'word/media/foto.exe': armarExe() }))), ['arc_incrustado'])
+  })
+
+  test('una fórmula de matemática no marca nada y una armada para la falla, sí', () => {
+    const conFormula = (cola) => conCuerpo('', { 'word/embeddings/oleObject1.bin': armarOle([{ ruta: 'Equation Native', datos: unir(Uint8Array.of(0x1c), new Uint8Array(27), Uint8Array.of(3, 1, 1, 3, 0x0a, 8, 0x81, 0), cola, Uint8Array.of(0)) }]) })
+    assert.deepEqual(ids(word(conFormula('Times New Roman'))), [])
+    assert.deepEqual(ids(word(conFormula('A'.repeat(60)))), ['arc_ecuacion'])
+    assert.deepEqual(ids(word(conFormula('cmd /c calc'))), ['arc_ecuacion'])
+  })
+
+  test('una planilla binaria muestra su texto y sus enlaces', () => {
+    const deDos = Uint8Array.from([...'https://example.com/a'].flatMap((letra) => [letra.charCodeAt(0), 0]))
+    const bytes = armarZip([
+      { nombre: '[Content_Types].xml', datos: '<Types/>' },
+      { nombre: 'xl/workbook.bin', datos: 'x' },
+      { nombre: 'xl/sharedStrings.bin', datos: unir(new Uint8Array(12), deDos, new Uint8Array(4)) },
+    ])
+    const leido = leerDocumentoZip(bytes, leerZip(bytes), 'xlsx')
+    assert.deepEqual(leido.enlaces, ['https://example.com/a'])
+    assert.equal(leido.ilegible, false)
   })
 
   test('una planilla común', () => {
@@ -100,6 +156,18 @@ describe('LibreOffice y libros electrónicos', () => {
     assert.equal(leido.cifrado, true)
   })
 
+  test('guardado en un solo archivo, sin comprimir, se lee igual', () => {
+    const plano = (adentro) => leerLibrePlano(`<?xml version="1.0"?><office:document>${adentro}</office:document>`)
+    const comun = plano('<text:p>Hola <text:a xlink:href="https://example.com/a">acá</text:a></text:p><draw:image><office:binary-data>aHR0cHM6Ly9leGFtcGxl</office:binary-data></draw:image>')
+    assert.deepEqual([ids(comun), comun.texto, comun.enlaces], [[], 'Hola acá', ['https://example.com/a']])
+    const macro = '<script:source-code>Sub Main\nShell(&quot;cmd /c calc&quot;)\nEnd Sub</script:source-code>'
+    assert.deepEqual(ids(plano(`<script:event-listener script:event-name="dom:load" xlink:href="vnd.sun.star.script:a"/>${macro}`)), ['arc_macros_malas'])
+  })
+
+  test('una imagen que se trae de internet no es un enlace que se toque', () => {
+    assert.deepEqual(libre([{ nombre: 'content.xml', datos: contenido('<text:p>Hola</text:p><draw:image xlink:href="https://example.com/logo.png"/>') }]).enlaces, [])
+  })
+
   test('un libro electrónico', () => {
     const libro = (partes) => {
       const bytes = armarZip([{ nombre: 'mimetype', datos: 'application/epub+zip', comprimir: false }, ...partes])
@@ -131,6 +199,33 @@ describe('los formatos viejos', () => {
     const paquete = [...'\0\0\0\u0002\0factura.exe\0C:\\factura.exe\0'].map((letra) => letra.charCodeAt(0).toString(16).padStart(2, '0')).join('')
     const malo = `{\\rtf1{\\object\\objemb{\\*\\objdata 01050000020000000800000 05061636b61676500${paquete}}}}`
     assert.deepEqual(ids(leerRtf(new TextEncoder().encode(malo))), ['arc_incrustado'])
+  })
+
+  test('un RTF con un documento de Word adentro lo deja para abrirlo aparte', () => {
+    const documento = armarOle([{ ruta: 'WordDocument', datos: 'Hola' }])
+    const enHexa = [...documento].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+    const leido = leerRtf(new TextEncoder().encode(`{\\rtf1{\\object\\objemb{\\*\\objdata 0105000002000000${enHexa}}}}`))
+    assert.deepEqual(ids(leido), [])
+    assert.deepEqual(leido.adentro.map((uno) => uno.bytes.length), [documento.length])
+  })
+
+  test('el campo de un RTF que ejecuta una orden', () => {
+    assert.deepEqual(ids(leerRtf(new TextEncoder().encode('{\\rtf1{\\field{\\*\\fldinst {\\b DDE}{\\b AUTO c:\\\\windows\\\\cmd.exe "/k calc"}}}}'))), ['arc_dde'])
+  })
+
+  test('un RTF enorme se lee hasta donde se puede y lo dice', () => {
+    const renglon = 'un renglón común de un texto largo. '
+    assert.equal(leerRtf(new TextEncoder().encode(`{\\rtf1 ${renglon.repeat(1000)}}`)).ilegible, false)
+    assert.equal(leerRtf(new TextEncoder().encode(`{\\rtf1 ${renglon.repeat(90_000)}}`)).ilegible, true)
+    const conFoto = `{\\rtf1 Hola{\\pict\\pngblip ${'89504e470d0a1a0a\r\n'.repeat(300_000)}}}`
+    assert.equal(leerRtf(new TextEncoder().encode(conFoto)).ilegible, false)
+  })
+
+  test('las macros de un Word guardado como página web', () => {
+    const activo = (codigo) => ({ bytes: unir('ActiveMime', new Uint8Array(40), new Uint8Array(deflateSync(armarMacros(codigo)))) })
+    assert.deepEqual(ids(senalesDeProyecto([{ bytes: new Uint8Array(4) }, activo('Sub AutoOpen()\r\nShell "cmd /c calc"\r\nEnd Sub')])), ['arc_macros_malas'])
+    assert.deepEqual(ids(senalesDeProyecto([{ bytes: unir('ActiveMime', new Uint8Array(90)) }])), ['arc_macros'])
+    assert.deepEqual(senalesDeProyecto([{ bytes: new TextEncoder().encode('<html></html>') }]), [])
   })
 
   test('una nota de OneNote', () => {

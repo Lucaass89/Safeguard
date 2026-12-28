@@ -1,7 +1,7 @@
+import { bytesALatin, deBase64, leerPartes } from './correoMime.js'
 import { leerHtml } from './htmlCorreo.js'
-import { deBase64 } from './correoMime.js'
 import { marcaEnTexto } from './marcas.js'
-import { direccionesEn, leerOrdenes } from './ordenes.js'
+import { direccionesEn, leerOrdenes, sumarDirecciones } from './ordenes.js'
 import { tipoReal } from './tipoArchivo.js'
 
 const ARMA_ARCHIVO = /(?:new\s+blob\s*\(|mssaveoropenblob|createobjecturl)/i
@@ -12,6 +12,28 @@ const COPIA_ORDEN = /clipboard\.writetext|execcommand\(\s*["']copy["']/i
 const PEGA_ORDEN = /powershell|mshta|cmd(?:\.exe)?\s*\/c|win(?:dows)?\s*\+\s*r|tecla windows|ctrl\s*\+\s*v[\s\S]{0,200}enter|curl\s+-/i
 const DE_TARJETA = /cvv|cvc|ccv|card.?num|numero.?(?:de.?)?tarjeta|cc-(?:number|csc|exp)|vencimiento|expir/i
 const DE_CLAVE = /pass|clave|contrase|pwd|pin(?![a-z])/i
+
+const VA_A_OTRO_LADO = /location\s*(?:=|\.(?:href|replace|assign)\s*[=(])|\bopen\s*\(|\.(?:href|action)\s*=|\.submit\s*\(|setattribute\(\s*["'](?:href|action|src)|<(?:a|form|iframe|meta)\s/i
+const ES_UN_RECURSO = /^[^?#]+\.(?:m?js|css|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|map|json|xml)(?:[?#]|$)|^https?:\/\/(?:[\w-]+\.)*(?:google-analytics\.com|googletagmanager\.com|googlesyndication\.com|doubleclick\.net|gstatic\.com|facebook\.net|hotjar\.com)(?:[/?#]|$)/i
+const EN_BASE64 = /(?:window\.)?atob\s*\(\s*(["'`])(aHR0c[\w+/=]{6,4000})\1\s*\)/g
+const PORCENTAJES = /(?:%[0-9a-f]{2}){8,}/gi
+
+function sinPorcentajes(tramo) {
+  try {
+    return decodeURIComponent(tramo)
+  } catch {
+    return tramo
+  }
+}
+
+export function destaparCodigo(codigo) {
+  return codigo
+    .replace(/\\(?:x|u00)([0-9a-f]{2})/gi, (_, hexa) => String.fromCharCode(Number.parseInt(hexa, 16)))
+    .replaceAll('\\/', '/')
+    .replace(EN_BASE64, (_, comilla, dato) => `${comilla}${bytesALatin(deBase64(dato))}${comilla}`)
+    .replace(PORCENTAJES, sinPorcentajes)
+    .replace(/(["'])\s*\+\s*\1/g, '')
+}
 
 function trozosEnBase64(texto) {
   const hallados = []
@@ -32,10 +54,18 @@ export function textoDeBytes(bytes) {
   }
 }
 
+function direccionesDelCodigo(guiones, botones, abierto) {
+  const direcciones = VA_A_OTRO_LADO.test(guiones) ? direccionesEn(guiones) : []
+  return [...direccionesEn(botones), ...direcciones, ...direccionesEn(abierto)].filter((direccion) => !ES_UN_RECURSO.test(direccion))
+}
+
+const esWeb = (direccion) => /^https?:\/\//i.test(direccion ?? '')
+
 export function leerPagina(texto) {
   const lectura = leerHtml(texto)
   const guiones = lectura.piezas.filter((pieza) => pieza.tipo === 'crudo' && pieza.nombre === 'script').map((pieza) => pieza.texto).join('\n')
-  const codigo = `${guiones}\n${lectura.piezas.filter((pieza) => pieza.tipo === 'abre').flatMap((pieza) => Object.entries(pieza.atributos).filter(([nombre]) => nombre.startsWith('on')).map(([, valor]) => valor)).join('\n')}`
+  const botones = lectura.piezas.filter((pieza) => pieza.tipo === 'abre').flatMap((pieza) => Object.entries(pieza.atributos).filter(([nombre]) => nombre.startsWith('on')).map(([, valor]) => valor)).join('\n')
+  const codigo = `${guiones}\n${botones}`
   const escondidos = trozosEnBase64(codigo).map((trozo) => deBase64(trozo))
   const programa = escondidos.map((bytes) => tipoReal(bytes)).find((tipo) => ['programa', 'disco', 'orden', 'comprimido'].includes(tipo.clase))
   const abierto = escondidos.map((bytes) => textoDeBytes(bytes.subarray(0, 400_000))).filter((parte) => /<|http|function|document/i.test(parte)).join('\n')
@@ -61,10 +91,24 @@ export function leerPagina(texto) {
   for (const orden of leerOrdenes(todo)) {
     if (['bot', 'roba', 'defensas'].includes(orden.id)) sumar(`arc_orden_${orden.id}`, `arc_${orden.id}`, orden.peso, orden.fuerza, orden.texto)
   }
-  const salta = lectura.refresco ?? todo.match(SALTA)?.[1] ?? null
-  if (salta && /^https?:/i.test(salta)) sumar('arc_pagina_salta', 'arc_salto', 30, 'media', 'Apenas la abrís te manda sola a otro sitio.')
-  const enlaces = [salta, ...lectura.formularios.map((formulario) => formulario.accion), ...lectura.enlaces.map((enlace) => enlace.href), ...(abierto ? direccionesEn(abierto, 5) : [])]
-  return { senales, texto: lectura.texto, enlaces: [...new Set(enlaces.filter((enlace) => /^https?:\/\//i.test(enlace ?? '')))].slice(0, 20), marca }
+  const [claros, acciones] = [guiones, botones].map(destaparCodigo)
+  const salta = lectura.refresco ?? `${claros}\n${abierto}`.match(SALTA)?.[1] ?? null
+  if (esWeb(salta)) sumar('arc_pagina_salta', 'arc_salto', 30, 'media', 'Apenas la abrís te manda sola a otro sitio.')
+  const enlaces = [
+    salta,
+    ...lectura.formularios.map((formulario) => formulario.accion),
+    ...lectura.enlaces.map((enlace) => enlace.href),
+    ...lectura.marcos,
+    ...direccionesDelCodigo(claros, acciones, abierto),
+  ].filter(esWeb)
+  return { senales, texto: lectura.texto, enlaces: [...sumarDirecciones(new Set(), enlaces)], marca, ilegible: lectura.cortado }
+}
+
+export function leerPaginaGuardada(bytes) {
+  const { partes, incompleto } = leerPartes(bytes)
+  const paginas = partes.filter((parte) => /html/.test(parte.tipo))
+  const leida = leerPagina(paginas.map((parte) => parte.texto).join('\n'))
+  return { ...leida, partes, ilegible: leida.ilegible || incompleto || !paginas.length }
 }
 
 export function leerSvg(texto) {
@@ -77,5 +121,5 @@ export function leerSvg(texto) {
   const interna = conCodigo || /<foreignobject/i.test(texto) ? leerPagina(texto) : null
   for (const senal of interna?.senales ?? []) senales.push(senal)
   const enlaces = [...lectura.enlaces.map((enlace) => enlace.href), ...[...texto.matchAll(/xlink:href\s*=\s*["'](https?:[^"']+)/gi)].map((hallado) => hallado[1]), ...(interna?.enlaces ?? [])]
-  return { senales, texto: lectura.texto, enlaces: [...new Set(enlaces.filter((enlace) => /^https?:\/\//i.test(enlace)))].slice(0, 20) }
+  return { senales, texto: lectura.texto, enlaces: [...sumarDirecciones(new Set(), enlaces.filter(esWeb))], ilegible: lectura.cortado }
 }

@@ -30,13 +30,13 @@ La lista puede traer algún sitio legítimo mal reportado; no se limpió a mano.
 | Medida | Valor | Umbral |
 | --- | --- | --- |
 | Casos | 1000 |  |
-| Detección (Precaución o Peligroso) | 41.80 % | ≥ 41.80 % |
-| No pudimos verificarlo | 17.20 % |  |
+| Detección (Precaución o Peligroso) | 41.90 % | ≥ 41.80 % |
+| No pudimos verificarlo | 17.10 % |  |
 | Sin señales | 41.00 % |  |
 
 | verde (Sin señales) | gris (No pudimos verificarlo) | amarillo (Precaución) | rojo (Peligroso) |
 | --- | --- | --- | --- |
-| 410 | 172 | 366 | 52 |
+| 410 | 171 | 367 | 52 |
 
 ## Revisión completa
 
@@ -65,7 +65,7 @@ Un legítimo en Precaución o Peligroso, o un malicioso en Sin señales o No pud
 | http://dhl-service-client.azurewebsites.net/package/dhl/account/informaions/f307f6db967e925210ef77ac4bcde70b/cvv.html | malicioso | sin respuesta de la función | amarillo | sin_https, pagina_suelta |
 | http://dhl-service-client.azurewebsites.net/package/dhl/account/informaions/f307f6db967e925210ef77ac4bcde70b/cvv.html | malicioso | el sitio no respondió | amarillo | sin_https, pagina_suelta |
 
-Phishing real: de 418 enlaces detectados con la dirección sola, 117 pasan a No pudimos verificarlo si la función no responde, porque lo único que suman es la falta de candado. Si el sitio mismo no responde, siguen detectados.
+Phishing real: de 419 enlaces detectados con la dirección sola, 118 pasan a No pudimos verificarlo si la función no responde, porque lo único que suman es la falta de candado. Si el sitio mismo no responde, siguen detectados.
 
 Sitios populares: con los 50000 primeros de Tranco (`public/datos/populares.txt`), 0 enlaces de phishing real dejan de detectarse. Tiene que ser cero.
 
@@ -194,6 +194,7 @@ El detalle de cada caso está en `eval/resultados.csv`.
 | `ip` | 0 | 4 | 3 |
 | `palabras_gancho` | 3 | 0 | 3 |
 | `arroba_userinfo` | 0 | 2 | 2 |
+| `direccion_temporal` | 2 | 0 | 2 |
 | `marca_subdominio` | 0 | 2 | 2 |
 | `nombre_senuelo` | 2 | 11 | 2 |
 | `tld_barato` | 1 | 3 | 2 |

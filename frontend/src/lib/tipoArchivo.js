@@ -192,20 +192,37 @@ function tipoDelZip(bytes) {
   if (hay(/^AppxManifest\.xml$/i) || hay(/^AppxMetadata\//i)) return 'msix'
   if (hay(/^Payload\/[^/]+\.app\//)) return 'ipa'
   if (hay(/^META-INF\/MANIFEST\.MF$/i) && hay(/\.class$/i)) return 'jar'
-  if (nombres[0] === 'mimetype') return hay(/^OEBPS\/|\.opf$/i) ? 'epub' : 'odt'
+  const conTipo = hay(/^mimetype$/)
+  if ((conTipo || hay(/^META-INF\/container\.xml$/i)) && hay(/^OEBPS\/|\.opf$/i)) return 'epub'
+  if (hay(/^content\.xml$/i) && (conTipo || hay(/^META-INF\/manifest\.xml$/i))) return 'odt'
   return 'zip'
 }
 
 const CABECERA = /^(from|to|cc|sender|reply-to|subject|date|received|received-spf|return-path|delivered-to|message-id|mime-version|content-type|authentication-results|dkim-signature|in-reply-to|references|(?:arc|x|list|thread)-[\w-]+):/
 const PROPIAS_DE_CORREO = ['from', 'received', 'return-path', 'delivered-to', 'mime-version', 'message-id']
+const DE_ALGUIEN = ['from', 'to', 'received', 'return-path', 'delivered-to']
 
-function pareceCorreo(claro) {
+function correoOPagina(claro, porNombre) {
   const lineas = claro.replace(/^from [^\n]*\n/, '').split(/\r?\n/)
-  if (!/^[\w-]+:/.test(lineas[0])) return false
+  if (!/^[\w-]+:/.test(lineas[0])) return null
   const fin = lineas.findIndex((linea) => !linea.trim())
   const cabeceras = new Set((fin < 0 ? lineas : lineas.slice(0, fin)).map((linea) => linea.match(CABECERA)?.[1]).filter(Boolean))
-  return cabeceras.size > 1 && PROPIAS_DE_CORREO.some((nombre) => cabeceras.has(nombre))
+  if (cabeceras.size < 2 || !PROPIAS_DE_CORREO.some((nombre) => cabeceras.has(nombre))) return null
+  const guardada = /^(?:from: ["<]saved by|snapshot-content-location)/m.test(claro) || !DE_ALGUIEN.some((nombre) => cabeceras.has(nombre))
+  return porNombre === 'mht' || (guardada && /^content-type:\s*multipart\/related/m.test(claro)) ? 'mht' : 'eml'
 }
+
+const DE_PAGINA = /<(?:!doctype html|(?:html|head|body|script|iframe|form|meta|table|div|a)[\s>/])/
+const XML_DE_PAGINA = /<html[\s>]|<!doctype html|\sxmlns\s*=\s*["']http:\/\/www\.w3\.org\/1999\/xhtml|<\?xml-stylesheet[^>]*\shref\s*=\s*["'](?:#|data:)/
+const PREFIJO_DE_PAGINA = /\sxmlns:([\w.-]+)\s*=\s*["']http:\/\/www\.w3\.org\/1999\/xhtml["']/
+const ES_PARTE_DE_PAGINA = /^(?:html|head|body|script|iframe|form|meta|a|embed|object)[\s>/]/
+
+function conPrefijoDePagina(claro) {
+  const prefijo = claro.match(PREFIJO_DE_PAGINA)?.[1]
+  return Boolean(prefijo) && claro.split(`<${prefijo}:`).slice(1).some((parte) => ES_PARTE_DE_PAGINA.test(parte))
+}
+
+const parecePagina = (claro) => (claro.startsWith('<?xml') ? XML_DE_PAGINA.test(claro) || conPrefijoDePagina(claro) : DE_PAGINA.test(claro))
 
 function tipoDelTexto(bytes, extension) {
   const inicio = bytes.subarray(0, 6000)
@@ -223,12 +240,11 @@ function tipoDelTexto(bytes, extension) {
   if (/^begin:vcard/.test(claro)) return 'vcf'
   if (/^(?:web\s*\n1\s*\n|id;p)/.test(claro)) return 'consulta'
   if (/^#!\s*\/\S+/.test(claro) || /^<(?:job|package|\?xml[^>]*\?>\s*<(?:job|package|scriptlet|component))/.test(claro) || /<hta:application/.test(claro)) return 'script'
-  if (pareceCorreo(claro)) {
-    return /^content-type:\s*multipart\/related/m.test(claro) && /^(?:from: <saved by|snapshot-content-location)/m.test(claro) ? 'mht' : 'eml'
-  }
-  if (/<(?:!doctype html|html|head|body|script|iframe|form|meta|table|div|a )/.test(claro.slice(0, 3000))) return 'html'
   const porNombre = POR_EXTENSION.get(extension)
-  if (porNombre && ['script', 'url', 'reg', 'rdp', 'consulta', 'html', 'svg', 'csv', 'mht', 'mobileconfig'].includes(porNombre)) return porNombre
+  const correo = correoOPagina(claro, porNombre)
+  if (correo) return correo
+  if (parecePagina(claro.slice(0, 3000))) return 'html'
+  if (porNombre && ['script', 'url', 'reg', 'rdp', 'consulta', 'html', 'svg', 'csv', 'ics', 'vcf', 'mht', 'mobileconfig'].includes(porNombre)) return porNombre
   return cuantos((byte) => byte < 9 || (byte > 13 && byte < 32 && byte !== 27)) > inicio.length / 50 ? null : 'texto'
 }
 
@@ -288,7 +304,7 @@ export function tipoReal(bytes, nombre = '') {
 
 const PARIENTES = [
   ['docx', 'doc', 'rtf', 'ole', 'html', 'texto', 'mht', 'odt'],
-  ['xlsx', 'xls', 'ole', 'html', 'csv', 'texto', 'consulta', 'odt'],
+  ['xlsx', 'xls', 'ole', 'html', 'csv', 'texto', 'consulta', 'odt', 'mht'],
   ['pptx', 'ppt', 'ole', 'odt'],
   ['png', 'jpg', 'gif', 'webp', 'bmp', 'heic', 'tiff', 'ico'],
   ['zip', 'rar', 'sietez', 'gz', 'cab', 'ace'],

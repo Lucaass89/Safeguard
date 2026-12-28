@@ -114,16 +114,37 @@ export function partesDominio(host) {
   }
 }
 
-export function conYSinWww(dominios) {
-  const salida = []
-  for (const valor of dominios ?? []) {
-    if (!valor) continue
-    const dominio = String(valor).trim().toLowerCase()
-    if (!dominio) continue
-    salida.push(dominio)
-    if (dominio.startsWith('www.') && dominio.length > 4) salida.push(dominio.slice(4))
+export function esAlojamiento(host) {
+  const partes = partirDominio(host, PSL)
+  return Boolean(partes.isPrivate && !partes.domain)
+}
+
+const SUBDOMINIOS_QUE_SE_BUSCAN = 4
+
+function nombresDelHost(host) {
+  const { dominio, subdominio } = partesDominio(String(host).trim())
+  const etiquetas = subdominio.split('.').filter((etiqueta, indice) => etiqueta && !(indice === 0 && etiqueta === 'www'))
+  const nombres = etiquetas.map((_, indice) => `${etiquetas.slice(indice).join('.')}.${dominio}`)
+  return [dominio, ...nombres.slice(-SUBDOMINIOS_QUE_SE_BUSCAN), ...nombres.slice(0, 1)]
+}
+
+export function nombresParaBuscar(hosts) {
+  const nombres = (hosts ?? []).filter(Boolean).flatMap(nombresDelHost)
+  return [...new Set(nombres)].filter((nombre) => nombre.includes('.'))
+}
+
+export function gruposDeNombres(nombres, { cantidad = 150, letras = 8000 } = {}) {
+  const grupos = []
+  let quedan = 0
+  for (const nombre of nombres) {
+    quedan -= nombre.length + 1
+    if (quedan < 0 || grupos.at(-1).length >= cantidad) {
+      grupos.push([])
+      quedan = letras - nombre.length - 1
+    }
+    grupos.at(-1).push(nombre)
   }
-  return [...new Set(salida)]
+  return grupos
 }
 
 export function sinFragmento(direccion) {
@@ -143,19 +164,19 @@ export function sinConsulta(direccion) {
   }
 }
 
-export function dominiosDelRecorrido(extra) {
+export function hostsDelRecorrido(extra) {
   if (!extra) return []
   const pasos = [...(Array.isArray(extra.cadena) ? extra.cadena : []), extra.meta_destino]
-  const dominios = []
+  const hosts = []
   for (const paso of pasos) {
     try {
       const url = new URL(paso)
-      if (url.protocol === 'http:' || url.protocol === 'https:') dominios.push(dominioRegistrable(url.hostname))
+      if (url.protocol === 'http:' || url.protocol === 'https:') hosts.push(url.hostname)
     } catch {
-      /* un paso que no es una URL no tiene dominio */
+      /* un paso que no es una URL no tiene un sitio */
     }
   }
-  return [...new Set(dominios)]
+  return [...new Set([...hosts, extra.dominio].filter(Boolean))]
 }
 
 const ESQUEMA = /^([a-z][a-z0-9+.-]*):(.*)$/is
@@ -268,6 +289,7 @@ export function leerEnlace(entrada) {
   let dominio = host
   let etiqueta = ''
   let subdominio = ''
+  let alojamiento = false
   if (host.startsWith('[')) {
     tipoHost = 'ipv6'
   } else if (IPV4.test(host)) {
@@ -279,8 +301,9 @@ export function leerEnlace(entrada) {
     if (!partes.isIcann && !partes.isPrivate) {
       return invalido(texto, `Termina en .${host.split('.').pop()}, una extensión que no existe.`, escrito)
     }
-    if (!partes.domain) return invalido(texto, `Es solo una extensión (${host}), no el nombre de un sitio.`, escrito)
-    dominio = partes.domain
+    if (!partes.domain && !partes.isPrivate) return invalido(texto, `Es solo una extensión (${host}), no el nombre de un sitio.`, escrito)
+    alojamiento = !partes.domain
+    dominio = partes.domain ?? host
     etiqueta = partes.domainWithoutSuffix ?? ''
     subdominio = partes.subdomain ?? ''
   }
@@ -302,6 +325,7 @@ export function leerEnlace(entrada) {
     tipoHost,
     formaIp: tipoHost === 'ipv4' ? formaIp(escrito) : null,
     dominio,
+    alojamiento,
     etiqueta,
     subdominio,
     subdominios: subdominio ? subdominio.split('.').length : 0,

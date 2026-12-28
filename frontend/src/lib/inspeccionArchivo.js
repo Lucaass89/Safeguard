@@ -1,11 +1,12 @@
 import { esTar, leerDisco, leerGzip, leerRar, leerTar } from './comprimidos.js'
-import { leerDocumentoLibre, leerDocumentoOle, leerDocumentoZip, leerLibro, leerOneNote, leerRtf, leerXmlDeOffice, sinRepetir } from './documentosOffice.js'
+import { leerDocumentoLibre, leerDocumentoOle, leerDocumentoZip, leerLibrePlano, leerLibro, leerOneNote, leerRtf, leerXmlDeOffice, senalesDeProyecto, sinRepetir } from './documentosOffice.js'
 import { leerManifiesto, poderesDe } from './manifiestoApk.js'
-import { direccionesEn, leerOrdenes, textosDelBinario } from './ordenes.js'
-import { leerPagina, leerSvg, textoDeBytes } from './paginaAdjunta.js'
+import { direccionesEn, LARGO_DE_ORDENES, leerOrdenes, sumarDirecciones, textosDelBinario } from './ordenes.js'
+import { leerPagina, leerPaginaGuardada, leerSvg, textoDeBytes } from './paginaAdjunta.js'
 import { leerEstructura, senalesDeEstructura } from './pdfEstructura.js'
 import { senalesDePrograma } from './programas.js'
 import { nivelPorPuntaje, nuevaSenal, puntajeFinal } from './puntaje.js'
+import { leerTextoDeArchivo } from './textoDeArchivo.js'
 import { extensionDe, nombreLegible, noCoincide, tipoPorExtension, tipoReal, trucosDelNombre } from './tipoArchivo.js'
 import { abrirDelZip, leerZip, sacarDelZip } from './zip.js'
 
@@ -18,6 +19,7 @@ const LIMITE_ADENTRO = 3000
 const PESO_ABIERTO = 60_000_000
 const TIEMPO_ABRIENDO = 2500
 const COMIENZO = 40_000
+const LARGO_DEL_TEXTO = 12_000_000
 const SE_EJECUTAN = new Set(['programa', 'orden', 'disco'])
 const SIN_SORPRESAS = new Set(['imagen', 'medio'])
 
@@ -57,8 +59,8 @@ function verApk({ bytes, zip }) {
 }
 
 function verOrden({ bytes, nombre, tipo, llega, contexto }) {
-  const binario = ['lnk', 'chm'].includes(tipo.id)
-  const texto = binario ? textosDelBinario(bytes) : textoDeBytes(bytes.subarray(0, 3_000_000))
+  const binario = ['lnk', 'chm'].includes(tipo.id) || (tipo.id === 'url' && bytes[0] === 0x62 && bytes[1] === 0x70)
+  const texto = binario ? textosDelBinario(bytes) : textoDeBytes(bytes.subarray(0, LARGO_DE_ORDENES))
   const extension = extensionDe(nombre)
   const senales = []
   if (tipo.id === 'lnk') senales.push(senal('arc_acceso', 'archivo', 55, 'fuerte', 'Es un acceso directo: parece un documento, pero al abrirlo ejecuta una orden en tu computadora.'))
@@ -68,17 +70,18 @@ function verOrden({ bytes, nombre, tipo, llega, contexto }) {
   else if (tipo.id === 'mobileconfig') senales.push(senal('arc_perfil', 'archivo', 50, 'fuerte', 'Instala un perfil en tu iPhone o Mac. Puede hacer pasar tu conexión por otro lado y leer lo que hacés.'))
   else if (tipo.id === 'consulta') senales.push(senal('arc_consulta', 'archivo', 45, 'fuerte', 'Al abrirlo, Excel baja datos de internet y puede ejecutar órdenes.'))
   else if (tipo.id === 'url') {
-    const destino = texto.match(/^[ \t]*(?:url|exec|basehref)[ \t]*=[ \t]*(.+)$/im)?.[1]?.trim() ?? ''
-    if (/^(?:file:|\\\\|\/\/)/i.test(destino)) senales.push(senal('arc_acceso_red', 'archivo', 58, 'fuerte', 'Es un acceso directo que abre un archivo de otra computadora.'))
+    const destino = (texto.match(/^[ \t]*(?:url|exec|basehref)[ \t]*=[ \t]*(.+)$/im)?.[1] ?? texto.match(/<(?:string|url|deeplink)>([^<]+)</i)?.[1] ?? '').trim()
+    const deOtraCompu = /^(?:file:|\\\\|\/\/)/i.test(destino) || /^[ \t]*iconfile[ \t]*=[ \t]*(?:file:)?(?:\\\\|\/\/)[^\\/]/im.test(texto)
+    if (deOtraCompu) senales.push(senal('arc_acceso_red', 'archivo', 58, 'fuerte', 'Es un acceso directo que abre un archivo de otra computadora.'))
     else senales.push(senal('arc_acceso_sitio', 'archivo', 15, 'media', 'Es un acceso directo a un sitio. Fijate bien la dirección antes de abrirlo.'))
-    return { senales, enlaces: /^https?:/i.test(destino) ? [destino] : [] }
+    return { senales: [...senales, ...deOrdenes(texto)], enlaces: /^https?:/i.test(destino) ? [destino] : direccionesEn(texto) }
   } else {
     const directo = /^(?:hta|vbs|vbe|jse|wsf|wsh|scf|bat|cmd|ps1|scr|pif)$/.test(extension)
     if (contexto === 'proyecto') return { senales: deOrdenes(texto, { cuentan: new Set(['defensas', 'roba', 'bot']) }), enlaces: [] }
     if (llega || directo) senales.push(senal('arc_script', 'archivo', llega ? 58 : 40, 'fuerte', 'Es una lista de órdenes que tu computadora ejecuta al abrirlo. Nadie manda una factura o una foto así.'))
     else senales.push(senal('arc_script', 'archivo', 10, 'media', 'Es código: abierto con el programa que no es, puede ejecutar órdenes en tu computadora.'))
   }
-  return { senales: [...senales, ...deOrdenes(texto)], enlaces: direccionesEn(texto, 10) }
+  return { senales: [...senales, ...deOrdenes(texto)], enlaces: direccionesEn(texto), ilegible: !binario && bytes.length > LARGO_DE_ORDENES }
 }
 
 function verDisco({ bytes, tipo, llega, nivel, cuenta }) {
@@ -122,7 +125,6 @@ function abrirEntrada(entrada, { contexto, nivel, cuenta }) {
 }
 
 function verAdentro(entradas, nivel, cuenta) {
-  const senales = []
   const enlaces = []
   const utiles = entradas.filter((entrada) => !/\/$/.test(entrada.nombre) && !/(?:^|\/)(?:__MACOSX\/|\.DS_Store|Thumbs\.db)/i.test(entrada.nombre))
   const porRiesgo = utiles.map((entrada) => ({ entrada, riesgo: riesgoDelNombre(entrada.nombre) })).sort((a, b) => b.riesgo - a.riesgo)
@@ -132,6 +134,18 @@ function verAdentro(entradas, nivel, cuenta) {
     enlaces.push(...suyos)
     return { nombre: nombreLegible(entrada.nombre.split('/').pop()), tamano: entrada.tamano, ...leido }
   })
+  return {
+    senales: senalesDeAdentro(lista),
+    enlaces: [...sumarDirecciones(new Set(), enlaces)],
+    lista: lista.map(paraMostrar),
+    sinMirar: lista.some((uno) => uno.nivel === 'gris') || porRiesgo[LIMITE_ADENTRO]?.riesgo > 0,
+  }
+}
+
+const paraMostrar = ({ nombre, tamano, nivel, tipo }) => ({ nombre, tamano, nivel, tipo })
+
+function senalesDeAdentro(lista) {
+  const senales = []
   const peor = lista.find((uno) => uno.nivel === 'rojo')
   const dudoso = lista.find((uno) => uno.nivel === 'amarillo')
   if (peor) {
@@ -142,11 +156,25 @@ function verAdentro(entradas, nivel, cuenta) {
     senales.push(senal('arc_adentro_dudoso', 'arc_adentro', 28, 'media', `Adentro viene ${dudoso.tipo?.nombre ?? 'un archivo'} (${dudoso.nombre}) que conviene no abrir si no lo esperabas.`))
     if (dudoso.senales[0]) senales.push({ ...dudoso.senales[0], peso: 0 })
   }
-  return {
-    senales,
-    enlaces: [...new Set(enlaces)].slice(0, 20),
-    lista: lista.map(({ nombre, tamano, nivel: color, tipo }) => ({ nombre, tamano, nivel: color, tipo })),
-    sinMirar: lista.some((uno) => uno.nivel === 'gris') || porRiesgo[LIMITE_ADENTRO]?.riesgo > 0,
+  return senales
+}
+
+function verDocumento(leer) {
+  return ({ bytes, zip, tipo, nivel, cuenta }) => {
+    const leido = leer({ bytes, zip, tipo })
+    const abiertos = leido.adentro.map(({ nombre, bytes: datos }) => ({
+      nombre: nombreLegible(nombre),
+      tamano: datos.length,
+      ...abrirEntrada({ nombre, sinComprimir: true, sacar: () => ({ datos, completo: true }) }, { contexto: 'adentro', nivel, cuenta }),
+    }))
+    const raros = abiertos.filter((uno) => uno.nivel !== 'verde')
+    return {
+      ...leido,
+      senales: [...leido.senales, ...senalesDeAdentro(raros)],
+      enlaces: [...[leido.enlaces, ...abiertos.map((uno) => uno.enlaces)].reduce(sumarDirecciones, new Set())],
+      adentro: raros.map(paraMostrar),
+      sinMirar: raros.some((uno) => uno.nivel === 'gris'),
+    }
   }
 }
 
@@ -185,7 +213,7 @@ function verZip({ bytes, zip, nivel, cuenta }) {
 function verRar({ bytes, nivel, cuenta }) {
   const { entradas, cifrado } = leerRar(bytes)
   const adentro = verAdentro(entradas, nivel, cuenta)
-  return { senales: [...(cifrado ? [CON_CLAVE] : []), ...adentro.senales], enlaces: [], adentro: adentro.lista, sinMirar: true }
+  return { senales: [...(cifrado ? [CON_CLAVE] : []), ...adentro.senales], enlaces: adentro.enlaces, adentro: adentro.lista, sinMirar: true }
 }
 
 function verGz({ bytes, nombre: afuera, nivel, cuenta }) {
@@ -206,12 +234,19 @@ function verTar(bytes, nivel, cuenta) {
   return { senales: adentro.senales, enlaces: adentro.enlaces, adentro: adentro.lista, sinMirar: adentro.sinMirar, ilegible: incompleto }
 }
 
+const PAGINA_SUELTA = senal('arc_pagina', 'archivo', 25, 'media', 'Es una página web mandada como archivo. Se abre en tu navegador y puede copiar la de tu banco o la de tu correo.')
+
 function verPagina({ bytes, llega, contexto }) {
   const texto = textoDeBytes(bytes)
   if (/<\?mso-application|<pkg:package|<w:worddocument|<workbook[^>]*office:spreadsheet/i.test(texto.slice(0, 4000))) return leerXmlDeOffice(texto)
   const leida = leerPagina(texto)
-  const base = llega && contexto !== 'proyecto' ? [senal('arc_pagina', 'archivo', 25, 'media', 'Es una página web mandada como archivo. Se abre en tu navegador y puede copiar la de tu banco o la de tu correo.')] : []
+  const base = llega && contexto !== 'proyecto' ? [PAGINA_SUELTA] : []
   return { ...leida, senales: [...base, ...leida.senales] }
+}
+
+function verPaginaGuardada({ bytes, llega }) {
+  const { partes, ...leida } = leerPaginaGuardada(bytes)
+  return { ...leida, senales: [...(llega ? [PAGINA_SUELTA] : []), ...senalesDeProyecto(partes), ...leida.senales] }
 }
 
 function verPdf({ bytes, nivel, cuenta }) {
@@ -223,30 +258,32 @@ function verPdf({ bytes, nivel, cuenta }) {
 }
 
 function verTexto({ bytes, tipo }) {
-  const texto = textoDeBytes(bytes.subarray(0, 2_000_000))
-  if (/<\?mso-application|<pkg:package|<w:worddocument/i.test(texto.slice(0, 4000))) return leerXmlDeOffice(texto)
+  const crudo = textoDeBytes(bytes.subarray(0, LARGO_DEL_TEXTO))
+  if (/<\?mso-application|<pkg:package|<w:worddocument/i.test(crudo.slice(0, 4000))) return leerXmlDeOffice(crudo)
+  if (/<office:document[\s>]/.test(crudo.slice(0, 4000))) return leerLibrePlano(crudo)
   const senales = []
-  if (tipo.id === 'csv' && /(?:^|[\n,;\t"])[=+@-][^\n]{0,60}(?:cmd|powershell|mshta|dde|webservice|hyperlink)[^\n]{0,80}[|(!]/i.test(texto)) {
+  if (tipo.id === 'csv' && /(?:^|[\n,;\t"])[=+@-][^\n]{0,60}(?:cmd|powershell|mshta|dde|webservice|hyperlink)[^\n]{0,80}[|(!]/i.test(crudo)) {
     senales.push(senal('arc_formula', 'arc_dde', 55, 'fuerte', 'Trae una fórmula que ejecuta órdenes en tu computadora al abrirlo con Excel.'))
   }
-  return { senales, texto: texto.slice(0, 20_000), enlaces: direccionesEn(texto, 15) }
+  const { texto, enlaces, esMensaje } = leerTextoDeArchivo(crudo, tipo.id)
+  return { senales, texto: texto.slice(0, 20_000), enlaces: [...sumarDirecciones(new Set(), enlaces)], esMensaje, ilegible: bytes.length > LARGO_DEL_TEXTO }
 }
 
 const POR_TIPO = {
   apk: verApk,
-  docx: ({ bytes, zip, tipo }) => leerDocumentoZip(bytes, zip, tipo.id),
-  xlsx: ({ bytes, zip, tipo }) => leerDocumentoZip(bytes, zip, tipo.id),
-  pptx: ({ bytes, zip, tipo }) => leerDocumentoZip(bytes, zip, tipo.id),
-  odt: ({ bytes, zip }) => leerDocumentoLibre(bytes, zip),
-  epub: ({ bytes, zip }) => leerLibro(bytes, zip),
-  doc: ({ bytes }) => leerDocumentoOle(bytes),
-  xls: ({ bytes }) => leerDocumentoOle(bytes),
-  ppt: ({ bytes }) => leerDocumentoOle(bytes),
-  ole: ({ bytes }) => leerDocumentoOle(bytes),
-  rtf: ({ bytes }) => leerRtf(bytes),
-  onenote: ({ bytes }) => leerOneNote(bytes),
+  docx: verDocumento(({ bytes, zip, tipo }) => leerDocumentoZip(bytes, zip, tipo.id)),
+  xlsx: verDocumento(({ bytes, zip, tipo }) => leerDocumentoZip(bytes, zip, tipo.id)),
+  pptx: verDocumento(({ bytes, zip, tipo }) => leerDocumentoZip(bytes, zip, tipo.id)),
+  odt: verDocumento(({ bytes, zip }) => leerDocumentoLibre(bytes, zip)),
+  epub: verDocumento(({ bytes, zip }) => leerLibro(bytes, zip)),
+  doc: verDocumento(({ bytes }) => leerDocumentoOle(bytes)),
+  xls: verDocumento(({ bytes }) => leerDocumentoOle(bytes)),
+  ppt: verDocumento(({ bytes }) => leerDocumentoOle(bytes)),
+  ole: verDocumento(({ bytes }) => leerDocumentoOle(bytes)),
+  rtf: verDocumento(({ bytes }) => leerRtf(bytes)),
+  onenote: verDocumento(({ bytes }) => leerOneNote(bytes)),
   html: verPagina,
-  mht: verPagina,
+  mht: verPaginaGuardada,
   svg: ({ bytes }) => leerSvg(textoDeBytes(bytes)),
   zip: verZip,
   rar: verRar,
@@ -281,6 +318,17 @@ function delNombre(nombre, tipo, llega) {
   return { senales, esperado }
 }
 
+const NO_LE_ALCANZO = new Set(['RangeError', 'InternalError'])
+
+function mirarCon(ver, datos) {
+  try {
+    return ver(datos)
+  } catch (error) {
+    if (!NO_LE_ALCANZO.has(error?.name)) throw error
+    return { ilegible: true }
+  }
+}
+
 export function inspeccionarArchivo({ nombre = '', bytes = null }, { contexto = 'suelto', nivel = 0, cuenta = nuevaCuenta() } = {}) {
   const llega = contexto !== 'suelto'
   const esperado = tipoPorExtension(nombre)
@@ -293,11 +341,11 @@ export function inspeccionarArchivo({ nombre = '', bytes = null }, { contexto = 
   } else if (bytes) {
     const zip = CON_ZIP.has(tipo.id) ? leerZip(bytes) : null
     const ver = POR_TIPO[tipo.id] ?? POR_CLASE[tipo.clase]
-    if (ver) leido = { ...leido, ...ver({ bytes, nombre, tipo, llega, contexto, nivel, zip, cuenta }) }
+    if (ver) leido = { ...leido, ...mirarCon(ver, { bytes, nombre, tipo, llega, contexto, nivel, zip, cuenta }) }
   } else if (tipo.id === 'apk') senales.push(senal('arc_apk', 'archivo', 55, 'fuerte', MOTIVO_APK_ARCHIVO))
   else if (tipo.clase === 'programa') senales.push(...verPrograma({ bytes: new Uint8Array(), tipo: { ...tipo, id: 'otro' }, llega }).senales)
   else if (SE_EJECUTAN.has(tipo.clase)) senales.push(senal('arc_peligroso', 'archivo', llega ? 58 : 40, 'fuerte', `Es ${tipo.nombre}, un tipo de archivo que puede ejecutar cosas en tu equipo.`))
-  else if (tipo.clase === 'pagina' && llega) senales.push(senal('arc_pagina', 'archivo', 25, 'media', 'Es una página web mandada como archivo. Se abre en tu navegador y puede copiar la de tu banco o la de tu correo.'))
+  else if (tipo.clase === 'pagina' && llega) senales.push(PAGINA_SUELTA)
   else if (['docm', 'xlsm', 'pptm', 'dotm', 'xlam', 'xlsb', 'xltm'].includes(extensionDe(nombre))) senales.push(senal('arc_macros', 'arc_macros', 25, 'media', 'Es un documento que puede traer macros, que son programas. No toques «Habilitar contenido» si no lo esperabas.'))
 
   const todas = sinRepetir([...senales, ...leido.senales]).map((una) => nuevaSenal(una))
@@ -316,6 +364,7 @@ export function inspeccionarArchivo({ nombre = '', bytes = null }, { contexto = 
     nivel: nivelPorPuntaje(puntuacion, sinMirar),
     enlaces: leido.enlaces ?? [],
     texto: leido.texto ?? '',
+    esMensaje: Boolean(leido.esMensaje),
     adentro: leido.adentro ?? [],
     app: leido.app ?? null,
     estructura: leido.estructura ?? null,

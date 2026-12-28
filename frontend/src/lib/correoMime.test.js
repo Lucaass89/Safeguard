@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { armarCorreo, armarPdf } from '../../eval/armarArchivos.js'
-import { decodificarCabecera, deQuotedPrintable, leerAutenticacion, leerCorreo, leerDirecciones, reenviadoEn, separarCabeceras } from './correoMime.js'
+import { decodificarCabecera, deQuotedPrintable, leerAutenticacion, leerCorreo, leerDirecciones, leerPartes, reenviadoEn, separarCabeceras } from './correoMime.js'
 
 const comoTexto = (bytes) => new TextDecoder().decode(bytes)
 
@@ -20,6 +20,13 @@ describe('leerCorreo', () => {
     assert.equal(comoTexto(correo.adjuntos[0].bytes.subarray(0, 5)), '%PDF-')
     assert.equal(correo.imagenes[0].cid, 'logo1')
     assert.equal(correo.fecha.getUTCFullYear(), 2026)
+  })
+
+  test('si trae más partes de las que se leen, avisa que quedó incompleto', () => {
+    const conPartes = (cuantas) => `From: Ana <ana@example.com>\r\nContent-Type: multipart/mixed; boundary="x"\r\n\r\n${Array.from({ length: cuantas }, (_, i) => `--x\r\nContent-Type: text/plain\r\n\r\nparte ${i}\r\n`).join('')}--x--\r\n`
+    assert.equal(leerCorreo(conPartes(50)).incompleto, false)
+    assert.equal(leerCorreo(conPartes(1100)).incompleto, true)
+    assert.equal(leerPartes(conPartes(50)).partes.length, 50)
   })
 
   test('acepta el archivo como bytes, con letras viejas', () => {

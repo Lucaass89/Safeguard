@@ -1,3 +1,5 @@
+import { finDeCorrida, tablaDe } from './corridas.js'
+
 const ENTIDADES = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', iexcl: '¡', cent: '¢', pound: '£', yen: '¥', sect: '§', copy: '©',
   laquo: '«', raquo: '»', reg: '®', deg: '°', plusmn: '±', acute: '´', micro: 'µ', para: '¶', middot: '·', ordm: 'º', ordf: 'ª',
@@ -110,34 +112,28 @@ export function trozos(html) {
 
 const OCULTA = /(?:^|[;{\s])(?:display\s*:\s*none|visibility\s*:\s*hidden|mso-hide\s*:\s*all|font-size\s*:\s*[01](?:\.\d+)?(?:px|pt|em|%)?\s*(?:!important)?\s*(?:;|$)|opacity\s*:\s*0(?:\.0+)?\s*(?:!important)?\s*(?:;|$)|(?:max-)?height\s*:\s*0(?:px)?\s*(?:!important)?\s*;[^}]*overflow\s*:\s*hidden|overflow\s*:\s*hidden[^}]*;\s*(?:max-)?height\s*:\s*0)/i
 
-function sinBloquesAnidados(css) {
-  let salida = ''
+function finDeLaRegla(css, desde) {
   let nivel = 0
-  let saltando = false
-  for (let i = 0; i < css.length; i += 1) {
-    if (!saltando && css[i] === '@') {
-      const cierre = css.slice(i).search(/[{;]/)
-      if (cierre === -1) break
-      if (css[i + cierre] === ';') {
-        i += cierre
-        continue
-      }
-      saltando = true
-      nivel = 0
-      i += cierre - 1
-      continue
+  for (let i = desde; i < css.length; i += 1) {
+    const letra = css[i]
+    if (letra === '{') nivel += 1
+    else if (letra === ';' && nivel === 0) return i + 1
+    else if (letra === '}' && nivel > 0) {
+      nivel -= 1
+      if (nivel === 0) return i + 1
     }
-    if (saltando) {
-      if (css[i] === '{') nivel += 1
-      if (css[i] === '}') {
-        nivel -= 1
-        if (nivel === 0) saltando = false
-      }
-      continue
-    }
-    salida += css[i]
   }
-  return salida
+  return css.length
+}
+
+function sinBloquesAnidados(css) {
+  const partes = []
+  let lugar = 0
+  for (let arroba = css.indexOf('@'); arroba !== -1; arroba = css.indexOf('@', lugar)) {
+    partes.push(css.slice(lugar, arroba))
+    lugar = finDeLaRegla(css, arroba)
+  }
+  return partes.join('') + css.slice(lugar)
 }
 
 function clasesOcultas(css) {
@@ -157,8 +153,50 @@ function estaOculta(atributos, clases) {
   return (atributos.class ?? '').split(/\s+/).some((clase) => clases.has(clase))
 }
 
-export function leerHtml(html, { maximo = 1_500_000 } = {}) {
-  const piezas = trozos(String(html ?? '').slice(0, maximo))
+const SIN_SITIO = 'https://sin-sitio.invalid/'
+
+function direccionWeb(direccion, base) {
+  try {
+    const { protocol, host, href } = new URL(direccion, base)
+    return /^https?:$/.test(protocol) && host !== 'sin-sitio.invalid' ? href : null
+  } catch {
+    return null
+  }
+}
+
+export function direccionCompleta(direccion, base = null) {
+  const texto = String(direccion ?? '').trim()
+  if (!texto || /^https?:\/\/[^\s\\/]\S*$/i.test(texto)) return texto
+  if (base) return direccionWeb(texto, base) ?? texto
+  return direccionWeb(/^www\.[^\s/]+\.[a-z]{2,}/i.test(texto) ? `http://${texto}` : texto) ?? direccionWeb(texto, SIN_SITIO) ?? texto
+}
+
+const LARGO_LEIDO = 4_000_000
+const DATO_ADENTRO = /data:[\w/+.-]{3,60};base64,/gi
+const BASE64 = tablaDe(/[\w+/=]/)
+const DATO_GRANDE = 1000
+
+function hastaDonde(html, maximo) {
+  if (html.length <= maximo) return html.length
+  let leido = 0
+  let lugar = 0
+  for (const { index, 0: dato } of html.matchAll(DATO_ADENTRO)) {
+    if (leido + index - lugar >= maximo) break
+    const desde = index + dato.length
+    const hasta = finDeCorrida(html, desde, BASE64)
+    if (hasta - desde < DATO_GRANDE) continue
+    leido += index - lugar
+    lugar = hasta
+  }
+  return Math.min(html.length, lugar + maximo - leido)
+}
+
+const MARCOS = { iframe: 'src', frame: 'src', embed: 'src', object: 'data' }
+
+export function leerHtml(html, { maximo = LARGO_LEIDO } = {}) {
+  const entero = String(html ?? '')
+  const fin = hastaDonde(entero, maximo)
+  const piezas = trozos(entero.slice(0, fin))
   const clases = clasesOcultas(piezas.filter((pieza) => pieza.tipo === 'crudo' && pieza.nombre === 'style').map((pieza) => pieza.texto).join('\n'))
   const pila = []
   const enlaces = []
@@ -166,6 +204,7 @@ export function leerHtml(html, { maximo = 1_500_000 } = {}) {
   const imagenes = []
   const campos = []
   const ocultos = []
+  const marcos = []
   const partes = []
   let largo = 0
   let ultima = '\n'
@@ -247,6 +286,7 @@ export function leerHtml(html, { maximo = 1_500_000 } = {}) {
 
     if (nombre === 'base' && atributos.href) base ??= atributos.href
     if (nombre === 'meta' && /refresh/i.test(atributos['http-equiv'] ?? '')) refresco = atributos.content?.match(/url\s*=\s*['"]?([^'"\s;]+)/i)?.[1] ?? refresco
+    if (MARCOS[nombre] && atributos[MARCOS[nombre]]) marcos.push(atributos[MARCOS[nombre]])
     if (nombre === 'form') formularios.push({ accion: atributos.action ?? '', metodo: (atributos.method ?? 'get').toLowerCase() })
     if ((nombre === 'input' || nombre === 'textarea' || nombre === 'select') && (atributos.type ?? '').toLowerCase() !== 'hidden') {
       campos.push({ tipo: (atributos.type ?? nombre).toLowerCase(), nombre: `${atributos.name ?? ''} ${atributos.placeholder ?? ''} ${atributos.id ?? ''} ${atributos.autocomplete ?? ''}`.toLowerCase().trim(), oculto: ocultas > 0 })
@@ -269,9 +309,24 @@ export function leerHtml(html, { maximo = 1_500_000 } = {}) {
   }
   cerrarHasta(0)
   const texto = partes.join('')
+  const desdeDonde = base === null ? null : direccionWeb(base, SIN_SITIO)
+  const completa = (direccion) => direccionCompleta(direccion, desdeDonde)
   for (const hallado of enlaces) {
     if (hallado.desde === null) Object.assign(hallado, { desde: 0, hasta: 0 })
     hallado.texto = texto.slice(hallado.desde, hallado.hasta).trim()
+    hallado.href = completa(hallado.href)
   }
-  return { texto, piezas, enlaces, formularios, campos, imagenes, oculto: ocultos.join(' '), scripts, refresco, base }
+  return {
+    texto,
+    piezas,
+    enlaces,
+    formularios: formularios.map((formulario) => ({ ...formulario, accion: completa(formulario.accion) })),
+    campos,
+    imagenes,
+    marcos: marcos.map(completa),
+    oculto: ocultos.join(' '),
+    scripts,
+    refresco: refresco && completa(refresco),
+    cortado: fin < entero.length,
+  }
 }

@@ -1,13 +1,13 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { pedirFoto } from './capturaSitio.js'
 import { consultarPeorAmenaza } from './enriquecer.js'
-import { avisoDeCambio, direccionParaFoto, dominioDeLaFoto, resultadoConFoto } from './fichaSitio.js'
+import { avisoDeCambio, direccionParaFoto, nombresNuevosDeLaFoto, resultadoConFoto } from './fichaSitio.js'
 import { useSesion } from './useSesion.js'
 
 async function amenazaNueva(resultado, foto) {
-  const dominio = dominioDeLaFoto(foto)
-  if (!resultado.revision || !dominio || dominio === (resultado.dominioDestino ?? resultado.dominio)) return null
-  return consultarPeorAmenaza([dominio]).then(
+  const nombres = nombresNuevosDeLaFoto(foto, resultado.revision)
+  if (!nombres.length) return null
+  return consultarPeorAmenaza(nombres).then(
     ({ amenaza }) => amenaza,
     () => null,
   )

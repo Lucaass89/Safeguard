@@ -1,4 +1,4 @@
-const LIMITE_PARTES = 120
+const LIMITE_PARTES = 1000
 const LIMITE_NIVELES = 8
 const LIMITE_CABECERAS = 400
 
@@ -228,25 +228,29 @@ function cuerpoEnBytes(texto, codificacion) {
   return null
 }
 
-function leerParte(fuente, salida, nivel, binario) {
-  if (nivel > LIMITE_NIVELES || salida.length >= LIMITE_PARTES) return
-  const { cabeceras, cuerpo } = separarCabeceras(fuente, { binario })
-  leerContenido(cabeceras, fuente.slice(cuerpo), salida, nivel, binario)
+function leerParte(fuente, lectura, nivel) {
+  if (nivel > LIMITE_NIVELES || lectura.partes.length >= LIMITE_PARTES) {
+    lectura.incompleto = true
+    return
+  }
+  const { cabeceras, cuerpo } = separarCabeceras(fuente, { binario: lectura.binario })
+  leerContenido(cabeceras, fuente.slice(cuerpo), lectura, nivel)
 }
 
-function leerContenido(cabeceras, cuerpo, salida, nivel, binario) {
+function leerContenido(cabeceras, cuerpo, lectura, nivel) {
+  const { binario } = lectura
   const { tipo, parametros } = leerTipo(cabeceras.get('content-type')?.[0])
   const limite = parametros.get('boundary')
   if (tipo.startsWith('multipart/') && limite) {
     const partes = partesDe(cuerpo, limite)
-    for (const parte of partes) leerParte(parte, salida, nivel + 1, binario)
+    for (const parte of partes) leerParte(parte, lectura, nivel + 1)
     if (partes.length) return
   }
   const disposicion = leerTipo(cabeceras.get('content-disposition')?.[0])
   const nombre = disposicion.parametros.get('filename') ?? parametros.get('name') ?? ''
   const bytes = cuerpoEnBytes(cuerpo, cabeceras.get('content-transfer-encoding')?.[0])
   const juego = parametros.get('charset') ?? ''
-  salida.push({
+  lectura.partes.push({
     tipo: tipo || 'text/plain',
     nombre: nombre.split(/[/\\]/).pop().trim(),
     adjunta: disposicion.tipo === 'attachment' || (Boolean(nombre) && !/^text\/(?:plain|html)$/.test(tipo || 'text/plain')),
@@ -353,13 +357,18 @@ function soloElOriginal(texto) {
   return hallado ? texto.slice(hallado.index + hallado[0].length) : texto
 }
 
-export function leerCorreo(entrada) {
+export function leerPartes(entrada) {
   const binario = entrada instanceof Uint8Array
   const fuente = soloElOriginal((binario ? bytesALatin(entrada) : String(entrada ?? '')).replace(/^(?:\ufeff|\u00ef\u00bb\u00bf)/, ''))
   const { cabeceras, cuerpo } = separarCabeceras(fuente, { binario })
-  const partes = []
-  leerContenido(cabeceras, fuente.slice(cuerpo), partes, 0, binario)
-  return interpretarCorreo({ cabeceras, partes, fuente: conAcentos(fuente, binario) })
+  const lectura = { partes: [], incompleto: false, binario }
+  leerContenido(cabeceras, fuente.slice(cuerpo), lectura, 0)
+  return { ...lectura, cabeceras, fuente }
+}
+
+export function leerCorreo(entrada) {
+  const { cabeceras, partes, incompleto, binario, fuente } = leerPartes(entrada)
+  return interpretarCorreo({ cabeceras, partes, incompleto, fuente: conAcentos(fuente, binario) })
 }
 
 const ABRE_HTML = /<(?:html|body|table|div|a)\b[^<>]*>/i
@@ -370,7 +379,7 @@ function traeHtml(texto) {
   return Boolean(abre) && CIERRA_HTML.test(texto.slice(abre.index + abre[0].length))
 }
 
-export function interpretarCorreo({ cabeceras, partes, fuente = '' }) {
+export function interpretarCorreo({ cabeceras, partes, incompleto = false, fuente = '' }) {
   const visibles = partes.filter((parte) => !parte.adjunta)
   const enHtml = visibles.filter((parte) => parte.tipo === 'text/html')
   const enTexto = visibles.filter((parte) => parte.tipo === 'text/plain' || (!parte.tipo.includes('/') && parte.tipo))
@@ -427,5 +436,6 @@ export function interpretarCorreo({ cabeceras, partes, fuente = '' }) {
     adjuntos,
     imagenes: partes.filter((parte) => /^image\/(?:png|jpe?g|gif|webp|bmp)$/.test(parte.tipo)),
     soloCuerpo: !de.length,
+    incompleto,
   }
 }

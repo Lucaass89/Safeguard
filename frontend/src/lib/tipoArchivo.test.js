@@ -75,6 +75,47 @@ describe('tipoReal mira los primeros bytes, no el nombre', () => {
   })
 })
 
+describe('lo que se parece a otra cosa', () => {
+  const partes = (...nombres) => armarZip(nombres.map((nombre) => ({ nombre, datos: 'x' })))
+  const xml = (resto) => enBytes(`<?xml version="1.0" encoding="UTF-8"?>\n${resto}`)
+
+  test('un documento de LibreOffice o un libro se reconocen aunque sus partes vengan en otro orden', () => {
+    assert.equal(idTipoReal(partes('content.xml', 'mimetype'), 'a.odt'), 'odt')
+    assert.equal(idTipoReal(partes('META-INF/manifest.xml', 'content.xml'), 'a.odt'), 'odt')
+    assert.equal(idTipoReal(partes('META-INF/container.xml', 'libro.opf'), 'a.epub'), 'epub')
+    assert.equal(idTipoReal(partes('content.xml'), 'cosas.zip'), 'zip')
+  })
+
+  test('un XML con datos no es una página web', () => {
+    assert.equal(idTipoReal(xml('<factura><title>Factura C</title><form>A</form><table>1</table></factura>'), 'factura.xml'), 'texto')
+    assert.equal(idTipoReal(xml('<kml xmlns="http://www.opengis.net/kml/2.2"><Document><a>1</a></Document></kml>'), 'mapa.kml'), 'texto')
+  })
+
+  test('pero una página escrita en XML sí', () => {
+    assert.equal(idTipoReal(xml('<html xmlns="http://www.w3.org/1999/xhtml"><body>hola</body></html>'), 'a.xhtml'), 'html')
+    assert.equal(idTipoReal(xml('<x:script xmlns:x="http://www.w3.org/1999/xhtml">alert(1)</x:script>'), 'a.xml'), 'html')
+    assert.equal(idTipoReal(xml('<?xml-stylesheet type="text/xsl" href="#hoja"?><datos/>'), 'a.xml'), 'html')
+    assert.equal(idTipoReal(xml('<urlset xmlns:xhtml="http://www.w3.org/1999/xhtml"><xhtml:link rel="alternate" href="https://example.com/en"/></urlset>'), 'sitemap.xml'), 'texto')
+  })
+
+  test('una etiqueta que empieza igual que otra no es una página', () => {
+    assert.equal(idTipoReal(enBytes('usá <abbr> o <tablero> según el caso'), 'nota.txt'), 'texto')
+  })
+
+  test('una página guardada en un solo archivo no es un correo', () => {
+    const guardada = 'From: <Saved by Blink>\r\nSubject: Inicio\r\nMIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="x"\r\n\r\n--x\r\n'
+    assert.equal(idTipoReal(enBytes(guardada), 'pagina.mhtml'), 'mht')
+    assert.equal(idTipoReal(enBytes('MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="x"\r\n\r\n--x\r\n'), 'planilla.xls'), 'mht')
+    assert.equal(idTipoReal(enBytes('From: Ana <ana@example.com>\r\nTo: Beto <beto@example.com>\r\nContent-Type: multipart/related; boundary="x"\r\n\r\n--x\r\n'), 'aviso.eml'), 'eml')
+    assert.equal(noCoincide(tipoPorId('xls'), tipoPorId('mht')), false)
+  })
+
+  test('un pedazo de una agenda o de un contacto se reconoce por el nombre', () => {
+    assert.equal(idTipoReal(enBytes('BEGIN:VEVENT\r\nSUMMARY:Turno\r\nEND:VEVENT'), 'turno.ics'), 'ics')
+    assert.equal(idTipoReal(enBytes('FN:Ana\r\nTEL:123'), 'ana.vcf'), 'vcf')
+  })
+})
+
 describe('extensión y nombre', () => {
   test('extensionDe toma la última y saca lo que sobra', () => {
     assert.equal(extensionDe('Factura.PDF'), 'pdf')

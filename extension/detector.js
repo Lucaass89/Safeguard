@@ -22738,31 +22738,38 @@ function partesDominio(host) {
 		subdominio: partes.subdomain ?? ""
 	};
 }
-function conYSinWww(dominios) {
-	const salida = [];
-	for (const valor of dominios ?? []) {
-		if (!valor) continue;
-		const dominio = String(valor).trim().toLowerCase();
-		if (!dominio) continue;
-		salida.push(dominio);
-		if (dominio.startsWith("www.") && dominio.length > 4) salida.push(dominio.slice(4));
-	}
-	return [...new Set(salida)];
+function esAlojamiento(host) {
+	const partes = parse(host, PSL);
+	return Boolean(partes.isPrivate && !partes.domain);
+}
+function nombresDelHost(host) {
+	const { dominio, subdominio } = partesDominio(String(host).trim());
+	const etiquetas = subdominio.split(".").filter((etiqueta, indice) => etiqueta && !(indice === 0 && etiqueta === "www"));
+	const nombres = etiquetas.map((_, indice) => `${etiquetas.slice(indice).join(".")}.${dominio}`);
+	return [
+		dominio,
+		...nombres.slice(-4),
+		...nombres.slice(0, 1)
+	];
+}
+function nombresParaBuscar(hosts) {
+	const nombres = (hosts ?? []).filter(Boolean).flatMap(nombresDelHost);
+	return [...new Set(nombres)].filter((nombre) => nombre.includes("."));
 }
 function sinFragmento(direccion) {
 	const texto = String(direccion ?? "");
 	const corte = texto.indexOf("#");
 	return corte === -1 ? texto : texto.slice(0, corte);
 }
-function dominiosDelRecorrido(extra) {
+function hostsDelRecorrido(extra) {
 	if (!extra) return [];
 	const pasos = [...Array.isArray(extra.cadena) ? extra.cadena : [], extra.meta_destino];
-	const dominios = [];
+	const hosts = [];
 	for (const paso of pasos) try {
 		const url = new URL(paso);
-		if (url.protocol === "http:" || url.protocol === "https:") dominios.push(dominioRegistrable(url.hostname));
+		if (url.protocol === "http:" || url.protocol === "https:") hosts.push(url.hostname);
 	} catch {}
-	return [...new Set(dominios)];
+	return [...new Set([...hosts, extra.dominio].filter(Boolean))];
 }
 var ESQUEMA = /^([a-z][a-z0-9+.-]*):(.*)$/is;
 function completarEsquema(texto) {
@@ -22869,6 +22876,7 @@ function leerEnlace(entrada) {
 	let dominio = host;
 	let etiqueta = "";
 	let subdominio = "";
+	let alojamiento = false;
 	if (host.startsWith("[")) tipoHost = "ipv6";
 	else if (IPV4.test(host)) tipoHost = "ipv4";
 	else {
@@ -22876,8 +22884,9 @@ function leerEnlace(entrada) {
 		if (problema) return invalido(texto, problema, escrito);
 		const partes = parse(host, PSL);
 		if (!partes.isIcann && !partes.isPrivate) return invalido(texto, `Termina en .${host.split(".").pop()}, una extensión que no existe.`, escrito);
-		if (!partes.domain) return invalido(texto, `Es solo una extensión (${host}), no el nombre de un sitio.`, escrito);
-		dominio = partes.domain;
+		if (!partes.domain && !partes.isPrivate) return invalido(texto, `Es solo una extensión (${host}), no el nombre de un sitio.`, escrito);
+		alojamiento = !partes.domain;
+		dominio = partes.domain ?? host;
 		etiqueta = partes.domainWithoutSuffix ?? "";
 		subdominio = partes.subdomain ?? "";
 	}
@@ -22897,6 +22906,7 @@ function leerEnlace(entrada) {
 		tipoHost,
 		formaIp: tipoHost === "ipv4" ? formaIp(escrito) : null,
 		dominio,
+		alojamiento,
 		etiqueta,
 		subdominio,
 		subdominios: subdominio ? subdominio.split(".").length : 0,
@@ -23517,7 +23527,10 @@ function plataformaDe(host) {
 			plataforma
 		};
 	}
-	return null;
+	return esAlojamiento(limpio) ? {
+		tipo: "contenido",
+		plataforma: limpio
+	} : null;
 }
 var RELLENO = /* @__PURE__ */ new Set([
 	"login",
@@ -23732,13 +23745,28 @@ function partesDe(etiqueta) {
 		partes
 	};
 }
-function comunConRelleno(marca, partes) {
-	if (partes.length < 2) return null;
-	for (const parte of partes) {
-		const lecturas = variantes(parte);
-		const comun = marca.comunes.find((palabra) => lecturas.includes(palabra));
+function lecturasDe(texto) {
+	const escrito = sinAcentos(texto.toLowerCase());
+	return {
+		texto,
+		lecturas: variantes(texto).map((variante) => ({
+			variante,
+			largo: [...variante].length,
+			disfrazada: variante !== escrito
+		}))
+	};
+}
+function distanciaHasta(tope, { variante, largo }, termino) {
+	if (variante === termino) return 0;
+	if (!tope || Math.abs(largo - termino.length) > tope) return Infinity;
+	return distanciaDL(variante, termino);
+}
+function comunConRelleno(marca, leidas) {
+	if (leidas.length < 2) return null;
+	for (const { texto: parte, lecturas } of leidas) {
+		const comun = marca.comunes.find((palabra) => lecturas.some(({ variante }) => variante === palabra));
 		if (!comun) continue;
-		if (partes.filter((otra) => otra !== parte).some((otra) => RELLENO.has(plano(otra)))) return {
+		if (leidas.some(({ texto: otra }) => otra !== parte && RELLENO.has(plano(otra)))) return {
 			candidato: parte,
 			variante: comun,
 			termino: comun
@@ -23748,6 +23776,8 @@ function comunConRelleno(marca, partes) {
 }
 function buscarEnEtiqueta(etiqueta, { exacto }) {
 	const { compacto, candidatos, partes } = partesDe(etiqueta);
+	const deCandidatos = candidatos.map(lecturasDe);
+	const dePartes = partes.map(lecturasDe);
 	let mejor = null;
 	const anotar = (marca, candidato, variante, termino, distancia) => {
 		if (mejor && mejor.distancia <= distancia) return;
@@ -23761,30 +23791,31 @@ function buscarEnEtiqueta(etiqueta, { exacto }) {
 		};
 	};
 	for (const marca of MARCAS) {
-		for (const candidato of candidatos) for (const variante of variantes(candidato)) {
+		for (const { texto: candidato, lecturas } of deCandidatos) for (const lectura of lecturas) {
+			const { variante } = lectura;
 			if (marca.excepciones.has(variante)) continue;
 			for (const { compacto: termino } of marca.nombres) {
 				if (exacto && termino.length < 3) continue;
-				const distancia = distanciaDL(variante, termino);
-				if (distancia <= (exacto ? 0 : umbral(termino.length))) anotar(marca, candidato, variante, termino, distancia);
+				const tope = exacto ? 0 : umbral(termino.length);
+				const distancia = distanciaHasta(tope, lectura, termino);
+				if (distancia <= tope) anotar(marca, candidato, variante, termino, distancia);
 				else if (conRelleno(variante, termino)) anotar(marca, candidato, variante, termino, 0);
 			}
 		}
-		const comun = comunConRelleno(marca, partes);
+		const comun = comunConRelleno(marca, dePartes);
 		if (comun) anotar(marca, comun.candidato, comun.variante, comun.termino, 0);
-		const disfrazada = comunDisfrazada(marca, candidatos);
+		const disfrazada = comunDisfrazada(marca, deCandidatos);
 		if (disfrazada) anotar(marca, disfrazada.candidato, disfrazada.variante, disfrazada.termino, 0);
 	}
 	return mejor;
 }
-function comunDisfrazada(marca, candidatos) {
-	for (const candidato of candidatos) {
-		const escrito = sinAcentos(candidato.toLowerCase());
-		const comun = variantes(candidato).find((variante) => variante !== escrito && marca.comunes.includes(variante));
+function comunDisfrazada(marca, leidos) {
+	for (const { texto: candidato, lecturas } of leidos) {
+		const comun = lecturas.find(({ variante, disfrazada }) => disfrazada && marca.comunes.includes(variante));
 		if (comun) return {
 			candidato,
-			variante: comun,
-			termino: comun
+			variante: comun.variante,
+			termino: comun.variante
 		};
 	}
 	return null;
@@ -24674,7 +24705,15 @@ function amenazaCreible(amenaza, dominio) {
 	const host = String(dominio ?? "").toLowerCase().replace(/^www\./, "");
 	return esDominioOficial(host) || plataformaDe(host)?.plataforma === host ? null : amenaza;
 }
-function combinarConAmenaza(local, amenaza) {
+function sinLoTranquilo(resultado) {
+	if (!resultado.siNada || !["amarillo", "rojo"].includes(resultado.nivel)) return resultado;
+	const sobran = new Set(motivosLimpios([resultado.siNada]));
+	return {
+		...resultado,
+		motivos: resultado.motivos.filter((motivo) => !sobran.has(motivo))
+	};
+}
+function combinarConAmenaza(local, amenaza, { conNombre = Boolean(local.enlaces?.length) } = {}) {
 	if (!amenaza) return {
 		...local,
 		motivos: motivosLimpios(local.motivos)
@@ -24693,19 +24732,20 @@ function combinarConAmenaza(local, amenaza) {
 			fuerza
 		}));
 	};
+	const cual = conNombre && amenaza.dominio ? `El dominio ${amenaza.dominio}` : "Este dominio";
 	const lista = LISTAS_EXTERNAS[amenaza.origen];
-	if (amenaza.nivel === "rojo" && lista) anotar("en_lista_externa", `Este dominio aparece en la lista pública de phishing de ${lista}, que se actualiza todos los días.`, "fuerte");
+	if (amenaza.nivel === "rojo" && lista) anotar("en_lista_externa", `${cual} aparece en la lista pública de phishing de ${lista}, que se actualiza todos los días.`, "fuerte");
 	else if (amenaza.nivel === "rojo") {
 		const veces = amenaza.veces_reportado;
-		anotar("denunciado_en_safelink", veces > 1 ? `Este dominio ya fue denunciado en la base de SafeLink (${veces} veces).` : "Este dominio ya fue denunciado en la base de SafeLink.", "fuerte");
-	} else if (amenaza.nivel === "amarillo") anotar("senalado_en_safelink", "Este dominio ya fue señalado en la base de SafeLink. Conviene mirarlo otra vez.", "media");
-	return {
+		anotar("denunciado_en_safelink", veces > 1 ? `${cual} ya fue denunciado en la base de SafeLink (${veces} veces).` : `${cual} ya fue denunciado en la base de SafeLink.`, "fuerte");
+	} else if (amenaza.nivel === "amarillo") anotar("senalado_en_safelink", `${cual} ya fue señalado en la base de SafeLink. Conviene mirarlo otra vez.`, "media");
+	return sinLoTranquilo({
 		...local,
 		senales,
 		puntuacion,
 		nivel: nivelDesde(puntuacion, local.sinVerificar),
 		motivos: motivosLimpios(motivos)
-	};
+	});
 }
 var FALLO_AL_SEGUIR = {
 	no_resuelve: "El dominio no existe o no apunta a ningún servidor, así que no hay un sitio para revisar.",
@@ -24768,8 +24808,9 @@ function iframeAjeno(host, dominio) {
 	const base = dominioBase(String(host).toLowerCase());
 	return Boolean(base) && base !== dominio && !IFRAMES_COMUNES.has(base);
 }
-function combinarConEnriquecimiento(local, extra) {
+function combinarConEnriquecimiento(local, extra, { de = null } = {}) {
 	if (!extra) return local;
+	const suyo = de && local.enlaces?.find((enlace) => enlace.url === de) || local;
 	const actual = {
 		...local,
 		motivos: [...local.motivos],
@@ -24793,9 +24834,9 @@ function combinarConEnriquecimiento(local, extra) {
 			fuerza
 		}));
 	};
-	const desdeAcortador = local.plataforma?.tipo === "acortador";
+	const desdeAcortador = suyo.plataforma?.tipo === "acortador";
 	const destino = extra.destino ? analizar(extra.destino) : null;
-	const conCandado = destino && destino.dominio === local.dominio && hostDe(extra.destino) && /^https:/i.test(extra.destino);
+	const conCandado = destino && destino.dominio === suyo.dominio && hostDe(extra.destino) && /^https:/i.test(extra.destino);
 	const sinCandado = actual.senales.find((senal) => senal.id === "sin_https" && senal.puntos > 0);
 	if (conCandado && sinCandado) {
 		puntos = Math.max(0, puntos - sinCandado.puntos);
@@ -24809,16 +24850,17 @@ function combinarConEnriquecimiento(local, extra) {
 	const cadena = recorridoDe(extra);
 	if (cadena.length > 1) actual.cadena = cadena;
 	if (extra.fallo) actual.falloAlSeguir = extra.fallo;
-	if (destino && destino.dominio !== local.dominio) {
+	if (destino && destino.dominio !== local.dominio) actual.dominioDestino = destino.dominio;
+	if (destino && destino.dominio !== suyo.dominio) {
 		puntos = Math.max(puntos, destino.puntuacion);
 		actual.senales.push(...deOtroLado(destino.senales, "destino"));
 		actual.destino = destino.url;
-		actual.dominioDestino = destino.dominio;
 		actual.diferencia = destino.diferencia ?? actual.diferencia;
 		actual.parecido = destino.parecido ?? actual.parecido;
 		if (desdeAcortador) {
 			actual.plataforma = destino.plataforma;
-			actual.sinVerificar = Boolean(local.demasiadoLarga || destino.sinVerificar);
+			const quedanOtros = suyo !== local && (local.faltaMirar || local.enlaces.some((enlace) => enlace !== suyo && enlace.sinVerificar));
+			actual.sinVerificar = Boolean(suyo.demasiadoLarga || destino.sinVerificar || quedanOtros);
 		} else actual.sinVerificar = Boolean(actual.sinVerificar || destino.sinVerificar);
 		const aviso = destino.sinSitio ? desdeAcortador ? "El acortador no lleva a una página web." : "La redirección no lleva a una página web." : desdeAcortador ? `El acortador lleva a ${destino.dominio}.` : `La dirección te manda a otro sitio: ${destino.dominio}.`;
 		actual.motivos = [
@@ -24827,7 +24869,7 @@ function combinarConEnriquecimiento(local, extra) {
 			...destino.motivos.filter((m) => !sinSenales(m) && (extra.fallo || m !== AVISO_ACORTADOR))
 		];
 	} else if (!destino && desdeAcortador && extra.destino) actual.motivos.push(`El acortador termina en ${extra.destino}.`);
-	const vistos = /* @__PURE__ */ new Set([local.dominio, destino?.dominio]);
+	const vistos = /* @__PURE__ */ new Set([suyo.dominio, destino?.dominio]);
 	for (const paso of cadena.slice(1, -1)) {
 		const intermedio = analizar(paso);
 		if (!intermedio || vistos.has(intermedio.dominio)) continue;
@@ -24838,24 +24880,24 @@ function combinarConEnriquecimiento(local, extra) {
 		actual.parecido ??= intermedio.parecido;
 		actual.motivos.push(`En el camino pasa por ${intermedio.dominio}.`, ...intermedio.motivos.filter((m) => m !== AVISO_ACORTADOR && !sinSenales(m)));
 	}
-	if (local.parecido && destino && !destino.sinSitio && destino.dominio !== local.dominio && esDominioOficial(destino.dominio)) {
+	if (suyo.parecido && destino && !destino.sinSitio && destino.dominio !== suyo.dominio && esDominioOficial(destino.dominio)) {
 		puntos = (local.senales ?? []).some((senal) => senal.puntos > 0 && senal.grupo !== "marca" && senal.fuerza !== "debil") ? Math.max(puntos, PUNTOS_PARECIDO) : Math.min(Math.max(puntos, PUNTOS_PARECIDO), PUNTAJE.umbrales.peligroso - 1);
-		actual.motivos.push(`Termina en ${destino.dominio}, que es un sitio oficial, pero la dirección original imita a ${local.parecido.nombre}: que redirija a un sitio real no la vuelve confiable.`);
+		actual.motivos.push(`Termina en ${destino.dominio}, que es un sitio oficial, pero la dirección original imita a ${suyo.parecido.nombre}: que redirija a un sitio real no la vuelve confiable.`);
 	}
 	if (extra.fallo) {
 		actual.sinVerificar = true;
 		actual.motivos.push(FALLO_AL_SEGUIR[extra.fallo] ?? FALLO_AL_SEGUIR.conexion);
 	}
-	const dominioFinal = extra.dominio || actual.dominioDestino || actual.dominio;
-	const hostFinal = hostDe(extra.destino) || local.host;
-	const deTerceros = !esPaginaPropia(hostDe(extra.destino) ? extra.destino : local.url) && Boolean(plataformaDe(hostFinal));
+	const dominioFinal = extra.dominio || destino?.dominio || suyo.dominio;
+	const hostFinal = hostDe(extra.destino) || suyo.host;
+	const deTerceros = !esPaginaPropia(hostDe(extra.destino) ? extra.destino : suyo.url) && Boolean(plataformaDe(hostFinal));
 	const oficial = esDominioOficial(dominioFinal) && !deTerceros;
 	const juzgaDominio = !oficial && !deTerceros;
 	const edad = typeof extra.edad_dias === "number" && juzgaDominio ? riesgoPorEdad(extra.edad_dias) : null;
 	if (edad) sumar("dominio_reciente", edad.puntos, edad.frase, edad.fuerza, "edad");
 	const certificado = typeof extra.cert_dias === "number" && juzgaDominio ? riesgoPorCertificado(extra.cert_dias) : null;
 	if (certificado) sumar("certificado_reciente", certificado.puntos, certificado.frase, "debil", "debiles");
-	const apkConfiable = esApk(extra.destino || local.url) && (oficial || descargaConfiable(hostFinal));
+	const apkConfiable = esApk(extra.destino || suyo.url) && (oficial || descargaConfiable(hostFinal));
 	if (extra.archivo_peligroso && apkConfiable) {
 		if (!(actual.senales ?? []).some((senal) => senal.id === "apk_sitio_oficial")) sumar("apk_sitio_oficial", 25, `Descarga una app para instalar (.apk) desde ${dominioBase(hostFinal)}, que parece su sitio oficial. Igual, si está en el Play Store, instalala desde ahí.`, "media", "archivo");
 	} else if (extra.archivo_peligroso) sumar("destino_descarga", 55, "El destino es una descarga de programa o de aplicación.", "fuerte", "archivo");
@@ -24886,7 +24928,7 @@ function combinarConEnriquecimiento(local, extra) {
 	}
 	const puesto = puestoValido(extra.puesto_popular);
 	const mismoSitioDePuntaAPunta = cadena.every((paso) => dominioBase(hostDe(paso) ?? "") === dominioFinal);
-	if (puesto && !oficial && !deTerceros && !local.plataforma && !local.parecido && !actual.parecido && !extra.archivo_peligroso && !esApk(extra.destino || local.url) && local.dominio === dominioFinal && mismoSitioDePuntaAPunta && esElSitioMismo(local.host, local.dominio) && esElSitioMismo(hostFinal, dominioFinal)) {
+	if (puesto && !oficial && !deTerceros && !local.plataforma && !local.parecido && !actual.parecido && !extra.archivo_peligroso && !esApk(extra.destino || suyo.url) && local.dominio === dominioFinal && mismoSitioDePuntaAPunta && esElSitioMismo(local.host, local.dominio) && esElSitioMismo(hostFinal, dominioFinal)) {
 		const chicas = actual.senales.filter((senal) => senal.puntos > 0 && senal.fuerza === "debil");
 		puntos = Math.max(0, puntos - chicas.reduce((total, senal) => total + senal.puntos, 0));
 		actual.senales = actual.senales.map((senal) => chicas.includes(senal) ? {
@@ -24903,12 +24945,12 @@ function combinarConEnriquecimiento(local, extra) {
 	puntos = Math.max(cerrarPuntaje(puntos, actual.senales), pisoDelTexto(local));
 	const motivos = motivosLimpios(actual.motivos);
 	if (motivos.length === 0) motivos.push("No aparecen señales fuertes en la dirección.");
-	return {
+	return sinLoTranquilo({
 		...actual,
 		motivos,
 		puntuacion: puntos,
 		nivel: nivelDesde(puntos, actual.sinVerificar)
-	};
+	});
 }
 //#endregion
 //#region src/lib/enlacesTexto.js
@@ -24995,7 +25037,9 @@ function esAlias(texto, antes) {
 }
 function sirve(texto, conEsquema, antes) {
 	if (conEsquema) return true;
-	return leerEnlace(texto)?.estado === "web" && !esPalabraPegada(texto) && !esAlias(texto, antes);
+	const leido = leerEnlace(texto);
+	if (leido?.estado !== "web" || leido.alojamiento && !/[/?#]/.test(texto)) return false;
+	return !esPalabraPegada(texto) && !esAlias(texto, antes);
 }
 function tramosDeCorreo(texto) {
 	return [...String(texto ?? "").matchAll(CORREO)].map((hallado) => {
@@ -25007,21 +25051,30 @@ function tramosDeCorreo(texto) {
 		};
 	});
 }
+function pisaAlguno(tramos) {
+	let i = 0;
+	return (desde, hasta) => {
+		while (i < tramos.length && tramos[i].hasta <= desde) i += 1;
+		return i < tramos.length && tramos[i].desde < hasta;
+	};
+}
 function tramosDeEnlace(texto, { completos = false } = {}) {
 	const fuente = String(texto ?? "");
 	const correos = tramosDeCorreo(fuente);
 	const tramos = [];
-	const libre = (desde, hasta) => ![...tramos, ...correos].some((tramo) => desde < tramo.hasta && hasta > tramo.desde);
 	const patrones = completos ? [[CON_ESQUEMA, true]] : [[CON_ESQUEMA, true], [SIN_ESQUEMA, false]];
-	for (const [patron, conEsquema] of patrones) for (const hallado of fuente.matchAll(patron)) {
-		const limpio = recortar(hallado[0]);
-		const desde = hallado.index;
-		if (!limpio || !libre(desde, desde + limpio.length) || !sirve(limpio, conEsquema, fuente.slice(Math.max(0, desde - 24), desde))) continue;
-		tramos.push({
-			desde,
-			hasta: desde + limpio.length,
-			texto: limpio
-		});
+	for (const [patron, conEsquema] of patrones) {
+		const ocupados = [correos, [...tramos]].map(pisaAlguno);
+		for (const hallado of fuente.matchAll(patron)) {
+			const limpio = recortar(hallado[0]);
+			const desde = hallado.index;
+			if (!limpio || ocupados.some((pisa) => pisa(desde, desde + limpio.length)) || !sirve(limpio, conEsquema, fuente.slice(Math.max(0, desde - 24), desde))) continue;
+			tramos.push({
+				desde,
+				hasta: desde + limpio.length,
+				texto: limpio
+			});
+		}
 	}
 	return tramos.sort((a, b) => a.desde - b.desde);
 }
@@ -25113,23 +25166,19 @@ function indiceDeAmenazas(filas) {
 	}
 	return indice;
 }
-function peorAmenaza(indice, dominios) {
+function peorAmenaza(indice, sitios) {
 	let peor = null;
-	for (const dominio of conYSinWww(dominios)) {
-		const amenaza = indice?.get(dominio);
+	for (const nombre of nombresParaBuscar(sitios)) {
+		const amenaza = indice?.get(nombre);
 		if (amenaza && (!peor || PESO[amenaza.nivel] > PESO[peor.nivel])) peor = amenaza;
 	}
 	return peor;
 }
-function dominiosARevisar(local, extra) {
-	return [
-		local?.dominio,
-		extra?.dominio,
-		...dominiosDelRecorrido(extra)
-	];
+function sitiosARevisar(local, extra) {
+	return [local?.host || local?.dominio, ...hostsDelRecorrido(extra)];
 }
 function estadoDe(local, { indice = null, extra = null, intentoAbrir = false, aviso = "" } = {}) {
-	let final = combinarConEnriquecimiento(combinarConAmenaza(local, indice ? peorAmenaza(indice, dominiosARevisar(local, extra)) : null), extra);
+	let final = combinarConEnriquecimiento(combinarConAmenaza(local, indice ? peorAmenaza(indice, sitiosARevisar(local, extra)) : null), extra);
 	if (intentoAbrir && !extra) final = marcarSinAbrir(final, SIN_ABRIR);
 	if (!indice) final = marcarSinVerificar(final, SIN_BASE);
 	return {
@@ -25388,4 +25437,4 @@ function barrasLogo(lado, margen = .06) {
 	}));
 }
 //#endregion
-export { HORAS_LISTA, ICONOS, LOGO, MAX_LARGO_AVISO, MAX_MOTIVOS, MAX_RECORDADAS, MAX_RESULTADOS, MIRANDO, NIVELES_MARCA, NOMBRES_CIRCULO, SITIO, TITULOS_REVISION, VENTANA, analizar, barrasLogo, debeAbrir, debeAvisar, destinoDeResultado, dominiosARevisar, enlaceAlPanel, enlaceDeContexto, esPagina, estadoDe, iconoDe, indiceDeAmenazas, leerTodo, listaVigente, marcaDeEnlace, marcaDeResultado, marcasDeResultados, paginaDeLista, peorAmenaza, recordar, textoAviso, textoCirculo, textoRevision, tituloIcono, trazosSimbolo, urlParaAbrir, ventanaDe };
+export { HORAS_LISTA, ICONOS, LOGO, MAX_LARGO_AVISO, MAX_MOTIVOS, MAX_RECORDADAS, MAX_RESULTADOS, MIRANDO, NIVELES_MARCA, NOMBRES_CIRCULO, SITIO, TITULOS_REVISION, VENTANA, analizar, barrasLogo, debeAbrir, debeAvisar, destinoDeResultado, enlaceAlPanel, enlaceDeContexto, esPagina, estadoDe, iconoDe, indiceDeAmenazas, leerTodo, listaVigente, marcaDeEnlace, marcaDeResultado, marcasDeResultados, paginaDeLista, peorAmenaza, recordar, sitiosARevisar, textoAviso, textoCirculo, textoRevision, tituloIcono, trazosSimbolo, urlParaAbrir, ventanaDe };

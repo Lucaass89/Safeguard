@@ -31,6 +31,15 @@ describe('leerTextoDeDocumento', () => {
     assert.equal(leerTextoDeDocumento('Ver https://example.net/a').enlaces.length, 1)
   })
 
+  test('el teléfono de otro país en un documento no dice nada de quién lo manda', () => {
+    assert.deepEqual(ids('Contacto: Ana, +34 612 345 678. Vino a la reunión del martes con las muestras.'), [])
+  })
+
+  test('las direcciones de la red de quien lo hizo no cuentan', () => {
+    const leido = leerTextoDeDocumento('Ver https://example.net/a', { direcciones: ['http://localhost:8080/a', 'http://servidor/planilla', 'https://example.net/b'] })
+    assert.deepEqual(leido.enlaces.map((enlace) => enlace.host), ['example.net', 'example.net'])
+  })
+
   test('vacío o nulo no falla', () => {
     assert.deepEqual(ids(''), [])
     assert.deepEqual(ids(null), [])

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { analizar } from './analisis.js'
 import { analizarWhatsapp } from './analisisWhatsapp.js'
-import { enlaceConfiable, enlaceDeContacto, leerMensaje } from './lecturaMensaje.js'
+import { analizarDireccion, enlaceConfiable, enlaceDeContacto, leerMensaje } from './lecturaMensaje.js'
+import { ENLACES_MAXIMOS } from './ordenes.js'
 import { veredictoDe } from './veredicto.js'
 
 describe('de quién es el enlace de un mensaje', () => {
@@ -86,4 +87,41 @@ test('un mensaje nunca dice «Seguro», aunque el enlace sea oficial', () => {
   assert.equal(resultado.nivel, 'verde')
   assert.equal(veredictoDe(resultado).clave, 'sin_senales')
   assert.equal(veredictoDe({ ...resultado, contenido: null }).clave, 'seguro')
+})
+
+describe('un mensaje con varios enlaces', () => {
+  test('van primero los que más dudas dan y después los que no se conocen', () => {
+    const { enlaces, peor } = leerMensaje('https://www.argentina.gob.ar/anses https://sitio-comun.com/a http://galicia-validar.xyz/login')
+    assert.deepEqual(enlaces.map((enlace) => enlace.host), ['galicia-validar.xyz', 'sitio-comun.com', 'www.argentina.gob.ar'])
+    assert.equal(peor.host, 'galicia-validar.xyz')
+  })
+
+  test('el que se eligió para abrir va adelante y decide', () => {
+    const url = 'https://sitio-comun.com/a'
+    const { enlaces, peor } = leerMensaje(`http://galicia-validar.xyz/login ${url}`, { abierto: { de: url, destino: url, puesto_popular: null, fallo: null } })
+    assert.equal(enlaces[0].url, url)
+    assert.equal(peor.url, url)
+  })
+
+  test('uno que ya se cerró aparte se muestra como quedó', () => {
+    const url = 'https://bit.ly/abc'
+    const cerrado = { ...analizar(url), puntuacion: 90, nivel: 'rojo', motivos: ['El dominio malo.com ya fue denunciado.'] }
+    const { enlaces } = leerMensaje(`https://sitio-comun.com/a ${url}`, { abierto: { de: 'https://sitio-comun.com/a', destino: 'https://sitio-comun.com/a', fallo: null, otros: new Map([[url, { destino: 'https://malo.com/', fallo: null, cerrado }]]) } })
+    assert.equal(enlaces.find((enlace) => enlace.url === url), cerrado)
+  })
+
+  test('avisa cuando hay más de los que se pueden mirar', () => {
+    const texto = (cuantos) => Array.from({ length: cuantos }, (_, i) => `https://sitio-comun.com/${i}`).join(' ')
+    assert.equal(leerMensaje(texto(ENLACES_MAXIMOS)).sobran, false)
+    const { enlaces, sobran } = leerMensaje(texto(ENLACES_MAXIMOS + 1))
+    assert.equal(sobran, true)
+    assert.equal(enlaces.length, ENLACES_MAXIMOS)
+  })
+})
+
+test('analizarDireccion da lo mismo que analizar y no repite la cuenta', () => {
+  const url = 'https://sitio-comun.com/una-sola-vez'
+  assert.deepEqual(analizarDireccion(url), analizar(url))
+  assert.equal(analizarDireccion(url), analizarDireccion(url))
+  assert.equal(analizarDireccion(''), null)
 })

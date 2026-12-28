@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { analizar, SIN_FORMATO } from './analisis.js'
-import { conYSinWww, dominioRegistrable, LARGO_MAXIMO, leerEnlace } from './enlace.js'
+import { dominioRegistrable, esAlojamiento, gruposDeNombres, LARGO_MAXIMO, leerEnlace, nombresParaBuscar } from './enlace.js'
 
 function noVerificado(entrada) {
   const resultado = analizar(entrada)
@@ -31,6 +31,26 @@ describe('dominio registrable con la Public Suffix List', () => {
     const resultado = analizar('google.com.evil.com')
     assert.equal(resultado.dominio, 'evil.com')
     assert.notEqual(resultado.nivel, 'verde')
+  })
+})
+
+describe('el servicio que guarda los archivos de cualquiera', () => {
+  const casos = ['https://s3.amazonaws.com/mis-cosas/factura', 'https://github.io/x', 'https://web.app/x']
+
+  test('es una dirección que se puede abrir y no se sabe de quién es', () => {
+    for (const direccion of casos) {
+      const { hostname } = new URL(direccion)
+      const leido = leerEnlace(direccion)
+      assert.deepEqual([leido.estado, leido.dominio, leido.alojamiento], ['web', hostname, true], direccion)
+      const resultado = analizar(direccion)
+      assert.equal(resultado.nivel, 'gris', direccion)
+      assert.ok(!resultado.sinSitio, direccion)
+    }
+    assert.equal(analizar('https://s3.amazonaws.com/mis-cosas/factura.html').nivel, 'amarillo')
+  })
+
+  test('esAlojamiento lo distingue de un sitio y de una extensión', () => {
+    assert.deepEqual(['s3.amazonaws.com', 'github.io', 'alguien.github.io', 'example.com', 'com.ar', 'co.uk'].map(esAlojamiento), [true, true, false, false, false, false])
   })
 })
 
@@ -252,12 +272,35 @@ describe('direcciones muy largas', () => {
   })
 })
 
-test('conYSinWww suma la versión sin www y saca vacíos y repetidos', () => {
-  assert.deepEqual(conYSinWww(['WWW.Trucho.com', null, 'trucho.com', '', 'otro.com', 'www.']), [
-    'www.trucho.com',
-    'trucho.com',
-    'otro.com',
-    'www.',
-  ])
-  assert.deepEqual(conYSinWww(undefined), [])
+describe('con qué nombres se busca un sitio en la lista de denunciados', () => {
+  test('el dominio y cada subdominio, sin el www, sin vacíos ni repetidos', () => {
+    assert.deepEqual(nombresParaBuscar(['WWW.Trucho.com', null, 'trucho.com', '', 'otro.com.ar.']), ['trucho.com', 'otro.com.ar'])
+    assert.deepEqual(nombresParaBuscar(['www.ingreso.clave.trucho.com.ar']), ['trucho.com.ar', 'ingreso.clave.trucho.com.ar', 'clave.trucho.com.ar'])
+    assert.deepEqual(nombresParaBuscar(undefined), [])
+  })
+
+  test('en una plataforma, la página de cada uno y no la plataforma entera', () => {
+    assert.deepEqual(nombresParaBuscar(['pagos.cuenta-3.workers.dev']), ['cuenta-3.workers.dev', 'pagos.cuenta-3.workers.dev'])
+    assert.deepEqual(nombresParaBuscar(['trucho.vercel.app']), ['trucho.vercel.app'])
+  })
+
+  test('una dirección con números va entera y lo que no es un sitio no se busca', () => {
+    assert.deepEqual(nombresParaBuscar(['200.1.2.3']), ['200.1.2.3'])
+    assert.deepEqual(nombresParaBuscar(['[::1]', 'tel:', 'remitente-desconocido', 'localhost']), [])
+  })
+
+  test('con muchos subdominios busca los más cercanos al dominio y el nombre entero', () => {
+    const nombres = nombresParaBuscar([`${'x.'.repeat(60)}a.b.c.trucho.com`])
+    assert.equal(nombres.length, 6)
+    assert.ok(nombres.includes('trucho.com') && nombres.includes('a.b.c.trucho.com') && nombres.includes(`${'x.'.repeat(60)}a.b.c.trucho.com`))
+  })
+
+  test('las consultas se parten para que ninguna sea más larga de lo que acepta el servidor', () => {
+    assert.deepEqual(gruposDeNombres([]), [])
+    assert.deepEqual(gruposDeNombres(['a.com', 'b.com', 'c.com'], { cantidad: 2 }), [['a.com', 'b.com'], ['c.com']])
+    const largos = Array.from({ length: 100 }, (_, indice) => `${indice}-${'a'.repeat(240)}.com`)
+    const grupos = gruposDeNombres(largos)
+    assert.deepEqual(grupos.flat(), largos)
+    assert.ok(grupos.every((grupo) => grupo.join(',').length <= 8000), String(grupos.map((grupo) => grupo.length)))
+  })
 })

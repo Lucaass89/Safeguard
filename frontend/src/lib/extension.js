@@ -9,7 +9,7 @@ import {
   queHacer,
 } from './analisis.js'
 import { enlacesEn } from './enlacesTexto.js'
-import { conYSinWww, dominiosDelRecorrido, sinFragmento } from './enlace.js'
+import { hostsDelRecorrido, nombresParaBuscar, sinFragmento } from './enlace.js'
 import { leerTodo } from './leerTodo.js'
 import { SIN_ABRIR, SIN_BASE } from './veredicto.js'
 
@@ -74,21 +74,21 @@ export function indiceDeAmenazas(filas) {
   return indice
 }
 
-export function peorAmenaza(indice, dominios) {
+export function peorAmenaza(indice, sitios) {
   let peor = null
-  for (const dominio of conYSinWww(dominios)) {
-    const amenaza = indice?.get(dominio)
+  for (const nombre of nombresParaBuscar(sitios)) {
+    const amenaza = indice?.get(nombre)
     if (amenaza && (!peor || PESO[amenaza.nivel] > PESO[peor.nivel])) peor = amenaza
   }
   return peor
 }
 
-export function dominiosARevisar(local, extra) {
-  return [local?.dominio, extra?.dominio, ...dominiosDelRecorrido(extra)]
+export function sitiosARevisar(local, extra) {
+  return [local?.host || local?.dominio, ...hostsDelRecorrido(extra)]
 }
 
 export function estadoDe(local, { indice = null, extra = null, intentoAbrir = false, aviso = '' } = {}) {
-  const amenaza = indice ? peorAmenaza(indice, dominiosARevisar(local, extra)) : null
+  const amenaza = indice ? peorAmenaza(indice, sitiosARevisar(local, extra)) : null
   let final = combinarConEnriquecimiento(combinarConAmenaza(local, amenaza), extra)
   if (intentoAbrir && !extra) final = marcarSinAbrir(final, SIN_ABRIR)
   if (!indice) final = marcarSinVerificar(final, SIN_BASE)

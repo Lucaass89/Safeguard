@@ -1,6 +1,6 @@
 import datosMarcas from '../data/marcas.json' with { type: 'json' }
 import datosPlataformas from '../data/plataformas.json' with { type: 'json' }
-import { aLatin, decodificarEtiqueta } from './enlace.js'
+import { aLatin, decodificarEtiqueta, esAlojamiento } from './enlace.js'
 
 function sinAcentos(texto) {
   return texto.normalize('NFD').replace(/\p{M}/gu, '')
@@ -42,7 +42,7 @@ export function plataformaDe(host) {
     const plataforma = lista.find((nombre) => limpio === nombre || limpio.endsWith(`.${nombre}`))
     if (plataforma) return { tipo, plataforma }
   }
-  return null
+  return esAlojamiento(limpio) ? { tipo: 'contenido', plataforma: limpio } : null
 }
 
 const RELLENO = new Set([
@@ -129,20 +129,31 @@ function partesDe(etiqueta) {
   return { compacto, candidatos: [...new Set([compacto, ...partes])], partes }
 }
 
-function comunConRelleno(marca, partes) {
-  if (partes.length < 2) return null
-  for (const parte of partes) {
-    const lecturas = variantes(parte)
-    const comun = marca.comunes.find((palabra) => lecturas.includes(palabra))
+function lecturasDe(texto) {
+  const escrito = sinAcentos(texto.toLowerCase())
+  return { texto, lecturas: variantes(texto).map((variante) => ({ variante, largo: [...variante].length, disfrazada: variante !== escrito })) }
+}
+
+function distanciaHasta(tope, { variante, largo }, termino) {
+  if (variante === termino) return 0
+  if (!tope || Math.abs(largo - termino.length) > tope) return Infinity
+  return distanciaDL(variante, termino)
+}
+
+function comunConRelleno(marca, leidas) {
+  if (leidas.length < 2) return null
+  for (const { texto: parte, lecturas } of leidas) {
+    const comun = marca.comunes.find((palabra) => lecturas.some(({ variante }) => variante === palabra))
     if (!comun) continue
-    const otras = partes.filter((otra) => otra !== parte)
-    if (otras.some((otra) => RELLENO.has(plano(otra)))) return { candidato: parte, variante: comun, termino: comun }
+    if (leidas.some(({ texto: otra }) => otra !== parte && RELLENO.has(plano(otra)))) return { candidato: parte, variante: comun, termino: comun }
   }
   return null
 }
 
 function buscarEnEtiqueta(etiqueta, { exacto }) {
   const { compacto, candidatos, partes } = partesDe(etiqueta)
+  const deCandidatos = candidatos.map(lecturasDe)
+  const dePartes = partes.map(lecturasDe)
   let mejor = null
   const anotar = (marca, candidato, variante, termino, distancia) => {
     if (mejor && mejor.distancia <= distancia) return
@@ -150,30 +161,31 @@ function buscarEnEtiqueta(etiqueta, { exacto }) {
   }
 
   for (const marca of MARCAS) {
-    for (const candidato of candidatos) {
-      for (const variante of variantes(candidato)) {
+    for (const { texto: candidato, lecturas } of deCandidatos) {
+      for (const lectura of lecturas) {
+        const { variante } = lectura
         if (marca.excepciones.has(variante)) continue
         for (const { compacto: termino } of marca.nombres) {
           if (exacto && termino.length < 3) continue
-          const distancia = distanciaDL(variante, termino)
-          if (distancia <= (exacto ? 0 : umbral(termino.length))) anotar(marca, candidato, variante, termino, distancia)
+          const tope = exacto ? 0 : umbral(termino.length)
+          const distancia = distanciaHasta(tope, lectura, termino)
+          if (distancia <= tope) anotar(marca, candidato, variante, termino, distancia)
           else if (conRelleno(variante, termino)) anotar(marca, candidato, variante, termino, 0)
         }
       }
     }
-    const comun = comunConRelleno(marca, partes)
+    const comun = comunConRelleno(marca, dePartes)
     if (comun) anotar(marca, comun.candidato, comun.variante, comun.termino, 0)
-    const disfrazada = comunDisfrazada(marca, candidatos)
+    const disfrazada = comunDisfrazada(marca, deCandidatos)
     if (disfrazada) anotar(marca, disfrazada.candidato, disfrazada.variante, disfrazada.termino, 0)
   }
   return mejor
 }
 
-function comunDisfrazada(marca, candidatos) {
-  for (const candidato of candidatos) {
-    const escrito = sinAcentos(candidato.toLowerCase())
-    const comun = variantes(candidato).find((variante) => variante !== escrito && marca.comunes.includes(variante))
-    if (comun) return { candidato, variante: comun, termino: comun }
+function comunDisfrazada(marca, leidos) {
+  for (const { texto: candidato, lecturas } of leidos) {
+    const comun = lecturas.find(({ variante, disfrazada }) => disfrazada && marca.comunes.includes(variante))
+    if (comun) return { candidato, variante: comun.variante, termino: comun.variante }
   }
   return null
 }

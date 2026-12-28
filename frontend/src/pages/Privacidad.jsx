@@ -121,9 +121,9 @@ function Privacidad() {
               sitio, si incrusta otra página y si el destino es una descarga) y consulta solo el dominio en
               rdap.org y en crt.sh. Para confirmar que un dominio existe puede preguntar el nombre del sitio,
               sin la ruta ni los datos de la dirección, al DNS público de Cloudflare. No guarda el contenido de
-              la página. También se busca cada dominio del recorrido en la tabla propia <code>amenazas</code>.
-              Esa tabla también tiene los dominios de la lista pública de phishing de OpenPhish, que el servidor
-              baja cada 6 horas por su cuenta: para eso no se manda nada tuyo.
+              la página. También se busca el nombre de cada sitio del recorrido, sin la ruta, en la tabla propia{' '}
+              <code>amenazas</code>. Esa tabla también tiene los sitios de la lista pública de phishing de
+              OpenPhish, que el servidor baja cada 6 horas por su cuenta: para eso no se manda nada tuyo.
             </p>
             <p>
               Si tenés la sesión abierta, al revisar un enlace o un QR tu navegador pide además una foto del
@@ -148,10 +148,11 @@ function Privacidad() {
             </p>
             <p>
               El texto del WhatsApp, el correo, el PDF y los otros archivos se leen en el
-              navegador. Si ahí aparece un enlace, esa dirección se manda a la misma función. De un correo se
-              puede mandar además el dominio de quien lo envía, sin la dirección completa, para saber desde
-              cuándo existe. El archivo y el mensaje completo no se suben; lo que se guarda después es el
-              resultado.
+              navegador. Si ahí aparecen enlaces, se mandan a la misma función hasta cinco direcciones por
+              revisión, y el nombre de cada sitio se busca en la tabla <code>amenazas</code>. El enlace para
+              darte de baja de un correo se abre solo si no hay otro. De un correo se puede mandar además el
+              dominio de quien lo envía, sin la dirección completa, para saber desde cuándo existe. El archivo
+              y el mensaje completo no se suben; lo que se guarda después es el resultado.
             </p>
             <p>
               Faro analiza el caso que ya está: nivel, motivos, dominio, puntaje, canal

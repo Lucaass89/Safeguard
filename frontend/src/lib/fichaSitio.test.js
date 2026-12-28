@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { analizar, combinarConEnriquecimiento, marcarSinAbrir } from './analisis.js'
-import { avisoDeCambio, datosConFoto, direccionParaFoto, enLista, fichaDelSitio, hace, respuestaDe, resultadoConFoto, zonasDeLaFoto } from './fichaSitio.js'
+import { analizarWhatsapp } from './analisisWhatsapp.js'
+import { avisoDeCambio, datosConFoto, direccionParaFoto, enLista, fichaDelSitio, hace, nombresNuevosDeLaFoto, respuestaDe, resultadoConFoto, zonasDeLaFoto } from './fichaSitio.js'
 import { numerosDe } from './marcasVista.js'
 import { CON_ERROR, motivosCortos, notaSinContenido, SIN_ABRIR, SIN_CONTENIDO, SIN_DEJAR_VER, VISTO_A_MEDIAS } from './veredicto.js'
 
@@ -223,6 +224,16 @@ test('zonasDeLaFoto numera el campo igual que el motivo', () => {
   assert.deepEqual(zonasDeLaFoto(resultado, foto({ url }), numeros), [])
 })
 
+test('la foto de un enlace de un mensaje no dice que te manda a otro sitio', () => {
+  const url = 'https://tienda-linda.com/oferta'
+  const base = analizarWhatsapp(`Mirá https://bit.ly/abc y también ${url} cuando puedas`)
+  const extra = { destino: url, cadena: [url], dominio: 'tienda-linda.com', edad_dias: 900 }
+  const antes = { ...combinarConEnriquecimiento(base, extra, { de: url }), revision: { url, base, extra, abrio: true, fallo: false } }
+  const { resultado } = resultadoConFoto(antes, foto({ url, titulo: 'Tienda', pide: { ...NADA, clave: true } }))
+  assert.doesNotMatch(resultado.motivos.join(' '), /te manda a otro sitio/)
+  assert.equal(resultado.destino, undefined)
+})
+
 test('respuestaDe', () => {
   assert.match(respuestaDe(404), /no existe/)
   assert.match(respuestaDe(403), /No dejó entrar/)
@@ -257,4 +268,20 @@ test('enLista', () => {
   assert.equal(enLista([]), '')
   assert.equal(enLista(['a']), 'a')
   assert.equal(enLista(['a', 'b', 'c']), 'a, b y c')
+})
+
+describe('la foto que termina en otro sitio', () => {
+  const revision = { url: 'https://tienda-linda.com/promo', extra: { cadena: ['https://tienda-linda.com/promo', 'https://pagos.otro-sitio.com/'], destino: 'https://pagos.otro-sitio.com/', dominio: 'otro-sitio.com' } }
+
+  test('busca solo los nombres que no se habían buscado', () => {
+    assert.deepEqual(nombresNuevosDeLaFoto({ url: 'https://clave.otro-sitio.com/ya' }, revision), ['clave.otro-sitio.com'])
+    assert.deepEqual(nombresNuevosDeLaFoto({ url: 'https://ingreso.sitio-raro.com/' }, revision), ['sitio-raro.com', 'ingreso.sitio-raro.com'])
+  })
+
+  test('si termina donde ya se había mirado, no busca nada', () => {
+    assert.deepEqual(nombresNuevosDeLaFoto({ url: 'https://www.tienda-linda.com/promo' }, revision), [])
+    assert.deepEqual(nombresNuevosDeLaFoto({ url: 'https://pagos.otro-sitio.com/x' }, revision), [])
+    assert.deepEqual(nombresNuevosDeLaFoto({ url: null }, revision), [])
+    assert.deepEqual(nombresNuevosDeLaFoto({ url: 'https://sitio-raro.com/' }, null), [])
+  })
 })

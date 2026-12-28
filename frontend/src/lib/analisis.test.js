@@ -272,3 +272,37 @@ describe('sitios incrustados', () => {
     assert.equal(final.puntuacion, 0)
   })
 })
+
+describe('un mensaje, un correo o un documento que trae enlaces', () => {
+  const DENUNCIADO = { dominio: 'denunciado.com', nivel: 'rojo', veces_reportado: 3 }
+  const TEXTO = 'Mirá https://tienda-linda.com/oferta cuando puedas, y también https://bit.ly/abc'
+  const abre = (url, datos) => ({ destino: url, cadena: [url], dominio: new URL(url).hostname, ...datos })
+
+  test('dice qué dominio está denunciado, y en un enlace solo no hace falta', () => {
+    assert.ok(combinarConAmenaza(analizarWhatsapp(TEXTO), DENUNCIADO).motivos.includes('El dominio denunciado.com ya fue denunciado en la base de SafeLink (3 veces).'))
+    assert.ok(combinarConAmenaza(analizar('https://denunciado.com/'), DENUNCIADO).motivos.includes('Este dominio ya fue denunciado en la base de SafeLink (3 veces).'))
+    assert.ok(combinarConAmenaza(analizar('https://denunciado.com/'), { ...DENUNCIADO, origen: 'openphish' }, { conNombre: true }).motivos[0].startsWith('El dominio denunciado.com aparece en la lista pública de phishing'))
+  })
+
+  test('al subir de color deja de decir que no había nada raro', () => {
+    const antes = analizarWhatsapp(TEXTO)
+    const tranquilo = { ...antes, nivel: 'verde', motivos: [antes.siNada], sinVerificar: false }
+    const calma = combinarConAmenaza(tranquilo, null).motivos
+    assert.ok(calma.length)
+    assert.deepEqual(combinarConAmenaza(tranquilo, DENUNCIADO).motivos, ['El dominio denunciado.com ya fue denunciado en la base de SafeLink (3 veces).'])
+    const nuevo = combinarConEnriquecimiento(tranquilo, abre('https://tienda-linda.com/oferta', { edad_dias: 2 }), { de: 'https://tienda-linda.com/oferta' })
+    assert.equal(nuevo.nivel, 'amarillo')
+    assert.equal(nuevo.motivos.some((motivo) => calma.includes(motivo)), false)
+  })
+
+  test('lo que contestó un enlace se compara con ese enlace y no con el primero', () => {
+    const local = analizarWhatsapp(TEXTO)
+    const mismo = combinarConEnriquecimiento(local, abre('https://tienda-linda.com/oferta'), { de: 'https://tienda-linda.com/oferta' })
+    assert.equal(mismo.destino, undefined)
+    assert.doesNotMatch(mismo.motivos.join(' '), /te manda a otro sitio/)
+    const otro = combinarConEnriquecimiento(local, abre('https://ejemplo-comun.com/'), { de: 'https://tienda-linda.com/oferta' })
+    assert.match(otro.motivos.join(' '), /La dirección te manda a otro sitio: ejemplo-comun\.com\./)
+    const corto = combinarConEnriquecimiento(local, abre('https://ejemplo-comun.com/'), { de: 'https://bit.ly/abc' })
+    assert.match(corto.motivos.join(' '), /El acortador lleva a ejemplo-comun\.com\./)
+  })
+})

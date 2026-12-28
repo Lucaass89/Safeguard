@@ -2,7 +2,7 @@ import APK_PROPIOS from '../data/apkPropios.json' with { type: 'json' }
 import { armarResultado } from './armarResultado.js'
 import { inspeccionarArchivo, notaDeLoQueFalto } from './inspeccionArchivo.js'
 import { leerTextoDeDocumento } from './lecturaDocumento.js'
-import { leerMensaje } from './lecturaMensaje.js'
+import { leerMensaje, NOTA_DEMASIADOS } from './lecturaMensaje.js'
 import { codigoPeligroso } from './qrContenido.js'
 import { tipoReal } from './tipoArchivo.js'
 import { fotoParaVer } from './vistaArchivo.js'
@@ -71,31 +71,30 @@ function propio(datos, version) {
 export function analizarArchivoLeido(datos, { abierto = null } = {}) {
   const { nombre, tamano, bytes, huella = null, entero = true } = datos
   if (huella && APK_PROPIOS[huella]) return propio(datos, APK_PROPIOS[huella])
-  const inspeccion = inspeccionarArchivo({ nombre, bytes })
+  const inspeccion = datos.inspeccion ?? inspeccionarArchivo({ nombre, bytes })
   const { tipo } = inspeccion
   const sinAbrir = tipo.clase === 'imagen' && datos.codigos === null
   const codigos = datos.codigos ?? []
   const peligroso = codigoPeligroso(codigos)
   const deCodigos = codigos.map((codigo) => codigo.texto).filter((texto) => /^https?:\/\//i.test(texto))
-  const direcciones = [...new Set([...deCodigos, ...inspeccion.enlaces])].filter((direccion) => /^https?:\/\//i.test(direccion)).slice(0, 60)
-  const comoMensaje = tipo.clase === 'texto' && inspeccion.texto.trim().length <= LARGO_DE_MENSAJE
+  const direcciones = [...new Set([...deCodigos, ...inspeccion.enlaces])].filter((direccion) => /^https?:\/\//i.test(direccion))
+  const comoMensaje = inspeccion.esMensaje && inspeccion.texto.trim().length <= LARGO_DE_MENSAJE
   const lectura = comoMensaje ? leerMensaje(inspeccion.texto, { direcciones, abierto }) : leerTextoDeDocumento(inspeccion.texto, { direcciones, abierto })
-  const enlaces = [...lectura.enlaces].sort((a, b) => b.puntuacion - a.puntuacion)
   const peligrosa = tipo.clase === 'programa' || tipo.clase === 'orden'
 
   return armarResultado({
     propias: peligroso ? [...inspeccion.senales, { id: 'arc_qr_acceso', grupo: 'arc_qr', peso: 60, fuerza: 'fuerte', texto: peligroso.texto }] : inspeccion.senales,
     engano: lectura.engano,
     extras: lectura.extras,
-    enlaces,
+    enlaces: lectura.enlaces,
     peor: lectura.peor,
-    sinMirar: inspeccion.sinMirar || !entero || sinAbrir || tipo.clase === 'otro',
-    notas: notasDe({ inspeccion, entero, codigos, sinAbrir }),
+    sinMirar: inspeccion.sinMirar || !entero || sinAbrir || tipo.clase === 'otro' || lectura.sobran,
+    notas: [...notasDe({ inspeccion, entero, codigos, sinAbrir }), ...(lectura.sobran ? [NOTA_DEMASIADOS] : [])],
     siNada: tipo.clase === 'otro' ? null : (SIN_NADA[tipo.clase] ?? 'No encontramos señales de riesgo.'),
     contenido: 'archivo',
     url: inspeccion.nombre || 'archivo',
     nombre: inspeccion.nombre,
-    dominio: enlaces[0]?.dominio ?? 'archivo-sin-enlaces',
+    dominio: lectura.peor?.dominio ?? 'archivo-sin-enlaces',
     texto: inspeccion.texto.slice(0, 4000),
     archivo: {
       nombre: inspeccion.nombre,
