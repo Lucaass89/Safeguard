@@ -548,11 +548,19 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   o por IP. Lo usan `safelink-enriquecer` (120 cada 10 min por IP), `phishguard-mercadopago` (10 pagos nuevos y 120 consultas por hora), `phishguard-avisar-campana`
   (120 por hora por usuario, porque una campaña grande son varias llamadas), `phishguard-pedir-piloto` (5 por hora por IP y 40 por día en total),
   `phishguard-avisar-caida`, `phishguard-avisar-ingreso` (20 por hora por usuario), `eliminar-cuenta`, `familia_aceptar` (10 códigos por hora)
-  y `push_registrar`. `safelink_reportar` y `safelink_compartir` no las usa ninguna pantalla: nadie las puede llamar desde la migración `20261226120000`. Faro tiene su propio tope diario por usuario e IP.
+  y `push_registrar`. `safelink_reportar` y `safelink_compartir` no las usa ninguna pantalla: nadie las puede llamar desde la migración `20261226120000`. Faro tiene su propio tope por día: 30 consultas por usuario,
+  60 por IP y 500 entre todas las cuentas (`TOPE_USUARIO_DIA`, `TOPE_IP_DIA` y `TOPE_TOTAL_DIA` en `safelink-faro`). `safelink_faro_reservar` anota cada una antes de llamar al
+  modelo, de a una por vez (migración `20261228151000_faro_tope_diario.sql`), y la respuesta de una persona nunca se usa para otra.
 - Permisos: cada tabla tiene RLS y `anon`/`authenticated` solo tienen los permisos que alguna política usa
   (migración `20261127130000_seguridad_limites.sql`). Las funciones viejas (`provision_it_admin`, `get_sim_by_token`, etc.)
   no se pueden llamar desde la API.
+  El navegador crea y borra campañas, pero no las modifica, ni a ellas ni a sus envíos: solo puede escribir las columnas que manda `PanelCampanas.jsx`. Si esa pantalla
+  suma una, hay que darle el permiso en una migración (`refuerzosPorOrganizacion.test.js` avisa). Cada envío une una campaña con una persona de la misma organización
+  (migración `20261228150000_refuerzos_por_organizacion.sql`).
 - Sesión: `vencimientoSesion.js` cierra la sesión si no se usa en 7 días en la web o 30 en la app.
+- Ingreso: usa el flujo `pkce` (`OPCIONES_SUPABASE` en `lib/opcionesSupabase.js`), así la sesión se abre solo en el navegador que la pidió y un enlace no puede cambiar
+  con qué cuenta está alguien. Quien confirma el correo en otro navegador (crea la cuenta en la app y abre el correo en Chrome) vuelve a `/ingresar?aviso=confirmado` y
+  entra con su contraseña. Los correos de recuperación, enlace mágico o invitación que se mandan desde el panel de Supabase no abren la sesión.
 - Ingreso de quien administra: al entrar (web o app), `useAvisoIngreso` manda una vez por sesión un identificador al azar
   del aparato (`sg-dispositivo` en `localStorage`, `lib/avisoIngreso.js`) a `phishguard-avisar-ingreso`, que guarda su huella
   SHA-256 en `admin_dispositivos` (migración `20261204120000_avisos_de_ingreso.sql`). Si el aparato es nuevo y no es el
@@ -608,7 +616,7 @@ publicada y este archivo. El tag `entrega-tfc` marca la entrega del 2/12/2026.
 
 ## Base publicada y pendientes
 
-Al 27/12/2026 la base publicada tiene todas las migraciones del repo (la última es `20261227120000_fecha_del_clic.sql`), y las funciones que las usan están
+Al 28/12/2026 la base publicada tiene todas las migraciones del repo (la última es `20261228151000_faro_tope_diario.sql`), y las funciones que las usan están
 publicadas. `plan_por_personas` también está aplicada, aunque no figure en el historial. La base no deja usar `sum()`, `count()` ni las demás cuentas dentro de
 `select` (`PGRST123`): lo que haya que sumar se suma fila por fila, como hace `safelink-faro`. Las migraciones nuevas se aplican a mano o con el MCP de
 Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo porque los números de versión de las migraciones

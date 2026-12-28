@@ -398,41 +398,26 @@ function topeTokens(modo: Modo) {
 }
 
 const TOPE_USUARIO_DIA = 30
+const TOPE_IP_DIA = 60
+const TOPE_TOTAL_DIA = 500
 const LARGO_QUE_SE_GUARDA = 4000
 const TIEMPO_MODELO_MS = 9000
-const TOPE_IP_DIA = 60
-const VENTANA_MS = 24 * 60 * 60 * 1000
-
-const PREGUNTAS_RAPIDAS = new Set([
-  'analiza este caso',
-  'hace un resumen',
-  'dame un ejemplo',
-  'por que dio este resultado',
-  'se puede abrir',
-  'que pasa si ya hice clic',
-])
-
-function claveCache(c: Consulta) {
-  const pregunta = plano(c.pregunta).replace(/[¿?¡!.,:;]/g, ' ').replace(/\s+/g, ' ').trim()
-  const url = c.contexto.url ?? ''
-  if (!url || !PREGUNTAS_RAPIDAS.has(pregunta)) return ''
-  return `${url}|${c.modo}|${pregunta}|${c.titulo}`.slice(0, 500)
-}
 
 function ipDe(req: Request) {
   const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0]?.trim() ?? ''
   return /^[0-9a-fA-F:.]{3,64}$/.test(ip) ? ip : ''
 }
 
-async function contarUso(admin: ReturnType<typeof createClient>, columna: 'usuario_id' | 'ip', valor: string) {
-  const desde = new Date(Date.now() - VENTANA_MS).toISOString()
-  const { count, error } = await admin
-    .from('safelink_faro_uso')
-    .select('id', { count: 'exact', head: true })
-    .eq(columna, valor)
-    .gte('creado_en', desde)
+async function reservarUso(admin: ReturnType<typeof createClient>, usuarioId: string, ip: string) {
+  const { data, error } = await admin.rpc('safelink_faro_reservar', {
+    p_usuario: usuarioId,
+    p_ip: ip || null,
+    p_max_usuario: TOPE_USUARIO_DIA,
+    p_max_ip: TOPE_IP_DIA,
+    p_max_total: TOPE_TOTAL_DIA,
+  })
   if (error) throw error
-  return count ?? 0
+  return typeof data === 'number' ? data : null
 }
 
 type Gasto = { entrada: number; salida: number; total: number }
@@ -587,43 +572,20 @@ Deno.serve(conCors(async (req) => {
     const consulta = leer(await req.json())
     if (!consulta) return json({ respuesta: null }, 400)
 
-    const ip = ipDe(req)
-    const [delUsuario, deLaIp] = await Promise.all([
-      contarUso(admin, 'usuario_id', data.user.id),
-      ip ? contarUso(admin, 'ip', ip) : Promise.resolve(0),
-    ])
-    if (delUsuario >= TOPE_USUARIO_DIA || deLaIp >= TOPE_IP_DIA) return json({ respuesta: null, motivo: 'limite' })
-
-    const clave = claveCache(consulta)
-    if (clave) {
-      const desde = new Date(Date.now() - VENTANA_MS).toISOString()
-      const { data: guardada, error: errorCache } = await admin
-        .from('safelink_faro_uso')
-        .select('respuesta')
-        .eq('clave', clave)
-        .not('respuesta', 'is', null)
-        .gte('creado_en', desde)
-        .order('creado_en', { ascending: false })
-        .limit(1)
-        .maybeSingle()
-      if (errorCache) throw errorCache
-      const previa = typeof guardada?.respuesta === 'string' ? guardada.respuesta : ''
-      if (previa && !contradice(consulta.nivel, previa) && !revelaInstrucciones(previa)) {
-        return json({ respuesta: previa, tokens: 0, tokensUsuario: await tokensDelUsuario(admin, data.user.id) })
-      }
-    }
+    const uso = await reservarUso(admin, data.user.id, ipDe(req))
+    if (uso === null) return json({ respuesta: null, motivo: 'limite' })
 
     const { texto: respuesta, gasto } = await pedirGemini(consulta)
-    const { error: errorUso } = await admin.from('safelink_faro_uso').insert({
-      usuario_id: data.user.id,
-      ip: ip || null,
-      clave: clave || null,
-      respuesta: respuesta && respuesta.length <= LARGO_QUE_SE_GUARDA ? respuesta : null,
-      tokens_entrada: gasto?.entrada ?? null,
-      tokens_salida: gasto?.salida ?? null,
-      tokens_total: gasto?.total ?? null,
-    })
-    if (errorUso) throw errorUso
+    const { error: errorUso } = await admin
+      .from('safelink_faro_uso')
+      .update({
+        respuesta: respuesta && respuesta.length <= LARGO_QUE_SE_GUARDA ? respuesta : null,
+        tokens_entrada: gasto?.entrada ?? null,
+        tokens_salida: gasto?.salida ?? null,
+        tokens_total: gasto?.total ?? null,
+      })
+      .eq('id', uso)
+    if (errorUso) console.log('faro-uso', errorUso.message)
     return json({
       respuesta,
       tokens: gasto?.total ?? null,

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
-import { YA_EXISTE, cuentaYaExiste, errorDeVuelta, puedeReenviar, resultadoAlta, traducirError } from './altaCuenta.js'
+import { YA_EXISTE, cuentaYaExiste, errorDeVuelta, puedeReenviar, resultadoAlta, traducirError, vueltaDeConfirmar } from './altaCuenta.js'
 
 describe('resultadoAlta', () => {
   test('con sesión entra directo', () => {
@@ -22,6 +23,30 @@ describe('resultadoAlta', () => {
 
   test('sin datos del usuario no dice que ya existe', () => {
     assert.equal(cuentaYaExiste({ user: null }), false)
+  })
+})
+
+describe('al tocar el enlace del correo de confirmación', () => {
+  const pantalla = readFileSync(new URL('../pages/Ingresar.jsx', import.meta.url), 'utf8')
+
+  test('vuelve a Ingresar con un aviso que la pantalla conoce', () => {
+    const vuelta = new URL(vueltaDeConfirmar('https://safeguard-ar.vercel.app'))
+    assert.equal(vuelta.origin, 'https://safeguard-ar.vercel.app')
+    assert.equal(vuelta.pathname, '/ingresar')
+    assert.match(pantalla, new RegExp(`\\n  ${vuelta.searchParams.get('aviso')}: '[^']*contraseña`))
+  })
+
+  test('lo llevan el primer correo y el que se manda de nuevo', () => {
+    for (const pedido of ['signUp', 'resend']) {
+      const [llamada] = pantalla.match(new RegExp(`auth\\.${pedido}\\([\\s\\S]*?\\}\\)`))
+      assert.ok(llamada.includes('emailRedirectTo: vueltaDeConfirmar(window.location.origin)'), pedido)
+    }
+  })
+
+  test('si el enlace venció, se lee el error y no que ya está confirmado', () => {
+    const vencido = `${vueltaDeConfirmar('')}&error=access_denied&error_code=otp_expired`
+    assert.match(errorDeVuelta(vencido.slice(vencido.indexOf('?'))), /venció o ya se usó/)
+    assert.match(pantalla, /avisoPedido = errorAlLlegar \? null : params\.get\('aviso'\)/)
   })
 })
 
