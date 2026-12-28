@@ -543,7 +543,7 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   o por IP. Lo usan `safelink-enriquecer` (120 cada 10 min por IP), `phishguard-mercadopago` (10 pagos nuevos y 120 consultas por hora), `phishguard-avisar-campana`
   (120 por hora por usuario, porque una campaña grande son varias llamadas), `phishguard-pedir-piloto` (5 por hora por IP y 40 por día en total),
   `phishguard-avisar-caida`, `phishguard-avisar-ingreso` (20 por hora por usuario), `eliminar-cuenta`, `familia_aceptar` (10 códigos por hora)
-  y `push_registrar`. `safelink_reportar` y `safelink_compartir` no las usa ninguna pantalla: la migración `20261226120000` las cierra. Faro tiene su propio tope diario por usuario e IP.
+  y `push_registrar`. `safelink_reportar` y `safelink_compartir` no las usa ninguna pantalla: nadie las puede llamar desde la migración `20261226120000`. Faro tiene su propio tope diario por usuario e IP.
 - Permisos: cada tabla tiene RLS y `anon`/`authenticated` solo tienen los permisos que alguna política usa
   (migración `20261127130000_seguridad_limites.sql`). Las funciones viejas (`provision_it_admin`, `get_sim_by_token`, etc.)
   no se pueden llamar desde la API.
@@ -603,15 +603,11 @@ publicada y este archivo. El tag `entrega-tfc` marca la entrega del 2/12/2026.
 
 ## Base publicada y pendientes
 
-Al 27/12/2026 la base publicada tiene las migraciones del repo hasta
-`20261224120000_phishguard_plan_piloto_y_envios.sql`, y las funciones de PhishGuard que la usan están publicadas. Falta aplicar
-`20261226120000_reportes_propios_y_permisos.sql`: sin ella, "Tus reportes" muestra solo los de `safelink_reportes` (nadie puede leer los suyos en `safelink_errores`)
-y cualquier cuenta puede llamar a `safelink_reportar` y `safelink_compartir`. También falta `20261227120000_fecha_del_clic.sql`: sin ella, terminar la
-explicación semanas después corre la fecha en que la persona tocó el enlace, que es la que muestran Campañas y el informe. Y falta publicar `safelink-faro`: la que está usa
-una suma que la base no permite (`PGRST123`: `sum()`, `count()` y las demás cuentas dentro de `select` están apagadas), así que «Usaste N tokens» no aparece; la del repo suma
-fila por fila. Las migraciones nuevas se aplican a mano o con el MCP de Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo
-porque los números de versión de las migraciones publicadas no son los de los archivos: no hay que borrar el historial, y
-conviene dejar apagado "Deploy to production".
+Al 27/12/2026 la base publicada tiene todas las migraciones del repo (la última es `20261227120000_fecha_del_clic.sql`), y las funciones que las usan están
+publicadas. `plan_por_personas` también está aplicada, aunque no figure en el historial. La base no deja usar `sum()`, `count()` ni las demás cuentas dentro de
+`select` (`PGRST123`): lo que haya que sumar se suma fila por fila, como hace `safelink-faro`. Las migraciones nuevas se aplican a mano o con el MCP de
+Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo porque los números de versión de las migraciones
+publicadas no son los de los archivos: no hay que borrar el historial, y conviene dejar apagado "Deploy to production".
 
 La revisión de un abogado sobre los términos y el convenio está pendiente
 (`docs/Revision_legal_pendiente.md`), y el dominio propio de envío con SPF, DKIM y DMARC es requisito antes del primer

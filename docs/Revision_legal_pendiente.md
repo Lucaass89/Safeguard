@@ -30,9 +30,8 @@ para que quien revise sepa qué mirar.
 - Los datos se guardan en Supabase y el sitio está en Vercel, con servidores fuera de la Argentina.
 - Los datos no se borran solos: hoy quien administra borra a la persona y la campaña a mano. El plazo previsto es
   de 12 meses desde el cierre de la campaña.
-- Desde el 24/12/2026 (en el repositorio, falta publicarlo) una organización nueva empieza con un piloto gratis de 60
-  días, hasta 50 personas, que habilita el equipo a mano después de firmar el convenio. Solo puede pagar quien ya tiene
-  un piloto o un plan.
+- Desde el 24/12/2026 una organización nueva empieza con un piloto gratis de 60 días, hasta 50 personas, que habilita
+  el equipo a mano después de firmar el convenio. Solo puede pagar quien ya tiene un piloto o un plan.
 - El cobro es con Mercado Pago, en pesos. Cada pago cubre 30 días y no se renueva solo. Cuando termina el piloto o el
   mes, las campañas quedan en pausa hasta que paguen otro. No se borra nada: quien administra sigue viendo el tablero,
   los informes y su equipo.
