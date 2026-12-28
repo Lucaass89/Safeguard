@@ -168,7 +168,9 @@ function PanelInforme() {
           <div className="ae-bloque inf-cuerpo">
             <Protagonista ultima={ultima} cifras={cifras} animar={false} />
             <Recomendaciones lista={consejos} />
-            <MapaCalor mapa={mapa} />
+            <div className="inf-larga">
+              <MapaCalor mapa={mapa} />
+            </div>
             <div className="inf-larga">
               <TablaPersonas porPersona={porPersona} fuera={fueraDelEquipo(empleados, eventos)} conFiltros={false} />
             </div>

@@ -60,25 +60,53 @@ describe('cortes de hoja al imprimir el informe', () => {
   const pagina = leer('../pages/PanelInforme.jsx')
   const estilos = leer('../pages/Informe.css')
   const impreso = estilos.slice(estilos.indexOf('@media print'))
-  const milimetros = (selector, propiedad) => {
-    const inicio = impreso.indexOf(`${selector} {`)
+  const [comun, safari] = impreso.split('@supports (hanging-punctuation: first)')
+  const regla = (selector, css = comun) => {
+    const inicio = css.indexOf(`${selector} {`)
     assert.notEqual(inicio, -1, selector)
-    const valor = impreso.slice(inicio, impreso.indexOf('}', inicio)).split(`${propiedad}: `)[1] ?? ''
-    return Number(valor.match(/(-?\d+)mm/)?.[1])
+    return css.slice(inicio, css.indexOf('}', inicio))
   }
+  const milimetros = (selector, propiedad) =>
+    Number(regla(selector).split(`${propiedad}: `)[1]?.match(/^(-?\d+)mm/)?.[1])
 
   test('cada tabla va en la caja que le guarda lugar a su título, para que no quede solo al final de una hoja', () => {
     const cajas = pagina.split('<div className="inf-larga">').slice(1)
-    assert.equal(cajas.length, pagina.match(/<table |<TablaPersonas /g).length)
-    for (const caja of cajas) assert.match(caja, /^\s*(<TablaPersonas |<section [^>]*>\s*<h2>)/)
+    assert.equal(cajas.length, pagina.match(/<table |<MapaCalor |<TablaPersonas /g).length)
+    for (const caja of cajas) assert.match(caja, /^\s*(<MapaCalor |<TablaPersonas |<section [^>]*>\s*<h2>)/)
   })
 
-  test('el lugar que se guarda no corre lo que sigue', () => {
+  test('el lugar que se guarda para el título no corre lo que sigue', () => {
     const titulo = milimetros('.inf-larga::before', 'height')
     assert.ok(titulo >= 82, `quedan ${titulo} mm`)
     assert.equal(milimetros('.inf-larga::before', 'margin-bottom'), -titulo)
-    const cierre = milimetros('tbody tr:last-child > *', 'padding-bottom')
-    assert.ok(cierre >= 22, `quedan ${cierre} mm`)
-    assert.equal(milimetros(':has(+ .informe-cierre) :is(.ae-tabla-wrap, .tabla-wrap)', 'margin-bottom'), -cierre)
+  })
+
+  test('la última fila guarda lugar para lo que va después de la tabla: los colores, la nota y la frase final', () => {
+    const minimos = {
+      '.inf-larga:has(.ae-nota)': 24,
+      '.inf-larga:has(.ae-calor)': 38,
+      '.inf-cuerpo:has(+ .informe-cierre) > .inf-larga:last-child': 22,
+      '.inf-cuerpo:has(+ .informe-cierre) > .inf-larga:last-child:has(.ae-nota)': 39,
+    }
+    for (const [selector, minimo] of Object.entries(minimos)) {
+      const lugar = milimetros(selector, '--inf-lugar')
+      assert.ok(lugar >= minimo, `${selector}: quedan ${lugar} mm`)
+    }
+    for (const tabla of ['.ae-calor-tabla', '.ae-tabla', '.tabla-equipo']) {
+      assert.match(regla(`${tabla} tbody tr:last-child > *`), /padding-bottom: .*var\(--inf-lugar\)/)
+    }
+    assert.match(regla('.inf-larga tbody tr:last-child', safari), /margin-bottom: var\(--inf-lugar\)/)
+  })
+
+  test('ese lugar se descuenta después, así no queda un hueco', () => {
+    const cajas = '.inf-larga :is(.ae-calor-wrap, .ae-tabla-wrap, .tabla-wrap)'
+    assert.match(regla(cajas), /margin-bottom: calc\(-1 \* var\(--inf-lugar\)\)/)
+    assert.match(regla('.inf-larga .ae-calor-wrap'), /margin-bottom: calc\(-6px - var\(--inf-lugar\)\)/)
+  })
+
+  test('en Safari el recuadro lo dibuja cada fila, entera, así queda cerrado en cada hoja', () => {
+    assert.match(regla('.inf-larga > section', safari), /border: 0 !important/)
+    const fila = regla('.informe .inf-larga tr', safari)
+    for (const parte of ['display: inline-table', 'border: 1px solid', 'margin-bottom: -1px']) assert.ok(fila.includes(parte), parte)
   })
 })
