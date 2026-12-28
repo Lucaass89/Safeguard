@@ -548,7 +548,9 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   o por IP. Lo usan `safelink-enriquecer` (120 cada 10 min por IP), `phishguard-mercadopago` (10 pagos nuevos y 120 consultas por hora), `phishguard-avisar-campana`
   (120 por hora por usuario, porque una campaña grande son varias llamadas), `phishguard-pedir-piloto` (5 por hora por IP y 40 por día en total),
   `phishguard-avisar-caida`, `phishguard-avisar-ingreso` (20 por hora por usuario), `eliminar-cuenta`, `familia_aceptar` (10 códigos por hora)
-  y `push_registrar`. `safelink_reportar` y `safelink_compartir` no las usa ninguna pantalla: nadie las puede llamar desde la migración `20261226120000`. Faro tiene su propio tope diario por usuario e IP.
+  y `push_registrar`. `safelink_reportar` y `safelink_compartir` no las usa ninguna pantalla: nadie las puede llamar desde la migración `20261226120000`. Faro tiene su propio tope por día: 30 consultas por usuario,
+  60 por IP y 500 entre todas las cuentas (`TOPE_USUARIO_DIA`, `TOPE_IP_DIA` y `TOPE_TOTAL_DIA` en `safelink-faro`). `safelink_faro_reservar` anota cada una antes de llamar al
+  modelo, de a una por vez (migración `20261228151000_faro_tope_diario.sql`), y la respuesta de una persona nunca se usa para otra.
 - Permisos: cada tabla tiene RLS y `anon`/`authenticated` solo tienen los permisos que alguna política usa
   (migración `20261127130000_seguridad_limites.sql`). Las funciones viejas (`provision_it_admin`, `get_sim_by_token`, etc.)
   no se pueden llamar desde la API.
@@ -611,7 +613,7 @@ publicada y este archivo. El tag `entrega-tfc` marca la entrega del 2/12/2026.
 
 ## Base publicada y pendientes
 
-Al 27/12/2026 la base publicada tiene todas las migraciones del repo (la última es `20261227120000_fecha_del_clic.sql`), y las funciones que las usan están
+Al 28/12/2026 la base publicada tiene todas las migraciones del repo (la última es `20261228151000_faro_tope_diario.sql`), y las funciones que las usan están
 publicadas. `plan_por_personas` también está aplicada, aunque no figure en el historial. La base no deja usar `sum()`, `count()` ni las demás cuentas dentro de
 `select` (`PGRST123`): lo que haya que sumar se suma fila por fila, como hace `safelink-faro`. Las migraciones nuevas se aplican a mano o con el MCP de
 Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo porque los números de versión de las migraciones
