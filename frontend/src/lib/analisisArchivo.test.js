@@ -19,7 +19,7 @@ describe('las apps de SafeGuard', () => {
     assert.ok(apks.length > 0)
     for (const nombre of apks) {
       const huella = await huellaDe(new Uint8Array(readFileSync(new URL(nombre, carpeta))))
-      assert.equal(APK_PROPIOS[huella], nombre.match(/(\d+\.\d+)\.apk$/)[1], `Falta ${nombre} en src/data/apkPropios.json: ${huella}`)
+      assert.equal(APK_PROPIOS[huella], nombre.match(/-(\d+(?:\.\d+)+)\.apk$/)[1], `Falta ${nombre} en src/data/apkPropios.json: ${huella}`)
     }
   })
 

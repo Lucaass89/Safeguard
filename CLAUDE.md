@@ -412,8 +412,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `SafeGuardApp/N` en `MainActivity`, compilar, copiar el APK a `public/app/` y actualizar `version.json`.
   `firmaDesde` en `version.json` (hoy 4) hace que solo a quien tiene una versión anterior a la firma propia se le pida
   desinstalar (`hayQueDesinstalar`). La última publicada es la 1.9 (`versionCode` 10, `SafeGuardApp/9`,
-  `safeguard-1.9.apk`, desde el 28/12/2026); lo que trajo está más abajo, en `android/`. La 1.8 sumó la pantalla de arranque nueva y la 1.7 dejó la
-  sesión y los datos fuera de la copia de seguridad de Android. Al publicar una versión se cambian `version.json`, `APK_POR_DEFECTO` (`lib/apk.js`), la huella SHA-256 del APK en `src/data/apkPropios.json`, `NOMBRES` de
+  `safeguard-1.9.apk`, desde el 28/12/2026); lo que trajo está más abajo, en `android/`. La 1.9.1 (`versionCode` 11, `SafeGuardApp/10`) arregla que la
+  página quedara trabada al cancelar una impresión: ya está en `android/`, pero falta publicarla, y `version.json` sigue en la 1.9 hasta tener el APK firmado. La 1.8
+  sumó la pantalla de arranque nueva y la 1.7 dejó la sesión y los datos fuera de la copia de seguridad de Android. Al publicar una versión se cambian `version.json`, `APK_POR_DEFECTO` (`lib/apk.js`), la huella SHA-256 del APK en `src/data/apkPropios.json`, `NOMBRES` de
   `actualizarApp.js` y el `SafeGuardApp/N` de `scripts/recorrido/grabar.js`.
   Firma: desde la 1.4 todas las versiones se firman con la clave de publicación propia (alias `safeguard`, huella SHA-256
   `26:BE:D1:08:…:44:B0:63`). La clave no está en el repo: está en los secretos de GitHub `SG_FIRMA_BASE64` (el `.jks` en
@@ -442,7 +443,13 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   de la página, se abre de nuevo sola; si se cae otra vez enseguida, sale un aviso con "Reintentar". La web le pide cosas con direcciones `safeguard://`, que
   solo se atienden desde el sitio: `notificaciones`, `portapapeles`, `pegar` (contesta con el evento `sg-pegado`), `guardar` (elegís dónde queda el
   archivo), `imprimir` y `tema` (pinta las barras del celular). Las versiones anteriores no las conocen: `comoGuardar`, `puedeImprimir` y `leerCopiado` miran
-  `versionApp()` y hacen otra cosa. `Archivo.java` limpia el nombre y el tipo de los archivos. Las pruebas están en `app/src/test` (`./gradlew testDebugUnitTest`).
+  `versionApp()` y hacen otra cosa. `Archivo.java` limpia el nombre y el tipo de los archivos.
+  Imprimir (`Impresion.java`, desde la 1.9.1): la página escribe el PDF en un archivo temporal de la app, que ya nace borrado del disco, y otro hilo se lo pasa al servicio de
+  impresión de Android. No se le puede dar a la página el archivo de ese servicio: si se cancela, Android lo deja congelado, nadie lee y la página espera para siempre.
+  Cancelar se contesta en el momento, aunque la página siga armando el PDF, porque el servicio espera esa respuesta solo un segundo. La página imprime de a una: un pedido nuevo espera a que termine
+  el anterior, y un segundo toque en «Guardar o imprimir» no abre otra ventana (en la 1.9 cerraba la app).
+  `android/print/RespuestaDeEscritura.java` va en ese paquete porque solo desde ahí se puede armar la respuesta que espera Android.
+  Las pruebas están en `app/src/test` (`./gradlew testDebugUnitTest`) y, las que necesitan un celular prendido, en `app/src/androidTest` (`./gradlew connectedDebugAndroidTest`).
   `/personas` muestra `public/capturas/recorrido-{claro,oscuro}.mp4`, una grabación real de la app con capítulos
   (textos en `src/lib/recorridoApp.js`, segundos de inicio en `src/data/recorridoApp.json`). Se graba con
   `npm run recorrido` (`scripts/recorrido/`, ver su README) con una cuenta y datos inventados ("Ana Prueba",

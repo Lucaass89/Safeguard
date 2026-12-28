@@ -76,7 +76,7 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String SITIO = "https://safeguard-ar.vercel.app";
     private static final String SITIO_ANTERIOR = "safeguardd.vercel.app";
-    private static final String AGENTE = " SafeGuardApp/9";
+    private static final String AGENTE = " SafeGuardApp/10";
     static final String PREFERENCIAS = "avisos";
     private static final String TEMA = "tema";
     private static final String CLARO = "claro";
@@ -102,6 +102,7 @@ public class MainActivity extends AppCompatActivity {
     private String visitaAfuera;
     private long ultimaCarga = -1;
     private boolean yaSeCayo;
+    private boolean imprimiendo;
     private long ultimoCopiado = -1;
     private ValueCallback<Uri[]> archivoPendiente;
     private PermissionRequest permisoCamaraPendiente;
@@ -649,16 +650,20 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void imprimir() {
+        if (imprimiendo) return;
+        imprimiendo = abrirImpresion();
+        if (!imprimiendo) avisar(R.string.no_se_pudo_imprimir);
+    }
+
+    private boolean abrirImpresion() {
         PrintManager impresion = (PrintManager) getSystemService(PRINT_SERVICE);
-        if (impresion == null) {
-            avisar(R.string.no_se_pudo_imprimir);
-            return;
-        }
+        if (impresion == null) return false;
         String nombre = getString(R.string.nombre_impresion);
         try {
-            impresion.print(nombre, sitio.createPrintDocumentAdapter(nombre), new PrintAttributes.Builder().build());
+            Impresion informe = new Impresion(sitio.createPrintDocumentAdapter(nombre), getCacheDir());
+            return impresion.print(nombre, informe, new PrintAttributes.Builder().build()) != null;
         } catch (RuntimeException e) {
-            avisar(R.string.no_se_pudo_imprimir);
+            return false;
         }
     }
 
@@ -820,6 +825,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        imprimiendo = false;
         if (sitio != null) sitio.onResume();
     }
 
