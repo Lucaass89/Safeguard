@@ -411,10 +411,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   Para publicar una versión: subir `versionCode`/`versionName` en `android/app/build.gradle.kts` y el número de
   `SafeGuardApp/N` en `MainActivity`, compilar, copiar el APK a `public/app/` y actualizar `version.json`.
   `firmaDesde` en `version.json` (hoy 4) hace que solo a quien tiene una versión anterior a la firma propia se le pida
-  desinstalar (`hayQueDesinstalar`). La última publicada es la 1.8 (`versionCode` 9, `SafeGuardApp/8`,
-  `safeguard-1.8.apk`, desde el 15/12/2026), con la pantalla de arranque nueva; la 1.7 dejó la sesión y los datos fuera de la copia de
-  seguridad de Android. La 1.9 (`versionCode` 10, `SafeGuardApp/9`) ya está en `android/` pero falta publicarla: `version.json` sigue en la 1.8 hasta tener
-  el APK firmado. Al publicar una versión se cambian `version.json`, `APK_POR_DEFECTO` (`lib/apk.js`), la huella SHA-256 del APK en `src/data/apkPropios.json`, `NOMBRES` de
+  desinstalar (`hayQueDesinstalar`). La última publicada es la 1.9 (`versionCode` 10, `SafeGuardApp/9`,
+  `safeguard-1.9.apk`, desde el 28/12/2026); lo que trajo está más abajo, en `android/`. La 1.8 sumó la pantalla de arranque nueva y la 1.7 dejó la
+  sesión y los datos fuera de la copia de seguridad de Android. Al publicar una versión se cambian `version.json`, `APK_POR_DEFECTO` (`lib/apk.js`), la huella SHA-256 del APK en `src/data/apkPropios.json`, `NOMBRES` de
   `actualizarApp.js` y el `SafeGuardApp/N` de `scripts/recorrido/grabar.js`.
   Firma: desde la 1.4 todas las versiones se firman con la clave de publicación propia (alias `safeguard`, huella SHA-256
   `26:BE:D1:08:…:44:B0:63`). La clave no está en el repo: está en los secretos de GitHub `SG_FIRMA_BASE64` (el `.jks` en
