@@ -1,7 +1,7 @@
 {
-  "version": 9,
-  "nombre": "1.9",
-  "archivo": "/app/safeguard-1.9.apk",
-  "novedades": "Ahora pegás lo copiado con un toque, podés guardar archivos e imprimir, y la app vuelve a donde estabas.",
+  "version": 10,
+  "nombre": "1.9.1",
+  "archivo": "/app/safeguard-1.9.1.apk",
+  "novedades": "Si cancelás una impresión, la app ya no queda trabada. Y desde la 1.9 pegás lo copiado con un toque y podés guardar archivos.",
   "firmaDesde": 4
 }
