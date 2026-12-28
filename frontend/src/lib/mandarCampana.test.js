@@ -14,6 +14,7 @@ import { MAX_PERSONAS } from './precioPhishguard.js'
 
 const leer = (ruta) => readFileSync(new URL(ruta, import.meta.url), 'utf8')
 const MIGRACION = leer('../../../supabase/migrations/20261224120000_phishguard_plan_piloto_y_envios.sql')
+const COLA = leer('../../../supabase/migrations/20261228180000_dominios_aprobados.sql')
 const FUNCION = leer('../../../supabase/functions/phishguard-avisar-campana/index.ts')
 
 function servidor(respuestas) {
@@ -58,6 +59,28 @@ describe('mandar una campaña hasta terminar', () => {
       textoDelEnvio(envio).texto,
       `El correo salió a 38 personas. Faltan 12. ${lleno} Tocá «Mandar los que faltan» para seguir: nadie lo recibe dos veces.`,
     )
+  })
+
+  test('si la organización llegó a su tope del día, lo dice', async () => {
+    const [, tope] = COLA.match(/message = format\('(Tu empresa llegó al máximo[^']+)'/)
+    const lleno = tope.replace('%s', '84')
+    const { invocar, pedidos } = servidor([tanda(4, 23, { error: lleno }), tanda(0, 23, { error: lleno })])
+    const envio = await mandarHastaTerminar(invocar, PEDIDO)
+    assert.equal(pedidos.length, 2)
+    assert.match(textoDelEnvio(envio).texto, /^El correo salió a 4 personas\. Faltan 23\. Tu empresa llegó al máximo de 84 correos por día\./)
+    assert.ok(leer('../../../supabase/functions/_shared/envios.ts').includes("(/^SG\\d{3}$/.test(error.code ?? '') && error.message)"))
+  })
+
+  test('si a alguien le sacaron la aprobación, no dice que salió a todos', async () => {
+    const { invocar } = servidor([tanda(3, 0)])
+    const envio = await mandarHastaTerminar(invocar, PEDIDO)
+    assert.deepEqual(textoDelEnvio({ ...envio, sinAprobar: 1 }), {
+      tono: 'mal',
+      texto: 'El correo salió a 3 personas. A 1 persona no se lo mandamos: su correo no está aprobado para tu empresa.',
+    })
+    const nadie = await mandarHastaTerminar(servidor([tanda(0, 0)]).invocar, PEDIDO)
+    assert.equal(textoDelEnvio({ ...nadie, sinAprobar: 2 }).texto, 'A 2 personas no se lo mandamos: sus correos no están aprobados para tu empresa.')
+    assert.deepEqual(textoDelEnvio({ ...envio, sinAprobar: 0 }), { tono: 'bien', texto: 'El correo salió a 3 personas.' })
   })
 
   test('una dirección rechazada no frena a las demás', async () => {
@@ -115,7 +138,7 @@ describe('mandar una campaña hasta terminar', () => {
       texto,
       `Faltan 3. ${ocupados} Tocá «Mandar los que faltan» para seguir: nadie lo recibe dos veces.`,
     )
-    assert.match(MIGRACION, /envio_tomado_en < now\(\) - interval '5 minutes'/)
+    assert.match(COLA, /envio_tomado_en < now\(\) - interval '5 minutes'/)
     assert.match(ocupados, /esperá 5 minutos/)
   })
 

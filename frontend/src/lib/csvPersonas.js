@@ -1,3 +1,5 @@
+import { estaAprobado, noSePuedeSumar, SIN_APROBAR } from './correosAprobados.js'
+
 export const LIMITE_BYTES = 2 * 1024 * 1024
 export const LIMITE_FILAS = 1000
 
@@ -208,18 +210,17 @@ function mapearTabla(encabezados, datos) {
   return { filas }
 }
 
-export function analizarFilas(filas, { correos = [], areas: conocidas = [], dominios = [], hoja = '', masHojas = false } = {}) {
+export function analizarFilas(filas, { correos = [], areas: conocidas = [], aprobados = null, hoja = '', masHojas = false } = {}) {
   const areas = conocidas.filter((area) => typeof area === 'string')
   const yaCargados = new Set(correos.map((correo) => correo.trim().toLowerCase()))
   const vistos = new Map()
-  const dominiosConocidos = new Set(dominios.map((dominio) => dominio.trim().toLowerCase()).filter(Boolean))
   const areasNuevas = []
   const areasVistas = new Set(areas.map((area) => area.trim().toLowerCase()).filter(Boolean))
   areasVistas.add('general')
 
   const revisadas = filas.map((fila) => {
     const area = areaCanonica(fila.area, areas)
-    const base = { fila: fila.fila, nombre: fila.nombre, correo: fila.correo, area, aviso: '' }
+    const base = { fila: fila.fila, nombre: fila.nombre, correo: fila.correo, area }
 
     if (riesgoFormula(fila.nombre) || riesgoFormula(fila.area)) {
       return {
@@ -239,18 +240,15 @@ export function analizarFilas(filas, { correos = [], areas: conocidas = [], domi
       return { ...base, resultado: 'invalida', motivo: 'El área es demasiado larga.' }
     }
 
-    const dominio = fila.correo.slice(fila.correo.indexOf('@') + 1)
-    const aviso = dominiosConocidos.size > 0 && !dominiosConocidos.has(dominio)
-      ? `El dominio ${dominio} no es el de la empresa. Se puede cargar igual.`
-      : ''
-
     if (yaCargados.has(fila.correo)) {
-      return { ...base, aviso, resultado: 'duplicada', motivo: 'Ese correo ya está cargado en tu empresa.' }
+      return { ...base, resultado: 'duplicada', motivo: 'Ese correo ya está cargado en tu empresa.' }
+    }
+    if (!estaAprobado(fila.correo, aprobados)) {
+      return { ...base, resultado: 'invalida', sinAprobar: true, motivo: SIN_APROBAR }
     }
     if (vistos.has(fila.correo)) {
       return {
         ...base,
-        aviso,
         resultado: 'duplicada',
         motivo: `Ese correo ya está en el archivo, en la fila ${vistos.get(fila.correo)}.`,
       }
@@ -262,7 +260,7 @@ export function analizarFilas(filas, { correos = [], areas: conocidas = [], domi
       areasNuevas.push(area)
     }
 
-    return { ...base, aviso, resultado: 'valida', motivo: '' }
+    return { ...base, resultado: 'valida', motivo: '' }
   })
 
   return {
@@ -270,21 +268,25 @@ export function analizarFilas(filas, { correos = [], areas: conocidas = [], domi
     validas: revisadas.filter((fila) => fila.resultado === 'valida'),
     duplicadas: revisadas.filter((fila) => fila.resultado === 'duplicada').length,
     invalidas: revisadas.filter((fila) => fila.resultado === 'invalida'),
+    sinAprobar: revisadas.filter((fila) => fila.sinAprobar).map((fila) => fila.correo),
     areasNuevas,
     hoja,
     masHojas,
   }
 }
 
-export function personaManual({ nombre, correo, area }, { empleados = [], areas = [] } = {}) {
+export function personaManual({ nombre, correo, area }, { empleados = [], areas = [], aprobados = null } = {}) {
   const fila = analizarFilas(
     [{ fila: 1, nombre: textoCelda(nombre), correo: normalizarCorreo(correo), area: textoCelda(area) }],
     {
       correos: empleados.map((persona) => persona.email ?? ''),
       areas: [...empleados.map((persona) => persona.departamento), ...areas],
+      aprobados,
     },
   ).filas[0]
-  if (fila.resultado !== 'valida') return { persona: null, error: fila.motivo }
+  if (fila.resultado !== 'valida') {
+    return { persona: null, error: fila.sinAprobar ? noSePuedeSumar(fila.correo) : fila.motivo }
+  }
   return { persona: { nombre: fila.nombre, email: fila.correo, departamento: fila.area }, error: null }
 }
 

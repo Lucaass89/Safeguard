@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import leerLibro from 'read-excel-file/node'
-import { analizarCsv, analizarFilas, decodificarCsv, interpretarLibro, personaManual } from './csvPersonas.js'
+import { analizarCsv, analizarFilas, decodificarCsv, interpretarLibro, personaManual, reporteErrores } from './csvPersonas.js'
 
 describe('nómina desde CSV', () => {
   test('un correo sin arroba no entra en las filas válidas', () => {
@@ -13,6 +13,22 @@ describe('nómina desde CSV', () => {
     assert.equal(resultado.invalidas.length, 1)
     assert.equal(resultado.invalidas[0].resultado, 'invalida')
     assert.equal(resultado.invalidas[0].motivo, 'El correo no es válido.')
+  })
+
+  test('un correo de un dominio sin aprobar no se carga y queda en el reporte con el motivo', () => {
+    const texto = 'nombre,correo,area\nAna,ana@taller.com,\nBeto,BETO@otro.com,\nCaro,caro@gmail.com,\nDani,dani@gmail.com,\nBeto,beto@otro.com,\nEli,eli@viejo.com,'
+    const resultado = analizarCsv(texto, {
+      correos: ['eli@viejo.com'],
+      aprobados: { dominios: ['taller.com'], correos: ['caro@gmail.com'] },
+    })
+    assert.deepEqual(resultado.validas.map((fila) => fila.correo), ['ana@taller.com', 'caro@gmail.com'])
+    assert.deepEqual(resultado.sinAprobar, ['beto@otro.com', 'dani@gmail.com', 'beto@otro.com'])
+    assert.equal(resultado.duplicadas, 1)
+    assert.match(reporteErrores(resultado.filas), /3;"Su dominio no está aprobado para tu empresa\."/)
+  })
+
+  test('si todavía no se sabe qué está aprobado, decide la base', () => {
+    assert.equal(analizarCsv('nombre,correo\nAna,ana@otro.com').validas.length, 1)
   })
 })
 
@@ -40,6 +56,15 @@ describe('sumar una persona a mano', () => {
     assert.equal(
       personaManual({ nombre: 'Beto', correo: 'Beto@taller.com', area: '' }, { empleados }).error,
       'Ese correo ya está cargado en tu empresa.',
+    )
+  })
+
+  test('si el dominio no está aprobado dice a quién no puede sumar y qué hacer', () => {
+    const aprobados = { dominios: ['taller.com'], correos: [] }
+    assert.equal(personaManual({ nombre: 'Ana', correo: 'ANA@taller.com', area: '' }, { empleados, aprobados }).error, null)
+    assert.equal(
+      personaManual({ nombre: 'Juan', correo: ' Juan@Gmail.com', area: '' }, { empleados, aprobados }).error,
+      'No podemos sumar a juan@gmail.com: su dominio no está aprobado para tu empresa. Si trabaja con ustedes, escribinos y lo aprobamos.',
     )
   })
 })

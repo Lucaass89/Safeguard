@@ -452,7 +452,7 @@ function PanelCampanas() {
       id: campana.id,
       canal: campana.canal,
       hechos: 0,
-      total: cuenta.porSalir + (reintentar ? cuenta.rechazados : 0),
+      total: cuenta.porSalir + (reintentar ? cuenta.rechazados + cuenta.sinAprobar : 0),
     })
     const resultado = await mandarHastaTerminar(
       (cuerpo) => supabase.functions.invoke('phishguard-avisar-campana', { body: cuerpo }),
@@ -467,7 +467,11 @@ function PanelCampanas() {
     if (!estado.fallo) setCampanas(estado.campanas)
     setEnvio(null)
 
-    const mensaje = textoDelEnvio(resultado, campana.canal)
+    const { sinAprobar } = cuentaDeEnvios(
+      estado.campanas.find((una) => una.id === campana.id)?.eventos_simulacion ?? [],
+      campana.canal,
+    )
+    const mensaje = textoDelEnvio({ ...resultado, sinAprobar }, campana.canal)
     const correo = sesion?.user?.email ?? ''
     const aMano = mensaje.tono === 'mal' && campana.canal !== 'email' && resultado.motivo !== 'plan' && correo && campana.nombre_campana
     setRespuesta({
@@ -939,7 +943,8 @@ function PanelCampanas() {
                   const fila = resumenFila(evs, campana.canal)
                   const abiertaEsta = abierta === campana.id
                   const salida = textoDelRefuerzo(campana, { enPausa: Boolean(pausa) })
-                  const incompleta = campana.canal === 'email' && evs.length > 0 && !pausa && m.porSalir + m.rechazados > 0
+                  const sinRecibir = m.rechazados + m.sinAprobar
+                  const incompleta = campana.canal === 'email' && evs.length > 0 && !pausa && m.porSalir + sinRecibir > 0
                   return (
                     <li className="campana" key={campana.id} id={`campana-${campana.id}`}>
                       <button
@@ -995,7 +1000,7 @@ function PanelCampanas() {
                               <p>
                                 {m.porSalir > 0
                                   ? `${m.porSalir === 1 ? 'A 1 persona todavía no le salió' : `A ${m.porSalir} personas todavía no les salió`} el correo.`
-                                  : `${m.rechazados === 1 ? '1 dirección' : `${m.rechazados} direcciones`} no ${m.rechazados === 1 ? 'recibió' : 'recibieron'} el correo.`}
+                                  : `${sinRecibir === 1 ? '1 dirección' : `${sinRecibir} direcciones`} no ${sinRecibir === 1 ? 'recibió' : 'recibieron'} el correo.`}
                               </p>
                               <button
                                 type="button"

@@ -5,11 +5,13 @@ import {
   comoSalio,
   copiasDelEnvio,
   cuentaDeEnvios,
+  ENVIO_SIN_APROBAR,
   enlaceDePractica,
   estadoDelEnvio,
   fraseDeEnvios,
   leLlego,
   NOTA_RECHAZADO,
+  NOTA_SIN_APROBAR,
   NOTA_SIN_SENALES,
   textoBien,
   textoExplicacion,
@@ -53,6 +55,21 @@ describe('el estado de cada persona en la campaña', () => {
     assert.equal(rechazado.nota, NOTA_RECHAZADO)
     assert.equal(estadoDelEnvio(SIN_SALIR, 'whatsapp').texto, 'Pendiente')
     assert.equal(estadoDelEnvio(TOCO, 'email').texto, 'Tocó el enlace y le falta la explicación')
+  })
+
+  test('a quien le sacaron la aprobación no se le manda, y no dice que su dirección no existe', () => {
+    const sinAprobar = { ...SIN_SALIR, envio_error: ENVIO_SIN_APROBAR }
+    assert.equal(comoSalio(sinAprobar, 'email'), 'sin_aprobar')
+    assert.equal(comoSalio({ ...sinAprobar, mail_enviado: true }, 'email'), 'llego')
+    assert.deepEqual(estadoDelEnvio(sinAprobar, 'email'), {
+      texto: 'No se lo mandamos: su correo no está aprobado para tu empresa',
+      nota: NOTA_SIN_APROBAR,
+    })
+    const cuenta = cuentaDeEnvios([NADA, sinAprobar, RECHAZADO], 'email')
+    assert.deepEqual([cuenta.porSalir, cuenta.sinAprobar, cuenta.rechazados], [0, 1, 1])
+    assert.match(fraseDeEnvios(cuenta, 'email'), /A 1 no se lo mandamos porque su correo no está aprobado para tu empresa\.$/)
+    const panel = readFileSync(new URL('../pages/PanelCampanas.jsx', import.meta.url), 'utf8')
+    assert.ok(panel.includes(`'${NOTA_SIN_APROBAR.match(/«([^»]+)»/)[1]}'`))
   })
 
   test('a quien ya no está en el equipo no se le manda, y no queda como pendiente', () => {
@@ -143,7 +160,9 @@ describe('una campaña que no terminó de salir', () => {
 })
 
 describe('lo que falta es lo mismo que va a mandar el servidor', () => {
-  const migracion = readFileSync(new URL('../../../supabase/migrations/20261224120000_phishguard_plan_piloto_y_envios.sql', import.meta.url), 'utf8')
+  const leer = (nombre) => readFileSync(new URL(`../../../supabase/migrations/${nombre}`, import.meta.url), 'utf8')
+  const migracion = leer('20261224120000_phishguard_plan_piloto_y_envios.sql')
+  const cola = leer('20261228180000_dominios_aprobados.sql').match(/function public\.phishguard_tomar_envio[\s\S]*?\n\$\$;/)[0]
 
   test('usa las mismas condiciones que la cola de envíos', () => {
     const regla = migracion.match(/function public\.phishguard_sin_mandar[\s\S]*?\$\$;/)[0]
@@ -152,6 +171,12 @@ describe('lo que falta es lo mismo que va a mandar el servidor', () => {
     assert.match(regla, /e\.estado = 'activo'/)
     const campos = [...regla.match(/and not \(([^)]*)\)/)[1].matchAll(/ev\.(\w+)/g)].map(([, campo]) => campo)
     for (const campo of campos) assert.equal(comoSalio({ [campo]: true }, 'email'), 'llego', campo)
+    for (const condicion of regla.match(/(?:and|where) .+/g).slice(1)) assert.ok(cola.includes(condicion.replace(';', '')), condicion)
+  })
+
+  test('la cola frena a quien no está aprobado y lo anota con el texto que reconoce el panel', () => {
+    assert.match(cola, /exit when public\.phishguard_correo_aprobado\(v_org, v_envio\.email\);/)
+    assert.ok(cola.includes(`set envio_error = '${ENVIO_SIN_APROBAR}'`))
   })
 })
 

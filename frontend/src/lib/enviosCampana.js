@@ -17,9 +17,11 @@ export function leLlego(evento, canal) {
   return canal !== 'email' || Boolean(evento.mail_enviado || cayo(evento) || evento.completo_capacitacion || evento.vio_reconocimiento)
 }
 
+export const ENVIO_SIN_APROBAR = 'Su correo no está aprobado para la empresa.'
+
 export function comoSalio(evento, canal) {
   if (leLlego(evento, canal)) return 'llego'
-  if (evento.envio_error) return 'rechazado'
+  if (evento.envio_error) return evento.envio_error === ENVIO_SIN_APROBAR ? 'sin_aprobar' : 'rechazado'
   const estado = evento.empleados?.estado
   return estado && estado !== 'activo' ? 'fuera' : 'falta'
 }
@@ -29,6 +31,8 @@ export const NOTA_SIN_SENALES =
 
 export const NOTA_RECHAZADO =
   'Si el correo está mal escrito, quitá a esa persona en Tu empresa y volvé a cargarla. Si está bien, probá de nuevo.'
+
+export const NOTA_SIN_APROBAR = 'Si trabaja con ustedes, escribinos y lo aprobamos. Después tocá «Probar de nuevo».'
 
 export function cuentaDeEnvios(eventos, canal = '') {
   const total = eventos.length
@@ -44,6 +48,7 @@ export function cuentaDeEnvios(eventos, canal = '') {
     recibieron,
     porSalir: cuantos('falta'),
     rechazados: cuantos('rechazado'),
+    sinAprobar: cuantos('sin_aprobar'),
     fuera: cuantos('fuera'),
     clic,
     datos,
@@ -58,7 +63,7 @@ export function cuentaDeEnvios(eventos, canal = '') {
   }
 }
 
-function frasesSinSalir({ porSalir, rechazados, fuera }) {
+function frasesSinSalir({ porSalir, rechazados, sinAprobar, fuera }) {
   const frases = []
   if (porSalir > 0) frases.push(porSalir === 1 ? 'Falta mandarle el correo a 1.' : `Falta mandarles el correo a ${porSalir}.`)
   if (rechazados > 0) {
@@ -66,6 +71,13 @@ function frasesSinSalir({ porSalir, rechazados, fuera }) {
       rechazados === 1
         ? 'A 1 no le llegó: su dirección no existe o no recibe correos.'
         : `A ${rechazados} no les llegó: su dirección no existe o no recibe correos.`,
+    )
+  }
+  if (sinAprobar > 0) {
+    frases.push(
+      sinAprobar === 1
+        ? 'A 1 no se lo mandamos porque su correo no está aprobado para tu empresa.'
+        : `A ${sinAprobar} no se lo mandamos porque sus correos no están aprobados para tu empresa.`,
     )
   }
   if (fuera > 0) {
@@ -113,6 +125,7 @@ export function estadoDelEnvio(evento, canal = '') {
   if (canal !== 'email') return { texto: 'Pendiente', nota: '' }
   const salida = comoSalio(evento, canal)
   if (salida === 'rechazado') return { texto: 'No le llegó: la dirección no existe o no recibe correos', nota: NOTA_RECHAZADO }
+  if (salida === 'sin_aprobar') return { texto: 'No se lo mandamos: su correo no está aprobado para tu empresa', nota: NOTA_SIN_APROBAR }
   if (salida === 'fuera') return { texto: 'No se lo mandamos: ya no está activa en tu equipo', nota: '' }
   return { texto: 'El correo todavía no salió', nota: '' }
 }

@@ -14,6 +14,7 @@ import { empresaDesdeOrganizacion, mismosDatos, TIPOS_ORGANIZACION, validarEmpre
 import { botonDeLote, pendientesElegidas, textoSinPersonas } from '../lib/aprobarPersonas.js'
 import { alternarGrupo } from '../lib/armarCampana.js'
 import { coincideBusqueda } from '../lib/buscarTexto.js'
+import { aprobadosDe, aprobadoUnoPorUno, pedidoDeAprobacion } from '../lib/correosAprobados.js'
 import { cargarEmpresaGuardada } from '../lib/empresaGuardada.js'
 import { esAppNativa } from '../lib/esAppNativa.js'
 import { AVISO_AL_GUARDAR, guardarArchivo } from '../lib/guardarArchivo.js'
@@ -293,12 +294,6 @@ async function cargar() {
   return { fallo: Boolean(falloEmp), organizacion: org, empleados: personas ?? [] }
 }
 
-function dominioDe(correo) {
-  const limpio = (correo ?? '').trim().toLowerCase()
-  const corte = limpio.lastIndexOf('@')
-  return corte === -1 ? '' : limpio.slice(corte + 1)
-}
-
 function esAdministrador(rol) {
   return typeof rol === 'string' && rol.toLowerCase().startsWith('admin')
 }
@@ -341,7 +336,24 @@ function HojaDibujada() {
   )
 }
 
-function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
+function CorreosAprobados({ aprobados, quien }) {
+  if (!aprobados) return null
+  const pedido = pedidoDeAprobacion(quien)
+  return aprobados.dominios.length > 0 ? (
+    <p className="te-ayuda">
+      Podés sumar correos de <strong>{aprobados.dominios.join(' y ')}</strong>. ¿Alguien usa otro?{' '}
+      <a className="te-enlace" href={pedido}>Escribinos</a> y lo aprobamos.
+    </p>
+  ) : (
+    <p className="panel-aviso">
+      Solo se suman correos que aprobamos, para que ninguna simulación le llegue a alguien de afuera.{' '}
+      <a className="te-enlace" href={pedido}>Escribinos</a> el dominio de tu empresa, lo que va después de la arroba, o las direcciones
+      de quienes usan un correo personal.
+    </p>
+  )
+}
+
+function ImportarCsv({ empleados, aprobados, quien, alTerminar, plan }) {
   const archivoRef = useRef(null)
   const vistaRef = useRef(null)
   const [arrastrando, setArrastrando] = useState(false)
@@ -393,7 +405,7 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
       const opciones = {
         correos: empleados.map((persona) => persona.email),
         areas: empleados.map((persona) => persona.departamento),
-        dominios: [dominioDe(correoAdmin), ...empleados.map((persona) => dominioDe(persona.email))],
+        aprobados,
       }
       let analisis
       if (extension === 'xlsx') {
@@ -448,6 +460,7 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
       omitidas: data?.omitidas ?? 0,
       errores: data?.errores ?? 0,
       sinLugar: data?.sin_lugar ?? 0,
+      sinAprobar: data?.sin_aprobar ?? 0,
     })
     setVista(null)
     await alTerminar()
@@ -522,9 +535,13 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
             {' · '}
             {vista.invalidas.length} {vista.invalidas.length === 1 ? 'inválida' : 'inválidas'}
           </p>
-          {vista.filas.some((fila) => fila.aviso) && (
+          {vista.sinAprobar.length > 0 && (
             <p className="panel-aviso">
-              Hay correos de otro dominio. No bloquean la carga: una empresa puede usar más de uno.
+              {vista.sinAprobar.length === 1
+                ? '1 correo no es de un dominio aprobado y no se va a cargar.'
+                : `${vista.sinAprobar.length} correos no son de un dominio aprobado y no se van a cargar.`}{' '}
+              Si trabajan con ustedes,{' '}
+              <a className="te-enlace" href={pedidoDeAprobacion(quien, vista.sinAprobar)}>escribinos</a> y los aprobamos.
             </p>
           )}
           {vista.filas.length === 0 ? (
@@ -549,7 +566,7 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
                       <td>{fila.nombre || '—'}</td>
                       <td>{fila.correo || '—'}</td>
                       <td>{fila.area}</td>
-                      <td>{fila.motivo || fila.aviso || 'Lista para cargar'}</td>
+                      <td>{fila.motivo || 'Lista para cargar'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -604,6 +621,7 @@ function ImportarCsv({ empleados, correoAdmin, alTerminar, plan }) {
           {[
             `Cargadas: ${resultado.cargadas}. Omitidas por duplicado: ${resultado.omitidas}. Con error: ${resultado.errores}.`,
             resultado.sinLugar > 0 && `Sin lugar en el plan: ${resultado.sinLugar}.`,
+            resultado.sinAprobar > 0 && `Con un dominio sin aprobar: ${resultado.sinAprobar}.`,
           ]
             .filter(Boolean)
             .join(' ')}
@@ -632,6 +650,8 @@ function PanelEmpresa() {
     () => (organizacion ? estadoPlan(organizacion.usuarios_contratados, empleados) : null),
     [organizacion, empleados],
   )
+  const aprobados = useMemo(() => aprobadosDe(organizacion), [organizacion])
+  const quien = { empresa: nombreEmpresa(organizacion?.nombre_empresa), cuenta: sesion?.user?.email ?? '' }
 
   const [nombre, setNombre] = useState('')
   const [correo, setCorreo] = useState('')
@@ -688,7 +708,7 @@ function PanelEmpresa() {
       setError(mensajeLleno(plan))
       return
     }
-    const revision = personaManual({ nombre, correo, area }, { empleados, areas: areasEmpresa })
+    const revision = personaManual({ nombre, correo, area }, { empleados, areas: areasEmpresa, aprobados })
     if (revision.error) {
       setError(revision.error)
       return
@@ -864,6 +884,7 @@ function PanelEmpresa() {
         <>
           <section ref={sumar} className="panel-seccion te-agregar a-la-vista">
             <h2>Sumar personas</h2>
+            <CorreosAprobados aprobados={aprobados} quien={quien} />
             {esAdministrador(rol) && !cargandoMembresia ? (
               <div className="te-pestanas" role="tablist" aria-label="Cómo sumar personas">
                 <button type="button" role="tab" aria-selected={modoAgregar === 'una'} className={modoAgregar === 'una' ? 'te-pestana te-pestana-activa' : 'te-pestana'} onClick={() => cambiarModo('una')}>
@@ -880,7 +901,8 @@ function PanelEmpresa() {
                 <ImportarCsv
                   empleados={empleados}
                   plan={plan}
-                  correoAdmin={sesion?.user?.email ?? ''}
+                  aprobados={aprobados}
+                  quien={quien}
                   alTerminar={async () => {
                     const estado = await cargar()
                     if (estado.fallo || !estado.organizacion) {
@@ -1165,7 +1187,11 @@ function PanelEmpresa() {
       {porQuitar ? (
         <Confirmar
           titulo={`¿Quitar a ${porQuitar.nombre}?`}
-          texto="También se borra cómo le fue en las simulaciones. No se puede deshacer."
+          texto={
+            porQuitar.email !== sesion?.user?.email && aprobadoUnoPorUno(porQuitar.email, aprobados)
+              ? 'También se borra cómo le fue en las simulaciones, y para volver a sumarla vamos a tener que aprobar su correo otra vez. No se puede deshacer.'
+              : 'También se borra cómo le fue en las simulaciones. No se puede deshacer.'
+          }
           accion="Quitar"
           accionOcupada="Quitando…"
           ocupado={quitando}

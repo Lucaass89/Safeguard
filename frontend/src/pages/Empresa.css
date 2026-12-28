@@ -278,10 +278,16 @@ html[data-tema] body .panel-lienzo .csv-zona.te-soltar .te-soltar-plantillas {
   font-size: var(--sg-texto-sm);
 }
 
+.panel-lienzo .te-enlace,
 .te-soltar-plantillas a,
 .te-soltar-plantillas .te-link {
   color: var(--sg-phishguard-texto);
   font-weight: 600;
+}
+
+.panel-lienzo .te-enlace {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .te-area-punto {

@@ -14,8 +14,8 @@ export function avisoDeRefuerzo({ nombre, enviados, rechazados = 0 }) {
       asunto: `PhishGuard: «${nombre}» no pudo salir`,
       parrafos: [
         rechazados === 1
-          ? 'El refuerzo era para 1 persona y no le llegó porque su dirección de correo no existe.'
-          : `El refuerzo era para ${rechazados} personas y no les llegó porque su dirección de correo no existe.`,
+          ? 'El refuerzo era para 1 persona y no le llegó porque su dirección de correo no existe o no está aprobada.'
+          : `El refuerzo era para ${rechazados} personas y no les llegó porque su dirección de correo no existe o no está aprobada.`,
         'Si el correo está mal escrito, quitá a esa persona en Tu empresa y volvé a cargarla.',
       ],
       ruta: '/panel/empresa',
@@ -29,8 +29,8 @@ export function avisoDeRefuerzo({ nombre, enviados, rechazados = 0 }) {
   if (rechazados > 0) {
     parrafos.push(
       rechazados === 1
-        ? 'A 1 persona no le llegó porque su dirección de correo no existe. Revisala en Tu empresa.'
-        : `A ${rechazados} personas no les llegó porque su dirección de correo no existe. Revisalas en Tu empresa.`,
+        ? 'A 1 persona no le llegó porque su dirección de correo no existe o no está aprobada. Revisala en Tu empresa.'
+        : `A ${rechazados} personas no les llegó porque su dirección de correo no existe o no está aprobada. Revisalas en Tu empresa.`,
     )
   }
   return { asunto: `PhishGuard: hoy salió «${nombre}»`, parrafos, ruta: '/panel/tablero', boton: 'Ver el tablero' }
