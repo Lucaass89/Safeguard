@@ -185,7 +185,7 @@ html[data-tema='claro'] .inf-portada-pie {
   }
 
   html[data-tema] body .inf-portada {
-    min-height: 258mm;
+    min-height: min(258mm, 100vh - 2mm);
     grid-template-rows: auto 1fr auto auto auto;
     margin: 0;
     padding: 0 0 6mm;
@@ -259,7 +259,109 @@ html[data-tema='claro'] .inf-portada-pie {
     color: #102a43 !important;
   }
 
-  .inf-cuerpo {
-    padding-top: 0;
+  .sg-landing .pagina-interior:has(.informe) {
+    padding-bottom: 0;
+  }
+
+  .ae-bloque.inf-cuerpo {
+    display: block;
+    padding: 0;
+  }
+
+  .inf-cuerpo > * + *,
+  .inf-cuerpo + .inf-larga {
+    margin-top: 14px;
+  }
+
+  .inf-larga::before {
+    content: '';
+    display: block;
+    height: 82mm;
+    margin-bottom: -82mm;
+    break-inside: avoid;
+  }
+
+  .informe .inf-larga > section {
+    margin-block: 0 !important;
+    padding-bottom: 20px !important;
+    box-decoration-break: clone;
+  }
+
+  .inf-larga :is(h2, .panel-lead, .ae-cabeza) {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+
+  .informe :is(.ae-calor-wrap, .ae-tabla-wrap) {
+    overflow: visible;
+  }
+
+  .informe .ae-calor-tabla th[scope='row'] {
+    white-space: normal;
+  }
+
+  .informe :is(.inf-larga, .inf-cuerpo):has(+ .informe-cierre) :is(.ae-tabla-wrap, .tabla-wrap) {
+    margin-bottom: -22mm;
+  }
+
+  html[data-tema] body .informe :is(.inf-larga, .inf-cuerpo):has(+ .informe-cierre) :is(.ae-tabla, .tabla-equipo) tbody tr:last-child > * {
+    padding-bottom: calc(6px + 22mm) !important;
+    border-bottom: 0;
+  }
+
+  html[data-tema] body .informe.panel-empresas :is(.inf-larga, .inf-cuerpo):has(+ .informe-cierre) :is(.tabla-wrap, table, tbody, tr, td) {
+    background: none !important;
+  }
+
+  .informe .informe-cierre {
+    margin-top: 14px;
+    break-before: avoid;
+    break-inside: avoid;
+  }
+
+  @supports (hanging-punctuation: first) {
+    .informe :is(.ae-tabla, .tabla-equipo),
+    .informe :is(.ae-tabla, .tabla-equipo) :is(thead, tbody) {
+      display: block;
+    }
+
+    .informe :is(.ae-tabla, .tabla-equipo) tr {
+      display: inline-table;
+      width: 100%;
+      table-layout: fixed;
+    }
+
+    .informe :is(.ae-tabla, .tabla-equipo) :is(th, td) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .informe .ae-tabla :is(th, td) {
+      padding-inline: 6px;
+    }
+
+    .informe .ae-tabla :is(th, td):nth-child(1) {
+      width: 31%;
+    }
+
+    .informe .ae-tabla :is(th, td):nth-child(2) {
+      width: 24%;
+    }
+
+    .informe .ae-tabla :is(th, td):nth-child(3) {
+      width: 26%;
+    }
+
+    .informe .tabla-equipo :is(th, td):nth-child(3) {
+      width: 19%;
+    }
+
+    .informe .tabla-equipo :is(th, td):nth-child(4) {
+      width: 20.5%;
+    }
+
+    .informe .tabla-equipo :is(th, td):nth-child(5) {
+      width: 12.5%;
+    }
   }
 }

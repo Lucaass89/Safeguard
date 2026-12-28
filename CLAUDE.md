@@ -338,6 +338,13 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     (`state.filtro`); la prueba falla si el pendiente y el filtro no cuentan a las mismas personas.
     El informe empieza con una portada (`PortadaInforme` en `pages/PanelInforme.jsx`, `pages/Informe.css`, textos de `lib/informe.js`): la
     organización, el período, cuántas campañas, el % de la última y dos cifras, que al imprimir ocupa sola la primera hoja.
+    Al imprimir nada queda solo en una hoja: cada tabla va dentro de `.inf-larga`, que guarda 82 mm para que el título pase de hoja con sus dos primeras
+    filas, y la última fila guarda el lugar de la frase final (`.informe-cierre`, que tiene que ir justo después de la última tabla). Se guarda lugar porque
+    Firefox y Safari no hacen caso de `break-after: avoid`. La tarjeta se cierra en cada hoja (`box-decoration-break: clone`): sin eso, Firefox puede dejar una hoja
+    vacía. La portada mide como mucho el alto de la hoja, así también entra en papel carta. En lo que se imprime no va una grilla ni una caja con barra de
+    desplazamiento, porque Firefox y Safari las cortan mal. Safari además parte las filas entre dos hojas: solo ahí (`@supports (hanging-punctuation: first)`, que los
+    demás no entienden) cada fila se imprime como un bloque entero, con el ancho de las columnas escrito en `Informe.css`; si una tabla suma o pierde una
+    columna, hay que revisar esos anchos.
     Campañas (`lib/armarCampana.js`, `pages/Campanas.css`) tiene dos pestañas: "Nueva campaña" y "Tus campañas". La nueva se arma de a
     un paso por pantalla (`PASOS_CAMPANA`): canal (tarjetas dibujadas), mensaje (tarjetas con vista previa, filtros por categoría arriba con `categoriasDePlantillas` y `filtrarPorCategoria`, y Cebo abajo), a quiénes (por área, al azar o de a
     una) y revisar y crear (resumen con "Cambiar" y el nombre opcional). Al lado de cada paso, "Así le llega" (`components/AsiLeLlega.jsx`, prefijo `all-`,

@@ -169,46 +169,50 @@ function PanelInforme() {
             <Protagonista ultima={ultima} cifras={cifras} animar={false} />
             <Recomendaciones lista={consejos} />
             <MapaCalor mapa={mapa} />
-            <TablaPersonas porPersona={porPersona} fuera={fueraDelEquipo(empleados, eventos)} conFiltros={false} />
+            <div className="inf-larga">
+              <TablaPersonas porPersona={porPersona} fuera={fueraDelEquipo(empleados, eventos)} conFiltros={false} />
+            </div>
           </div>
 
           {historial.length > 0 && (
-            <section className="panel-seccion">
-              <h2>Cada vez que alguien cayó</h2>
-              <p className="panel-lead">
-                Fecha, persona y campaña de cada vez que alguien tocó el enlace o cargó datos.
-                De lo más reciente a lo más viejo.
-              </p>
-              <div className="tabla-wrap" role="region" aria-label="Cada vez que alguien cayó" tabIndex={0}>
-                <table className="tabla-equipo tabla-personas">
-                  <thead>
-                    <tr>
-                      <th>Fecha</th>
-                      <th>Nombre</th>
-                      <th>Área</th>
-                      <th>Campaña</th>
-                      <th>Canal</th>
-                      <th>Qué hizo</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {historial.map((caida) => (
-                      <tr key={caida.id}>
-                        <td>{fechaHora(caida.fecha)}</td>
-                        <td>{caida.nombre}</td>
-                        <td>{caida.area}</td>
-                        <td>
-                          {caida.campana}
-                          {caida.refuerzo ? ' · refuerzo' : ''}
-                        </td>
-                        <td>{etiquetaCanal(caida.canal)}</td>
-                        <td>{caida.accion}</td>
+            <div className="inf-larga">
+              <section className="panel-seccion">
+                <h2>Cada vez que alguien cayó</h2>
+                <p className="panel-lead">
+                  Fecha, persona y campaña de cada vez que alguien tocó el enlace o cargó datos.
+                  De lo más reciente a lo más viejo.
+                </p>
+                <div className="tabla-wrap" role="region" aria-label="Cada vez que alguien cayó" tabIndex={0}>
+                  <table className="tabla-equipo tabla-personas">
+                    <thead>
+                      <tr>
+                        <th>Fecha</th>
+                        <th>Nombre</th>
+                        <th>Área</th>
+                        <th>Campaña</th>
+                        <th>Canal</th>
+                        <th>Qué hizo</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
+                    </thead>
+                    <tbody>
+                      {historial.map((caida) => (
+                        <tr key={caida.id}>
+                          <td>{fechaHora(caida.fecha)}</td>
+                          <td>{caida.nombre}</td>
+                          <td>{caida.area}</td>
+                          <td>
+                            {caida.campana}
+                            {caida.refuerzo ? ' · refuerzo' : ''}
+                          </td>
+                          <td>{etiquetaCanal(caida.canal)}</td>
+                          <td>{caida.accion}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
           )}
         </>
       )}

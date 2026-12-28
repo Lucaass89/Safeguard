@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import { cantidadCampanas, fechaLarga, periodoDelInforme, resumenDelInforme, textoPeriodo } from './informe.js'
 
@@ -51,5 +52,33 @@ describe('resumenDelInforme', () => {
   test('cantidad de campañas', () => {
     assert.equal(cantidadCampanas([{}]), '1 campaña')
     assert.equal(cantidadCampanas([{}, {}, {}]), '3 campañas')
+  })
+})
+
+describe('cortes de hoja al imprimir el informe', () => {
+  const leer = (ruta) => readFileSync(new URL(ruta, import.meta.url), 'utf8')
+  const pagina = leer('../pages/PanelInforme.jsx')
+  const estilos = leer('../pages/Informe.css')
+  const impreso = estilos.slice(estilos.indexOf('@media print'))
+  const milimetros = (selector, propiedad) => {
+    const inicio = impreso.indexOf(`${selector} {`)
+    assert.notEqual(inicio, -1, selector)
+    const valor = impreso.slice(inicio, impreso.indexOf('}', inicio)).split(`${propiedad}: `)[1] ?? ''
+    return Number(valor.match(/(-?\d+)mm/)?.[1])
+  }
+
+  test('cada tabla va en la caja que le guarda lugar a su título, para que no quede solo al final de una hoja', () => {
+    const cajas = pagina.split('<div className="inf-larga">').slice(1)
+    assert.equal(cajas.length, pagina.match(/<table |<TablaPersonas /g).length)
+    for (const caja of cajas) assert.match(caja, /^\s*(<TablaPersonas |<section [^>]*>\s*<h2>)/)
+  })
+
+  test('el lugar que se guarda no corre lo que sigue', () => {
+    const titulo = milimetros('.inf-larga::before', 'height')
+    assert.ok(titulo >= 82, `quedan ${titulo} mm`)
+    assert.equal(milimetros('.inf-larga::before', 'margin-bottom'), -titulo)
+    const cierre = milimetros('tbody tr:last-child > *', 'padding-bottom')
+    assert.ok(cierre >= 22, `quedan ${cierre} mm`)
+    assert.equal(milimetros(':has(+ .informe-cierre) :is(.ae-tabla-wrap, .tabla-wrap)', 'margin-bottom'), -cierre)
   })
 })
