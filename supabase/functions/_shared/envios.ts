@@ -13,7 +13,7 @@ export const SITIO = 'https://safeguard-ar.vercel.app'
 const A_LA_VEZ = 3
 const FALLOS_SEGUIDOS = 3
 
-type Respuesta = { data: any; error: { message?: string } | null }
+type Respuesta = { data: any; error: { message?: string; code?: string } | null }
 type Servicio = { rpc: (nombre: string, argumentos?: Record<string, unknown>) => PromiseLike<Respuesta>; from: (tabla: string) => any }
 
 export type Campana = {
@@ -80,7 +80,7 @@ export async function mandarPendientes(
       tomados += 1
       const { data, error } = await servicio.rpc('phishguard_tomar_envio', { p_campana: campana.id })
       if (error) {
-        ultimoError = 'No se pudo leer a quién mandarle.'
+        ultimoError = (/^SG\d{3}$/.test(error.code ?? '') && error.message) || 'No se pudo leer a quién mandarle.'
         return
       }
       const persona = data?.[0]

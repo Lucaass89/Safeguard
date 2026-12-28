@@ -51,9 +51,10 @@ export const SECCIONES_GUIA = [
       'Entrá a Tu empresa y buscá Sumar personas.',
       'Para una sola, en la pestaña Una persona completá los datos y tocá Agregar.',
       'Para muchas, en la pestaña Desde una planilla de Excel soltá tu planilla en el recuadro o tocá Elegir el archivo. Si no tenés una, bajá la plantilla en Excel o en CSV y completala.',
-      'Revisá las primeras filas y tocá Cargar. Una fila con un correo mal escrito no se carga y te decimos por qué.',
+      'Revisá las primeras filas y tocá Cargar. Una fila con un correo mal escrito, o de un dominio sin aprobar, no se carga y te decimos por qué.',
       'Si hay personas en Pendientes de aprobación, elegilas y tocá Aprobar seleccionadas.',
     ],
+    nota: 'Solo se suman correos del dominio de tu empresa, que aprobamos nosotros: así una simulación nunca le llega a alguien de afuera. Si alguien usa otro correo, escribinos y lo aprobamos.',
     botones: ['Sumar personas', 'Una persona', 'Agregar', 'Desde una planilla de Excel', 'Elegir el archivo', 'Pendientes de aprobación', 'Aprobar seleccionadas'],
   },
   {

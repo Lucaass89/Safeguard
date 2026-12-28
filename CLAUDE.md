@@ -26,7 +26,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   para quien tocó el enlace y no la terminó. No es infalible, y así lo dicen las preguntas de `/empresas`.
   Se empieza con un **piloto gratis** (desde el 24/12/2026): 60 días y hasta 50 personas, sin tarjeta. El público lo pide en `/piloto` y el
   equipo lo habilita a mano en el SQL Editor de Supabase con `select phishguard_habilitar_piloto('correo@ejemplo.com');` (nombre, personas y días
-  son opcionales; esa cuenta de SafeGuard ya tiene que existir), con el convenio firmado. Deja a la organización en `prueba_gratis`.
+  son opcionales; esa cuenta de SafeGuard ya tiene que existir), con el convenio firmado. Deja a la organización en `prueba_gratis`. Para que
+  pueda cargar a su equipo hay que aprobarle el dominio, ahí mismo con `p_dominio => 'empresa.com.ar'` o después.
   Después se paga **de a un mes** (30 días; los que quedan se suman, y si el mes nuevo cuesta más, valen menos en proporción al precio). Paga solo
   quien ya administra una organización: sin eso, `/adquirir` ofrece el piloto y la función de cobro no crea el pago (así ningún desconocido compra
   sin convenio). `organizaciones.plan_hasta` dice hasta cuándo dura; vacío es sin vencimiento, como las organizaciones del equipo. Al terminar
@@ -55,6 +56,16 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   Access Token del Vault (`mercado_pago_access_token`) y solo si no está usa el secreto `MERCADO_PAGO_ACCESS_TOKEN`.
   Si la vuelta de Mercado Pago no llega, `verificarPago.js` consulta el pago cuando la persona vuelve a entrar a PhishGuard y le suma el mes
   (`lib/vueltaDelPago.js` arma lo que dice cada caso). No hay suscripción automática ni pago anual.
+  Correos aprobados: una organización solo carga personas, y solo les manda simulaciones, en los dominios y las direcciones que aprobó el equipo
+  (`organizaciones.dominios_aprobados` y `correos_aprobados`), para que nadie use PhishGuard contra gente de afuera. El dominio vale exacto (un
+  subdominio se aprueba aparte) y uno de correo personal no se puede aprobar: esas personas van de a una. Tampoco hay que aprobar el que comparte
+  mucha gente, como el de una universidad. Se hace en el SQL Editor con
+  `select phishguard_aprobar_correos('quien@administra.com', 'empresa.com.ar', 'juan@gmail.com');`, y se saca con `phishguard_quitar_correos`. El
+  pedido tiene que venir del correo de quien administra: el panel arma ese mensaje. Lo hace cumplir la base al cargar o reactivar a alguien
+  (`empleados_correo_aprobado`, error `SG003`) y otra vez justo antes de mandar (`phishguard_tomar_envio`, que anota el texto de `ENVIO_SIN_APROBAR`).
+  El panel lo explica con `lib/correosAprobados.js`. Al quitar a una persona se olvida su dirección. Además hay un tope de correos por organización
+  cada 24 horas: tres por cada persona de su límite, con un mínimo de 50 (error `SG004`); lo que el servidor de correo no llegó a mandar no cuenta.
+  Migración `20261228180000_dominios_aprobados.sql`.
   Envío de campañas: el correo sale de a tandas (40 personas o 25 segundos por llamada). `phishguard_tomar_envio` le da cada persona a una sola tanda,
   así nadie lo recibe dos veces; el navegador (`lib/mandarCampana.js`) llama a `phishguard-avisar-campana` hasta que no falte nadie y muestra el avance.
   Si se corta, la campaña ofrece «Mandar los que faltan», y una dirección que no existe queda anotada en `eventos_simulacion.envio_error`. El tablero
@@ -553,7 +564,7 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   que subir también `../_shared/seguridad.ts`. La API REST de Supabase siempre responde a cualquier origen: la protege RLS.
 - Límites: `limite_pasar(clave, máximo, segundos)` (tabla `limites_uso`, solo `service_role`) cuenta intentos por usuario
   o por IP. Lo usan `safelink-enriquecer` (120 cada 10 min por IP), `phishguard-mercadopago` (10 pagos nuevos y 120 consultas por hora), `phishguard-avisar-campana`
-  (120 por hora por usuario, porque una campaña grande son varias llamadas), `phishguard-pedir-piloto` (5 por hora por IP y 40 por día en total),
+  (120 por hora por usuario, porque una campaña grande son varias llamadas), `phishguard_tomar_envio` (los correos por día de cada organización), `phishguard-pedir-piloto` (5 por hora por IP y 40 por día en total),
   `phishguard-avisar-caida`, `phishguard-avisar-ingreso` (20 por hora por usuario), `eliminar-cuenta`, `familia_aceptar` (10 códigos por hora)
   y `push_registrar`. `safelink_reportar` y `safelink_compartir` no las usa ninguna pantalla: nadie las puede llamar desde la migración `20261226120000`. Faro tiene su propio tope por día: 30 consultas por usuario,
   60 por IP y 500 entre todas las cuentas (`TOPE_USUARIO_DIA`, `TOPE_IP_DIA` y `TOPE_TOTAL_DIA` en `safelink-faro`). `safelink_faro_reservar` anota cada una antes de llamar al
@@ -563,7 +574,8 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   no se pueden llamar desde la API.
   El navegador crea y borra campañas, pero no las modifica, ni a ellas ni a sus envíos: solo puede escribir las columnas que manda `PanelCampanas.jsx`. Si esa pantalla
   suma una, hay que darle el permiso en una migración (`refuerzosPorOrganizacion.test.js` avisa). Cada envío une una campaña con una persona de la misma organización
-  (migración `20261228150000_refuerzos_por_organizacion.sql`).
+  (migración `20261228150000_refuerzos_por_organizacion.sql`). De las personas solo escribe nombre, correo, área y estado, y el correo de alguien ya
+  cargado no se cambia: se quita y se carga de nuevo (`correosAprobados.test.js` avisa si la pantalla manda otra columna).
 - Sesión: `vencimientoSesion.js` cierra la sesión si no se usa en 7 días en la web o 30 en la app.
 - Ingreso: usa el flujo `pkce` (`OPCIONES_SUPABASE` en `lib/opcionesSupabase.js`), así la sesión se abre solo en el navegador que la pidió y un enlace no puede cambiar
   con qué cuenta está alguien. Quien confirma el correo en otro navegador (crea la cuenta en la app y abre el correo en Chrome) vuelve a `/ingresar?aviso=confirmado` y
@@ -623,7 +635,7 @@ publicada y este archivo. El tag `entrega-tfc` marca la entrega del 2/12/2026.
 
 ## Base publicada y pendientes
 
-Al 28/12/2026 la base publicada tiene todas las migraciones del repo (la última es `20261228151000_faro_tope_diario.sql`), y las funciones que las usan están
+Al 28/12/2026 la base publicada tiene todas las migraciones del repo (la última es `20261228180000_dominios_aprobados.sql`), y las funciones que las usan están
 publicadas. `plan_por_personas` también está aplicada, aunque no figure en el historial. La base no deja usar `sum()`, `count()` ni las demás cuentas dentro de
 `select` (`PGRST123`): lo que haya que sumar se suma fila por fila, como hace `safelink-faro`. Las migraciones nuevas se aplican a mano o con el MCP de
 Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo porque los números de versión de las migraciones

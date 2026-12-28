@@ -78,7 +78,7 @@ describe('la web y el servidor usan las mismas reglas', () => {
   })
 
   test('los días y las personas son los que habilita la base', () => {
-    const base = leer('../../../supabase/migrations/20261224120000_phishguard_plan_piloto_y_envios.sql')
+    const base = leer('../../../supabase/migrations/20261228180000_dominios_aprobados.sql')
     assert.match(base, new RegExp(`p_personas integer default ${PERSONAS_DE_PILOTO}\\b`))
     assert.match(base, new RegExp(`p_dias integer default ${DIAS_DE_PILOTO}\\b`))
   })

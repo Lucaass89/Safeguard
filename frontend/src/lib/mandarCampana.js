@@ -63,6 +63,13 @@ export function textoDelEnvio(envio, canal = '') {
         : `A ${personas(envio.rechazados)} no les llegó: su dirección no existe o no recibe correos.`,
     )
   }
+  if (envio.sinAprobar > 0) {
+    partes.push(
+      envio.sinAprobar === 1
+        ? 'A 1 persona no se lo mandamos: su correo no está aprobado para tu empresa.'
+        : `A ${personas(envio.sinAprobar)} no se lo mandamos: sus correos no están aprobados para tu empresa.`,
+    )
+  }
   if (envio.faltan === null || envio.faltan > 0) {
     partes.push(envio.faltan > 0 ? `${envio.faltan === 1 ? 'Falta 1' : `Faltan ${envio.faltan}`}.` : 'El correo no terminó de salir.')
     if (envio.error) partes.push(envio.error)
@@ -70,7 +77,7 @@ export function textoDelEnvio(envio, canal = '') {
     return { tono: 'mal', texto: partes.join(' ') }
   }
   if (partes.length === 0) partes.push('No quedaba ningún correo por mandar.')
-  return { tono: envio.rechazados > 0 ? 'mal' : 'bien', texto: partes.join(' ') }
+  return { tono: envio.rechazados > 0 || envio.sinAprobar > 0 ? 'mal' : 'bien', texto: partes.join(' ') }
 }
 
 export function progresoDelEnvio(avance, total) {
