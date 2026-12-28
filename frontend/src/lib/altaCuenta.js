@@ -65,6 +65,10 @@ export function resultadoAlta(data, correo) {
   }
 }
 
+export function vueltaDeConfirmar(origen) {
+  return `${origen}/ingresar?aviso=confirmado`
+}
+
 export function puedeReenviar(error) {
   return error?.code === 'email_not_confirmed' || error?.message === 'Email not confirmed'
 }

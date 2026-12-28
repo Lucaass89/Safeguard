@@ -4,7 +4,7 @@ import { LockSimple } from '@phosphor-icons/react/dist/csr/LockSimple'
 import AvisoALaVista from '../components/AvisoALaVista.jsx'
 import EscenaIngresar from '../components/EscenaIngresar.jsx'
 import Marco from '../components/Marco.jsx'
-import { errorDeVuelta, puedeReenviar, resultadoAlta, traducirError } from '../lib/altaCuenta.js'
+import { errorDeVuelta, puedeReenviar, resultadoAlta, traducirError, vueltaDeConfirmar } from '../lib/altaCuenta.js'
 import { vigilarCaja } from '../lib/cajaALaVista.js'
 import { entrarConClave, LARGO_MINIMO, normalizarClave, problemaDeClave } from '../lib/claveSegura.js'
 import { destinoTrasIngreso, rutaEnApp } from '../lib/esAppNativa.js'
@@ -16,6 +16,7 @@ import './Ingresar.css'
 
 const avisosConocidos = {
   sesion: 'Cerramos tu sesión en todos los dispositivos. Volvé a entrar.',
+  confirmado: 'Ya confirmamos tu correo. Entrá con tu contraseña, acá o en la app.',
 }
 
 function LogoGoogle() {
@@ -48,7 +49,7 @@ function Ingresar() {
   const [error, setError] = useState(errorAlLlegar)
   const [params] = useSearchParams()
   const [modo, setModo] = useState(() => (params.get('crear') === '1' ? 'crear' : 'entrar'))
-  const avisoPedido = params.get('aviso')
+  const avisoPedido = errorAlLlegar ? null : params.get('aviso')
   const avisoAlLlegar = avisosConocidos[avisoPedido] ?? null
   const [avisoLeido, setAvisoLeido] = useState(avisoPedido)
   const [aviso, setAviso] = useState(avisoAlLlegar)
@@ -95,7 +96,7 @@ function Ingresar() {
       }
     }
     const { data, error: fallo } = crearCuenta
-      ? await supabase.auth.signUp(credenciales)
+      ? await supabase.auth.signUp({ ...credenciales, options: { emailRedirectTo: vueltaDeConfirmar(window.location.origin) } })
       : await entrarConClave(supabase.auth, credenciales.email, clave)
 
     setEnviando(false)
@@ -125,7 +126,11 @@ function Ingresar() {
     if (!reenviar) return
     setReenviando(true)
     setError(null)
-    const { error: fallo } = await supabase.auth.resend({ type: 'signup', email: reenviar })
+    const { error: fallo } = await supabase.auth.resend({
+      type: 'signup',
+      email: reenviar,
+      options: { emailRedirectTo: vueltaDeConfirmar(window.location.origin) },
+    })
     setReenviando(false)
     if (fallo) {
       setError(traducirError(fallo))

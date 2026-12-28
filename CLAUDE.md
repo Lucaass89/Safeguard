@@ -558,6 +558,9 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   suma una, hay que darle el permiso en una migración (`refuerzosPorOrganizacion.test.js` avisa). Cada envío une una campaña con una persona de la misma organización
   (migración `20261228150000_refuerzos_por_organizacion.sql`).
 - Sesión: `vencimientoSesion.js` cierra la sesión si no se usa en 7 días en la web o 30 en la app.
+- Ingreso: usa el flujo `pkce` (`OPCIONES_SUPABASE` en `lib/opcionesSupabase.js`), así la sesión se abre solo en el navegador que la pidió y un enlace no puede cambiar
+  con qué cuenta está alguien. Quien confirma el correo en otro navegador (crea la cuenta en la app y abre el correo en Chrome) vuelve a `/ingresar?aviso=confirmado` y
+  entra con su contraseña. Los correos de recuperación, enlace mágico o invitación que se mandan desde el panel de Supabase no abren la sesión.
 - Ingreso de quien administra: al entrar (web o app), `useAvisoIngreso` manda una vez por sesión un identificador al azar
   del aparato (`sg-dispositivo` en `localStorage`, `lib/avisoIngreso.js`) a `phishguard-avisar-ingreso`, que guarda su huella
   SHA-256 en `admin_dispositivos` (migración `20261204120000_avisos_de_ingreso.sql`). Si el aparato es nuevo y no es el
