@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { analizar, combinarConEnriquecimiento } from './analisis.js'
 import {
@@ -408,4 +409,11 @@ test('al responder se mira desde la última pregunta, y la respuesta no cambia e
   assert.equal(ultimaPregunta([faro, vos, faro]), 1)
   assert.equal(ultimaPregunta([faro, vos, faro, vos]), 3)
   assert.equal(ultimaPregunta([faro, vos, faro, faro]), 3)
+})
+
+test('ninguna función le pide a la base una suma, porque la base publicada no lo permite', () => {
+  const carpeta = new URL('../../../supabase/functions/', import.meta.url)
+  const archivos = readdirSync(carpeta, { recursive: true }).filter((ruta) => /\.(?:ts|js)$/.test(ruta))
+  assert.ok(archivos.includes('safelink-faro/index.ts'))
+  for (const ruta of archivos) assert.doesNotMatch(readFileSync(new URL(ruta, carpeta), 'utf8'), /\.select\([^)]*\.(?:sum|avg|count|max|min)\(\)/, ruta)
 })

@@ -482,6 +482,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   - Pegar, guardar e imprimir pasan por `lib/leerCopiado.js`, `lib/guardarArchivo.js` y `lib/imprimir.js`, porque en la app no andan como en un navegador. Copiar es
     `copiarTexto` (`lib/copiar.js`).
   - Supabase devuelve como mucho 1.000 filas por pedido: lo que puede pasarse se lee con `leerTodo` (`lib/leerTodo.js`).
+  - La base rechaza la fila entera si un texto trae un carácter nulo o medio emoji, y sin fila tampoco sale el aviso a la familia: lo que se guarda de una revisión lo arma
+    `filaDeAnalisis` (`lib/revisados.js`), que lo limpia con `textoGuardable`.
   - Un navegador que no alcanza para el sitio (un iPhone con iOS anterior al 16.4) ve qué tiene que actualizar (`lib/navegadorViejo.js`, en `ErrorDeCarga`).
   - Si los programas o los estilos no bajan antes de que el sitio arranque (se cortó la conexión, o la página guardada quedó vieja después de publicar), `index.html`
     vuelve a pedir la página una vez y, si sigue igual, dice "No pudimos abrir SafeGuard" con "Probar de nuevo" (`#sg-si-no-abre`, `.sg-sin-abrir`). Va escrito ahí
@@ -601,7 +603,9 @@ Al 27/12/2026 la base publicada tiene las migraciones del repo hasta
 `20261224120000_phishguard_plan_piloto_y_envios.sql`, y las funciones de PhishGuard que la usan están publicadas. Falta aplicar
 `20261226120000_reportes_propios_y_permisos.sql`: sin ella, "Tus reportes" muestra solo los de `safelink_reportes` (nadie puede leer los suyos en `safelink_errores`)
 y cualquier cuenta puede llamar a `safelink_reportar` y `safelink_compartir`. También falta `20261227120000_fecha_del_clic.sql`: sin ella, terminar la
-explicación semanas después corre la fecha en que la persona tocó el enlace, que es la que muestran Campañas y el informe. Las migraciones nuevas se aplican a mano o con el MCP de Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo
+explicación semanas después corre la fecha en que la persona tocó el enlace, que es la que muestran Campañas y el informe. Y falta publicar `safelink-faro`: la que está usa
+una suma que la base no permite (`PGRST123`: `sum()`, `count()` y las demás cuentas dentro de `select` están apagadas), así que «Usaste N tokens» no aparece; la del repo suma
+fila por fila. Las migraciones nuevas se aplican a mano o con el MCP de Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo
 porque los números de versión de las migraciones publicadas no son los de los archivos: no hay que borrar el historial, y
 conviene dejar apagado "Deploy to production".
 

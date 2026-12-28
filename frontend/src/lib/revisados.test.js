@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
+import { analizarCorreoLeido } from './analisisCorreo.js'
+import { leerCorreo } from './correoMime.js'
 import {
   buscarEnRevisados,
   casoDeRevisado,
   conteoDeTotales,
   conteoPorNivel,
   fechaDeTabla,
+  filaDeAnalisis,
   haceCuanto,
   motivoCorto,
   partesDeFila,
@@ -227,5 +230,45 @@ describe('el anillo de tu actividad', () => {
   test('sin revisiones no hay anillo', () => {
     assert.deepEqual(tramosDelAnillo(partesDeTotales({})), [])
     assert.deepEqual(tramosDelAnillo(), [])
+  })
+})
+
+describe('lo que se guarda de cada revisión', () => {
+  const resultado = {
+    url: 'https://afterpay-account.com/',
+    dominio: 'afterpay-account.com',
+    nivel: 'rojo',
+    motivos: ['Se hace pasar por otra marca.', 'Es un sitio nuevo.'],
+    puntuacion: 80,
+  }
+
+  test('lleva la dirección, el sitio al que llega, el color, los motivos y el puntaje', () => {
+    assert.deepEqual(filaDeAnalisis('u1', { ...resultado, dominioDestino: 'otro-sitio.com' }, 'web'), {
+      usuario_id: 'u1',
+      url_analizada: 'https://afterpay-account.com/',
+      dominio: 'otro-sitio.com',
+      nivel_riesgo: 'rojo',
+      explicacion: 'Se hace pasar por otra marca. Es un sitio nuevo.',
+      puntuacion_riesgo: 80,
+      entrada: 'web',
+    })
+    assert.equal(filaDeAnalisis('u1', resultado, 'web').dominio, 'afterpay-account.com')
+  })
+
+  test('un correo con un carácter nulo en el asunto también se guarda, así se le avisa a la familia', () => {
+    const correo = leerCorreo(
+      [
+        'From: "Banco Aurora" <avisos@banco-aurora.top>',
+        'To: vos@ejemplo.com',
+        'Subject: =?utf-8?Q?Factura=00_vencida?=',
+        'Content-Type: text/plain; charset=utf-8',
+        '',
+        'Tu cuenta fue suspendida: ingresá tu clave hoy en https://banco-aurora.top/ingresar',
+      ].join('\r\n'),
+    )
+    const fila = filaDeAnalisis('u1', analizarCorreoLeido(correo), 'correo')
+    assert.equal(fila.url_analizada, 'Factura vencida')
+    assert.equal(fila.nivel_riesgo, 'rojo')
+    assert.doesNotMatch(JSON.stringify(fila), /\\u0000/)
   })
 })

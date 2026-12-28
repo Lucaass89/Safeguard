@@ -398,6 +398,7 @@ function topeTokens(modo: Modo) {
 }
 
 const TOPE_USUARIO_DIA = 30
+const LARGO_QUE_SE_GUARDA = 4000
 const TIEMPO_MODELO_MS = 9000
 const TOPE_IP_DIA = 60
 const VENTANA_MS = 24 * 60 * 60 * 1000
@@ -463,15 +464,22 @@ function sumarGasto(a: Gasto | null, b: Gasto | null): Gasto | null {
   }
 }
 
+const FILAS_POR_PEDIDO = 1000
+
 async function tokensDelUsuario(admin: ReturnType<typeof createClient>, usuarioId: string) {
-  const { data, error } = await admin
-    .from('safelink_faro_uso')
-    .select('sum:tokens_total.sum()')
-    .eq('usuario_id', usuarioId)
-    .maybeSingle()
-  if (error || data?.sum === null || data?.sum === undefined) return null
-  const suma = Number(data.sum)
-  return Number.isFinite(suma) ? suma : null
+  let suma = 0
+  for (let desde = 0; ; desde += FILAS_POR_PEDIDO) {
+    const { data, error } = await admin
+      .from('safelink_faro_uso')
+      .select('tokens_total')
+      .eq('usuario_id', usuarioId)
+      .order('creado_en')
+      .order('id')
+      .range(desde, desde + FILAS_POR_PEDIDO - 1)
+    if (error || !data) return null
+    for (const fila of data) suma += Number(fila.tokens_total) || 0
+    if (data.length < FILAS_POR_PEDIDO) return suma
+  }
 }
 
 async function pedirGemini(c: Consulta): Promise<{ texto: string | null; gasto: Gasto | null }> {
@@ -610,7 +618,7 @@ Deno.serve(conCors(async (req) => {
       usuario_id: data.user.id,
       ip: ip || null,
       clave: clave || null,
-      respuesta,
+      respuesta: respuesta && respuesta.length <= LARGO_QUE_SE_GUARDA ? respuesta : null,
       tokens_entrada: gasto?.entrada ?? null,
       tokens_salida: gasto?.salida ?? null,
       tokens_total: gasto?.total ?? null,

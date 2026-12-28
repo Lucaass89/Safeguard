@@ -1,4 +1,6 @@
+import { motivosLimpios } from './analisis.js'
 import { coincideBusqueda } from './buscarTexto.js'
+import { textoGuardable } from './textoGuardable.js'
 import { contenidoDe } from './veredicto.js'
 
 export const ENTRADA_DE = {
@@ -25,6 +27,18 @@ export const ENTRADA_A_TIPO = {
   pdf: 'pdf',
   archivo: 'archivo',
   qr: 'qr',
+}
+
+export function filaDeAnalisis(usuarioId, resultado, entrada) {
+  return {
+    usuario_id: usuarioId,
+    url_analizada: textoGuardable(resultado.url),
+    dominio: textoGuardable(resultado.dominioDestino ?? resultado.dominio),
+    nivel_riesgo: resultado.nivel,
+    explicacion: textoGuardable(motivosLimpios(resultado.motivos).join(' ')),
+    puntuacion_riesgo: resultado.puntuacion,
+    entrada,
+  }
 }
 
 const TIPO_DE_CONTENIDO = { mensaje: 'mensaje', correo: 'correo', pdf: 'pdf', archivo: 'archivo' }

@@ -1,6 +1,7 @@
 import { motivosLimpios } from './analisis.js'
 import { sinConsulta } from './enlace.js'
 import { sinDatosPropios } from './frasesFaro.js'
+import { textoGuardable } from './textoGuardable.js'
 
 export const ESPERADOS = [
   { id: 'peligroso', etiqueta: 'Es peligroso' },
@@ -36,7 +37,7 @@ export function armarReporteError(caso, esperado, comentario) {
     p_canal: canal,
     p_nivel: caso.nivel,
     p_esperado: esperado,
-    p_motivos: motivosLimpios(caso.motivos).slice(0, 20).map((motivo) => sinDatosPropios(motivo).slice(0, 400)),
-    p_comentario: String(comentario ?? '').trim().slice(0, TOPE_COMENTARIO) || null,
+    p_motivos: motivosLimpios(caso.motivos).slice(0, 20).map((motivo) => textoGuardable(sinDatosPropios(motivo).slice(0, 400))),
+    p_comentario: textoGuardable(String(comentario ?? '').trim().slice(0, TOPE_COMENTARIO)) || null,
   }
 }

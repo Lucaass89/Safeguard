@@ -61,6 +61,12 @@ describe('reportar un error', () => {
     assert.equal(datos.p_canal, 'enlace')
   })
 
+  test('un comentario o un motivo cortado en medio de un emoji se manda sin la mitad que sobra', () => {
+    const datos = armarReporteError({ ...caso, motivos: [`${'x'.repeat(399)}🎁`] }, 'peligroso', `${'x'.repeat(499)}🎁`)
+    assert.equal(datos.p_comentario, 'x'.repeat(499))
+    assert.deepEqual(datos.p_motivos, ['x'.repeat(399)])
+  })
+
   test('un resultado nuevo cambia la clave del formulario', () => {
     assert.notEqual(claveReporte(caso), claveReporte({ ...caso, nivel: 'rojo' }))
   })

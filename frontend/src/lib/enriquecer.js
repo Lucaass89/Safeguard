@@ -1,7 +1,8 @@
-import { amenazaCreible, motivosLimpios } from './analisis.js'
+import { amenazaCreible } from './analisis.js'
 import { gruposDeNombres, sinFragmento } from './enlace.js'
 import { guardarFragmento } from './fragmentos.js'
 import { prepararArchivo, prepararCorreo, prepararEnlace, prepararMensaje } from './lecturaLocal.js'
+import { filaDeAnalisis } from './revisados.js'
 import { supabase } from './supabase.js'
 import { cerrarPlan, peorAmenaza } from './variosEnlaces.js'
 
@@ -78,15 +79,7 @@ export async function guardarAnalisis(sesion, resultado, entrada, texto = null) 
   const guardar = (como) =>
     supabase
       .from('safelink_analisis')
-      .insert({
-        usuario_id: sesion.user.id,
-        url_analizada: resultado.url,
-        dominio: resultado.dominioDestino ?? resultado.dominio,
-        nivel_riesgo: resultado.nivel,
-        explicacion: motivosLimpios(resultado.motivos).join(' '),
-        puntuacion_riesgo: resultado.puntuacion,
-        entrada: como,
-      })
+      .insert(filaDeAnalisis(sesion.user.id, resultado, como))
       .select('id')
       .single()
   let respuesta = await guardar(entrada)
