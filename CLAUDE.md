@@ -552,6 +552,9 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
 - Permisos: cada tabla tiene RLS y `anon`/`authenticated` solo tienen los permisos que alguna política usa
   (migración `20261127130000_seguridad_limites.sql`). Las funciones viejas (`provision_it_admin`, `get_sim_by_token`, etc.)
   no se pueden llamar desde la API.
+  El navegador crea y borra campañas, pero no las modifica, ni a ellas ni a sus envíos: solo puede escribir las columnas que manda `PanelCampanas.jsx`. Si esa pantalla
+  suma una, hay que darle el permiso en una migración (`refuerzosPorOrganizacion.test.js` avisa). Cada envío une una campaña con una persona de la misma organización
+  (migración `20261228150000_refuerzos_por_organizacion.sql`).
 - Sesión: `vencimientoSesion.js` cierra la sesión si no se usa en 7 días en la web o 30 en la app.
 - Ingreso de quien administra: al entrar (web o app), `useAvisoIngreso` manda una vez por sesión un identificador al azar
   del aparato (`sg-dispositivo` en `localStorage`, `lib/avisoIngreso.js`) a `phishguard-avisar-ingreso`, que guarda su huella
