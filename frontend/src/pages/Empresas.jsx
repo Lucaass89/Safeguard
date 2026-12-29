@@ -1,18 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Buildings } from '@phosphor-icons/react/dist/csr/Buildings'
-import { ChatsCircle } from '@phosphor-icons/react/dist/csr/ChatsCircle'
 import { GraduationCap } from '@phosphor-icons/react/dist/csr/GraduationCap'
-import { IdentificationCard } from '@phosphor-icons/react/dist/csr/IdentificationCard'
-import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree'
+import { PlayCircle } from '@phosphor-icons/react/dist/csr/PlayCircle'
 import CalculadoraPrecio from '../components/CalculadoraPrecio.jsx'
-import FaroPersonaje from '../components/FaroPersonaje.jsx'
+import Desplegable from '../components/Desplegable.jsx'
 import {
-  BentoAviso,
-  BentoEquipo,
   BentoInforme,
-  BentoMensajes,
-  BentoSoporte,
   BentoTablero,
   EscenaCampana,
   MensajesEscuela,
@@ -22,7 +16,6 @@ import {
   MiniRegistro,
 } from '../components/DibujosEmpresas.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
-import Logo from '../components/Logo.jsx'
 import Marco from '../components/Marco.jsx'
 import VideoPhishGuard from '../components/VideoPhishGuard.jsx'
 import { pasosCampana } from '../lib/pasosCampana.js'
@@ -42,53 +35,18 @@ const BENTO = [
     Dibujo: BentoTablero,
   },
   {
-    id: 'aviso',
-    titulo: 'Aviso en el momento',
-    texto: 'Cuando alguien toca el enlace te llega un correo corto, y al celular si tenés la app.',
-    Dibujo: BentoAviso,
-  },
-  {
-    id: 'equipo',
-    titulo: 'Tu equipo',
-    texto: 'Sumás o sacás personas de a una o con una planilla de Excel, separadas por área.',
-    Dibujo: BentoEquipo,
-  },
-  {
     id: 'informe',
     titulo: 'Informe',
     texto: 'Quién tocó el enlace, quién se capacitó y quién mejoró. Se guarda o se imprime.',
     Dibujo: BentoInforme,
   },
-  {
-    id: 'mensajes',
-    titulo: 'Mensajes listos',
-    texto: 'Bancos, organismos, colegios, envíos y tiendas, escritos como llegan en Argentina y con marcas ficticias.',
-    Dibujo: BentoMensajes,
-  },
-  {
-    id: 'soporte',
-    titulo: 'Soporte en español',
-    texto: 'Por correo, con una guía para cada paso. Desde 101 personas, también por WhatsApp.',
-    Dibujo: BentoSoporte,
-  },
 ]
 
-const ESCUELAS = [
-  {
-    icono: ChatsCircle,
-    titulo: 'Mensajes de colegio listos.',
-    texto: 'La cuota vencida por correo y la circular de la dirección por WhatsApp.',
-  },
-  {
-    icono: UsersThree,
-    titulo: 'Separado por áreas.',
-    texto: 'Cargás a cada persona con su área: dirección, preceptoría, docentes o administración.',
-  },
-  {
-    icono: IdentificationCard,
-    titulo: 'Tu institución, como educativa.',
-    texto: 'Lo elegís al cargar los datos. Es el mismo plan y el mismo precio por persona.',
-  },
+const TAMBIEN = [
+  ['Aviso en el momento', 'Cuando alguien toca el enlace te llega un correo corto, y al celular si tenés la app.'],
+  ['Tu equipo por planilla', 'Lo cargás de una vez desde Excel o CSV, separado por área, o de a una persona.'],
+  ['Mensajes listos', 'Bancos, organismos, colegios, envíos y tiendas, escritos como llegan en Argentina y con marcas ficticias.'],
+  ['Soporte en español', 'Por correo, con una guía para cada paso. Desde 101 personas, también por WhatsApp.'],
 ]
 
 const preguntas = [
@@ -124,6 +82,7 @@ const preguntas = [
 
 function Empresas() {
   const [personas, setPersonas] = useState(String(PERSONAS_POR_DEFECTO))
+  const [video, setVideo] = useState(false)
   const precio = precioPhishguard(personas)
   const destino = `/piloto?personas=${precio ? precio.personas : PERSONAS_POR_DEFECTO}`
 
@@ -186,19 +145,15 @@ function Empresas() {
                 )
               })}
             </ol>
-          </div>
-        </section>
-
-        <section className="em-seccion" aria-labelledby="em-video">
-          <div className="em-ancho">
-            <h2 id="em-video" className="em-titulo">
-              Mirá cómo se usa
-            </h2>
-            <p className="em-video-texto">
-              Un recorrido por el panel con una empresa y datos de ejemplo: armás una campaña, ves lo que le aparece a
-              quien toca el enlace y cómo queda el tablero.
-            </p>
-            <VideoPhishGuard notebook />
+            <Desplegable
+              icono={<IconoDuo icono={PlayCircle} tono="pg" />}
+              titulo="Mirá cómo se usa el panel"
+              texto="Un video con una empresa y datos de ejemplo: armás la campaña, ves lo que le aparece a quien toca el enlace y cómo queda el tablero."
+              abierto={video}
+              onCambiar={setVideo}
+            >
+              <VideoPhishGuard notebook />
+            </Desplegable>
           </div>
         </section>
 
@@ -207,7 +162,6 @@ function Empresas() {
             <h2 id="em-incluye" className="em-titulo">
               Qué tenés en el panel
             </h2>
-            <p className="em-incluye-texto">Un pedacito de cada pantalla, con datos de ejemplo.</p>
             <div className="em-bento">
               {BENTO.map(({ id, titulo, texto, Dibujo }) => (
                 <article key={id} className={`em-celda em-celda-${id}`}>
@@ -221,6 +175,14 @@ function Empresas() {
                 </article>
               ))}
             </div>
+            <ul className="em-tambien">
+              {TAMBIEN.map(([titulo, texto]) => (
+                <li key={titulo}>
+                  <strong>{titulo}</strong>
+                  <span>{texto}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -236,18 +198,8 @@ function Empresas() {
               </h2>
               <p className="em-escuelas-bajada">
                 Administración, preceptoría y docentes reciben todos los días pedidos de pago y autorizaciones.
-                PhishGuard trae mensajes pensados para eso y separa los resultados por área.
+                PhishGuard trae mensajes pensados para eso y separa los resultados por área, con el mismo precio por persona.
               </p>
-              <ul className="em-escuelas-puntos">
-                {ESCUELAS.map((punto) => (
-                  <li key={punto.titulo}>
-                    <IconoDuo icono={punto.icono} tono="pg" tamano="chico" />
-                    <p>
-                      <strong>{punto.titulo}</strong> {punto.texto}
-                    </p>
-                  </li>
-                ))}
-              </ul>
               <div className="em-acciones">
                 <Link className="sg-boton sg-boton-pg" to="/piloto">
                   Pedí un piloto para tu institución
@@ -286,9 +238,18 @@ function Empresas() {
               <h2 id="em-preguntas" className="em-titulo">
                 Preguntas frecuentes
               </h2>
-              <Link className="sg-enlace" to="/guia">
-                Leé la guía de PhishGuard paso a paso
-              </Link>
+              <p className="em-faq-texto">
+                Todo el recorrido está en la <Link to="/guia">guía de PhishGuard, paso a paso</Link>. Si te queda una duda,
+                escribinos.
+              </p>
+              <div className="em-acciones">
+                <Link className="sg-boton sg-boton-pg" to="/piloto">
+                  Pedí un piloto gratis
+                </Link>
+                <Link className="sg-boton-sec" to="/contacto">
+                  Escribinos
+                </Link>
+              </div>
             </div>
             <div className="em-preguntas">
               {preguntas.map(([pregunta, respuesta]) => (
@@ -297,25 +258,6 @@ function Empresas() {
                   <p>{respuesta}</p>
                 </details>
               ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="sg-banda sg-banda-cian em-cierre" aria-labelledby="em-cierre-titulo">
-          <Logo className="sg-banda-logo" />
-          <div className="em-cierre-faro" aria-hidden="true">
-            <FaroPersonaje sinLuz animo="guino" brazos="saluda" />
-          </div>
-          <div className="em-ancho em-cierre-centro">
-            <h2 id="em-cierre-titulo">Probalo {DIAS_DE_PILOTO} días con tu equipo</h2>
-            <p>Es gratis para hasta {PERSONAS_DE_PILOTO} personas. Si antes tenés dudas, escribinos.</p>
-            <div className="em-acciones">
-              <Link className="sg-boton sg-boton-blanco" to="/piloto">
-                Pedí un piloto gratis
-              </Link>
-              <Link className="sg-boton-sec sg-boton-vidrio" to="/contacto">
-                Escribinos
-              </Link>
             </div>
           </div>
         </section>

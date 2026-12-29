@@ -141,11 +141,6 @@ html[data-tema='claro'] .em-hero-brillo {
   font-weight: 600;
 }
 
-.em-video-texto {
-  max-width: 620px;
-  margin: var(--sg-esp-4) 0 var(--sg-esp-10);
-}
-
 .em .video-phishguard-capitulos {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
@@ -266,18 +261,11 @@ html[data-tema='claro'] .em-hero-brillo {
   text-wrap: pretty;
 }
 
-.em .em-incluye-texto {
-  margin: var(--sg-esp-4) 0 0;
-  color: var(--sg-tinta-2);
-}
-
 .em-bento {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-areas:
-    'tablero tablero aviso equipo'
-    'tablero tablero informe informe'
-    'mensajes soporte informe informe';
+    'tablero informe';
   gap: var(--sg-esp-5);
   margin-top: var(--sg-esp-12);
 }
@@ -301,27 +289,11 @@ html[data-tema='claro'] .em-hero-brillo {
     var(--sg-canvas-2);
 }
 
-.em-celda-aviso {
-  grid-area: aviso;
-}
-
-.em-celda-equipo {
-  grid-area: equipo;
-}
-
 .em-celda-informe {
   grid-area: informe;
   background:
     radial-gradient(120% 80% at 0% 100%, var(--sg-primario-tinte), transparent 60%),
     var(--sg-canvas-2);
-}
-
-.em-celda-mensajes {
-  grid-area: mensajes;
-}
-
-.em-celda-soporte {
-  grid-area: soporte;
 }
 
 .sg-landing .em .em-celda h3 {
@@ -350,6 +322,30 @@ html[data-tema='claro'] .em-hero-brillo {
   justify-content: stretch;
 }
 
+.em-tambien {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sg-esp-6) var(--sg-esp-8);
+  margin: var(--sg-esp-10) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.em-tambien li {
+  display: grid;
+  align-content: start;
+  gap: var(--sg-esp-1);
+  color: var(--sg-tinta-2);
+  font-size: var(--sg-texto-sm);
+  line-height: 1.55;
+}
+
+.em-tambien strong {
+  color: var(--sg-tinta);
+  font-size: var(--sg-texto-base);
+  font-weight: 650;
+}
+
 .em-escuelas {
   position: relative;
   overflow: hidden;
@@ -366,30 +362,6 @@ html[data-tema='claro'] .em-hero-brillo {
   max-width: 560px;
   margin: var(--sg-esp-5) 0 0;
   font-size: var(--sg-texto-lg);
-}
-
-.em-escuelas-puntos {
-  display: grid;
-  gap: var(--sg-esp-5);
-  max-width: 560px;
-  margin: var(--sg-esp-8) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.em-escuelas-puntos li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sg-esp-4);
-}
-
-.em .em-escuelas-puntos p {
-  margin: 2px 0 0;
-  font-size: var(--sg-texto-sm);
-}
-
-.em-escuelas-puntos strong {
-  color: var(--sg-tinta);
 }
 
 .em-escuelas .em-acciones {
@@ -418,6 +390,16 @@ html[data-tema] body .em .em-calculadora-boton {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
   gap: var(--sg-esp-16);
+}
+
+.em .em-faq-texto {
+  max-width: 340px;
+  margin: var(--sg-esp-4) 0 0;
+}
+
+.em-faq-texto a {
+  color: var(--sg-enlace);
+  font-weight: 600;
 }
 
 .em-preguntas details {
@@ -474,69 +456,15 @@ html[data-tema] body .em .em-calculadora-boton {
   color: var(--sg-tinta-2);
 }
 
-.em-cierre-faro {
-  position: absolute;
-  bottom: -12px;
-  left: max(24px, 7vw);
-  width: 150px;
-  pointer-events: none;
-}
-
-.em-cierre-faro .faro-personaje {
-  width: 150px;
-  height: 254px;
-}
-
-@media (max-width: 1100px) {
-  .em-cierre-faro {
-    position: relative;
-    bottom: auto;
-    left: auto;
-    width: 96px;
-    margin: 0 auto var(--sg-esp-4);
-  }
-
-  .em-cierre-faro .faro-personaje {
-    width: 96px;
-    height: 162px;
-  }
-}
-
-.em-cierre-centro {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.sg-landing .em .em-cierre h2 {
-  margin: 0;
-  font-size: var(--sg-titulo-2);
-  font-weight: 650;
-  letter-spacing: -0.03em;
-}
-
-.em .em-cierre p {
-  max-width: 560px;
-  margin: var(--sg-esp-4) 0 0;
-}
-
-.em-cierre .em-acciones {
-  justify-content: center;
-  margin-top: var(--sg-esp-8);
-}
-
 @media (max-width: 1100px) {
   .em-bento {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      'tablero tablero'
-      'aviso equipo'
-      'informe informe'
-      'mensajes soporte';
+      'tablero'
+      'informe';
   }
 
+  .em-tambien,
   .em-recorrido {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -575,23 +503,33 @@ html[data-tema] body .em .em-calculadora-boton {
 }
 
 @media (max-width: 640px) {
+  .em-tambien,
   .em-recorrido {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--sg-esp-6);
   }
 
   .em-paso-pantalla {
-    width: min(100%, 340px);
+    display: none;
   }
 
-  .em-bento {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'tablero'
-      'aviso'
-      'equipo'
-      'informe'
-      'mensajes'
-      'soporte';
+  .em-paso {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    column-gap: var(--sg-esp-4);
+  }
+
+  .em-paso-numero {
+    grid-row: span 2;
+    margin-top: 0;
+  }
+
+  .sg-landing .em .em-paso h3 {
+    margin-top: 3px;
+  }
+
+  .em-celda-tablero .em-celda-dibujo {
+    display: none;
   }
 
   .em-celda {

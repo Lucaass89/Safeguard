@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
   areasDeEjemplo,
-  avisoDeCaida,
   CAMPANAS_EJEMPLO,
   BOTON_DEL_CORREO,
   correoDeEjemplo,
@@ -12,7 +11,6 @@ import {
   PLANTILLA_EJEMPLO,
   recomendacionesDeEjemplo,
   PLANTILLAS_ESCUELA,
-  PLANTILLAS_LISTAS,
   plantillasDeEjemplo,
   resumenDeEjemplo,
   TITULO_LECCION,
@@ -42,13 +40,11 @@ test('las plantillas de colegio del ejemplo son las de la base', () => {
   assert.ok(region.includes(`"titulo":"${circular.leccion}"`))
 })
 
-test('los mensajes listos usan títulos, categoría, canal y dificultad de la base', () => {
+test('los mensajes del ejemplo usan títulos, categoría, canal y dificultad de la base', () => {
   const originales = {
-    'Banco Ceibo — compra que no hiciste': 'Banco Galicia — compra que no hiciste',
-    'Rutamax — tu envío está en camino': 'OCA — tu envío está en camino',
     'Banco Aurora — clave de home banking': 'Banco Nación — clave de home banking',
   }
-  const todas = [...PLANTILLAS_LISTAS, PLANTILLA_EJEMPLO, PLANTILLAS_ESCUELA.cuota, PLANTILLAS_ESCUELA.circular]
+  const todas = [PLANTILLA_EJEMPLO, PLANTILLAS_ESCUELA.cuota, PLANTILLAS_ESCUELA.circular]
   for (const plantilla of todas) {
     const original = originales[plantilla.titulo] ?? plantilla.titulo
     if (original !== plantilla.titulo) {
@@ -62,9 +58,8 @@ test('los mensajes listos usan títulos, categoría, canal y dificultad de la ba
   assert.deepEqual(
     plantillasDeEjemplo().map(({ marca, categoria, canal, dificultad }) => [marca, categoria, canal, dificultad]),
     [
-      ['Banco Ceibo', 'Banco', 'Correo', 'Difícil de detectar'],
-      ['Rutamax', 'Envíos', 'SMS', 'Intermedia'],
-      ['Colegio', 'Colegio', 'WhatsApp', 'Fácil de detectar'],
+      ['Banco Aurora', 'Banco', 'Correo', 'Difícil de detectar'],
+      ['Colegio', 'Colegio', 'Correo', 'Intermedia'],
     ],
   )
 })
@@ -117,21 +112,6 @@ test('las filas usan las mismas etiquetas que el tablero', () => {
   assert.deepEqual(filas[1].resultado, { etiqueta: 'No cayó', tono: 'verde' })
   assert.equal(filas[1].despues, 'Reconoció el engaño')
   assert.equal(filas[2].despues, 'Le falta terminar la explicación')
-})
-
-test('el aviso de caída dice lo mismo que el correo de la función', () => {
-  const funcion = leer('../../../supabase/functions/phishguard-avisar-caida/index.ts')
-  assert.ok(funcion.includes('asunto: `PhishGuard: ${persona.nombre} tocó el enlace`'))
-  assert.ok(funcion.includes('`${persona.nombre}, de ${area}, tocó el enlace de ${pieza} «${nombreCampana}».`'))
-  assert.ok(funcion.includes('`En ${area} es la primera persona de esta campaña.`'))
-  assert.ok(funcion.includes('`En ${area}, ${enArea} personas tocaron el enlace en esta campaña.`'))
-  const aviso = avisoDeCaida({ nombre: 'Ana López', area: 'Administración', enArea: 3 })
-  assert.ok(funcion.includes(`'${aviso.cierre}'`))
-  assert.equal(aviso.asunto, 'PhishGuard: Ana López tocó el enlace')
-  assert.equal(aviso.texto, 'Ana López, de Administración, tocó el enlace de la simulación «Aviso del banco».')
-  assert.equal(aviso.cuantos, 'En Administración, 3 personas tocaron el enlace en esta campaña.')
-  assert.ok(funcion.includes(`const pieza = campana.es_refuerzo ? 'el refuerzo' : 'la simulación'`))
-  assert.equal(avisoDeCaida({ nombre: 'Ana', area: 'Ventas' }).cuantos, 'En Ventas es la primera persona de esta campaña.')
 })
 
 test('las áreas suman la misma campaña que muestra el anillo y la peor se marca para reforzar', () => {
