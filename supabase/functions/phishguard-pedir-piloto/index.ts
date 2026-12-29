@@ -1,11 +1,10 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { configCorreo, mandarCorreo } from '../_shared/correo.ts'
+import { configAvisos, EQUIPO, mandarCorreo } from '../_shared/correo.ts'
 import { esc } from '../_shared/mensajeCampana.js'
 import { conCors, demasiados, ipDe, pasaLimite } from '../_shared/seguridad.ts'
 import { leerPedido, lineasDelPedido, textoDelPedido } from './pedido.js'
 
-const EQUIPO = 'saafeguardd@gmail.com'
 
 const cors = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -34,7 +33,7 @@ Deno.serve(conCors(async (req) => {
   if (!valido) return json({ error: 'Revisá los datos del pedido.', errores }, 400)
   if (!(await pasaLimite(servicio, 'piloto:todos', 40, 86400))) return demasiados()
 
-  const correo = configCorreo()
+  const correo = configAvisos()
   if (!correo) return json({ error: 'No pudimos mandar el pedido.' }, 503)
 
   const habilitar = `select phishguard_habilitar_piloto('${datos.correo}');`

@@ -7,6 +7,8 @@ export type ConfigCorreo = {
   clave: string
   direccion: string
   propio: boolean
+  prefijo: string
+  respuestas?: string
 }
 
 export type MensajeCorreo = {
@@ -20,22 +22,31 @@ export type MensajeCorreo = {
 
 type LeerVariable = (nombre: string) => string | undefined
 
+export const EQUIPO = 'saafeguardd@gmail.com'
+
 const leerEntorno: LeerVariable = (nombre) => Deno.env.get(nombre)
 
+function servidorPropio(leer: LeerVariable, prefijo: string): ConfigCorreo | null {
+  const host = (leer(`${prefijo}_HOST`) ?? '').trim()
+  const usuario = (leer(`${prefijo}_USER`) ?? '').trim()
+  const clave = (leer(`${prefijo}_PASSWORD`) ?? '').trim()
+  const direccion = (leer(`${prefijo}_FROM`) ?? '').trim()
+  const puerto = Number.parseInt(leer(`${prefijo}_PORT`) ?? '', 10) || 465
+  if (!host || !usuario || !clave || !direccion.includes('@')) return null
+  return { host, puerto, usuario, clave, direccion, propio: true, prefijo }
+}
+
 export function configCorreo(leer: LeerVariable = leerEntorno): ConfigCorreo | null {
-  const host = (leer('SMTP_HOST') ?? '').trim()
-  if (host) {
-    const usuario = (leer('SMTP_USER') ?? '').trim()
-    const clave = (leer('SMTP_PASSWORD') ?? '').trim()
-    const direccion = (leer('SMTP_FROM') ?? '').trim()
-    const puerto = Number.parseInt(leer('SMTP_PORT') ?? '', 10) || 465
-    if (!usuario || !clave || !direccion.includes('@')) return null
-    return { host, puerto, usuario, clave, direccion, propio: true }
-  }
+  if ((leer('SMTP_HOST') ?? '').trim()) return servidorPropio(leer, 'SMTP')
   const usuario = (leer('GMAIL_USER') ?? '').trim()
   const clave = (leer('GMAIL_APP_PASSWORD') ?? '').replaceAll(/\s/g, '')
   if (!usuario || !clave) return null
-  return { host: 'smtp.gmail.com', puerto: 465, usuario, clave, direccion: usuario, propio: false }
+  return { host: 'smtp.gmail.com', puerto: 465, usuario, clave, direccion: usuario, propio: false, prefijo: 'GMAIL' }
+}
+
+export function configAvisos(leer: LeerVariable = leerEntorno): ConfigCorreo | null {
+  const propio = servidorPropio(leer, 'AVISOS_SMTP')
+  return propio ? { ...propio, respuestas: EQUIPO } : configCorreo(leer)
 }
 
 export const FALTA_CORREO =
@@ -45,7 +56,7 @@ export function errorCorreo(error: unknown, config: ConfigCorreo | null) {
   const crudo = error instanceof Error ? error.message : 'El servidor de correo rechazó el mensaje'
   if (/535|BadCredentials|Username and Password not accepted|Invalid login|authentication failed/i.test(crudo)) {
     return config?.propio
-      ? 'El servidor de correo rechazó el usuario o la clave. Revisá SMTP_USER y SMTP_PASSWORD en Supabase → Edge Functions → Secrets.'
+      ? `El servidor de correo rechazó el usuario o la clave. Revisá ${config.prefijo}_USER y ${config.prefijo}_PASSWORD en Supabase → Edge Functions → Secrets.`
       : 'Gmail rechazó la contraseña de aplicación. Revisá GMAIL_USER y GMAIL_APP_PASSWORD en Supabase → Edge Functions → Secrets.'
   }
   if (/5\.4\.5|sending limit|quota/i.test(crudo)) {
@@ -79,7 +90,7 @@ export function abrirCorreo(config: ConfigCorreo, conexiones = 1) {
       await cartero.sendMail({
         from: { name: mensaje.nombre, address: config.direccion },
         to: { name: '', address: mensaje.para },
-        replyTo: { name: '', address: mensaje.responderA ?? config.direccion },
+        replyTo: { name: '', address: mensaje.responderA ?? config.respuestas ?? config.direccion },
         subject: mensaje.asunto,
         text: mensaje.texto,
         html: mensaje.html,
