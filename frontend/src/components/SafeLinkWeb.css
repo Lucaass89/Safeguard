@@ -7,7 +7,7 @@
 }
 
 .pagina-interior:has(> .panel-lienzo .slw-hero) {
-  padding-top: 72px;
+  padding-top: var(--cab-alto);
 }
 
 .slw-inicio {
@@ -353,7 +353,7 @@ html[data-tema='claro'] .slw-actividad {
 
 .slw-resultado {
   max-width: 640px;
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(var(--cab-fijo, 72px) + 24px);
 }
 
 .slw-resultado:has(> .vweb) {
@@ -412,7 +412,7 @@ html[data-tema='claro'] .slw-actividad {
 }
 
 .pagina-interior:has(> .panel-lienzo .slh) {
-  padding-top: 76px;
+  padding-top: var(--cab-alto);
 }
 
 .slh .slw-hero {

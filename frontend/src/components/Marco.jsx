@@ -153,7 +153,7 @@ function MenuCuenta({ sesion }) {
   )
 }
 
-function Marco({ children, interior = false }) {
+function Marco({ children, interior = false, menu = null }) {
   const { sesion, cargando } = useSesion()
   const [noche, setNoche] = useState(
     () => document.documentElement.dataset.tema === 'oscuro',
@@ -176,6 +176,7 @@ function Marco({ children, interior = false }) {
         conSesion={conSesion}
         cargando={cargando}
         cuenta={conSesion ? <MenuCuenta sesion={sesion} /> : null}
+        menu={conSesion ? menu : null}
       />
 
       {interior ? <main className="pagina-interior">{children}</main> : children}

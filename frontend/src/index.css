@@ -112,5 +112,5 @@ select:-webkit-autofill {
 
 :where(a, button, input, select, textarea, summary, video, iframe, [tabindex]),
 .a-la-vista {
-  scroll-margin: 96px 0;
+  scroll-margin: calc(var(--cab-fijo, 72px) + 24px) 0 96px;
 }

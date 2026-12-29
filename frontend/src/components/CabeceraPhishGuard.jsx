@@ -21,9 +21,6 @@ function CabeceraPhishGuard({ titulo, texto, organizacion = '', seccion = '', ch
   return (
     <header className="pgc-hero">
       <div className="pgc-adentro">
-        <Link className="pgc-volver informe-no-imprimir" to="/panel?app=phishguard">
-          ← Volver a PhishGuard
-        </Link>
         <p className="pgc-eti">{etiqueta}</p>
         <h1>{titulo}</h1>
         {texto ? <p className="pgc-lead">{texto}</p> : null}

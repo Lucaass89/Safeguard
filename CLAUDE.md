@@ -168,7 +168,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
 - **Portada** (`/`, `pages/Landing.jsx`, `Portada.css`, prefijo `sgp-`): presenta a SafeGuard como marca madre y deja revisar algo ahí
   mismo. Menú: `components/Cabecera.jsx` (`Cabecera.css`, prefijo `cab-`), la misma que usa
   `Marco.jsx` en todas las demás páginas: Enfoque (`/#enfoque`), SafeLink, PhishGuard, Precios y Contacto al centro, el tema e
-  Ingresar a la derecha; con sesión, en `Marco` muestra "Panel" y el menú de la cuenta, y en la portada "Mi panel". El pie de
+  Ingresar a la derecha; con sesión, en `Marco` muestra "Panel" y el menú de la cuenta (dentro del panel, en lugar de "Panel" va la barra de secciones), y en la portada "Mi panel". El pie de
   `Marco` (`.pie`) está en el mismo CSS y empieza con la cara de Faro y "Nunca te vamos a pedir claves ni códigos" (dentro del panel no
   aparece). Bloques: hero en dos columnas (a la izquierda el título, la caja "¿Qué te llegó?" funcionando (`CajaPublica`, que entra entera en la primera pantalla de una compu y de un celular común; en uno bajo, como el iPhone SE, se ve hasta «Revisar»), la nota de que es gratis, sin cuenta y no se guarda, el enlace "Cómo funciona SafeLink" → `/personas` y "Conocer PhishGuard" → `/empresas`; a la derecha una escena ilustrativa, sin funciones: un WhatsApp de un envío retenido bajo un haz de luz, con las tres trampas marcadas a mano y numeradas, el veredicto rojo y una tarjeta de PhishGuard, sobre una grilla de puntos, las barras del logo y el brillo azul y cian, y Faro
   abajo con su haz, que señala el mensaje y se alarma cuando sale el rojo), "Para quién es" (dos bloques con un dibujo cada uno: el chat de una familia con un mensaje reenviado que da rojo y una bandeja con la
@@ -320,18 +320,18 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     dato real de cada una (`cifraSafeLink` y `cifraPhishGuard` en `lib/elegirApp.js`), y a los demás sus revisiones y "Continuar" (en la
     app, siempre "Continuar", y sale solo si la abrís en el inicio: si compartiste algo, tocaste un aviso o volvés a donde estabas, no tapa lo que
     ibas a ver, `lib/bienvenida.js`).
-    `/panel` abre según el rol (`fasePanel` en `lib/inicioPanel.js`): quien administra entra directo a PhishGuard
+    `/panel` abre según el rol (`fasePanel` en `lib/fasePanel.js`): quien administra entra directo a PhishGuard
     y quien no, directo a SafeLink a pantalla completa, con un enlace chico abajo a `/empresas` ("¿Sos de sistemas en tu
-    empresa?"). Quien administra vuelve a la pantalla partida de `components/ElegirApp.jsx` con el botón "Panel" de arriba o "Inicio del panel"
-    del menú de la cuenta (llegan con `state.elegir`, `fasePedida`), aunque ya esté dentro del panel; no hay botón "Elegir otra aplicación": a todo el
+    empresa?"). Quien administra vuelve a la pantalla partida de `components/ElegirApp.jsx` con "Inicio del panel" del menú de la cuenta o, desde
+    las páginas públicas, con el botón "Panel" de arriba (llegan con `state.elegir`, `fasePedida`), aunque ya esté dentro del panel; no hay botón "Elegir otra aplicación": a todo el
     ancho, con un brillo azul (SafeLink) y cian (PhishGuard) con los colores de `Marca.css`, un dato real de cada una (`lib/elegirApp.js`) y un
     dibujo de cada producto (el celular con un resultado rojo y el correo trampa con el tablero, `CorreoYTablero`); el lado que señalás o
     enfocás se agranda y todo el lado es el botón. PhishGuard abre `components/PhishGuardWeb.jsx`: franja con el nombre de la organización, la frase de la última
     campaña, el anillo grande con el % que tocó el enlace contra la anterior, que se llena al entrar, "Para hacer hoy" (lista con casillas grandes, lo urgente
     primero con el rótulo "Urgente" y cada pendiente con su botón; hasta tres de `pendientesPhishguard`: el piloto o el plan que está por terminar o terminó, cargar el equipo, la primera
     campaña, quienes cayeron y no terminaron la explicación, un mes sin simulaciones y los lugares del plan), los cuatro pasos del plan, la última campaña con
-    el mismo embudo del tablero, las áreas para reforzar en colores de calor y los accesos (`lib/resumenPhishguard.js`, con los datos de `phishguard_tablero`). Tu empresa, Campañas, Tablero e Informe
-    usan `components/CabeceraPhishGuard.jsx` (franja de PhishGuard con un degradado azul y cian con "← Volver a PhishGuard"; dentro de la app, la cabecera de siempre) y sus
+    el mismo embudo del tablero, y las áreas para reforzar en colores de calor (`lib/resumenPhishguard.js`, con los datos de `phishguard_tablero`). Tu empresa, Campañas, Tablero e Informe
+    usan `components/CabeceraPhishGuard.jsx` (franja de PhishGuard con un degradado azul y cian; dentro de la app, la cabecera de siempre) y sus
     estilos de tarjetas, tablas, campos y botones; al imprimir, el informe se ve sobre blanco, sin la franja de color ni los botones, y desde la app tampoco lleva sus barras.
     Tablero e Informe usan `components/AnalisisEquipo.jsx` y `lib/analisisEquipo.js`: la última campaña en grande (`Protagonista`: el %
     que cuenta hasta su valor con `components/CifraQueCuenta.jsx` y `lib/contar.js`, salvo con movimiento reducido, la tendencia, cuatro cifras
@@ -365,7 +365,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     una) y revisar y crear (resumen con "Cambiar" y el nombre opcional). Al lado de cada paso, "Así le llega" (`components/AsiLeLlega.jsx`, prefijo `all-`,
     `lib/asiLeLlega.js`) muestra el mensaje como le llega a cada persona, en un celular (WhatsApp o SMS) o una bandeja (correo), y a quiénes
     va, y cambia mientras elegís; si se llega con `state.area` (el refuerzo del tablero o del inicio), esa área ya viene elegida. Arriba, la guía de pasos (círculos numerados unidos por una línea) solo deja saltar hasta el
-    primero que falta (`puedeIrAlPaso`). Las plantillas que guarda Cebo llevan `organizacion_id`: solo las ve y las usa esa organización y solo las guarda quien administra; las comunes y las de dominios reportados quedan con `null` (migración `20261214120000_plantillas_de_la_organizacion.sql`, que también hace que el refuerzo no tome plantillas ajenas). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Con el plan terminado, "Nueva campaña" muestra la pausa y el botón para pagar (`pausaDelPlan`). Tu empresa (`pages/Empresa.css`) muestra hasta cuándo dura el plan (`estadoDelPlan` y `accionDelPlan`) y el plan como
+    primero que falta (`puedeIrAlPaso`). Las plantillas que guarda Cebo llevan `organizacion_id`: solo las ve y las usa esa organización y solo las guarda quien administra; las comunes y las de dominios reportados quedan con `null` (migración `20261214120000_plantillas_de_la_organizacion.sql`, que también hace que el refuerzo no tome plantillas ajenas). Si te vas a otra sección con una campaña a medio armar, al volver sigue como estaba (`lib/borradorCampana.js`, en memoria: se olvida al crearla o al recargar). Solo el botón "Crear campaña" crea; Enter en un paso pasa al siguiente. Con el plan terminado, "Nueva campaña" muestra la pausa y el botón para pagar (`pausaDelPlan`). Tu empresa (`pages/Empresa.css`) muestra hasta cuándo dura el plan (`estadoDelPlan` y `accionDelPlan`) y el plan como
     lugares (`lib/lugaresPlan.js`: un punto por persona, o por grupo si el límite del plan pasa de 120, lleno si está ocupado y el margen del 10 % punteado), los
     datos de la empresa como resumen con "Editar" (muestra solo lo guardado y avisa si quedó algo sin guardar), "Sumar personas" con pestañas (la planilla de Excel o CSV se
     suelta en una zona grande) y la lista con búsqueda, avatares y el tono de cada área; aprobar o rechazar varias juntas toca solo a las que se ven
@@ -378,8 +378,13 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     como tabla (resultado, qué, tipo y cuándo) y tu actividad en un anillo de tres colores con el total y "Frenaste N engaños"
     (`tramosDelAnillo`, `titularActividad`). El resultado usa `Resultado` con `variante="web"` (`ResultadoWeb.css`, prefijo `vweb-`):
     a todo el ancho, un campo del color con el veredicto y qué hacer, y al lado la dirección con las partes sospechosas marcadas y
-    numeradas (`pistasDominio.js`), los motivos con los mismos números y Faro una sola vez. El panel no tiene barra lateral: se navega con las tarjetas, los "Volver" de cada pantalla y el menú de la cuenta
-    (Inicio del panel, Historial de SafeLink, Perfil). `/panel/historial` tiene la franja azul con contadores por color que filtran, búsqueda, lo
+    numeradas (`pistasDominio.js`), los motivos con los mismos números y Faro una sola vez. El panel se navega con la barra de secciones que va
+    pegada debajo de la cabecera (`components/MenuPanel.jsx`, prefijo `mp-`, `lib/menuPanel.js`, desde el 29/12/2026): PhishGuard (Resumen, Campañas, Tablero, Informe y Tu
+    empresa), solo para quien administra, y SafeLink (Revisar, Leer un QR e Historial). Sale con cualquier sesión, también en `/revisar`; sin cuenta no está, y en la app tampoco,
+    que tiene la suya abajo. Marca dónde estás; si no entra, se desliza de costado con la sección actual al medio. En pantallas de hasta 900 px, o bajas, al deslizar queda solo la
+    barra. El alto de la cabecera está en `--cab-alto`, y lo que tapa al bajar, en `--cab-fijo` (`MenuPanel.css`): lo que se pega o se acomoda debajo usa esas variables y no un
+    número. Por eso las pantallas no llevan "Volver" (sí el lector de QR sin cuenta) y `/panel` lleva en la dirección qué se abrió (`?app=`). Tocar de nuevo una sección de
+    SafeLink la empieza de cero (`empiezaDeNuevo`). El Perfil sigue en el menú de la cuenta (con Inicio del panel e Historial de SafeLink). `/panel/historial` tiene la franja azul con contadores por color que filtran, búsqueda, lo
     revisado agrupado por día como línea de tiempo (el ícono del tipo sobre una línea vertical, el motivo corto, revisar de nuevo y borrar), de a 200 con
     "Ver más antiguas", y tus reportes (`MisReportes`, `lib/reportesPropios.js`: lo que mandaste con "Reportar", que está en `safelink_errores`, y lo que haya en `safelink_reportes`). La lógica de revisar es la misma que la app (`revisarSafeLink.js`, `revisados.js`). `/panel/enlaces`, `/whatsapp`, `/pdf` y `/correo` llevan a `/revisar` y conservan `?url=`
     (`destinoRevisar`), que solo completa la caja, y `/panel/qr` lleva a `/revisar/qr`; ninguna pide la cuenta.
@@ -534,7 +539,7 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     `components/AvisoALaVista.jsx`, que mueve la página solo si no se ve entero; lleva un solo texto adentro (`{'…'}` armado antes), porque con varios pedazos la movería en cada
     dibujo. Lo demás está en `lib/irAlLugar.js`: `mostrarEntero` (una caja que se abre), `asomar` (una lista que cambia al filtrar), `sinMoverse` (lo que se abre o se cierra más arriba
     no corre lo que tocaste), `dejarLugarAbajo` (la pregunta a Faro sube para que se lea la respuesta) y `verDesdeArriba` y `crearLugar` (al pasar de paso en Campañas o cerrar un
-    resultado se vuelve al comienzo o a la fila de antes). Una caja que se muestra así lleva la clase `a-la-vista`, que con los botones y los campos deja 96 px libres arriba y abajo
+    resultado se vuelve al comienzo o a la fila de antes). Una caja que se muestra así lleva la clase `a-la-vista`, que con los botones y los campos deja 24 px libres debajo de la cabecera y 96 px abajo
     (`scroll-margin` en `index.css`). Si a un formulario le faltan datos, el foco va al primer campo en rojo.
   - iPhone y Safari: en pantallas táctiles los campos van a 16 px (`Marca.css`), porque con menos el iPhone agranda la página al tocarlos; un `dialog` va con `flex` y no con
     `grid`, porque Safari estira el `grid` a todo el alto; y la app de Android se ofrece solo en Android (`esAndroid` en `lib/apk.js`, `puedeBajarla` en `useActualizacion`).

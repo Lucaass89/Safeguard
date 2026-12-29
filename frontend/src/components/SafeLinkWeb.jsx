@@ -437,9 +437,6 @@ export function HistorialWeb() {
     <div className="slw-inicio slh">
       <section className="slw-hero" aria-labelledby="slh-titulo">
         <div className="slw-hero-adentro slh-hero">
-          <Link className="slw-volver" to="/panel?app=safelink">
-            ← Volver a SafeLink
-          </Link>
           <p className="slw-eti sg-chip">
             <ShieldCheck weight="duotone" aria-hidden="true" />
             SafeLink · Historial
@@ -509,7 +506,7 @@ export function HistorialWeb() {
               <div>
                 <h2>Todavía no revisaste nada</h2>
                 <p>Cuando revises un enlace, un mensaje, un correo o un archivo, va a aparecer acá, ordenado por día.</p>
-                <Link className="slh-boton" to="/panel?app=safelink">
+                <Link className="slh-boton" to="/revisar">
                   Revisar algo
                 </Link>
               </div>

@@ -13,6 +13,7 @@ import GenerarPlantillaIA from '../components/GenerarPlantillaIA.jsx'
 import IconoDuo from '../components/IconoDuo.jsx'
 import NoCargo from '../components/NoCargo.jsx'
 import { destinatarios } from '../lib/asiLeLlega.js'
+import { guardarBorradorCampana, leerBorradorCampana, olvidarBorradorCampana } from '../lib/borradorCampana.js'
 import { enlaceCorreo } from '../lib/contacto.js'
 import { copiarTexto } from '../lib/copiar.js'
 import {
@@ -232,12 +233,14 @@ async function cargar() {
 
 function PanelCampanas() {
   const { sesion } = useSesion()
+  const usuarioId = sesion?.user?.id ?? null
   const location = useLocation()
   const [organizacion, setOrganizacion] = useState(null)
   const [plantillas, setPlantillas] = useState([])
   const [empleados, setEmpleados] = useState([])
   const [campanas, setCampanas] = useState([])
   const [cargando, setCargando] = useState(true)
+  const [lista, setLista] = useState(false)
   const [noCargo, setNoCargo] = useState(false)
   const [intento, setIntento] = useState(0)
   const [error, setError] = useState(null)
@@ -323,6 +326,15 @@ function PanelCampanas() {
       setPlantillas(estado.plantillas)
       setEmpleados(estado.empleados)
       setCampanas(estado.campanas)
+      const borrador = areaPedida ? null : leerBorradorCampana(usuarioId, estado)
+      if (borrador) {
+        setCanal(borrador.canal)
+        setPlantillaId(borrador.plantillaId)
+        setElegidos(borrador.elegidos)
+        setNombre(borrador.nombre)
+        setPaso(borrador.paso)
+      }
+      setLista(true)
       const delArea = areaPedida
         ? estado.empleados.filter((persona) => (persona.departamento?.trim() || 'General') === areaPedida).map((persona) => persona.id)
         : []
@@ -336,7 +348,11 @@ function PanelCampanas() {
     return () => {
       activo = false
     }
-  }, [areaPedida, intento])
+  }, [areaPedida, intento, usuarioId])
+
+  useEffect(() => {
+    if (lista) guardarBorradorCampana(usuarioId, { canal, plantillaId, elegidos, nombre, paso })
+  }, [lista, usuarioId, canal, plantillaId, elegidos, nombre, paso])
 
   function alternar(id) {
     setElegidos((previo) =>
@@ -417,6 +433,7 @@ function PanelCampanas() {
       return
     }
 
+    olvidarBorradorCampana()
     const estado = await cargar()
     const creada = estado.campanas.find((c) => c.id === id) ?? {
       ...campana,

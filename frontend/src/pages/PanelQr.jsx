@@ -15,6 +15,7 @@ import { leerQr, resultadoDeQr } from '../lib/qrContenido.js'
 import { useAtras } from '../lib/useAtras.js'
 import { camaraYaUsada, hayCamara, useEscaner } from '../lib/useEscaner.js'
 import { useRevision } from '../lib/useRevision.js'
+import { useSesion } from '../lib/useSesion.js'
 import { conSentido, resumenDeQr } from '../lib/vistaQr.js'
 import { PantallaResultado } from './SafeLink.jsx'
 import './Qr.css'
@@ -58,6 +59,8 @@ function ElegirCodigo({ codigos, onElegir }) {
 
 function PanelQr() {
   const enApp = esAppNativa()
+  const { sesion, cargando: cargandoSesion } = useSesion()
+  const sinCuenta = !sesion && !cargandoSesion
   const archivo = useRef(null)
   const arriba = useRef(null)
   const [escena, setEscena] = useState(null)
@@ -128,7 +131,7 @@ function PanelQr() {
 
   return (
     <div ref={arriba} className={enApp ? 'qr qr-app' : 'qr qr-web'}>
-      {!codigo && !codigos && !enApp ? (
+      {!codigo && !codigos && !enApp && sinCuenta ? (
         <Link className="slw-volver" to="/revisar">
           ← Volver a SafeLink
         </Link>

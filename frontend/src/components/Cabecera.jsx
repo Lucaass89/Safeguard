@@ -7,7 +7,7 @@ import Logo from './Logo.jsx'
 import TemaControl from './TemaControl.jsx'
 import './Cabecera.css'
 
-function Cabecera({ fija = false, conSesion = false, cuenta = null, cargando = false, publico = false }) {
+function Cabecera({ fija = false, conSesion = false, cuenta = null, cargando = false, publico = false, menu = null }) {
   const { pathname, hash } = useLocation()
   const [abierto, setAbierto] = useState(false)
   const [baja, setBaja] = useState(false)
@@ -64,7 +64,7 @@ function Cabecera({ fija = false, conSesion = false, cuenta = null, cargando = f
             <Logo className="cab-escudo" />
             <span>SafeGuard</span>
           </Link>
-          {conSesion && !publico && (
+          {conSesion && !publico && !menu && (
             <Link className={enPanel ? 'cab-panel cab-activa' : 'cab-panel'} to="/panel" state={{ elegir: true }} aria-current={enPanel ? 'page' : undefined}>
               Panel
             </Link>
@@ -120,6 +120,7 @@ function Cabecera({ fija = false, conSesion = false, cuenta = null, cargando = f
           )}
         </div>
       </div>
+      {menu}
     </header>
   )
 }

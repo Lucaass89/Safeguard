@@ -7,7 +7,7 @@
   background: color-mix(in srgb, var(--sg-text) 4%, var(--sg-surface));
   color: var(--sg-text);
   text-align: left;
-  scroll-margin: 96px 0;
+  scroll-margin: calc(var(--cab-fijo, 72px) + 24px) 0 96px;
 }
 
 .reportar-error fieldset {

@@ -4,7 +4,6 @@ import CifraQueCuenta from './CifraQueCuenta.jsx'
 import { nivelDeCalor } from '../lib/analisisEquipo.js'
 import {
   areasParaReforzar,
-  campanasHechas,
   fraseCampana,
   pasoActual,
   pasosPhishguard,
@@ -17,10 +16,6 @@ const FECHA = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' 
 const CANALES = { correo: 'Correo', email: 'Correo', whatsapp: 'WhatsApp', sms: 'SMS' }
 
 const TRAZOS = {
-  empresa: ['M4.5 20.5V7.2L12 4l7.5 3.2v13.3', 'M4.5 20.5h15', 'M9.5 20.5v-4h5v4'],
-  campanas: ['M4.5 11.5 20 5l-5.8 14.2-2.6-6.1L4.5 11.5Z', 'M11.6 13.1 20 5'],
-  tablero: ['M4 19.5h16', 'M7.5 19.5v-6.5', 'M12 19.5V7', 'M16.5 19.5v-4'],
-  informe: ['M6.5 3.5h11v17h-11z', 'M9 8h6M9 11.5h6M9 15h4'],
   tilde: ['m6 12.5 4 4L18 8'],
   ir: ['M5 12h14', 'm13 6 6 6-6 6'],
   mas: ['M12 5v14', 'M5 12h14'],
@@ -79,16 +74,6 @@ function PhishGuardWeb({ tablero, pendientes = [], vigencia = null }) {
   const pasos = pasosPhishguard(tablero)
   const actual = pasoActual(pasos)
   const nombre = tablero?.organizacion?.nombre_empresa
-  const personas = tablero?.empleados?.length ?? 0
-  const cantidadAreas = new Set((tablero?.empleados ?? []).map((persona) => persona.departamento || 'General')).size
-  const campanas = campanasHechas(tablero)
-
-  const accesos = [
-    { to: '/panel/empresa', icono: 'empresa', titulo: 'Tu empresa', nota: sinDatos ? 'Personas y áreas' : `${personas === 1 ? '1 persona' : `${personas} personas`} · ${cantidadAreas === 1 ? '1 área' : `${cantidadAreas} áreas`}` },
-    { to: '/panel/campanas', icono: 'campanas', titulo: 'Campañas', nota: enPausa ? 'En pausa' : sinDatos ? 'Armá una simulación' : campanas === 1 ? '1 hecha' : `${campanas} hechas` },
-    { to: '/panel/tablero', icono: 'tablero', titulo: 'Tablero', nota: 'Por área y por mes' },
-    { to: '/panel/informe', icono: 'informe', titulo: 'Informe', nota: 'Para guardar, sin sancionar' },
-  ]
 
   return (
     <div className="pgw">
@@ -112,9 +97,6 @@ function PhishGuardWeb({ tablero, pendientes = [], vigencia = null }) {
                 )}
                 <Link className={enPausa ? 'pgw-boton' : 'pgw-boton-sec'} to="/panel/tablero">
                   Ver el tablero
-                </Link>
-                <Link className="pgw-boton-sec" to="/panel/informe">
-                  Informe
                 </Link>
               </div>
             </div>
@@ -207,23 +189,6 @@ function PhishGuardWeb({ tablero, pendientes = [], vigencia = null }) {
             </section>
           </div>
         ) : null}
-
-        <nav className="pgw-accesos" aria-label="Secciones de PhishGuard">
-          {accesos.map((acceso) => (
-            <Link key={acceso.to} className="pgw-acceso" to={acceso.to}>
-              <span className="pgw-acceso-icono">
-                <Icono nombre={acceso.icono} />
-              </span>
-              <span className="pgw-acceso-texto">
-                <strong>{acceso.titulo}</strong>
-                <small>{acceso.nota}</small>
-              </span>
-              <span className="pgw-acceso-ir">
-                <Icono nombre="ir" tam={18} />
-              </span>
-            </Link>
-          ))}
-        </nav>
       </div>
     </div>
   )

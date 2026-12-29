@@ -522,7 +522,7 @@
 }
 
 .sg-landing .pagina-interior {
-  padding: 140px 0 88px;
+  padding: calc(var(--cab-alto) + 68px) 0 88px;
 }
 
 .sg-landing .site-footer {
@@ -632,7 +632,7 @@
 
 @media (max-width: 850px) {
   .sg-landing .pagina-interior {
-    padding-top: 112px;
+    padding-top: calc(var(--cab-alto) + 40px);
   }
 }
 
@@ -709,14 +709,14 @@
 @media (max-width: 850px) {
 
   .sg-landing .pagina-interior {
-    padding-top: calc(112px + env(safe-area-inset-top, 0px));
+    padding-top: calc(var(--cab-alto) + 40px + env(safe-area-inset-top, 0px));
   }
 }
 
 @media (min-width: 851px) {
 
   .sg-landing .pagina-interior {
-    padding-top: calc(140px + env(safe-area-inset-top, 0px));
+    padding-top: calc(var(--cab-alto) + 68px + env(safe-area-inset-top, 0px));
   }
 }
 

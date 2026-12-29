@@ -67,7 +67,7 @@ html[data-tema='claro'] .vweb {
 
 .vweb-campo-fijo {
   position: sticky;
-  top: 104px;
+  top: calc(var(--cab-fijo) + 32px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
