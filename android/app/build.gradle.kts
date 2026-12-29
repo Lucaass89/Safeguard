@@ -13,8 +13,8 @@ android {
         applicationId = "com.safeguard.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 11
-        versionName = "1.9.1"
+        versionCode = 12
+        versionName = "1.10"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -50,6 +50,7 @@ android {
 
 dependencies {
     implementation(libs.appcompat)
+    implementation(libs.browser)
     implementation(libs.material)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)

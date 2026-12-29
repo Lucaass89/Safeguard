@@ -15,25 +15,43 @@ public class DestinosTest {
     }
 
     @Test
-    public void nuestroSitioLaCuentaYElPagoQuedanAdentro() {
+    public void nuestroSitioYElPagoQuedanAdentro() {
         assertTrue(Destinos.seAbreAdentro("https", "safeguard-ar.vercel.app", true, true, false));
-        assertTrue(Destinos.seAbreAdentro("https", "axbwxsghgxcqhjxckqcp.supabase.co", false, true, false));
         assertTrue(Destinos.seAbreAdentro("https", "www.mercadopago.com.ar", false, true, false));
     }
 
     @Test
+    public void elIngresoConGoogleNoSeAbreAdentro() {
+        for (String servidor : new String[]{"axbwxsghgxcqhjxckqcp.supabase.co", "accounts.google.com", "ACCOUNTS.Google.com"}) {
+            assertTrue(Destinos.esDelIngreso("https", servidor));
+            assertFalse(Destinos.seAbreAdentro("https", servidor, false, true, false));
+        }
+    }
+
+    @Test
+    public void loDemasNoPasaPorElIngreso() {
+        assertFalse(Destinos.esDelIngreso("https", "safeguard-ar.vercel.app"));
+        assertFalse(Destinos.esDelIngreso("https", "www.mercadopago.com.ar"));
+        assertFalse(Destinos.esDelIngreso("https", "accounts.google.com.ejemplo.net"));
+        assertFalse(Destinos.esDelIngreso("https", "misupabase.co"));
+        assertFalse(Destinos.esDelIngreso("http", "accounts.google.com"));
+        assertFalse(Destinos.esDelIngreso("safeguard", "tema"));
+        assertFalse(Destinos.esDelIngreso(null, null));
+    }
+
+    @Test
     public void unaVezAfueraSeSigueAdentroHastaVolver() {
-        assertTrue(Destinos.seAbreAdentro("https", "myaccount.google.com", false, false, false));
-        assertTrue(Destinos.seAbreAdentro("https", "accounts.google.com.ar", false, true, true));
+        assertTrue(Destinos.seAbreAdentro("https", "www.mercadolibre.com.ar", false, false, false));
+        assertTrue(Destinos.seAbreAdentro("https", "www.mercadolibre.com.ar", false, true, true));
     }
 
     @Test
     public void unServidorParecidoNoPasaPorPropio() {
-        assertFalse(Destinos.esDeLaCuenta("mercadopago.com.ar.ejemplo.net"));
-        assertFalse(Destinos.esDeLaCuenta("mimercadopago.com.ar"));
-        assertFalse(Destinos.esDeLaCuenta("accounts-google.com"));
-        assertFalse(Destinos.esDeLaCuenta(null));
-        assertTrue(Destinos.esDeLaCuenta("WWW.MercadoPago.com.ar"));
+        assertFalse(Destinos.esDelPago("https", "mercadopago.com.ar.ejemplo.net"));
+        assertFalse(Destinos.esDelPago("https", "mimercadopago.com.ar"));
+        assertFalse(Destinos.esDelPago("http", "www.mercadopago.com.ar"));
+        assertFalse(Destinos.esDelPago("https", null));
+        assertTrue(Destinos.esDelPago("https", "WWW.MercadoPago.com.ar"));
     }
 
     @Test
