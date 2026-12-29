@@ -1,5 +1,5 @@
 .pagina-interior:has(> .panel-lienzo .pgw) {
-  padding-top: 72px;
+  padding-top: var(--cab-alto);
 }
 
 .pgw {
@@ -498,70 +498,6 @@ html[data-tema] body .sg-landing .panel-lienzo .pgw-cabeza h2 {
   font-size: var(--sg-texto-xs);
 }
 
-.pgw-accesos {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sg-esp-4);
-}
-
-.pgw-acceso {
-  display: flex;
-  align-items: center;
-  gap: var(--sg-esp-4);
-  padding: var(--sg-esp-5) var(--sg-esp-6);
-  border: 0;
-  border-radius: var(--sg-radio-lg);
-  background: var(--sg-elevado);
-  box-shadow: var(--sg-sombra);
-  color: var(--sg-tinta);
-  text-decoration: none;
-  transition:
-    background-color var(--sg-rapido) ease,
-    transform var(--sg-rapido) ease;
-}
-
-.pgw-acceso:hover {
-  background: var(--sg-elevado-hover);
-  transform: translateY(-2px);
-}
-
-.pgw-acceso-icono {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--sg-radio-md);
-  background: var(--sg-phishguard-tinte);
-  color: var(--pgw-acento);
-}
-
-.pgw-acceso-texto {
-  display: grid;
-  min-width: 0;
-}
-
-.pgw-acceso-texto strong {
-  font-size: var(--sg-texto-base);
-  font-weight: 600;
-}
-
-.pgw-acceso-texto small {
-  color: var(--sg-tinta-2);
-  font-size: var(--sg-texto-xs);
-}
-
-.pgw-acceso-ir {
-  margin-left: auto;
-  color: var(--sg-tinta-3);
-  transition: transform var(--sg-rapido) ease;
-}
-
-.pgw-acceso:hover .pgw-acceso-ir {
-  color: var(--pgw-acento);
-  transform: translateX(3px);
-}
-
 @media (max-width: 1000px) {
   .pgw-dos {
     grid-template-columns: minmax(0, 1fr);
@@ -573,10 +509,6 @@ html[data-tema] body .sg-landing .panel-lienzo .pgw-cabeza h2 {
 
   .pgw-pasos::before {
     display: none;
-  }
-
-  .pgw-accesos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -636,18 +568,7 @@ html[data-tema] body .sg-landing .panel-lienzo .pgw-cabeza h2 {
     margin-top: 0;
   }
 
-  .pgw-accesos {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .pgw-calor {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pgw-acceso,
-  .pgw-acceso-ir {
-    transition: none;
   }
 }

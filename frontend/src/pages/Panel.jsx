@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import Bienvenida from '../components/Bienvenida.jsx'
 import ElegirApp from '../components/ElegirApp.jsx'
 import NoCargo from '../components/NoCargo.jsx'
 import PhishGuardWeb from '../components/PhishGuardWeb.jsx'
 import { HistorialWeb, InicioSafeLinkWeb } from '../components/SafeLinkWeb.jsx'
 import { supabase } from '../lib/supabase.js'
-import { fasePanel, fasePedida, pendientesPhishguard } from '../lib/inicioPanel.js'
+import { fasePanel, fasePedida } from '../lib/fasePanel.js'
+import { pendientesPhishguard } from '../lib/inicioPanel.js'
 import { vigenciaDelPlan } from '../lib/planPhishguard.js'
 import { estadoPlan } from '../lib/precioPhishguard.js'
 import { personasRecordadas } from '../lib/planRecordado.js'
@@ -29,13 +30,8 @@ function Panel() {
   const acceso = cargandoMembresia || falloMembresia ? null : esAdministrador(rol)
   const [lectura, setLectura] = useState(0)
   const location = useLocation()
-  const pedida = () => fasePedida({ elegir: location.state?.elegir === true, busqueda: location.search })
-  const [faseElegida, setFase] = useState(pedida)
-  const [visita, setVisita] = useState(location.key)
-  if (visita !== location.key) {
-    setVisita(location.key)
-    setFase(pedida())
-  }
+  const navigate = useNavigate()
+  const faseElegida = fasePedida({ elegir: location.state?.elegir === true, busqueda: location.search })
   const fase = fasePanel(faseElegida, acceso)
   const nombre = sesion.user.user_metadata?.full_name ?? sesion.user.user_metadata?.name ?? sesion.user.email
   const saludo = primerNombre(nombre, sesion.user.email)
@@ -113,7 +109,7 @@ function Panel() {
 
   return (
     <div className="panel mesa">
-      <Bienvenida onElegir={acceso && !faseElegida ? setFase : null} tablero={tablero} />
+      <Bienvenida onElegir={acceso && !faseElegida ? (app) => navigate(`/panel?app=${app}`, { replace: true }) : null} tablero={tablero} />
       {fase === 'elegir' && (
         <ElegirApp
           nombre={saludo}
@@ -121,7 +117,7 @@ function Panel() {
           tablero={tablero}
           onElegir={(app) => {
             marcarRecibido()
-            setFase(app)
+            navigate(`/panel?app=${app}`)
           }}
         />
       )}

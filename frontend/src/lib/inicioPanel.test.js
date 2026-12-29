@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { filtrarPersonas, filtroPedido } from './analisisEquipo.js'
-import { MAX_PENDIENTES, fasePanel, fasePedida, pendientesPhishguard } from './inicioPanel.js'
+import { fasePanel, fasePedida } from './fasePanel.js'
+import { MAX_PENDIENTES, pendientesPhishguard } from './inicioPanel.js'
 import { resumirEquipo } from './tableroEquipo.js'
 
 const AHORA = new Date('2026-12-04T12:00:00Z').getTime()

@@ -721,12 +721,12 @@ html[data-tema] body .tema-icono svg {
   }
 
   html[data-tema] body
-    :is(.cab-marca, .sg-enlace, .vweb-ver, .pgc-volver, .nc-link, .empleado-quitar, .slh-acciones button) {
+    :is(.cab-marca, .sg-enlace, .vweb-ver, .nc-link, .empleado-quitar, .slh-acciones button) {
     position: relative;
   }
 
   html[data-tema] body
-    :is(.cab-marca, .sg-enlace, .vweb-ver, .pgc-volver, .nc-link, .empleado-quitar, .slh-acciones button)::after {
+    :is(.cab-marca, .sg-enlace, .vweb-ver, .nc-link, .empleado-quitar, .slh-acciones button)::after {
     content: '';
     position: absolute;
     top: 50%;

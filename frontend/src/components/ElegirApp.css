@@ -1,5 +1,5 @@
 .pagina-interior:has(> .panel-lienzo .ea) {
-  padding-top: 76px;
+  padding-top: var(--cab-alto);
   padding-bottom: 0;
 }
 
@@ -8,7 +8,7 @@
   grid-template-rows: minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   width: 100vw;
-  height: calc(100vh - 76px);
+  height: calc(100vh - var(--cab-alto));
   min-height: 580px;
   margin-left: calc(50% - 50vw);
 }

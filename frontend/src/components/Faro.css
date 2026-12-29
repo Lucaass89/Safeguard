@@ -91,7 +91,7 @@
 }
 
 .faro-mensajes > li {
-  scroll-margin: 96px 0;
+  scroll-margin: calc(var(--cab-fijo, 72px) + 24px) 0 96px;
 }
 
 .faro-dialogo > :not(.faro-mensajes) {

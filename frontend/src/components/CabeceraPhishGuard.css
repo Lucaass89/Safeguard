@@ -1,5 +1,5 @@
 .pagina-interior:has(> .panel-lienzo .pgc-hero) {
-  padding-top: 72px;
+  padding-top: var(--cab-alto);
 }
 
 .sg-landing .panel-empresas:has(> .pgc-hero) {
@@ -34,20 +34,6 @@ html[data-tema='claro'] .pgc-hero {
   position: relative;
   width: min(1160px, 100%);
   margin: 0 auto;
-}
-
-.sg-landing .pgc-hero .pgc-volver {
-  display: inline-flex;
-  margin-bottom: var(--sg-esp-6);
-  color: var(--sg-tinta-2);
-  font-size: var(--sg-texto-sm);
-  font-weight: 500;
-  text-decoration: none;
-  transition: color var(--sg-rapido) ease;
-}
-
-.sg-landing .pgc-hero .pgc-volver:hover {
-  color: var(--sg-tinta);
 }
 
 .pgc-eti {

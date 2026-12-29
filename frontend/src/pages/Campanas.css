@@ -69,7 +69,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sg-esp-8);
   min-width: 0;
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(var(--cab-fijo, 72px) + 24px);
 }
 
 .nc-tarjeta h2:focus {
@@ -78,7 +78,7 @@
 
 .nc-vivo {
   position: sticky;
-  top: calc(72px + var(--sg-esp-6));
+  top: calc(var(--cab-fijo, 72px) + var(--sg-esp-6));
   min-width: 0;
   overflow-wrap: normal;
 }
@@ -1119,7 +1119,7 @@ html[data-tema] body .panel-lienzo .nc-nombre input:not([type='checkbox']):not([
 }
 
 .nc-lista .campana {
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(var(--cab-fijo, 72px) + 24px);
 }
 
 .nc-envio,

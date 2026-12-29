@@ -1,5 +1,5 @@
 .pagina-interior:has(> .panel-lienzo .perfil-web) {
-  padding-top: 76px;
+  padding-top: var(--cab-alto);
 }
 
 .sg-landing .panel-lienzo .perfil-web {
