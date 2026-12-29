@@ -1,6 +1,8 @@
 import { Component } from 'react'
 import { esFalloDeCarga } from '../lib/cargaDiferida.js'
 import { alcanzaElNavegador } from '../lib/navegadorViejo.js'
+import { textoDelError } from '../lib/avisoErrores.js'
+import { avisarError } from '../lib/registrarErrores.js'
 import FaroPersonaje from './FaroPersonaje.jsx'
 import './ErrorDeCarga.css'
 
@@ -12,6 +14,10 @@ class ErrorDeCarga extends Component {
 
   static getDerivedStateFromError(error) {
     return { error }
+  }
+
+  componentDidCatch(error) {
+    if (!esFalloDeCarga(error)) avisarError('pantalla', textoDelError(error))
   }
 
   componentDidUpdate(previas) {

@@ -433,10 +433,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   Para publicar una versión: subir `versionCode`/`versionName` en `android/app/build.gradle.kts` y el número de
   `SafeGuardApp/N` en `MainActivity`, compilar, copiar el APK a `public/app/` y actualizar `version.json`.
   `firmaDesde` en `version.json` (hoy 4) hace que solo a quien tiene una versión anterior a la firma propia se le pida
-  desinstalar (`hayQueDesinstalar`). La última publicada es la 1.9.1 (`versionCode` 11, `SafeGuardApp/10`,
-  `safeguard-1.9.1.apk`, desde el 28/12/2026), que arregla que la página quedara trabada al cancelar una impresión; lo que trajo la 1.9 está más abajo, en `android/`.
-  La 1.10 (`versionCode` 12, `SafeGuardApp/11`) abre el ingreso con Google en el navegador, con la dirección a la vista: ya está en `android/`, pero falta publicarla, y
-  `version.json` sigue en la 1.9.1 hasta tener el APK firmado. El sitio con `/app/volver.html` y `assetlinks.json` tiene que estar publicado antes de ofrecer ese APK.
+  desinstalar (`hayQueDesinstalar`). La última publicada es la 1.10 (`versionCode` 12, `SafeGuardApp/11`,
+  `safeguard-1.10.apk`, desde el 29/12/2026), que abre el ingreso con Google en el navegador, con la dirección a la vista; cómo funciona está más abajo, en `android/`, igual que
+  lo que trajo la 1.9. La 1.9.1 arregló que la página quedara trabada al cancelar una impresión.
   La 1.8 sumó la pantalla de arranque nueva y la 1.7 dejó la sesión y los datos fuera de la copia de seguridad de Android. Al publicar una versión se cambian `version.json`, `APK_POR_DEFECTO` (`lib/apk.js`), la huella SHA-256 del APK en `src/data/apkPropios.json`, `NOMBRES` de
   `actualizarApp.js` y el `SafeGuardApp/N` de `scripts/recorrido/grabar.js`.
   Firma: desde la 1.4 todas las versiones se firman con la clave de publicación propia (alias `safeguard`, huella SHA-256
@@ -610,6 +609,19 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
 - Secretos: solo en Supabase (funciones), GitHub (firma y FCM) y Vercel. En el repo van únicamente la clave publishable y
   el `google-services.json` de Firebase, que son públicos por diseño.
 
+## Alertas de errores y caídas
+
+- `.github/workflows/vigilar.yml` corre cada 15 minutos (GitHub puede demorarlo) `frontend/scripts/vigilar/vigilar.mjs`, con la lógica en
+  `lib/vigilancia.js`: revisa el sitio, el APK, la foto de los sitios, el ingreso, la base, la lista de OpenPhish y que arranque cada función
+  (`FUNCIONES`; la prueba falla si falta una de `supabase/functions`). Lo que falla se vuelve a probar a los 45 segundos y, si sigue, abre un issue
+  `caida` asignado al dueño del repo, que se cierra solo al volver. No usa secretos propios. A mano, con `prueba` marcado, no abre avisos.
+- Errores que ve la gente: `lib/registrarErrores.js` (lógica en `avisoErrores.js`) manda a `error_registrar` las pantallas que muestran `ErrorDeCarga`,
+  las respuestas 5xx de Supabase y los errores sueltos, sin direcciones, correos, números largos ni lo que va entre comillas, y solo desde el sitio publicado.
+  Quedan 30 días en `errores_app` (como mucho 200 por hora), que no se lee desde la API; `vigilancia_estado` devuelve solo cuántos hubo.
+  Con 1 pantalla, 2 fallas de servicio, 3 errores sueltos o 1 tarea programada fallida se abre un issue `errores`, que se cierra a mano.
+  El repositorio es público: en los issues no van mensajes de error ni datos de personas. Migración `20261229120000_avisos_de_errores.sql`.
+- GitHub apaga las tareas programadas de un repo público después de 60 días sin commits: se vuelve a prender en Actions.
+
 ## Google y vista previa
 
 - `lib/metaPaginas.js` tiene el título y la descripción de cada página pública y las rutas privadas. `components/MetaPagina.jsx`
@@ -648,7 +660,7 @@ publicada y este archivo. El tag `entrega-tfc` marca la entrega del 2/12/2026.
 
 ## Base publicada y pendientes
 
-Al 28/12/2026 la base publicada tiene todas las migraciones del repo (la última es `20261228180000_dominios_aprobados.sql`), y las funciones que las usan están
+Al 29/12/2026 la base publicada tiene todas las migraciones del repo (la última es `20261229120000_avisos_de_errores.sql`), y las funciones que las usan están
 publicadas. `plan_por_personas` también está aplicada, aunque no figure en el historial. La base no deja usar `sum()`, `count()` ni las demás cuentas dentro de
 `select` (`PGRST123`): lo que haya que sumar se suma fila por fila, como hace `safelink-faro`. Las migraciones nuevas se aplican a mano o con el MCP de
 Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo porque los números de versión de las migraciones

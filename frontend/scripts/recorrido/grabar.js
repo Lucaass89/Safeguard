@@ -213,7 +213,7 @@ async function contexto(navegador, tema, sesion, idUsuario) {
     ...telefono,
     viewport: { width: ANCHO, height: ALTO },
     deviceScaleFactor: 2,
-    userAgent: `${telefono.userAgent} SafeGuardApp/10`,
+    userAgent: `${telefono.userAgent} SafeGuardApp/11`,
     permissions: ['camera'],
     storageState: sesion,
     timezoneId: ZONA,
