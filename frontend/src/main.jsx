@@ -8,6 +8,7 @@ import './index.css'
 import './estilos.js'
 import App from './App.jsx'
 import { prepararServicioWeb } from './lib/servicioWeb.js'
+import { escucharErrores } from './lib/registrarErrores.js'
 import { seguirSistema } from './lib/tema.js'
 import './TemaOscuro.css'
 import './pages/Noche.css'
@@ -16,6 +17,7 @@ import './Marca.css'
 import './Movimiento.css'
 
 window.sgAbierta = true
+escucharErrores()
 seguirSistema()
 
 if (import.meta.env.PROD) {

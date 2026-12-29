@@ -104,5 +104,5 @@ describe('un enlace no puede cambiar con qué cuenta estás', () => {
 
 test('el sitio usa estas opciones', () => {
   const fuente = readFileSync(new URL('./supabase.js', import.meta.url), 'utf8')
-  assert.match(fuente, /createClient\(url, clavePublica, OPCIONES_SUPABASE\)/)
+  assert.match(fuente, /createClient\(url, clavePublica, \{ \.\.\.OPCIONES_SUPABASE, global: \{ fetch: pedirConAviso \} \}\)/)
 })

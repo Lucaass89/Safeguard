@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { OPCIONES_SUPABASE } from './opcionesSupabase.js'
+import { pedirConAviso } from './registrarErrores.js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const clavePublica = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -10,4 +11,4 @@ if (!url || !clavePublica) {
   )
 }
 
-export const supabase = createClient(url, clavePublica, OPCIONES_SUPABASE)
+export const supabase = createClient(url, clavePublica, { ...OPCIONES_SUPABASE, global: { fetch: pedirConAviso } })

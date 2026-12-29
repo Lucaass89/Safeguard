@@ -335,6 +335,13 @@ function Privacidad() {
                 Pago.
               </p>
               <p>
+                Si una pantalla o un servicio falla, el navegador anota el error en <code>errores_app</code> para que
+                podamos arreglarlo: qué falló, en qué pantalla, la fecha y el tipo de navegador, por ejemplo «Chrome en
+                Android». Antes de mandarlo saca las direcciones, los correos, los números largos y lo que va entre
+                comillas. No guarda tu cuenta, tu dirección IP ni lo que escribiste, y se borra a los 30 días o con el
+                primer error que se anote después.
+              </p>
+              <p>
                 Podés pedir ver, corregir o borrar tus datos escribiendo a <a href={`mailto:${CONTACTO.correo}`}>{CONTACTO.correo}</a>.
                 Con cuenta, también podés borrarla desde Perfil. En PhishGuard la
                 responsable de los datos del equipo es la organización: SafeGuard responde el pedido junto con ella.

@@ -1,0 +1,33 @@
+name: vigilar
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      prueba:
+        description: Solo revisar, sin abrir ni cerrar avisos
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: vigilar
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Revisar el sitio, la base y las funciones
+        run: node frontend/scripts/vigilar/vigilar.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PRUEBA: ${{ github.event_name == 'workflow_dispatch' && inputs.prueba }}
