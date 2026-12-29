@@ -61,7 +61,7 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 850px) {
+@media screen and (max-width: 850px) {
   body:has(.instalar-app) {
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }

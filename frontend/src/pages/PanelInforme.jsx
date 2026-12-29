@@ -6,7 +6,7 @@ import AvisoALaVista from '../components/AvisoALaVista.jsx'
 import CabeceraPhishGuard from '../components/CabeceraPhishGuard.jsx'
 import Logo from '../components/Logo.jsx'
 import NoCargo from '../components/NoCargo.jsx'
-import { cantidadCampanas, periodoDelInforme, resumenDelInforme } from '../lib/informe.js'
+import { cantidadCampanas, letraDelNombre, periodoDelInforme, resumenDelInforme } from '../lib/informe.js'
 import { nombreEmpresa } from '../lib/formato.js'
 import { areasConPorcentaje, fueraDelEquipo, historialCaidas, resumirEquipo } from '../lib/tableroEquipo.js'
 import { MapaCalor, Protagonista, Recomendaciones, TablaPersonas } from '../components/AnalisisEquipo.jsx'
@@ -44,7 +44,9 @@ function PortadaInforme({ organizacion, fecha, cifras, ultima, evolucion }) {
       </p>
       <div className="inf-portada-titulo">
         <p className="inf-portada-tipo">Informe de simulaciones de phishing</p>
-        <h2 id="inf-portada-org">{organizacion}</h2>
+        <h2 id="inf-portada-org" style={{ '--inf-letra': `${letraDelNombre(organizacion)}px` }}>
+          {organizacion}
+        </h2>
         <p className="inf-portada-periodo">
           {periodoDelInforme(evolucion)} · {cantidadCampanas(evolucion)}
         </p>

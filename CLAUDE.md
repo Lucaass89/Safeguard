@@ -348,13 +348,16 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
     el equipo, así que debajo de la tabla sale una nota (`notaDeQuienesNoEstan`). El pendiente "no terminó la explicación" abre el tablero con ese filtro
     (`state.filtro`); la prueba falla si el pendiente y el filtro no cuentan a las mismas personas.
     El informe empieza con una portada (`PortadaInforme` en `pages/PanelInforme.jsx`, `pages/Informe.css`, textos de `lib/informe.js`): la
-    organización, el período, cuántas campañas, el % de la última y dos cifras, que al imprimir ocupa sola la primera hoja.
+    organización, el período, cuántas campañas, el % de la última y dos cifras. Al imprimir ocupa sola la primera hoja, vertical u horizontal, también con un nombre de
+    120 letras (`letraDelNombre` achica los largos). Safari toma `vw`, `vh` y `@media` de la ventana y no de la hoja: por eso ahí la portada lleva medidas fijas y saca el
+    alto de la hoja de una cadena de `height: 100%` que empieza en `html`. Para saber si la hoja es ancha se hacen cuentas con `100%` dentro de `clamp()` (`auto-fit` en la
+    tarjeta de la última campaña) y no con `@container`, que Firefox dibuja mal al imprimir.
     Al imprimir nada queda solo en una hoja: cada tabla va dentro de `.inf-larga`, que guarda 82 mm para que el título pase de hoja con sus dos primeras
     filas, y la última fila guarda el lugar de lo que va después de la tabla (`--inf-lugar`: los colores y la nota de "Por área", la nota de quienes ya no están y la
     frase final, `.informe-cierre`, que tiene que ir justo después de la última tabla); si alguno de esos textos se alarga, hay que agrandar ese lugar. Se guarda lugar
     porque Firefox y Safari no hacen caso de `break-after: avoid`. La tarjeta se cierra en cada hoja (`box-decoration-break: clone`): sin eso, Firefox puede dejar una
-    hoja vacía. La portada mide como mucho el alto de la hoja, así también entra en papel carta. En lo que se imprime no va una grilla ni una caja con barra de
-    desplazamiento, porque Firefox y Safari las cortan mal. Safari además no cierra las tarjetas y parte las filas entre dos hojas: solo ahí
+    hoja vacía. En lo que puede seguir en otra hoja no va una grilla ni una caja con barra de desplazamiento, porque Firefox y Safari las cortan mal. Safari además no
+    cierra las tarjetas y parte las filas entre dos hojas: solo ahí
     (`@supports (hanging-punctuation: first)`, que los demás no entienden) el recuadro lo dibujan el título, cada fila y la nota, cada uno con su borde, y cada fila se
     imprime como un bloque entero, con el ancho de las columnas escrito en `Informe.css`; si una tabla suma o pierde una columna, hay que revisar esos anchos. "Por área"
     con pocas áreas entra siempre en una hoja, así que ahí las filas llevan línea recién desde seis.

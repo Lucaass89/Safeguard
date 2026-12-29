@@ -44,3 +44,9 @@ export function cantidadCampanas(evolucion) {
   const total = evolucion?.length ?? 0
   return total === 1 ? '1 campaña' : `${total} campañas`
 }
+
+export function letraDelNombre(nombre) {
+  const letras = [...String(nombre ?? '')]
+  const mayusculas = letras.filter((letra) => letra !== letra.toLowerCase()).length
+  return Math.round(Math.min(52, Math.max(32, 71 - (letras.length + mayusculas * 0.3) * 0.45)))
+}
