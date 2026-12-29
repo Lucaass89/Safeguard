@@ -49,3 +49,14 @@ test('la base y el navegador usan los mismos tipos y nadie lee la tabla desde la
   for (const tipo of ['pantalla', 'servidor', 'navegador']) assert.ok(sql.includes(`'${tipo}'`))
   assert.match(sql, /revoke all on public\.errores_app from public, anon, authenticated/)
 })
+
+test('la base pide que corra la tarea de verdad y nadie más puede pedirlo', () => {
+  const sql = readFileSync(new URL('supabase/migrations/20261229150000_vigilar_desde_la_base.sql', raiz), 'utf8')
+  const tarea = readFileSync(new URL('.github/workflows/vigilar.yml', raiz), 'utf8')
+  assert.ok(sql.includes('/repos/Lucaass89/Safeguard/actions/workflows/vigilar.yml/dispatches'))
+  const pedido = JSON.parse(/body := '(.+)'::jsonb/.exec(sql)[1])
+  assert.deepEqual(pedido, { ref: 'main', inputs: { prueba: 'false' } })
+  assert.match(tarea, /workflow_dispatch:\s+inputs:\s+prueba:/)
+  assert.match(sql, /revoke all on function public\.vigilar_disparar\(\) from public, anon, authenticated/)
+  assert.doesNotMatch(sql, /github_pat_|ghp_/)
+})

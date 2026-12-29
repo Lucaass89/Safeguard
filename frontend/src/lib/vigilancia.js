@@ -19,7 +19,7 @@ const TOPES = [
   ['pantalla', 1, 'Pantallas que dejaron de andar y mostraron «Algo falló»'],
   ['servidor', 2, 'Fallas de la base o de una función'],
   ['navegador', 3, 'Errores sueltos en el navegador'],
-  ['tareas', 1, 'Fallas en las tareas programadas (la lista de OpenPhish o los correos diarios)'],
+  ['tareas', 1, 'Fallas en las tareas programadas (la lista de OpenPhish, los correos diarios o el pedido a GitHub para vigilar)'],
 ]
 
 export function guionDe(html) {

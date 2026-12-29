@@ -621,6 +621,10 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   Quedan 30 días en `errores_app` (como mucho 200 por hora), que no se lee desde la API; `vigilancia_estado` devuelve solo cuántos hubo.
   Con 1 pantalla, 2 fallas de servicio, 3 errores sueltos o 1 tarea programada fallida se abre un issue `errores`, que se cierra a mano.
   El repositorio es público: en los issues no van mensajes de error ni datos de personas. Migración `20261229120000_avisos_de_errores.sql`.
+- GitHub demora o saltea sus tareas programadas, así que la base también la dispara cada 15 minutos (`vigilar_disparar`, tarea `vigilar` de `pg_cron`). Usa un token
+  de GitHub que se guarda a mano en el Vault como `vigilar_github_token` (fine-grained, solo este repo, permiso Actions de lectura y escritura); sin él no pide nada. Los
+  pedidos quedan en `vigilar_pedidos` y tres fallidos cuentan como una tarea programada fallida. Si la base se cae, queda solo la tarea de GitHub.
+  Migración `20261229150000_vigilar_desde_la_base.sql`.
 - GitHub apaga las tareas programadas de un repo público después de 60 días sin commits: se vuelve a prender en Actions.
 
 ## Google y vista previa
@@ -661,7 +665,7 @@ publicada y este archivo. El tag `entrega-tfc` marca la entrega del 2/12/2026.
 
 ## Base publicada y pendientes
 
-Al 29/12/2026 la base publicada tiene todas las migraciones del repo (la última es `20261229120000_avisos_de_errores.sql`), y las funciones que las usan están
+Al 29/12/2026 la base publicada tiene todas las migraciones del repo (la última es `20261229150000_vigilar_desde_la_base.sql`), y las funciones que las usan están
 publicadas. `plan_por_personas` también está aplicada, aunque no figure en el historial. La base no deja usar `sum()`, `count()` ni las demás cuentas dentro de
 `select` (`PGRST123`): lo que haya que sumar se suma fila por fila, como hace `safelink-faro`. Las migraciones nuevas se aplican a mano o con el MCP de
 Supabase. La integración de Supabase con GitHub mira este repo y su control "Supabase Preview" sale en rojo porque los números de versión de las migraciones
