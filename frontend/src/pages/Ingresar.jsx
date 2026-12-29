@@ -4,15 +4,17 @@ import { LockSimple } from '@phosphor-icons/react/dist/csr/LockSimple'
 import AvisoALaVista from '../components/AvisoALaVista.jsx'
 import EscenaIngresar from '../components/EscenaIngresar.jsx'
 import Marco from '../components/Marco.jsx'
-import { errorDeVuelta, puedeReenviar, resultadoAlta, traducirError, vueltaDeConfirmar } from '../lib/altaCuenta.js'
+import { errorDeVuelta, puedeReenviar, resultadoAlta, traducirError, vueltaDeConfirmar, vueltaDeGoogle } from '../lib/altaCuenta.js'
 import { vigilarCaja } from '../lib/cajaALaVista.js'
 import { entrarConClave, LARGO_MINIMO, normalizarClave, problemaDeClave } from '../lib/claveSegura.js'
-import { destinoTrasIngreso, rutaEnApp } from '../lib/esAppNativa.js'
+import { destinoTrasIngreso, rutaEnApp, versionApp } from '../lib/esAppNativa.js'
 import { supabase } from '../lib/supabase.js'
 import { guardarRevision, recordarRevision, retomarRevision, RUTA_REVISAR, vuelveARevisar } from '../lib/revisionPendiente.js'
 import { useSesion } from '../lib/useSesion.js'
 import { elegirDestino, guardarVolver, leerVolver, olvidarVolver } from '../lib/volverTrasIngreso.js'
 import './Ingresar.css'
+
+const ESPERA_GOOGLE_MS = 2000
 
 const avisosConocidos = {
   sesion: 'Cerramos tu sesión en todos los dispositivos. Volvé a entrar.',
@@ -59,6 +61,7 @@ function Ingresar() {
   }
   const [acepta, setAcepta] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  const [abriendoGoogle, setAbriendoGoogle] = useState(false)
   const [reenviar, setReenviar] = useState(null)
   const [reenviando, setReenviando] = useState(false)
   const { sesion, cargando } = useSesion()
@@ -147,11 +150,13 @@ function Ingresar() {
       return
     }
 
+    setAbriendoGoogle(true)
+    setTimeout(() => setAbriendoGoogle(false), ESPERA_GOOGLE_MS)
     guardarVolver(params.get('volver'))
     if (vuelveARevisar(params.get('volver'))) guardarRevision()
     const { error: fallo } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/ingresar` },
+      options: { redirectTo: vueltaDeGoogle(window.location.origin, versionApp()) },
     })
 
     if (fallo) setError(traducirError(fallo))
@@ -241,7 +246,7 @@ function Ingresar() {
             type="button"
             className="boton-google"
             onClick={entrarConGoogle}
-            disabled={crearCuenta && !acepta}
+            disabled={abriendoGoogle || (crearCuenta && !acepta)}
           >
           <LogoGoogle />
           Continuar con Google

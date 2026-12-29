@@ -41,14 +41,16 @@ const porVuelta = {
   user_banned: `Esa cuenta está bloqueada. Si creés que es un error, escribinos a ${CONTACTO.correo}.`,
 }
 
+const SIN_TERMINAR = 'No pudimos terminar de abrir tu cuenta. Probá de nuevo.'
+
 export function errorDeVuelta(busqueda = '', hash = '') {
   const consulta = new URLSearchParams(busqueda)
   const parte = new URLSearchParams(String(hash ?? '').replace(/^#/, ''))
   const leer = (nombre) => consulta.get(nombre) ?? parte.get(nombre)
   const tipo = leer('error')
   const codigo = leer('error_code')
-  if (!tipo && !codigo && !leer('error_description')) return null
-  return porVuelta[codigo] ?? porCodigo[codigo] ?? porVuelta[tipo] ?? 'No pudimos terminar de abrir tu cuenta. Probá de nuevo.'
+  if (!tipo && !codigo && !leer('error_description')) return consulta.has('code') && !consulta.has('aviso') ? SIN_TERMINAR : null
+  return porVuelta[codigo] ?? porCodigo[codigo] ?? porVuelta[tipo] ?? SIN_TERMINAR
 }
 
 export function cuentaYaExiste(data) {
@@ -67,6 +69,13 @@ export function resultadoAlta(data, correo) {
 
 export function vueltaDeConfirmar(origen) {
   return `${origen}/ingresar?aviso=confirmado`
+}
+
+export const VERSION_QUE_ABRE_GOOGLE_AFUERA = 11
+export const VUELTA_A_LA_APP = '/app/volver.html'
+
+export function vueltaDeGoogle(origen, app = 0) {
+  return `${origen}${app >= VERSION_QUE_ABRE_GOOGLE_AFUERA ? VUELTA_A_LA_APP : '/ingresar'}`
 }
 
 export function puedeReenviar(error) {

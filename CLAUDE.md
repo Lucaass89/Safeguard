@@ -431,6 +431,8 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   `firmaDesde` en `version.json` (hoy 4) hace que solo a quien tiene una versión anterior a la firma propia se le pida
   desinstalar (`hayQueDesinstalar`). La última publicada es la 1.9.1 (`versionCode` 11, `SafeGuardApp/10`,
   `safeguard-1.9.1.apk`, desde el 28/12/2026), que arregla que la página quedara trabada al cancelar una impresión; lo que trajo la 1.9 está más abajo, en `android/`.
+  La 1.10 (`versionCode` 12, `SafeGuardApp/11`) abre el ingreso con Google en el navegador, con la dirección a la vista: ya está en `android/`, pero falta publicarla, y
+  `version.json` sigue en la 1.9.1 hasta tener el APK firmado. El sitio con `/app/volver.html` y `assetlinks.json` tiene que estar publicado antes de ofrecer ese APK.
   La 1.8 sumó la pantalla de arranque nueva y la 1.7 dejó la sesión y los datos fuera de la copia de seguridad de Android. Al publicar una versión se cambian `version.json`, `APK_POR_DEFECTO` (`lib/apk.js`), la huella SHA-256 del APK en `src/data/apkPropios.json`, `NOMBRES` de
   `actualizarApp.js` y el `SafeGuardApp/N` de `scripts/recorrido/grabar.js`.
   Firma: desde la 1.4 todas las versiones se firman con la clave de publicación propia (alias `safeguard`, huella SHA-256
@@ -454,13 +456,20 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   pantalla, la app mira cada 15 segundos si alguien lo usó y ahí lo saca y dice quién quedó cuidando (`nuevoCuidador`). Migración
   `20261118120000_perfil_familia.sql`.
 - `android/` — contenedor WebView en Java (`com.safeguard.app`) que carga el sitio publicado; usa la cámara para QR.
-  Desde la 1.9 (`MainActivity`): adentro se abren solo el sitio, Supabase, el ingreso con Google y Mercado Pago (`Destinos.java`); lo demás va al navegador. Girar el
+  Desde la 1.9 (`MainActivity`): adentro se abren solo el sitio y Mercado Pago (`Destinos.java`); lo demás va al navegador (hasta la 1.9.1, el ingreso con Google también se abría adentro). Girar el
   celular, agrandar la letra o cambiar el tema, el fondo de pantalla o el idioma no recarga la página, y si Android cierra la app de fondo vuelve a donde estaba, con el
   sitio al día (`abrirDondeEstaba` lo vuelve a pedir, porque la página guardada puede ser de una versión vieja). Si se cae el proceso
   de la página, se abre de nuevo sola; si se cae otra vez enseguida, sale un aviso con "Reintentar". La web le pide cosas con direcciones `safeguard://`, que
   solo se atienden desde el sitio: `notificaciones`, `portapapeles`, `pegar` (contesta con el evento `sg-pegado`), `guardar` (elegís dónde queda el
   archivo), `imprimir` y `tema` (pinta las barras del celular). Las versiones anteriores no las conocen: `comoGuardar`, `puedeImprimir` y `leerCopiado` miran
   `versionApp()` y hacen otra cosa. `Archivo.java` limpia el nombre y el tipo de los archivos.
+  Ingreso con Google (desde la 1.10): se abre en una ventana del navegador que deja la dirección a la vista (`abrirIngreso`, Custom Tabs). Google vuelve a `/app/volver.html`, una
+  página suelta con un botón que abre la app; si Android ya comprobó `public/.well-known/assetlinks.json` (paquete y huella de la firma), la app se abre sin tocar nada. El código que
+  trae esa dirección sirve solo en la app que lo pidió (`pkce`), así que la página no lo usa. La web elige a dónde volver con `vueltaDeGoogle` (`lib/altaCuenta.js`): en un navegador y
+  en las versiones anteriores de la app sigue siendo `/ingresar`. `vueltaALaApp.test.js` avisa si la dirección, el paquete o la firma dejan de coincidir. `androidx.browser` queda en la
+  1.8.0 porque las siguientes suben otras bibliotecas que usa toda la app.
+  El pago de Mercado Pago todavía se abre adentro, sin dirección a la vista, y es la única razón por la que la app saca la marca `; wv` del user agent: Mercado Pago deshabilitó el ingreso
+  desde el navegador embebido de una app y pide usar esa misma ventana. Hasta pasarlo, no hay que dejar esa marca puesta.
   Imprimir (`Impresion.java`, desde la 1.9.1): la página escribe el PDF en un archivo temporal de la app, que ya nace borrado del disco, y otro hilo se lo pasa al servicio de
   impresión de Android. No se le puede dar a la página el archivo de ese servicio: si se cancela, Android lo deja congelado, nadie lee y la página espera para siempre.
   Cancelar se contesta en el momento, aunque la página siga armando el PDF, porque el servicio espera esa respuesta solo un segundo. La página imprime de a una: un pedido nuevo espera a que termine
@@ -577,7 +586,7 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
   (migración `20261228150000_refuerzos_por_organizacion.sql`). De las personas solo escribe nombre, correo, área y estado, y el correo de alguien ya
   cargado no se cambia: se quita y se carga de nuevo (`correosAprobados.test.js` avisa si la pantalla manda otra columna).
 - Sesión: `vencimientoSesion.js` cierra la sesión si no se usa en 7 días en la web o 30 en la app.
-- Ingreso: usa el flujo `pkce` (`OPCIONES_SUPABASE` en `lib/opcionesSupabase.js`), así la sesión se abre solo en el navegador que la pidió y un enlace no puede cambiar
+- Ingreso: usa el flujo `pkce` (`OPCIONES_SUPABASE` en `lib/opcionesSupabase.js`), así la sesión se abre solo en el navegador o la app que la pidió y un enlace no puede cambiar
   con qué cuenta está alguien. Quien confirma el correo en otro navegador (crea la cuenta en la app y abre el correo en Chrome) vuelve a `/ingresar?aviso=confirmado` y
   entra con su contraseña. Los correos de recuperación, enlace mágico o invitación que se mandan desde el panel de Supabase no abren la sesión.
 - Ingreso de quien administra: al entrar (web o app), `useAvisoIngreso` manda una vez por sesión un identificador al azar

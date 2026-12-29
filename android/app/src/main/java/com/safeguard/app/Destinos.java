@@ -4,9 +4,14 @@ import java.util.Locale;
 
 final class Destinos {
 
-    private static final String[] DE_LA_CUENTA = {
+    static final String VUELTA_DEL_INGRESO = "/app/volver.html";
+
+    private static final String[] DEL_INGRESO = {
             "supabase.co",
             "accounts.google.com",
+    };
+
+    private static final String[] DEL_PAGO = {
             "mercadopago.com",
             "mercadopago.com.ar",
     };
@@ -18,11 +23,19 @@ final class Destinos {
         return "http".equalsIgnoreCase(esquema) || "https".equalsIgnoreCase(esquema);
     }
 
-    static boolean esDeLaCuenta(String servidor) {
+    static boolean esDelIngreso(String esquema, String servidor) {
+        return "https".equalsIgnoreCase(esquema) && esDe(DEL_INGRESO, servidor);
+    }
+
+    static boolean esDelPago(String esquema, String servidor) {
+        return "https".equalsIgnoreCase(esquema) && esDe(DEL_PAGO, servidor);
+    }
+
+    private static boolean esDe(String[] sitios, String servidor) {
         if (servidor == null) return false;
         String limpio = servidor.toLowerCase(Locale.ROOT);
-        for (String propio : DE_LA_CUENTA) {
-            if (limpio.equals(propio) || limpio.endsWith("." + propio)) return true;
+        for (String sitio : sitios) {
+            if (limpio.equals(sitio) || limpio.endsWith("." + sitio)) return true;
         }
         return false;
     }
@@ -31,6 +44,6 @@ final class Destinos {
             String esquema, String servidor, boolean esNuestro, boolean estamosEnCasa, boolean sigueOtroPedido) {
         if (!esWeb(esquema)) return false;
         if (!estamosEnCasa || sigueOtroPedido || esNuestro) return true;
-        return "https".equalsIgnoreCase(esquema) && esDeLaCuenta(servidor);
+        return esDelPago(esquema, servidor);
     }
 }

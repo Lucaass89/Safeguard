@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.safeguard.app",
+      "sha256_cert_fingerprints": [
+        "26:BE:D1:08:6E:73:15:31:3C:3C:13:F4:A9:CA:34:92:C5:3A:09:BF:7F:8C:4E:CB:6E:16:B6:0B:77:44:B0:63"
+      ]
+    }
+  }
+]
