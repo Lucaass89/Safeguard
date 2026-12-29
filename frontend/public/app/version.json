@@ -1,7 +1,7 @@
 {
-  "version": 10,
-  "nombre": "1.9.1",
-  "archivo": "/app/safeguard-1.9.1.apk",
-  "novedades": "Si cancelás una impresión, la app ya no queda trabada. Y desde la 1.9 pegás lo copiado con un toque y podés guardar archivos.",
+  "version": 11,
+  "nombre": "1.10",
+  "archivo": "/app/safeguard-1.10.apk",
+  "novedades": "Al entrar con Google, ves la dirección de la página antes de poner tu contraseña. Y si cancelás una impresión, la app ya no queda trabada.",
   "firmaDesde": 4
 }
