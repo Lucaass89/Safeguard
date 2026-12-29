@@ -1,6 +1,6 @@
 # Dominio propio de envío
 
-Estado al 24/12/2026: **el código está listo, faltan el dominio y el servidor de correo**. Hoy los correos salen por la
+Estado al 29/12/2026: **el código está listo, faltan el dominio y el servidor de correo**. Hoy los correos salen por la
 cuenta de Gmail (`GMAIL_USER`). Las políticas de Gmail prohíben usarla para phishing y Google la puede bloquear, así que
 este cambio es requisito antes del primer cliente pago.
 
@@ -32,6 +32,21 @@ Mientras tanto, los pilotos salen por Gmail. Si `GMAIL_USER` es la misma cuenta 
 (saafeguardd@gmail.com), conviene pasar las simulaciones a otra cuenta de Gmail: si Google bloquea la de contacto, se
 pierden también los pedidos de piloto y el acceso a Mercado Pago y Firebase.
 
+## Empezar por los avisos, que no son simulaciones
+
+Los avisos a quien administra (un ingreso nuevo, alguien que tocó el enlace, el refuerzo que salió, el plan que termina) y
+los pedidos de piloto son correos comunes. Pueden salir por su propio servidor, así que no hay que esperar a resolver las
+simulaciones para usar el dominio:
+
+1. Comprar el dominio y crear `avisos@<dominio>` en un proveedor de correo común.
+2. Cargar SPF, DKIM y DMARC (más abajo).
+3. Cargar en Supabase `AVISOS_SMTP_HOST`, `AVISOS_SMTP_USER`, `AVISOS_SMTP_PASSWORD` y `AVISOS_SMTP_FROM`
+   (`AVISOS_SMTP_PORT` es opcional, 465 si falta).
+
+Las simulaciones y los kits de WhatsApp y SMS, que llevan el texto de la simulación, nunca salen por ahí. Tampoco hay que
+mandarlas a mano por esa cuenta. Conviene que cada servidor use un subdominio distinto, para que un problema con las
+simulaciones no arrastre a los avisos.
+
 ## Qué ya hace el código
 
 `supabase/functions/_shared/correo.ts` elige cómo mandar. Por ahí sale todo: las campañas, los refuerzos, los avisos a
@@ -40,7 +55,9 @@ quien administra y los pedidos de piloto.
 - Si están los secretos `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` y `SMTP_FROM`, usa ese servidor.
 - `SMTP_PORT` es opcional. **Usar 465** (TLS directo), que es el que viene por defecto. Supabase no deja que las
   funciones salgan por los puertos 25 y 587. Si el servidor no tiene 465, sirve otro con STARTTLS, por ejemplo 2525.
-- Si no están esos secretos, sigue con Gmail (`GMAIL_USER` y `GMAIL_APP_PASSWORD`), como hasta ahora.
+- Si además están los `AVISOS_SMTP_*`, los avisos y los pedidos de piloto salen por ese otro servidor. Si falta alguno
+  de los cuatro obligatorios, salen por el mismo que las simulaciones.
+- Si no están los `SMTP_*`, sigue con Gmail (`GMAIL_USER` y `GMAIL_APP_PASSWORD`), como hasta ahora.
 - El nombre visible es el de la plantilla. La dirección es la de `SMTP_FROM`, siempre del dominio de SafeGuard, nunca la
   de un banco ni la de un organismo.
 
@@ -50,7 +67,8 @@ panel esa persona figura como enviada. Después de cada campaña conviene mirar 
 
 ## Pasos que faltan (los hace el equipo)
 
-1. **Comprar el dominio.** Un `.com.ar` en NIC Argentina o un `.com` en cualquier registrador. Conviene mandar desde un
+1. **Comprar el dominio.** Un `.com.ar` en NIC Argentina (se paga por año y pide CUIT o CUIL con Clave Fiscal; queda a
+   nombre de quien hace el trámite) o un `.com` en cualquier registrador. Conviene mandar desde un
    subdominio, por ejemplo `avisos.<dominio>`, para que los envíos no afecten al dominio principal.
 2. **Elegir por dónde se manda**, con los tres caminos de arriba. Tiene que dar una dirección IP fija: Microsoft 365 la
    pide para dejar pasar las simulaciones.
@@ -70,8 +88,35 @@ panel esa persona figura como enviada. Después de cada campaña conviene mirar 
      phishing. Pide el dominio de envío y la dirección IP.
    - En Google Workspace, quien administra el correo tiene que autorizar la IP o el dominio.
    - El convenio ya lo prevé en la cláusula 7.3.
-8. **Actualizar los documentos.** En la Propuesta, "Dominio propio de envío" pasa a Implementada y sale el riesgo de
-   Gmail de "Límites hoy". También CLAUDE.md.
+8. **Actualizar CLAUDE.md** y este documento.
+
+## Mensaje para pedir el permiso por escrito
+
+Para Mailgun, Postmark, SocketLabs o un hosting, por su formulario de soporte, antes de pagar nada:
+
+> Hola. Somos SafeGuard, de Argentina. Tenemos un servicio de concientización: las empresas e instituciones educativas nos
+> contratan para mandarle a su propio personal correos de phishing simulado y enseñarle a reconocerlos.
+>
+> - Cada organización firma un convenio antes de empezar, y solo se manda a dominios y direcciones que aprobamos a mano.
+> - Usamos un dominio nuestro como remitente, nunca el de un banco ni el de otra empresa.
+> - La página no guarda ni recibe lo que la persona escribe, y enseguida le explica que era un ejercicio.
+> - Son pocos correos: pilotos de hasta 50 personas, una o dos veces por mes.
+>
+> ¿Sus condiciones de uso permiten este envío? Si es así, ¿nos lo confirman por escrito? También necesitamos saber si
+> tendríamos una dirección IP fija y si podemos conectarnos por el puerto 465 o el 2525.
+
+En inglés:
+
+> Hello. We are SafeGuard, based in Argentina. We run a security awareness service: companies and schools hire us to send
+> simulated phishing emails to their own staff and teach them how to spot them.
+>
+> - Every organization signs an agreement first, and we only send to domains and addresses we have approved by hand.
+> - We send from a domain we own, never from a bank's or another company's domain.
+> - The landing page does not store or receive what people type, and it then explains that it was an exercise.
+> - Volume is low: pilots of up to 50 people, once or twice a month.
+>
+> Does your acceptable use policy allow this? If so, could you confirm it in writing? We also need to know whether we would
+> get a dedicated IP address and whether we can connect on port 465 or 2525.
 
 ## La página de la práctica también necesita otro dominio
 

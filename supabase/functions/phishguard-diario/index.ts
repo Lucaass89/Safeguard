@@ -1,6 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { type ConfigCorreo, configCorreo, errorCorreo, FALTA_CORREO, mandarCorreo } from '../_shared/correo.ts'
+import { configAvisos, type ConfigCorreo, configCorreo, errorCorreo, FALTA_CORREO, mandarCorreo } from '../_shared/correo.ts'
 import { armarKit, type Campana, leerCampana, mandarPendientes, SITIO } from '../_shared/envios.ts'
 import { esc, nombreDelCanal } from '../_shared/mensajeCampana.js'
 import { avisoDeKit, avisoDePlan, avisoDeRefuerzo } from './avisos.js'
@@ -40,6 +40,7 @@ Deno.serve(async (req) => {
 
   const correo = configCorreo()
   if (!correo) return json({ error: FALTA_CORREO }, 503)
+  const avisos = configAvisos() ?? correo
 
   const hasta = Date.now() + MILISEGUNDOS
   const resumen = { refuerzos: 0, correos: 0, kits: 0, planes: 0, errores: [] as string[] }
@@ -57,7 +58,7 @@ Deno.serve(async (req) => {
     ]
   }
 
-  async function avisarUnaVez(campana: Campana, mandar: (para: string[]) => Promise<void>) {
+  async function avisarUnaVez(campana: Campana, servidor: ConfigCorreo, mandar: (para: string[]) => Promise<void>) {
     const { data: tomado } = await servicio.rpc('phishguard_marcar_aviso', { p_campana: campana.id })
     if (tomado !== true) return false
     try {
@@ -65,7 +66,7 @@ Deno.serve(async (req) => {
       return true
     } catch (error) {
       await servicio.rpc('phishguard_marcar_aviso', { p_campana: campana.id, p_avisado: false })
-      resumen.errores.push(errorCorreo(error, correo))
+      resumen.errores.push(errorCorreo(error, servidor))
       return false
     }
   }
@@ -82,7 +83,7 @@ Deno.serve(async (req) => {
       const canal = nombreDelCanal(campana.canal)
       const kit = await armarKit(servicio, campana, SITIO)
       const { asunto, entrada } = avisoDeKit({ nombre: campana.nombre, canal })
-      const listo = await avisarUnaVez(campana, async (para) => {
+      const listo = await avisarUnaVez(campana, correo, async (para) => {
         for (const destino of para) {
           await mandarCorreo(correo, {
             nombre: 'PhishGuard',
@@ -110,9 +111,9 @@ Deno.serve(async (req) => {
       .from('eventos_simulacion')
       .select('mail_enviado, envio_error')
       .eq('campana_id', campana.id)
-    const listo = await avisarUnaVez(campana, (para) =>
+    const listo = await avisarUnaVez(campana, avisos, (para) =>
       avisar(
-        correo,
+        avisos,
         para,
         avisoDeRefuerzo({
           nombre: campana.nombre,
@@ -129,11 +130,11 @@ Deno.serve(async (req) => {
   for (const plan of planes ?? []) {
     if (Date.now() >= hasta) break
     try {
-      await avisar(correo, plan.correos ?? [], avisoDePlan(plan))
+      await avisar(avisos, plan.correos ?? [], avisoDePlan(plan))
       await servicio.rpc('phishguard_anotar_aviso_de_plan', { p_org: plan.organizacion_id, p_tipo: plan.tipo })
       resumen.planes += 1
     } catch (error) {
-      resumen.errores.push(errorCorreo(error, correo))
+      resumen.errores.push(errorCorreo(error, avisos))
     }
   }
 

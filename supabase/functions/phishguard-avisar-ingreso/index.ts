@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { cuentaDeServicio, enviarAvisos } from './fcm.ts'
-import { configCorreo, mandarCorreo } from '../_shared/correo.ts'
+import { configAvisos, mandarCorreo } from '../_shared/correo.ts'
 import { conCors, demasiados, pasaLimite } from '../_shared/seguridad.ts'
 
 const cors = {
@@ -145,7 +145,7 @@ Deno.serve(conCors(async (req) => {
     }
   }
 
-  const correo = configCorreo()
+  const correo = configAvisos()
   const para = usuario.email?.trim()
   let porCorreo = false
   if (correo && para) {
