@@ -434,10 +434,9 @@ SafeGuard es una plataforma contra el phishing con dos módulos:
   Para publicar una versión: subir `versionCode`/`versionName` en `android/app/build.gradle.kts` y el número de
   `SafeGuardApp/N` en `MainActivity`, compilar, copiar el APK a `public/app/` y actualizar `version.json`.
   `firmaDesde` en `version.json` (hoy 4) hace que solo a quien tiene una versión anterior a la firma propia se le pida
-  desinstalar (`hayQueDesinstalar`). La última publicada es la 1.9.1 (`versionCode` 11, `SafeGuardApp/10`,
-  `safeguard-1.9.1.apk`, desde el 28/12/2026), que arregla que la página quedara trabada al cancelar una impresión; lo que trajo la 1.9 está más abajo, en `android/`.
-  La 1.10 (`versionCode` 12, `SafeGuardApp/11`) abre el ingreso con Google en el navegador, con la dirección a la vista: ya está en `android/`, pero falta publicarla, y
-  `version.json` sigue en la 1.9.1 hasta tener el APK firmado. El sitio con `/app/volver.html` y `assetlinks.json` tiene que estar publicado antes de ofrecer ese APK.
+  desinstalar (`hayQueDesinstalar`). La última publicada es la 1.10 (`versionCode` 12, `SafeGuardApp/11`,
+  `safeguard-1.10.apk`, desde el 29/12/2026), que abre el ingreso con Google en el navegador, con la dirección a la vista; cómo funciona está más abajo, en `android/`, igual que
+  lo que trajo la 1.9. La 1.9.1 arregló que la página quedara trabada al cancelar una impresión.
   La 1.8 sumó la pantalla de arranque nueva y la 1.7 dejó la sesión y los datos fuera de la copia de seguridad de Android. Al publicar una versión se cambian `version.json`, `APK_POR_DEFECTO` (`lib/apk.js`), la huella SHA-256 del APK en `src/data/apkPropios.json`, `NOMBRES` de
   `actualizarApp.js` y el `SafeGuardApp/N` de `scripts/recorrido/grabar.js`.
   Firma: desde la 1.4 todas las versiones se firman con la clave de publicación propia (alias `safeguard`, huella SHA-256
