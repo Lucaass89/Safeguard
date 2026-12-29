@@ -1,0 +1,26 @@
+name: prueba-aviso
+
+on:
+  push:
+    branches: [claude/vigilant-lamport-zcvt3s]
+    paths: [.github/workflows/prueba-aviso.yml]
+
+permissions:
+  issues: write
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Abrir un aviso de prueba y cerrarlo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DUENO: ${{ github.repository_owner }}
+        run: |
+          numero=$(gh api "repos/$REPO/issues" -f title='Prueba de los avisos: no pasa nada' -f body='Es una prueba para ver si llega el correo de GitHub. No hay ninguna caída ni error, y se cierra solo.' -f "assignees[]=$DUENO" --jq .number)
+          echo "Issue $numero abierto"
+          sleep 20
+          gh api "repos/$REPO/issues/$numero/comments" -f body='Prueba terminada.' --jq .id
+          gh api -X PATCH "repos/$REPO/issues/$numero" -f state=closed --jq .state
