@@ -19,7 +19,6 @@
 
   @media (hover: hover) {
     .sgp-publico,
-    .sgp-producto,
     .pe-color,
     .ct-motivo {
       transition:
@@ -29,7 +28,6 @@
     }
 
     .sgp-publico:hover,
-    .sgp-producto:hover,
     .pe-color:hover,
     .ct-motivo:hover {
       translate: 0 -4px;

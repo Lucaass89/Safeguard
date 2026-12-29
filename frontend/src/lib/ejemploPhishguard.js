@@ -43,12 +43,6 @@ export const PLANTILLAS_ESCUELA = {
   },
 }
 
-export const PLANTILLAS_LISTAS = [
-  { titulo: 'Banco Ceibo — compra que no hiciste', categoria: 'BANCO', canal: 'email', nivel: 'alto' },
-  { titulo: 'Rutamax — tu envío está en camino', categoria: 'PAQUETE', canal: 'sms', nivel: 'medio' },
-  { titulo: 'Colegio — circular de la dirección', categoria: 'COLEGIO', canal: 'whatsapp', nivel: 'bajo' },
-]
-
 export const CAMPANAS_EJEMPLO = [
   { nombre: 'Paquete retenido', porcentaje: 41 },
   { nombre: 'Compra pendiente', porcentaje: 36 },
@@ -121,19 +115,7 @@ export function filasDeEjemplo(personas = PERSONAS_EJEMPLO) {
   }))
 }
 
-export function avisoDeCaida({ nombre, area, campana = CAMPANA_EJEMPLO, enArea = 1 }) {
-  return {
-    asunto: `PhishGuard: ${nombre} tocó el enlace`,
-    texto: `${nombre}, de ${area}, tocó el enlace de la simulación «${campana}».`,
-    cuantos:
-      enArea === 1
-        ? `En ${area} es la primera persona de esta campaña.`
-        : `En ${area}, ${enArea} personas tocaron el enlace en esta campaña.`,
-    cierre: 'No es una sanción. En el tablero ves si ya terminó la explicación.',
-  }
-}
-
-export function plantillasDeEjemplo(lista = PLANTILLAS_LISTAS) {
+export function plantillasDeEjemplo(lista = [PLANTILLA_EJEMPLO, PLANTILLAS_ESCUELA.cuota]) {
   return lista.map((plantilla) => {
     const [marca, ...resto] = plantilla.titulo.split(' — ')
     return {

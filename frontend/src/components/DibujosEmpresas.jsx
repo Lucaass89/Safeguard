@@ -1,7 +1,6 @@
 import { Check } from '@phosphor-icons/react/dist/csr/Check'
 import { Cursor } from '@phosphor-icons/react/dist/csr/Cursor'
 import { EnvelopeSimple } from '@phosphor-icons/react/dist/csr/EnvelopeSimple'
-import { FileXls } from '@phosphor-icons/react/dist/csr/FileXls'
 import { Lightbulb } from '@phosphor-icons/react/dist/csr/Lightbulb'
 import { LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple'
 import { Printer } from '@phosphor-icons/react/dist/csr/Printer'
@@ -10,7 +9,6 @@ import { User } from '@phosphor-icons/react/dist/csr/User'
 import { PASOS_CAMPANA } from '../lib/armarCampana.js'
 import {
   areasDeEjemplo,
-  avisoDeCaida,
   correoDeEjemplo,
   filasDeEjemplo,
   pistasDeEjemplo,
@@ -218,7 +216,7 @@ export function EscenaCampana() {
 }
 
 export function MiniArmar() {
-  const plantillas = plantillasDeEjemplo([PLANTILLA_EJEMPLO, PLANTILLAS_ESCUELA.cuota])
+  const plantillas = plantillasDeEjemplo()
   return (
     <div className="de de-mini de-mini-armar">
       <ol className="de-guia">
@@ -368,46 +366,6 @@ export function BentoTablero() {
   )
 }
 
-export function BentoAviso() {
-  const aviso = avisoDeCaida({ nombre: 'Ana López', area: 'Administración' })
-  return (
-    <div className="de de-aviso">
-      <p className="de-aviso-cabeza">
-        <span className="de-aviso-icono">
-          <EnvelopeSimple weight="fill" />
-        </span>
-        PhishGuard
-        <time>ahora</time>
-      </p>
-      <p className="de-aviso-asunto">{aviso.asunto}</p>
-      <p className="de-aviso-texto">{aviso.texto}</p>
-      <p className="de-aviso-texto de-aviso-cierre">{aviso.cierre}</p>
-    </div>
-  )
-}
-
-export function BentoEquipo() {
-  const filas = filasDeEjemplo()
-  return (
-    <div className="de de-equipo">
-      <ul>
-        {filas.slice(0, 3).map((fila) => (
-          <li key={fila.nombre}>
-            <span className="de-iniciales">{fila.iniciales}</span>
-            <span className="de-equipo-nombre">{fila.nombre}</span>
-            <span className="de-area">{fila.area}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="de-archivo">
-        <FileXls weight="duotone" />
-        equipo.xlsx
-        <span>Importar desde Excel o CSV</span>
-      </p>
-    </div>
-  )
-}
-
 export function BentoInforme() {
   const filas = filasDeEjemplo()
   const recos = recomendacionesDeEjemplo()
@@ -457,34 +415,6 @@ export function BentoInforme() {
           ))}
         </tbody>
       </table>
-    </div>
-  )
-}
-
-export function BentoMensajes() {
-  return (
-    <ul className="de de-mensajes">
-      {plantillasDeEjemplo().map((plantilla) => (
-        <li key={plantilla.titulo}>
-          <strong>{plantilla.marca}</strong>
-          <span>{plantilla.detalle}</span>
-          <span className="de-mensajes-canal">
-            {plantilla.canal} · {plantilla.dificultad}
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-export function BentoSoporte() {
-  return (
-    <div className="de de-soporte">
-      <p className="de-soporte-yo">¿Cómo sumo a alguien que entró esta semana?</p>
-      <p className="de-soporte-equipo">
-        <EnvelopeSimple weight="fill" />
-        Desde Tu empresa, con «Sumar personas». Te mandé por correo la guía con los pasos.
-      </p>
     </div>
   )
 }

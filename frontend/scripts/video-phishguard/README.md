@@ -1,6 +1,6 @@
 # Video de PhishGuard
 
-`npm run video:phishguard` graba el video de la sección "Mirá cómo se usa" de `/empresas`.
+`npm run video:phishguard` graba el video de «Mirá cómo se usa el panel» de `/empresas`.
 
 ## Qué hace
 
