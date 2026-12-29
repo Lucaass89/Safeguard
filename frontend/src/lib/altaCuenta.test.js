@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
-import { YA_EXISTE, cuentaYaExiste, errorDeVuelta, puedeReenviar, resultadoAlta, traducirError, vueltaDeConfirmar } from './altaCuenta.js'
+import {
+  VERSION_QUE_ABRE_GOOGLE_AFUERA,
+  YA_EXISTE,
+  cuentaYaExiste,
+  errorDeVuelta,
+  puedeReenviar,
+  resultadoAlta,
+  traducirError,
+  vueltaDeConfirmar,
+  vueltaDeGoogle,
+} from './altaCuenta.js'
 
 describe('resultadoAlta', () => {
   test('con sesión entra directo', () => {
@@ -67,10 +77,29 @@ describe('errorDeVuelta', () => {
     assert.match(errorDeVuelta('?error_description=Something+odd'), /Probá de nuevo/)
   })
 
+  test('si volvió con un código y no se abrió la cuenta, lo dice', () => {
+    assert.match(errorDeVuelta('?code=abc-123'), /No pudimos terminar/)
+    assert.equal(errorDeVuelta('?aviso=confirmado&code=abc-123'), null)
+  })
+
   test('sin error no dice nada', () => {
     assert.equal(errorDeVuelta('?volver=%2Fpanel', ''), null)
     assert.equal(errorDeVuelta('', '#access_token=abc&type=signup'), null)
     assert.equal(errorDeVuelta(), null)
+  })
+})
+
+describe('vueltaDeGoogle', () => {
+  const SITIO = 'https://safeguard-ar.vercel.app'
+
+  test('la web y las versiones de la app que lo abren adentro vuelven a Ingresar', () => {
+    for (const version of [undefined, 0, VERSION_QUE_ABRE_GOOGLE_AFUERA - 1]) assert.equal(vueltaDeGoogle(SITIO, version), `${SITIO}/ingresar`)
+  })
+
+  test('las que lo abren en el navegador vuelven por la página que abre la app', () => {
+    for (const version of [VERSION_QUE_ABRE_GOOGLE_AFUERA, VERSION_QUE_ABRE_GOOGLE_AFUERA + 5]) {
+      assert.equal(vueltaDeGoogle(SITIO, version), `${SITIO}/app/volver.html`)
+    }
   })
 })
 

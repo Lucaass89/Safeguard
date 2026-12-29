@@ -49,6 +49,8 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.browser.customtabs.CustomTabColorSchemeParams;
+import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -76,7 +78,7 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String SITIO = "https://safeguard-ar.vercel.app";
     private static final String SITIO_ANTERIOR = "safeguardd.vercel.app";
-    private static final String AGENTE = " SafeGuardApp/10";
+    private static final String AGENTE = " SafeGuardApp/11";
     static final String PREFERENCIAS = "avisos";
     private static final String TEMA = "tema";
     private static final String CLARO = "claro";
@@ -200,6 +202,11 @@ public class MainActivity extends AppCompatActivity {
         sitio.loadUrl(direccion);
     }
 
+    private void reemplazar(String direccion) {
+        ultimaDireccion = direccion;
+        sitio.evaluateJavascript("location.replace(" + JSONObject.quote(direccion) + ")", null);
+    }
+
     private String direccionInicial(Bundle guardado) {
         if (guardado != null) return guardado.getString(ESTADO_DIRECCION, SITIO);
         Intent intento = getIntent();
@@ -211,7 +218,9 @@ public class MainActivity extends AppCompatActivity {
 
     private String direccionPedida(Intent intento) {
         String compartido = direccionCompartida(intento);
-        return compartido != null ? compartido : direccionDeAviso(intento);
+        if (compartido != null) return compartido;
+        String vuelta = direccionDeVuelta(intento);
+        return vuelta != null ? vuelta : direccionDeAviso(intento);
     }
 
     @Override
@@ -352,6 +361,11 @@ public class MainActivity extends AppCompatActivity {
             if (pideOtraApp && !request.isForMainFrame() && !request.hasGesture()) return true;
             if ("safeguard".equalsIgnoreCase(destino.getScheme())) {
                 if (request.isForMainFrame() && estaEnNuestroSitio()) atender(destino);
+                return true;
+            }
+            if (request.isForMainFrame() && estaEnNuestroSitio()
+                    && Destinos.esDelIngreso(destino.getScheme(), destino.getHost())) {
+                abrirIngreso(destino);
                 return true;
             }
             boolean adentro = Destinos.seAbreAdentro(
@@ -543,6 +557,10 @@ public class MainActivity extends AppCompatActivity {
         return actual != null && esNuestroSitio(Uri.parse(actual));
     }
 
+    private boolean seVeNuestroSitio() {
+        return ultimaCarga >= 0 && aviso.getVisibility() != View.VISIBLE && estaEnNuestroSitio();
+    }
+
     private String direccionCompartida(Intent intento) {
         if (intento == null || !Intent.ACTION_SEND.equals(intento.getAction())) return null;
         String tipo = intento.getType();
@@ -725,6 +743,32 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void abrirIngreso(Uri direccion) {
+        boolean claro = CLARO.equals(preferencias().getString(TEMA, null));
+        CustomTabColorSchemeParams colores = new CustomTabColorSchemeParams.Builder()
+                .setToolbarColor(ContextCompat.getColor(this, claro ? R.color.fondo_claro : R.color.fondo_oscuro))
+                .build();
+        CustomTabsIntent ventana = new CustomTabsIntent.Builder()
+                .setColorScheme(claro ? CustomTabsIntent.COLOR_SCHEME_LIGHT : CustomTabsIntent.COLOR_SCHEME_DARK)
+                .setDefaultColorSchemeParams(colores)
+                .setUrlBarHidingEnabled(false)
+                .setShareState(CustomTabsIntent.SHARE_STATE_OFF)
+                .build();
+        try {
+            ventana.launchUrl(this, direccion);
+        } catch (ActivityNotFoundException e) {
+            avisar(R.string.sin_navegador);
+        }
+    }
+
+    private String direccionDeVuelta(Intent intento) {
+        if (intento == null || !Intent.ACTION_VIEW.equals(intento.getAction())) return null;
+        Uri vuelta = intento.getData();
+        if (!esNuestroSitio(vuelta) || !Destinos.VUELTA_DEL_INGRESO.equals(vuelta.getPath())) return null;
+        String datos = vuelta.getEncodedQuery();
+        return SITIO + "/ingresar" + (datos != null ? "?" + datos : "");
+    }
+
     private String direccionDeAviso(Intent intento) {
         if (intento == null) return null;
         String ruta = Avisos.rutaSegura(intento.getStringExtra(Avisos.EXTRA_RUTA));
@@ -799,6 +843,8 @@ public class MainActivity extends AppCompatActivity {
         if (pedida == null) return;
         if (sitio == null) {
             reabrir(pedida);
+        } else if (pedida.equals(direccionDeVuelta(intento)) && seVeNuestroSitio()) {
+            reemplazar(pedida);
         } else {
             cargar(pedida);
         }

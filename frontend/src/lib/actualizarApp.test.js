@@ -49,7 +49,8 @@ describe('qué versión tenés', () => {
     assert.equal(nombreInstalada(8), '1.8')
     assert.equal(nombreInstalada(9), '1.9')
     assert.equal(nombreInstalada(10), '1.9.1')
-    assert.equal(nombreInstalada(11), '11')
+    assert.equal(nombreInstalada(11), '1.10')
+    assert.equal(nombreInstalada(12), '12')
     assert.equal(nombreInstalada(0), 'desconocida')
   })
 
