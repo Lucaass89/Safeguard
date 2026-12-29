@@ -74,7 +74,10 @@ describe('la web y el servidor usan las mismas reglas', () => {
 
   test('el pedido le llega al correo de contacto', () => {
     const funcion = leer('../../../supabase/functions/phishguard-pedir-piloto/index.ts')
-    assert.ok(funcion.includes(`const EQUIPO = '${CONTACTO.correo}'`))
+    const servidor = readFileSync(new URL('../../../supabase/functions/_shared/correo.ts', import.meta.url), 'utf8')
+    assert.ok(servidor.includes(`export const EQUIPO = '${CONTACTO.correo}'`))
+    assert.match(funcion, /import \{[^}]*\bEQUIPO\b[^}]*\} from '\.\.\/_shared\/correo\.ts'/)
+    assert.match(funcion, /para: EQUIPO,/)
   })
 
   test('los días y las personas son los que habilita la base', () => {

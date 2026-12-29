@@ -70,8 +70,8 @@ simulaciones para usar el dominio:
 `avisos@…` no tiene casilla: si alguien responde un aviso, la respuesta va a saafeguardd@gmail.com.
 
 Las simulaciones y los kits de WhatsApp y SMS, que llevan el texto de la simulación, nunca salen por ahí. Tampoco hay que
-mandarlas a mano por esa cuenta: Resend las prohíbe y puede cerrarla. Conviene que cada servidor use un subdominio distinto, para que un problema con las
-simulaciones no arrastre a los avisos.
+mandarlas a mano por esa cuenta: Resend las prohíbe y puede cerrarla. Conviene que cada servidor use un subdominio
+distinto, para que un problema con las simulaciones no arrastre a los avisos.
 
 ## Qué ya hace el código
 
