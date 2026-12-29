@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
 import test from 'node:test'
+import { CONTACTO } from './contacto.js'
 
 const funciones = new URL('../../../supabase/functions/', import.meta.url)
 const leerFuncion = (ruta) => readFileSync(new URL(ruta, funciones), 'utf8')
@@ -35,6 +36,13 @@ test('con su propio servidor, los avisos salen por ahí y las simulaciones no ca
   assert.equal(configCorreo(todo).host, 'smtp.gmail.com')
   assert.equal(configCorreo(con(AVISOS)), null)
   assert.equal(configAvisos(con({ ...AVISOS, AVISOS_SMTP_PORT: '2525' })).puerto, 2525)
+})
+
+test('si alguien responde un aviso, le llega al equipo', () => {
+  assert.equal(configAvisos(con(AVISOS)).respuestas, CONTACTO.correo)
+  assert.equal(configAvisos(con(GMAIL)).respuestas, undefined)
+  assert.equal(configCorreo(con(PROPIO)).respuestas, undefined)
+  assert.match(fuente, /mensaje\.responderA \?\? config\.respuestas \?\? config\.direccion/)
 })
 
 test('si al servidor de avisos le falta un dato, los avisos salen por el otro', () => {

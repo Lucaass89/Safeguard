@@ -608,7 +608,8 @@ La CI (`.github/workflows/safelink-eval.yml`) corre `npm test`, `npm run eval` y
 - Correo: `phishguard-avisar-campana`, `phishguard-diario`, `phishguard-pedir-piloto`, `phishguard-avisar-caida` y `phishguard-avisar-ingreso` mandan con
   `_shared/correo.ts` (nodemailer). Si están los secretos `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` y `SMTP_FROM` (y `SMTP_PORT` opcional, 465 si falta) usa ese
   servidor; si no, Gmail (`GMAIL_USER`, `GMAIL_APP_PASSWORD`). Los avisos a quien administra y los pedidos de piloto (`configAvisos`) usan los secretos
-  `AVISOS_SMTP_*` (los mismos cuatro, y el puerto opcional) si están completos; las simulaciones y los kits (`configCorreo`) nunca salen por ahí. Supabase no deja salir por los puertos 25 y 587: el servidor tiene que aceptar el 465.
+  `AVISOS_SMTP_*` (los mismos cuatro, y el puerto opcional) si están completos; las simulaciones y los kits (`configCorreo`) nunca salen por ahí. Por ese servidor, si alguien
+  responde un aviso, le llega a `EQUIPO`. El dominio elegido es `somossafeguard.com.ar`, que todavía no está comprado (pasos en `docs/Dominio_de_envio.md`). Supabase no deja salir por los puertos 25 y 587: el servidor tiene que aceptar el 465.
   Al publicarlas con el MCP hay que subir también `../_shared/correo.ts`, y para campañas y la tarea diaria, además `../_shared/envios.ts` y
   `../_shared/mensajeCampana.js` (`phishguard-pedir-piloto` usa solo `mensajeCampana.js`). `phishguard-diario` y `phishguard-pedir-piloto` se publican con `verify_jwt` apagado: la primera pide
   la clave del Vault y la segunda es pública, con límite y un campo trampa para los robots.

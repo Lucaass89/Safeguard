@@ -1,6 +1,7 @@
 # Dominio propio de envío
 
-Estado al 29/12/2026: **el código está listo, faltan el dominio y el servidor de correo**. Hoy los correos salen por la
+Estado al 29/12/2026: **el dominio elegido es `somossafeguard.com.ar`; falta comprarlo, y falta el
+servidor de correo de las simulaciones**. El código está listo. Hoy los correos salen por la
 cuenta de Gmail (`GMAIL_USER`). Las políticas de Gmail prohíben usarla para phishing y Google la puede bloquear, así que
 este cambio es requisito antes del primer cliente pago.
 
@@ -12,7 +13,7 @@ La versión anterior de este documento ponía de ejemplo a Brevo, Resend y Amazo
 | Proveedor | Qué dicen sus condiciones |
 | --- | --- |
 | Brevo | No acepta servicios de seguridad que hacen simulaciones de phishing, aunque sean legales |
-| Resend | Las prohíbe aunque la organización que se prueba las haya autorizado |
+| Resend | Las prohíbe aunque la organización que se prueba las haya autorizado, y no da excepciones. Para los avisos sí sirve |
 | Amazon SES | El phishing simulado es un motivo para revisar o frenar la cuenta |
 | SMTP2GO | Prohíbe el phishing falso para un entrenamiento o una prueba |
 | Twilio SendGrid | Prohíbe las pruebas de seguridad, con el phishing simulado nombrado |
@@ -38,13 +39,38 @@ Los avisos a quien administra (un ingreso nuevo, alguien que tocó el enlace, el
 los pedidos de piloto son correos comunes. Pueden salir por su propio servidor, así que no hay que esperar a resolver las
 simulaciones para usar el dominio:
 
-1. Comprar el dominio y crear `avisos@<dominio>` en un proveedor de correo común.
-2. Cargar SPF, DKIM y DMARC (más abajo).
-3. Cargar en Supabase `AVISOS_SMTP_HOST`, `AVISOS_SMTP_USER`, `AVISOS_SMTP_PASSWORD` y `AVISOS_SMTP_FROM`
-   (`AVISOS_SMTP_PORT` es opcional, 465 si falta).
+1. **Comprar `somossafeguard.com.ar`** en [NIC Argentina](https://nic.ar), a nombre de quien vaya a quedar a cargo.
+2. **Crear la zona DNS.** NIC Argentina no guarda los registros: hay que cargarlos en otro servicio, por ejemplo una cuenta
+   de Cloudflare. Ahí se agrega el dominio, y los dos servidores de nombres que da se cargan en NIC con "Delegar".
+3. **Crear una cuenta en [Resend](https://resend.com)** y agregar el dominio `avisos.somossafeguard.com.ar`. El plan gratis
+   da 100 correos por día y 3.000 por mes.
+4. **Copiar en el DNS los registros que muestra Resend.** Los valores son propios de cada cuenta: se copian de ahí. El
+   nombre completo de cada uno queda así, y Cloudflare le agrega solo el dominio al final:
+
+   | Tipo | Nombre | Valor |
+   | --- | --- | --- |
+   | TXT | `resend._domainkey.avisos.somossafeguard.com.ar` | la clave DKIM que da Resend |
+   | MX | `send.avisos.somossafeguard.com.ar` | el servidor que da Resend, con su prioridad |
+   | TXT | `send.avisos.somossafeguard.com.ar` | el SPF que da Resend |
+   | TXT | `_dmarc.somossafeguard.com.ar` | `v=DMARC1; p=none;` |
+
+5. **Crear una clave** en Resend que solo pueda mandar, y cargar estos secretos en Supabase (Edge Functions → Secrets). La
+   clave no se pasa por chat ni va en el repositorio.
+
+   | Secreto | Valor |
+   | --- | --- |
+   | `AVISOS_SMTP_HOST` | `smtp.resend.com` |
+   | `AVISOS_SMTP_USER` | `resend` |
+   | `AVISOS_SMTP_PASSWORD` | la clave de Resend |
+   | `AVISOS_SMTP_FROM` | `avisos@avisos.somossafeguard.com.ar` |
+
+6. **Probar** con un pedido desde `/piloto` y mirar en "Mostrar original" que SPF, DKIM y DMARC digan PASS. Antes tienen
+   que estar publicadas las funciones con este cambio.
+
+`avisos@…` no tiene casilla: si alguien responde un aviso, la respuesta va a saafeguardd@gmail.com.
 
 Las simulaciones y los kits de WhatsApp y SMS, que llevan el texto de la simulación, nunca salen por ahí. Tampoco hay que
-mandarlas a mano por esa cuenta. Conviene que cada servidor use un subdominio distinto, para que un problema con las
+mandarlas a mano por esa cuenta: Resend las prohíbe y puede cerrarla. Conviene que cada servidor use un subdominio distinto, para que un problema con las
 simulaciones no arrastre a los avisos.
 
 ## Qué ya hace el código
@@ -69,18 +95,18 @@ panel esa persona figura como enviada. Después de cada campaña conviene mirar 
 
 1. **Comprar el dominio.** Un `.com.ar` en NIC Argentina (se paga por año y pide CUIT o CUIL con Clave Fiscal; queda a
    nombre de quien hace el trámite) o un `.com` en cualquier registrador. Conviene mandar desde un
-   subdominio, por ejemplo `avisos.<dominio>`, para que los envíos no afecten al dominio principal.
+   subdominio que no diga que es una práctica, por ejemplo `correo.somossafeguard.com.ar`, y que no sea el de los avisos.
 2. **Elegir por dónde se manda**, con los tres caminos de arriba. Tiene que dar una dirección IP fija: Microsoft 365 la
    pide para dejar pasar las simulaciones.
 3. **Cargar en el DNS del dominio** los registros que da el proveedor o el servidor:
    - **SPF:** un registro TXT con `v=spf1 include:<lo que indique el proveedor> ~all`.
    - **DKIM:** uno o más registros (CNAME o TXT) con la clave que firma los correos.
    - **DMARC:** un registro TXT en `_dmarc.<dominio>`. Empezar con
-     `v=DMARC1; p=none; rua=mailto:<correo del equipo>`, mirar los reportes unas semanas y después pasar a
-     `p=quarantine`.
+     `v=DMARC1; p=none;` y, cuando los correos pasen SPF y DKIM durante unas semanas, cambiar a `p=quarantine`. Los
+     reportes (`rua=mailto:…`) tienen que ir a una casilla del mismo dominio: a una de Gmail la mayoría no los manda.
 4. **Crear el usuario** con el que se manda.
 5. **Cargar los secretos en Supabase** (Edge Functions → Secrets): `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` y
-   `SMTP_FROM` (por ejemplo `simulaciones@avisos.<dominio>`). No van en el repositorio.
+   `SMTP_FROM` (por ejemplo `mensajes@correo.somossafeguard.com.ar`). No van en el repositorio.
 6. **Probar** con una campaña a una cuenta propia y mirar en "Mostrar original" que SPF, DKIM y DMARC digan PASS.
 7. **Pedirle a cada organización que deje pasar los correos** antes de la primera campaña. Sin eso, el filtro los puede
    mandar a spam.
@@ -137,11 +163,13 @@ autorizadas. Antes de la primera campaña con un cliente conviene:
 
 ## De dónde sale esto
 
-Leído el 24/12/2026. A la de Vercel entramos directo; las demás las leímos con un buscador, así que hay que abrirlas
+Leído el 24/12/2026, y las de Resend el 29/12/2026. A la de Vercel y las de Resend entramos directo; las demás las leímos con un buscador, así que hay que abrirlas
 antes de contratar.
 
 - [Brevo, política antispam](https://www.brevo.com/legal/antispampolicy/)
-- [Resend, uso aceptable](https://resend.com/legal/acceptable-use)
+- [Resend, uso aceptable](https://resend.com/legal/acceptable-use),
+  [SMTP](https://resend.com/docs/send-with-smtp), [dominios](https://resend.com/docs/dashboard/domains/introduction) y
+  [precios](https://resend.com/pricing)
 - [Amazon SES, revisión de envíos](https://docs.aws.amazon.com/ses/latest/dg/faqs-enforcement.html)
 - [SMTP2GO, condiciones](https://www.smtp2go.com/terms/)
 - [Twilio, política de correo](https://www.twilio.com/en-us/legal/service-country-specific-terms/email)

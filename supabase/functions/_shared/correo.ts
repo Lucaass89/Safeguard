@@ -8,6 +8,7 @@ export type ConfigCorreo = {
   direccion: string
   propio: boolean
   prefijo: string
+  respuestas?: string
 }
 
 export type MensajeCorreo = {
@@ -20,6 +21,8 @@ export type MensajeCorreo = {
 }
 
 type LeerVariable = (nombre: string) => string | undefined
+
+export const EQUIPO = 'saafeguardd@gmail.com'
 
 const leerEntorno: LeerVariable = (nombre) => Deno.env.get(nombre)
 
@@ -42,7 +45,8 @@ export function configCorreo(leer: LeerVariable = leerEntorno): ConfigCorreo | n
 }
 
 export function configAvisos(leer: LeerVariable = leerEntorno): ConfigCorreo | null {
-  return servidorPropio(leer, 'AVISOS_SMTP') ?? configCorreo(leer)
+  const propio = servidorPropio(leer, 'AVISOS_SMTP')
+  return propio ? { ...propio, respuestas: EQUIPO } : configCorreo(leer)
 }
 
 export const FALTA_CORREO =
@@ -86,7 +90,7 @@ export function abrirCorreo(config: ConfigCorreo, conexiones = 1) {
       await cartero.sendMail({
         from: { name: mensaje.nombre, address: config.direccion },
         to: { name: '', address: mensaje.para },
-        replyTo: { name: '', address: mensaje.responderA ?? config.direccion },
+        replyTo: { name: '', address: mensaje.responderA ?? config.respuestas ?? config.direccion },
         subject: mensaje.asunto,
         text: mensaje.texto,
         html: mensaje.html,

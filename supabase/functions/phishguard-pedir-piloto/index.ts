@@ -1,11 +1,10 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { configAvisos, mandarCorreo } from '../_shared/correo.ts'
+import { configAvisos, EQUIPO, mandarCorreo } from '../_shared/correo.ts'
 import { esc } from '../_shared/mensajeCampana.js'
 import { conCors, demasiados, ipDe, pasaLimite } from '../_shared/seguridad.ts'
 import { leerPedido, lineasDelPedido, textoDelPedido } from './pedido.js'
 
-const EQUIPO = 'saafeguardd@gmail.com'
 
 const cors = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
